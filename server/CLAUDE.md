@@ -261,6 +261,7 @@ throw new CustomException(ErrorCode.NOT_SELECT);
 - 미리보기 자르기: `TextPreview.truncate` / `truncateWithEllipsis` + 용도별 길이 상수
 - UUID 짧은 표기·문자열 파싱: `UuidUtils.toShortForm` / `UuidUtils.parseOrEmpty` (`UUID.fromString` try-catch 사본 금지)
 - 서비스 시간대(KST): `PQL-Common` `ServiceTimeZone.ZONE` / `@Scheduled(zone = ServiceTimeZone.ZONE_NAME)` (`ZoneId.of("Asia/Seoul")` 사본 금지)
+- Redis 분당·하루 요청 한도 카운터 (#1200): `PQL-Common` `RedisWindowCounter` (`increment`·`incrementToday`, increment+expire 사본 금지)
 - app_setting Redis 캐시: `PQL-Domain-Meta` `AppSettingCache` (커밋 뒤 쓰기·TTL, Redis 직접 쓰기 금지)
 - 요청 본문: 도메인 `dto/` 요청 record + `@Valid` (`Map` 본문 금지 — 필드가 빠지면 500)
 - 임시 샌드박스 실행: `SandboxExecutor.runInTemporarySandbox` (획득 > DDL·샘플 > 작업 > 반납, `SandboxPool.acquire` 직접 호출 금지)

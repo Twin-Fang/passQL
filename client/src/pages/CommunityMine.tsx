@@ -4,6 +4,7 @@ import { useBlockedMembers, useCommunityFeed, useUnblockMember } from "../hooks/
 import CommunityFeedCardItem from "../components/community/CommunityFeedCardItem";
 import CommunityListState from "../components/community/CommunityListState";
 import CommunityLoadMoreButton from "../components/community/CommunityLoadMoreButton";
+import { COMMUNITY_EMPTY_ACTION_LABEL, COMMUNITY_EMPTY_ACTION_PATH } from "../lib/communityPresentation";
 import { formatNotificationTime } from "../lib/notificationPresentation";
 
 /** 내 활동: 내가 의견을 남긴 문제 + 차단 관리 (#525) */
@@ -37,8 +38,8 @@ export default function CommunityMine() {
             isEmpty={cards.length === 0}
             emptyMessage="아직 남긴 의견이 없어요"
             emptyAction={
-              <Link to="/questions" className="btn btn-primary btn-sm">
-                문제 풀러 가기
+              <Link to={COMMUNITY_EMPTY_ACTION_PATH} className="btn btn-primary btn-sm">
+                {COMMUNITY_EMPTY_ACTION_LABEL}
               </Link>
             }
             onRetry={() => void myFeed.refetch()}

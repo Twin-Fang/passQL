@@ -3902,6 +3902,8 @@ export interface components {
             date: string | null;
             entries: components["schemas"]["LeaderboardEntry"][];
             myEntry: components["schemas"]["LeaderboardEntry"] | null;
+            /** Format: int32 */
+            totalParticipants: number;
         };
         LegalResponse: {
             content: string;
