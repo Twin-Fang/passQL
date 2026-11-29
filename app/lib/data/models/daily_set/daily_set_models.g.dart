@@ -76,6 +76,7 @@ _$LeaderboardResponseImpl _$$LeaderboardResponseImplFromJson(
   myEntry: json['myEntry'] == null
       ? null
       : LeaderboardEntry.fromJson(json['myEntry'] as Map<String, dynamic>),
+  totalParticipants: (json['totalParticipants'] as num?)?.toInt() ?? 0,
 );
 
 Map<String, dynamic> _$$LeaderboardResponseImplToJson(
@@ -84,4 +85,5 @@ Map<String, dynamic> _$$LeaderboardResponseImplToJson(
   'date': instance.date,
   'entries': instance.entries,
   'myEntry': instance.myEntry,
+  'totalParticipants': instance.totalParticipants,
 };

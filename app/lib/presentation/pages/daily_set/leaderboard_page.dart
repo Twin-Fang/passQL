@@ -82,7 +82,9 @@ class LeaderboardPage extends ConsumerWidget {
                 else
                   // 제목이 없으면 참가자가 나뿐일 때 "내 순위"와 같은 행이 두 번 나온 것처럼 보인다.
                   PassqlGroupedSection(
-                    header: '전체 순위 | ${data.entries.length}명',
+                    // 목록은 상위만 오므로 인원은 서버 전체 인원 (구버전 서버 0 > 목록 길이)
+                    header:
+                        '전체 순위 | ${data.totalParticipants > 0 ? data.totalParticipants : data.entries.length}명',
                     children: [
                       for (final entry in data.entries)
                         LeaderboardRow(

@@ -736,7 +736,9 @@ mixin _$LeaderboardResponse {
   String? get date => throw _privateConstructorUsedError;
   List<LeaderboardEntry> get entries =>
       throw _privateConstructorUsedError; // 내가 오늘 완료하지 않았으면 null.
-  LeaderboardEntry? get myEntry => throw _privateConstructorUsedError;
+  LeaderboardEntry? get myEntry =>
+      throw _privateConstructorUsedError; // 순위 대상 전체 인원 (entries 는 상위 100명까지, 구버전 서버는 0)
+  int get totalParticipants => throw _privateConstructorUsedError;
 
   /// Serializes this LeaderboardResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -759,6 +761,7 @@ abstract class $LeaderboardResponseCopyWith<$Res> {
     String? date,
     List<LeaderboardEntry> entries,
     LeaderboardEntry? myEntry,
+    int totalParticipants,
   });
 
   $LeaderboardEntryCopyWith<$Res>? get myEntry;
@@ -782,6 +785,7 @@ class _$LeaderboardResponseCopyWithImpl<$Res, $Val extends LeaderboardResponse>
     Object? date = freezed,
     Object? entries = null,
     Object? myEntry = freezed,
+    Object? totalParticipants = null,
   }) {
     return _then(
       _value.copyWith(
@@ -797,6 +801,10 @@ class _$LeaderboardResponseCopyWithImpl<$Res, $Val extends LeaderboardResponse>
                 ? _value.myEntry
                 : myEntry // ignore: cast_nullable_to_non_nullable
                       as LeaderboardEntry?,
+            totalParticipants: null == totalParticipants
+                ? _value.totalParticipants
+                : totalParticipants // ignore: cast_nullable_to_non_nullable
+                      as int,
           )
           as $Val,
     );
@@ -830,6 +838,7 @@ abstract class _$$LeaderboardResponseImplCopyWith<$Res>
     String? date,
     List<LeaderboardEntry> entries,
     LeaderboardEntry? myEntry,
+    int totalParticipants,
   });
 
   @override
@@ -853,6 +862,7 @@ class __$$LeaderboardResponseImplCopyWithImpl<$Res>
     Object? date = freezed,
     Object? entries = null,
     Object? myEntry = freezed,
+    Object? totalParticipants = null,
   }) {
     return _then(
       _$LeaderboardResponseImpl(
@@ -868,6 +878,10 @@ class __$$LeaderboardResponseImplCopyWithImpl<$Res>
             ? _value.myEntry
             : myEntry // ignore: cast_nullable_to_non_nullable
                   as LeaderboardEntry?,
+        totalParticipants: null == totalParticipants
+            ? _value.totalParticipants
+            : totalParticipants // ignore: cast_nullable_to_non_nullable
+                  as int,
       ),
     );
   }
@@ -880,6 +894,7 @@ class _$LeaderboardResponseImpl implements _LeaderboardResponse {
     this.date,
     final List<LeaderboardEntry> entries = const [],
     this.myEntry,
+    this.totalParticipants = 0,
   }) : _entries = entries;
 
   factory _$LeaderboardResponseImpl.fromJson(Map<String, dynamic> json) =>
@@ -900,10 +915,14 @@ class _$LeaderboardResponseImpl implements _LeaderboardResponse {
   // 내가 오늘 완료하지 않았으면 null.
   @override
   final LeaderboardEntry? myEntry;
+  // 순위 대상 전체 인원 (entries 는 상위 100명까지, 구버전 서버는 0)
+  @override
+  @JsonKey()
+  final int totalParticipants;
 
   @override
   String toString() {
-    return 'LeaderboardResponse(date: $date, entries: $entries, myEntry: $myEntry)';
+    return 'LeaderboardResponse(date: $date, entries: $entries, myEntry: $myEntry, totalParticipants: $totalParticipants)';
   }
 
   @override
@@ -913,7 +932,9 @@ class _$LeaderboardResponseImpl implements _LeaderboardResponse {
             other is _$LeaderboardResponseImpl &&
             (identical(other.date, date) || other.date == date) &&
             const DeepCollectionEquality().equals(other._entries, _entries) &&
-            (identical(other.myEntry, myEntry) || other.myEntry == myEntry));
+            (identical(other.myEntry, myEntry) || other.myEntry == myEntry) &&
+            (identical(other.totalParticipants, totalParticipants) ||
+                other.totalParticipants == totalParticipants));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -923,6 +944,7 @@ class _$LeaderboardResponseImpl implements _LeaderboardResponse {
     date,
     const DeepCollectionEquality().hash(_entries),
     myEntry,
+    totalParticipants,
   );
 
   /// Create a copy of LeaderboardResponse
@@ -947,6 +969,7 @@ abstract class _LeaderboardResponse implements LeaderboardResponse {
     final String? date,
     final List<LeaderboardEntry> entries,
     final LeaderboardEntry? myEntry,
+    final int totalParticipants,
   }) = _$LeaderboardResponseImpl;
 
   factory _LeaderboardResponse.fromJson(Map<String, dynamic> json) =
@@ -958,7 +981,9 @@ abstract class _LeaderboardResponse implements LeaderboardResponse {
   @override
   List<LeaderboardEntry> get entries; // 내가 오늘 완료하지 않았으면 null.
   @override
-  LeaderboardEntry? get myEntry;
+  LeaderboardEntry? get myEntry; // 순위 대상 전체 인원 (entries 는 상위 100명까지, 구버전 서버는 0)
+  @override
+  int get totalParticipants;
 
   /// Create a copy of LeaderboardResponse
   /// with the given fields replaced by the non-null parameter values.

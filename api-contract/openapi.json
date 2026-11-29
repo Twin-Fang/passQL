@@ -2518,9 +2518,13 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "totalParticipants" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
-        "required" : [ "date", "entries", "myEntry" ],
+        "required" : [ "date", "entries", "myEntry", "totalParticipants" ],
         "type" : "object"
       },
       "LegalResponse" : {

@@ -78,6 +78,8 @@ class LeaderboardResponse with _$LeaderboardResponse {
     @Default([]) List<LeaderboardEntry> entries,
     // 내가 오늘 완료하지 않았으면 null.
     LeaderboardEntry? myEntry,
+    // 순위 대상 전체 인원 (entries 는 상위 100명까지, 구버전 서버는 0)
+    @Default(0) int totalParticipants,
   }) = _LeaderboardResponse;
 
   factory LeaderboardResponse.fromJson(Map<String, dynamic> json) =>

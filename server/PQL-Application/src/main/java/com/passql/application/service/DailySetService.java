@@ -116,7 +116,7 @@ public class DailySetService {
     }
 
     /**
-     * 오늘의 세트 순위: 상위 100명 (닉네임 함께 조회) + 내 기록 (상위 밖이면 순위 계산 쿼리 1회)
+     * 오늘의 세트 순위: 상위 100명 (닉네임 함께 조회) + 내 기록 (상위 밖이면 순위 계산 쿼리 1회) + 전체 인원 COUNT 1회
      * 탈퇴한 회원(또는 회원 정보가 없는 기록)은 제외 (#377, 탈퇴 안내대로 익명 닉네임으로도 노출하지 않음)
      */
     public LeaderboardResponse getLeaderboard(UUID memberUuid) {
@@ -137,7 +137,8 @@ public class DailySetService {
         if (myEntry == null && memberUuid != null) {
             myEntry = findMyEntryOutsideTop(memberUuid, today);
         }
-        return new LeaderboardResponse(today, entries, myEntry);
+        int totalParticipants = (int) dailySetSubmissionRepository.countVisible(today, MemberStatus.WITHDRAWN);
+        return new LeaderboardResponse(today, entries, myEntry, totalParticipants);
     }
 
     /** 상위 밖 내 기록 > 순위 항목 (기록 없음·탈퇴 회원이면 null) */
