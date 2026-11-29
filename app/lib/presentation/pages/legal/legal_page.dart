@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../data/models/legal/legal_models.dart';
 import '../../design/design.dart';
 import '../../providers/legal_providers.dart';
@@ -29,27 +28,22 @@ class LegalPage extends ConsumerWidget {
                 icon: CupertinoIcons.doc_text,
                 title: '존재하지 않는 문서예요',
               )
-            : ref
-                  .watch(legalDocumentProvider(type))
-                  .when(
-                    loading: () => const PassqlStatusView.loading(),
-                    error: (error, _) => PassqlStatusView.error(
-                      message: error.asAppException.message,
-                      onRetry: () =>
-                          ref.invalidate(legalDocumentProvider(type)),
-                    ),
-                    data: (doc) => ListView(
-                      padding: const EdgeInsets.fromLTRB(
-                        PassqlSpacing.md,
-                        0,
-                        PassqlSpacing.md,
-                        PassqlSpacing.xxl,
-                      ),
-                      children: LegalText.parse(
-                        doc.content,
-                      ).map((block) => _buildBlock(context, block)).toList(),
-                    ),
+            : PassqlAsyncSwitcher(
+                value: ref.watch(legalDocumentProvider(type)),
+                onRetry: () => ref.invalidate(legalDocumentProvider(type)),
+                failureTargetWithParticle: '문서를',
+                dataBuilder: (doc) => ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    PassqlSpacing.md,
+                    0,
+                    PassqlSpacing.md,
+                    PassqlSpacing.xxl,
                   ),
+                  children: LegalText.parse(
+                    doc.content,
+                  ).map((block) => _buildBlock(context, block)).toList(),
+                ),
+              ),
       ),
     );
   }

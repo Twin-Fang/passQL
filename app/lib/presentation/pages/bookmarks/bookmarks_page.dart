@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../core/utils/relative_time.dart';
 import '../../../data/models/bookmark/question_bookmark_models.dart';
 import '../../../router/app_routes.dart';
@@ -31,27 +30,18 @@ class BookmarksPage extends ConsumerWidget {
             PassqlSpacing.xl,
           ),
           // 로딩 자리 스켈레톤 > 목록·빈·오류 페이드 교체
-          child: PassqlFadeSwitcher(
-            child: bookmarksAsync.when(
-              loading: () => const PassqlListSkeleton(key: ValueKey('loading')),
-              error: (error, _) => KeyedSubtree(
-                key: const ValueKey('error'),
-                child: PassqlStatusView.error(
-                  message: error.asAppException.message,
-                  onRetry: () => ref.invalidate(bookmarksProvider),
-                ),
-              ),
-              data: (response) => KeyedSubtree(
-                key: const ValueKey('data'),
-                child: response.items.isEmpty
-                    ? PassqlStatusView.empty(
-                        icon: CupertinoIcons.star,
-                        title: '즐겨찾기한 문제가 없어요',
-                        message: '풀이 화면 위 별을 누르면 여기에 모여요',
-                      )
-                    : _BookmarkContent(response: response),
-              ),
-            ),
+          child: PassqlAsyncSwitcher(
+            value: bookmarksAsync,
+            loadingBuilder: () => const PassqlListSkeleton(),
+            onRetry: () => ref.invalidate(bookmarksProvider),
+            failureTargetWithParticle: '즐겨찾기를',
+            dataBuilder: (response) => response.items.isEmpty
+                ? PassqlStatusView.empty(
+                    icon: CupertinoIcons.star,
+                    title: '즐겨찾기한 문제가 없어요',
+                    message: '풀이 화면 위 별을 누르면 여기에 모여요',
+                  )
+                : _BookmarkContent(response: response),
           ),
         ),
       ),

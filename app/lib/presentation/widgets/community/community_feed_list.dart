@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../data/models/community/community_models.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
@@ -38,7 +37,7 @@ class CommunityFeedList extends ConsumerWidget {
       return PassqlSliverFillStatus(
         child: feed.hasError
             ? PassqlStatusView.error(
-                message: _errorMessageOf(feed.error!),
+                message: loadFailureMessageOf(feed.error!, '토론을'),
                 onRetry: () => ref.invalidate(communityFeedProvider(source)),
               )
             : const PassqlStatusView.loading(),
@@ -99,8 +98,4 @@ class CommunityFeedList extends ConsumerWidget {
       ],
     );
   }
-
-  static String _errorMessageOf(Object error) => error is AppException
-      ? error.message
-      : PassqlLoadFailureCopy.messageOf('토론을');
 }

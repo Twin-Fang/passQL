@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
 import '../../widgets/common/load_more_status_sliver.dart';
@@ -55,9 +54,7 @@ class _NoticeListPageState extends ConsumerState<NoticeListPage> {
     if (listState == null) {
       return noticeList.hasError
           ? PassqlStatusView.error(
-              message: noticeList.error is AppException
-                  ? (noticeList.error! as AppException).message
-                  : PassqlLoadFailureCopy.messageOf('공지를'),
+              message: loadFailureMessageOf(noticeList.error!, '공지를'),
               onRetry: () => ref.invalidate(noticeListProvider),
             )
           : const PassqlStatusView.loading();

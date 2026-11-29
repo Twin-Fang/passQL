@@ -37,15 +37,11 @@ class BlockedMembersPage extends ConsumerWidget {
         title: '차단한 사용자',
         leading: PassqlNavLeading.back,
       ),
-      body: blockedMembers.when(
-        loading: () => const PassqlStatusView.loading(),
-        error: (error, _) => PassqlStatusView.error(
-          message: error is AppException
-              ? error.message
-              : PassqlLoadFailureCopy.messageOf('목록을'),
-          onRetry: () => ref.invalidate(blockedMembersProvider),
-        ),
-        data: (members) => members.isEmpty
+      body: PassqlAsyncSwitcher(
+        value: blockedMembers,
+        onRetry: () => ref.invalidate(blockedMembersProvider),
+        failureTargetWithParticle: '목록을',
+        dataBuilder: (members) => members.isEmpty
             ? PassqlStatusView.empty(
                 icon: CupertinoIcons.person_crop_circle_badge_xmark,
                 title: '차단한 사용자가 없어요',

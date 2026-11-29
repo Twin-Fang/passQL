@@ -32,13 +32,12 @@ class ConceptTopicPage extends ConsumerWidget {
         title: loadedList?.displayName ?? '단원',
         leading: PassqlNavLeading.back,
       ),
-      body: conceptList.when(
-        loading: () => const PassqlListSkeleton(),
-        error: (_, _) => PassqlStatusView.error(
-          message: PassqlLoadFailureCopy.messageOf('개념 목록을'),
-          onRetry: () => ref.invalidate(conceptListProvider(topicUuid)),
-        ),
-        data: (list) => list.isLocked
+      body: PassqlAsyncSwitcher(
+        value: conceptList,
+        loadingBuilder: () => const PassqlListSkeleton(),
+        onRetry: () => ref.invalidate(conceptListProvider(topicUuid)),
+        failureTargetWithParticle: '개념 목록을',
+        dataBuilder: (list) => list.isLocked
             ? const Padding(
                 padding: EdgeInsets.all(PassqlSpacing.lg),
                 child: ProLockedSection(
