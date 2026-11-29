@@ -5,7 +5,11 @@ import com.passql.ai.entity.AiErrorExplanation;
 import com.passql.ai.repository.AiErrorExplanationRepository;
 import com.passql.common.exception.CustomException;
 import com.passql.common.exception.constant.ErrorCode;
+import com.passql.common.util.ServiceTimeZone;
 import com.passql.common.util.Sha256Hex;
+import com.passql.common.util.TextPreview;
+import com.passql.question.constant.ExecutionMode;
+import com.passql.question.dto.ExecuteResult;
 import com.passql.question.dto.explanation.ChoiceExplanationResponse;
 import com.passql.question.entity.Question;
 import com.passql.question.repository.QuestionRepository;
@@ -13,9 +17,13 @@ import com.passql.submission.entity.Submission;
 import com.passql.submission.repository.SubmissionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,7 +33,7 @@ import java.util.regex.Pattern;
  * 문제 풀이 AI 해설 진입점: 선택지 해설, SQL 오류 해설 (DB 영구 저장, #496)
  * - getChoiceExplanation: 회원이 제출한 세트의 구조화 해설, 기다리지 않고 상태 반환 (#521)
  * - diffExplain: 출시 앱용 동기 해설 글 (구조화 해설 마크다운 우선)
- * - explainError: (문제, 정규화 SQL, 오류) 단위 해설 재사용, 없으면 생성·저장
+ * - explainError: (문제, 정규화 SQL, 서버 실행 오류) 단위 해설 재사용, 없으면 생성·저장 (회원당 하루 생성 상한)
  * Gemini 호출은 트랜잭션 밖에서 한다(DB 커넥션을 오래 잡지 않게).
  */
 @Slf4j
@@ -39,12 +47,19 @@ public class AiExplainService {
     // SQL 정규화: 연속 공백 > 한 칸, 끝 세미콜론 제거
     private static final Pattern WHITESPACE_PATTERN = Pattern.compile("\\s+");
     private static final Pattern TRAILING_SEMICOLON_PATTERN = Pattern.compile(";+\\s*$");
+    // 오류 해설 새로 생성하는 횟수 상한 (회원당 하루, 저장본 재사용은 세지 않음)
+    static final int MAX_ERROR_EXPLANATION_GENERATIONS_PER_DAY = 50;
+    // Redis 하루 카운터: ai-explain:error:day:{member}:{yyyy-MM-dd}
+    private static final String ERROR_EXPLANATION_DAY_KEY_PREFIX = "ai-explain:error:day:";
+    private static final Duration DAY_WINDOW = Duration.ofDays(1);
 
     private final QuestionRepository questionRepository;
     private final SubmissionRepository submissionRepository;
     private final AiErrorExplanationRepository errorExplanationRepository;
     private final ChoiceExplanationService choiceExplanationService;
     private final AiExplanationGenerator explanationGenerator;
+    private final QuestionExecutionService questionExecutionService;
+    private final StringRedisTemplate stringRedisTemplate;
 
     /**
      * 선택지 해설 조회 (기다리지 않음, #521): 제출 확인 > 고른 보기 결정 > 저장본 또는 생성 중 상태
@@ -89,12 +104,13 @@ public class AiExplainService {
         return resolvedKey;
     }
 
-    /** SQL 오류 해설: 입력 검증 > 저장본 조회 > 없으면 생성·저장 */
+    /** SQL 오류 해설: 입력 검증 > 서버 실행 오류 확정 > 저장본 조회 > 없으면 하루 상한 확인 > 생성·저장 */
     public AiResult explainError(UUID memberUuid, UUID questionUuid, String sql, String errorMessage) {
         validateErrorExplanationInput(sql, errorMessage);
         Question question = getQuestion(questionUuid);
+        String resolvedErrorMessage = resolveErrorMessage(question, sql, errorMessage);
         String sqlHash = Sha256Hex.of(normalizeSql(sql));
-        String errorHash = Sha256Hex.of(errorMessage.trim());
+        String errorHash = Sha256Hex.of(resolvedErrorMessage);
 
         Optional<AiErrorExplanation> saved = errorExplanationRepository
                 .findByQuestionUuidAndSqlHashAndErrorHash(questionUuid, sqlHash, errorHash);
@@ -102,10 +118,52 @@ public class AiExplainService {
             return new AiResult(saved.get().getExplanation(), saved.get().getPromptVersion());
         }
 
+        acquireErrorExplanationGenerationPermit(memberUuid);
         AiExplanationGenerator.GeneratedExplanation generated =
-                explanationGenerator.generateErrorExplanation(question, sql, errorMessage);
+                explanationGenerator.generateErrorExplanation(question, sql, resolvedErrorMessage);
         saveErrorExplanation(questionUuid, sqlHash, errorHash, generated);
         return new AiResult(generated.text(), generated.promptVersion());
+    }
+
+    /**
+     * 프롬프트·캐시 키에 쓸 오류: 서버가 같은 SQL 을 실행한 오류 (실행 결과 캐시 우선, 클라이언트 문구로 캐시를 우회하지 못하게)
+     * 안전 검사 거부 > ErrorCode 문구, 실행형 아님·실행 성공 > 클라이언트 문구 공백 정리
+     */
+    private String resolveErrorMessage(Question question, String sql, String clientErrorMessage) {
+        String normalizedClientErrorMessage = WHITESPACE_PATTERN.matcher(clientErrorMessage.trim()).replaceAll(" ");
+        if (question.getExecutionMode() != ExecutionMode.EXECUTABLE) {
+            return normalizedClientErrorMessage;
+        }
+        try {
+            ExecuteResult executeResult = questionExecutionService.executeChoice(question, sql);
+            String serverErrorMessage = executeResult == null ? null : executeResult.errorMessage();
+            return serverErrorMessage == null || serverErrorMessage.isBlank()
+                    ? normalizedClientErrorMessage
+                    : TextPreview.truncate(serverErrorMessage.trim(), MAX_ERROR_MESSAGE_LENGTH);
+        } catch (CustomException e) {
+            return e.getErrorCode().getMessage();
+        } catch (RuntimeException e) {
+            // 샌드박스 장애는 해설을 막지 않음 (클라이언트 문구로 진행)
+            log.warn("[ai explain] server execution skipped : question={}, cause={}", question.getQuestionUuid(), e.getClass().getSimpleName());
+            return normalizedClientErrorMessage;
+        }
+    }
+
+    /** 생성 1회 기록 > 하루 상한 초과면 429 RATE_LIMITED (Redis 장애 시 막지 않음) */
+    private void acquireErrorExplanationGenerationPermit(UUID memberUuid) {
+        try {
+            String dayKey = ERROR_EXPLANATION_DAY_KEY_PREFIX + memberUuid + ":" + LocalDate.now(ServiceTimeZone.ZONE);
+            Long generationCount = stringRedisTemplate.opsForValue().increment(dayKey);
+            if (generationCount != null && generationCount == 1L) {
+                stringRedisTemplate.expire(dayKey, DAY_WINDOW);
+            }
+            if (generationCount != null && generationCount > MAX_ERROR_EXPLANATION_GENERATIONS_PER_DAY) {
+                log.warn("[ai explain] rejected 429 : daily error explanation limit, member={}", memberUuid);
+                throw new CustomException(ErrorCode.RATE_LIMITED);
+            }
+        } catch (DataAccessException e) {
+            log.warn("[ai explain] limiter skipped : redis unavailable, cause={}", e.getClass().getSimpleName());
+        }
     }
 
     private Question getQuestion(UUID questionUuid) {

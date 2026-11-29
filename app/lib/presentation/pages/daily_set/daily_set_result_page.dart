@@ -17,6 +17,7 @@ import '../../widgets/lock_screen/lock_screen_intro_sheet.dart';
 import '../../widgets/ads/rewarded_interstitial_on_result.dart';
 import '../../widgets/daily_set/daily_set_bonus_card.dart';
 import '../../widgets/notification/study_result_seen_recorder.dart';
+import '../../widgets/result/result_actions.dart';
 import '../../widgets/result/solved_question_result_table.dart';
 import '../../widgets/review/store_review_prompt_on_result.dart';
 
@@ -26,11 +27,10 @@ const _dailySetTitle = '오늘의 세트';
 /// 결과 표 위 SQL 문 (#999)
 const _dailySetResultQuery = "SELECT 영역, 결과\nFROM 오늘의_세트\nWHERE 날짜 = '오늘';";
 
-/// 맞힌 수 > 응원 한 줄: 다 맞힘 / 60% 이상(5문제 중 3~4개) / 그 외
-String _cheerMessageOf({required int correctCount, required int total}) {
+/// 맞힌 수 > 머리 한 줄 (만점만 느낌표)
+String _scoreMessageOf({required int correctCount, required int total}) {
   if (total > 0 && correctCount >= total) return '$total문제 모두 맞혔어요!';
-  if (total > 0 && correctCount * 5 >= total * 3) return '좋아요, 거의 다 왔어요';
-  return '틀린 문제가 실력이 돼요';
+  return '$total문제 중 $correctCount문제 맞혔어요';
 }
 
 /// 오늘의 세트 결과 화면.
@@ -213,9 +213,9 @@ class _ResultBody extends ConsumerWidget {
 
     return PassqlResultScaffold(
       title: _dailySetTitle,
-      // 응원 한 줄 > 결과 표 (점수 고리 대신 SELECT 결과로, #999)
+      // 맞힌 수 한 줄 > 결과 표 (점수 고리 대신 SELECT 결과로, #999)
       header: PassqlKeepAllText(
-        _cheerMessageOf(correctCount: correctCount, total: total),
+        _scoreMessageOf(correctCount: correctCount, total: total),
         textAlign: TextAlign.center,
         style: PassqlTypography.title2.copyWith(color: colors.label),
       ),
@@ -235,7 +235,9 @@ class _ResultBody extends ConsumerWidget {
             retriedCorrectQuestionUuids: retriedCorrectUuids,
           )
         else
-          Center(child: PassqlScoreHeader(score: correctCount, total: total)),
+          Center(
+            child: PassqlScoreHeader(score: correctCount, total: total),
+          ),
         // 완료로 받은 무료 한도 보너스 (무료 회원만 보임, #808)
         if (saveError == null)
           DailySetBonusCard(
@@ -244,21 +246,12 @@ class _ResultBody extends ConsumerWidget {
           ),
         PassqlCard(
           title: '오늘의 순위',
-          // 틀린 문제가 있으면 하단 버튼이 다시 풀기라 전체 순위는 카드 링크로
-          trailing: hasWrongQuestion
-              ? PassqlSectionLink(
-                  label: myRank == null ? '전체' : '내 순위 $myRank위',
-                  semanticLabel: '전체 순위 보기',
-                  onTap: openLeaderboard,
-                )
-              : myRank == null
-              ? null
-              : Text(
-                  '내 순위 $myRank위',
-                  style: PassqlTypography.footnoteSemibold.copyWith(
-                    color: colors.accentText,
-                  ),
-                ),
+          // 하단 주 버튼은 다음 공부 > 전체 순위는 카드 링크로
+          trailing: PassqlSectionLink(
+            label: myRank == null ? '전체' : '내 순위 $myRank위',
+            semanticLabel: '전체 순위 보기',
+            onTap: openLeaderboard,
+          ),
           child: board.when(
             loading: () => const Padding(
               padding: EdgeInsets.all(PassqlSpacing.sm),
@@ -287,7 +280,7 @@ class _ResultBody extends ConsumerWidget {
         ),
       ],
       // 주 버튼 전체 폭(긴 문구가 줄바꿈되지 않게) > 아래 보조 버튼
-      // 남은 오답 있음: 틀린 N문제 다시 풀기(오답 차례로 풀기 흐름, #1035) > 닫기, 없음: 닫기 > 전체 순위
+      // 남은 오답 있음: 틀린 N문제 다시 풀기(오답 차례로 풀기 흐름, #1035), 없음: 이어 풀기(랜덤 풀기) > 닫기
       primaryAction: hasWrongQuestion
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -311,20 +304,8 @@ class _ResultBody extends ConsumerWidget {
                 ),
               ],
             )
-          : PassqlButton(label: '닫기', onPressed: close),
-      actions: [
-        hasWrongQuestion
-            ? PassqlButton(
-                label: '닫기',
-                variant: PassqlButtonVariant.plain,
-                onPressed: close,
-              )
-            : PassqlButton(
-                label: '전체 순위',
-                variant: PassqlButtonVariant.plain,
-                onPressed: openLeaderboard,
-              ),
-      ],
+          : const ContinueSolvingButton(),
+      actions: [ResultCloseButton(onPressed: close)],
     );
   }
 }

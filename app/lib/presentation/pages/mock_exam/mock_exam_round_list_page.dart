@@ -10,6 +10,7 @@ import '../../../router/app_routes.dart';
 import '../../design/design.dart';
 import '../../providers/mock_exam_countdown.dart';
 import '../../providers/mock_exam_providers.dart';
+import '../../providers/plan_providers.dart';
 import '../../widgets/mock_exam/expected_pass_line.dart';
 import '../../widgets/mock_exam/mock_exam_past_round_sections.dart';
 import '../../widgets/mock_exam/mock_exam_round_row.dart';
@@ -21,6 +22,7 @@ enum _RoundListTab { mock, pastExam }
 
 /// 모의고사 회차 목록 (#866): 세그먼트(모의고사·기출 복원, #1079) > 풀이 중 이어 풀기 > 탭 본문
 /// 모의고사 탭: 예상 합격률 한 줄 > 시험 형식 > FINAL(시험 3일 전 공개, #1084) > 회차(최고 점수·체험·잠금) > 점수 추이, 기출 탭: 연도별 회차
+/// 첫 탭: 기출 진입·무료 회원(무료로 풀 수 있는 최신 기출이 있는 탭)은 기출 복원, 그 외 모의고사 (#1184)
 /// 시작 가능 여부·막힌 이유는 서버 판정 그대로
 /// 들어올 때마다 서버 최신 기록으로 다시 받음 (홈·문제 탭이 목록을 붙잡고 있어 앱 밖 응시가 남지 않게, #1035)
 class MockExamRoundListPage extends ConsumerStatefulWidget {
@@ -38,9 +40,8 @@ class MockExamRoundListPage extends ConsumerStatefulWidget {
 }
 
 class _MockExamRoundListPageState extends ConsumerState<MockExamRoundListPage> {
-  late _RoundListTab _selectedTab = widget.isPastExamTabInitiallySelected
-      ? _RoundListTab.pastExam
-      : _RoundListTab.mock;
+  /// 사용자가 고른 탭 (고르기 전엔 첫 탭 규칙, 등급이 늦게 와도 따라감)
+  _RoundListTab? _userSelectedTab;
 
   @override
   void initState() {
@@ -56,6 +57,12 @@ class _MockExamRoundListPageState extends ConsumerState<MockExamRoundListPage> {
   @override
   Widget build(BuildContext context) {
     final roundsAsync = ref.watch(mockExamRoundsProvider);
+    final isFreeMember = ref.watch(shouldShowProUiProvider);
+    final selectedTab =
+        _userSelectedTab ??
+        (widget.isPastExamTabInitiallySelected || isFreeMember
+            ? _RoundListTab.pastExam
+            : _RoundListTab.mock);
     return Scaffold(
       appBar: PassqlNavBar(title: 'SQLD 모의고사', leading: PassqlNavLeading.back),
       body: SafeArea(
@@ -85,8 +92,8 @@ class _MockExamRoundListPageState extends ConsumerState<MockExamRoundListPage> {
                       label: '기출 복원',
                     ),
                   ],
-                  selectedValue: _selectedTab,
-                  onSelected: (tab) => setState(() => _selectedTab = tab),
+                  selectedValue: selectedTab,
+                  onSelected: (tab) => setState(() => _userSelectedTab = tab),
                 ),
                 const SizedBox(height: PassqlSpacing.lg),
                 // 풀이 중 응시는 두 탭 공통 (동시에 1개)
@@ -96,7 +103,7 @@ class _MockExamRoundListPageState extends ConsumerState<MockExamRoundListPage> {
                   const SizedBox(height: PassqlSpacing.xl),
                 ],
                 PassqlFadeSwitcher(
-                  child: _selectedTab == _RoundListTab.mock
+                  child: selectedTab == _RoundListTab.mock
                       ? _MockRoundTab(
                           key: const ValueKey(_RoundListTab.mock),
                           roundList: roundList,

@@ -4393,6 +4393,11 @@ export interface components {
             /** @enum {string} */
             subject: "SUBJECT_ONE" | "SUBJECT_TWO";
             topicName: string | null;
+            /**
+             * Format: uuid
+             * @description 토픽 UUID (개념 학습·토픽 풀기 링크용, 없으면 null)
+             */
+            topicUuid: string | null;
         };
         QuestionSchemaColumn: {
             isForeignKey: boolean;

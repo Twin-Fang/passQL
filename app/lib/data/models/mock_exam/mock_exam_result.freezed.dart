@@ -1903,7 +1903,9 @@ mixin _$MockExamQuestionReview {
   @JsonKey(unknownEnumValue: MockExamSubject.unknown)
   MockExamSubject get subject => throw _privateConstructorUsedError;
   String get questionUuid => throw _privateConstructorUsedError;
-  String? get topicName => throw _privateConstructorUsedError;
+  String? get topicName =>
+      throw _privateConstructorUsedError; // 토픽 UUID (개념 학습·토픽 풀기 링크, 구버전 서버면 null, #1184)
+  String? get topicUuid => throw _privateConstructorUsedError;
   String get stem =>
       throw _privateConstructorUsedError; // 지문 아래 그림 SVG (ERD 등, 없으면 null, #1132)
   String? get figureSvg => throw _privateConstructorUsedError;
@@ -1938,6 +1940,7 @@ abstract class $MockExamQuestionReviewCopyWith<$Res> {
     @JsonKey(unknownEnumValue: MockExamSubject.unknown) MockExamSubject subject,
     String questionUuid,
     String? topicName,
+    String? topicUuid,
     String stem,
     String? figureSvg,
     String? schemaDisplay,
@@ -1972,6 +1975,7 @@ class _$MockExamQuestionReviewCopyWithImpl<
     Object? subject = null,
     Object? questionUuid = null,
     Object? topicName = freezed,
+    Object? topicUuid = freezed,
     Object? stem = null,
     Object? figureSvg = freezed,
     Object? schemaDisplay = freezed,
@@ -1999,6 +2003,10 @@ class _$MockExamQuestionReviewCopyWithImpl<
             topicName: freezed == topicName
                 ? _value.topicName
                 : topicName // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            topicUuid: freezed == topicUuid
+                ? _value.topicUuid
+                : topicUuid // ignore: cast_nullable_to_non_nullable
                       as String?,
             stem: null == stem
                 ? _value.stem
@@ -2056,6 +2064,7 @@ abstract class _$$MockExamQuestionReviewImplCopyWith<$Res>
     @JsonKey(unknownEnumValue: MockExamSubject.unknown) MockExamSubject subject,
     String questionUuid,
     String? topicName,
+    String? topicUuid,
     String stem,
     String? figureSvg,
     String? schemaDisplay,
@@ -2087,6 +2096,7 @@ class __$$MockExamQuestionReviewImplCopyWithImpl<$Res>
     Object? subject = null,
     Object? questionUuid = null,
     Object? topicName = freezed,
+    Object? topicUuid = freezed,
     Object? stem = null,
     Object? figureSvg = freezed,
     Object? schemaDisplay = freezed,
@@ -2114,6 +2124,10 @@ class __$$MockExamQuestionReviewImplCopyWithImpl<$Res>
         topicName: freezed == topicName
             ? _value.topicName
             : topicName // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        topicUuid: freezed == topicUuid
+            ? _value.topicUuid
+            : topicUuid // ignore: cast_nullable_to_non_nullable
                   as String?,
         stem: null == stem
             ? _value.stem
@@ -2164,6 +2178,7 @@ class _$MockExamQuestionReviewImpl implements _MockExamQuestionReview {
     @JsonKey(unknownEnumValue: MockExamSubject.unknown) required this.subject,
     required this.questionUuid,
     this.topicName,
+    this.topicUuid,
     required this.stem,
     this.figureSvg,
     this.schemaDisplay,
@@ -2188,6 +2203,9 @@ class _$MockExamQuestionReviewImpl implements _MockExamQuestionReview {
   final String questionUuid;
   @override
   final String? topicName;
+  // 토픽 UUID (개념 학습·토픽 풀기 링크, 구버전 서버면 null, #1184)
+  @override
+  final String? topicUuid;
   @override
   final String stem;
   // 지문 아래 그림 SVG (ERD 등, 없으면 null, #1132)
@@ -2224,7 +2242,7 @@ class _$MockExamQuestionReviewImpl implements _MockExamQuestionReview {
 
   @override
   String toString() {
-    return 'MockExamQuestionReview(questionNumber: $questionNumber, subject: $subject, questionUuid: $questionUuid, topicName: $topicName, stem: $stem, figureSvg: $figureSvg, schemaDisplay: $schemaDisplay, schemaTables: $schemaTables, choices: $choices, selectedChoiceKey: $selectedChoiceKey, correctChoiceKey: $correctChoiceKey, isCorrect: $isCorrect, explanationSummary: $explanationSummary)';
+    return 'MockExamQuestionReview(questionNumber: $questionNumber, subject: $subject, questionUuid: $questionUuid, topicName: $topicName, topicUuid: $topicUuid, stem: $stem, figureSvg: $figureSvg, schemaDisplay: $schemaDisplay, schemaTables: $schemaTables, choices: $choices, selectedChoiceKey: $selectedChoiceKey, correctChoiceKey: $correctChoiceKey, isCorrect: $isCorrect, explanationSummary: $explanationSummary)';
   }
 
   @override
@@ -2239,6 +2257,8 @@ class _$MockExamQuestionReviewImpl implements _MockExamQuestionReview {
                 other.questionUuid == questionUuid) &&
             (identical(other.topicName, topicName) ||
                 other.topicName == topicName) &&
+            (identical(other.topicUuid, topicUuid) ||
+                other.topicUuid == topicUuid) &&
             (identical(other.stem, stem) || other.stem == stem) &&
             (identical(other.figureSvg, figureSvg) ||
                 other.figureSvg == figureSvg) &&
@@ -2267,6 +2287,7 @@ class _$MockExamQuestionReviewImpl implements _MockExamQuestionReview {
     subject,
     questionUuid,
     topicName,
+    topicUuid,
     stem,
     figureSvg,
     schemaDisplay,
@@ -2303,6 +2324,7 @@ abstract class _MockExamQuestionReview implements MockExamQuestionReview {
     required final MockExamSubject subject,
     required final String questionUuid,
     final String? topicName,
+    final String? topicUuid,
     required final String stem,
     final String? figureSvg,
     final String? schemaDisplay,
@@ -2325,7 +2347,9 @@ abstract class _MockExamQuestionReview implements MockExamQuestionReview {
   @override
   String get questionUuid;
   @override
-  String? get topicName;
+  String? get topicName; // 토픽 UUID (개념 학습·토픽 풀기 링크, 구버전 서버면 null, #1184)
+  @override
+  String? get topicUuid;
   @override
   String get stem; // 지문 아래 그림 SVG (ERD 등, 없으면 null, #1132)
   @override

@@ -22,6 +22,8 @@ import '../../widgets/pro/pro_offer_sheet.dart';
 /// 무료 체험 회차면 "체험 1회", 무료 기출 회차면 "무료" 안내. 기출 복원 회차는 맨 아래 면책 한 줄 (#1079)
 /// 시작 판정은 서버 (거부되면 이용권 안내·문구)
 /// 모드 2개 (#1084): 실전 모드(시작하기), 학습 모드(바로 정답·해설, 학습 가능 회차가 아니면 이용권 안내)
+/// 실전을 못 시작하는 학습 가능 회차(체험 1회 뒤)는 학습 모드 버튼 하나 + 지난 결과 링크 (#1184)
+/// 강조 상자는 무료 안내 하나, 풀이 중·학습 모드 설명은 회색 한 줄
 class MockExamGuidePage extends ConsumerStatefulWidget {
   const MockExamGuidePage({super.key, required this.roundUuid});
 
@@ -87,6 +89,14 @@ class _MockExamGuidePageState extends ConsumerState<MockExamGuidePage> {
         .firstOrNull;
     final resumableAttempt = _resumableAttemptOf(roundList, round);
     final isResuming = resumableAttempt != null;
+    // 실전 버튼: 이어 풀기·시작 가능, 또는 학습도 못 하는 회차(누르면 서버 판정 > 이용권 안내)
+    final canStartExam =
+        isResuming || round == null || round.canStart || !round.canStudy;
+    final lastAttempt = round?.lastAttempt;
+    final lastSubmittedAttempt =
+        lastAttempt?.status == MockExamAttemptStatus.submitted
+        ? lastAttempt
+        : null;
     return Scaffold(
       appBar: PassqlNavBar(
         title: round?.title ?? '모의고사',
@@ -112,56 +122,42 @@ class _MockExamGuidePageState extends ConsumerState<MockExamGuidePage> {
                             color: colors.label,
                           ),
                         ),
-                        const SizedBox(height: PassqlSpacing.xs),
-                        Text(
-                          '조용한 곳에서 한 번에 풀어 보세요. 결과에서 점수와 합격, 과락을 바로 알려 드려요.',
-                          style: PassqlTypography.subheadline.copyWith(
-                            color: colors.secondaryLabel,
-                          ),
-                        ),
-                        const SizedBox(height: PassqlSpacing.lg),
                         if (resumableAttempt != null) ...[
+                          const SizedBox(height: PassqlSpacing.xs),
                           _ResumeNotice(attempt: resumableAttempt),
-                          const SizedBox(height: PassqlSpacing.lg),
                         ],
+                        if (lastSubmittedAttempt != null) ...[
+                          const SizedBox(height: PassqlSpacing.xs),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: PassqlSectionLink(
+                              label: '지난 결과 보기',
+                              semanticLabel: '이 회차 지난 결과 열기',
+                              onTap: () => context.push(
+                                AppRoutes.mockExamResult(
+                                  lastSubmittedAttempt.attemptUuid,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: PassqlSpacing.lg),
                         MockExamRuleRows(
                           rule: roundList.examRule,
                           isDetailed: true,
                         ),
-                        if (round != null &&
-                            round.isFreeTrialRound &&
-                            round.lastAttempt == null) ...[
+                        if (_freeNoticeOf(round) case (
+                          final label,
+                          final message,
+                        )) ...[
                           const SizedBox(height: PassqlSpacing.lg),
-                          const PassqlCallout(
+                          PassqlCallout(
                             kind: PassqlCalloutKind.accent,
                             icon: CupertinoIcons.gift,
-                            label: '무료 1회',
-                            child: Text(
-                              '무료 체험은 1회예요. 점수와 합격 여부는 바로 보이고, 과목별 분석과 문항 해설은 PRO로 볼 수 있어요.',
-                            ),
+                            label: label,
+                            child: Text(message),
                           ),
                         ],
-                        if (round != null && round.isFreePastExamRound) ...[
-                          const SizedBox(height: PassqlSpacing.lg),
-                          const PassqlCallout(
-                            kind: PassqlCalloutKind.accent,
-                            icon: CupertinoIcons.gift,
-                            label: '무료',
-                            child: Text(
-                              '가장 최근 기출 회차는 무료로 풀 수 있어요. 과목별 분석과 문항 해설은 PRO로 볼 수 있어요.',
-                            ),
-                          ),
-                        ],
-                        // 모드 안내 (#1084)
-                        const SizedBox(height: PassqlSpacing.lg),
-                        const PassqlCallout(
-                          kind: PassqlCalloutKind.accent,
-                          icon: CupertinoIcons.book,
-                          label: '학습 모드',
-                          child: Text(
-                            '시간 제한 없이 한 문제씩 풀고 바로 정답과 해설, 실행 결과를 확인해요. 푼 곳까지 기억해 두고 점수 기록에는 넣지 않아요.',
-                          ),
-                        ),
                         if (round?.roundType == MockExamRoundType.pastExam) ...[
                           const SizedBox(height: PassqlSpacing.lg),
                           const MockExamPastExamNotice(),
@@ -170,28 +166,50 @@ class _MockExamGuidePageState extends ConsumerState<MockExamGuidePage> {
                     ),
                   ),
                   PassqlBottomActionBar(
+                    // 학습 모드 설명 한 줄 (#1084, 버튼 바로 옆 회색 글)
+                    top: round != null && !isResuming
+                        ? const _StudyModeCaption()
+                        : null,
                     actions: [
                       // 풀이 중 응시가 없을 때만 학습 모드 (실전 이어 풀기 우선)
                       if (round != null && !isResuming)
                         PassqlButton(
                           label: '학습 모드',
-                          variant: PassqlButtonVariant.tinted,
+                          variant: canStartExam
+                              ? PassqlButtonVariant.tinted
+                              : PassqlButtonVariant.filled,
                           onPressed: () => _openStudyMode(round),
                         ),
-                      PassqlButton(
-                        label: isResuming ? '이어서 풀기' : '실전 시작',
-                        isLoading: _isStarting,
-                        onPressed: () => _startOrResume(
-                          durationMinutes: roundList.examRule.durationMinutes,
-                          isResuming: isResuming,
+                      if (canStartExam)
+                        PassqlButton(
+                          label: isResuming ? '이어서 풀기' : '실전 시작',
+                          isLoading: _isStarting,
+                          onPressed: () => _startOrResume(
+                            durationMinutes: roundList.examRule.durationMinutes,
+                            isResuming: isResuming,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ],
               ),
       ),
     );
+  }
+
+  /// 무료 안내 (라벨, 문구): 안 푼 무료 체험 회차·무료 기출 회차, 그 외 null
+  static (String, String)? _freeNoticeOf(MockExamRoundSummary? round) {
+    if (round == null) return null;
+    if (round.isFreeTrialRound && round.lastAttempt == null) {
+      return (
+        '무료 1회',
+        '무료 체험은 1회예요. 점수와 합격 여부는 바로 보이고, 과목별 분석과 문항 해설은 PRO로 볼 수 있어요.',
+      );
+    }
+    if (round.isFreePastExamRound) {
+      return ('무료', '가장 최근 기출 회차는 무료로 풀 수 있어요. 과목별 분석과 문항 해설은 PRO로 볼 수 있어요.');
+    }
+    return null;
   }
 
   /// 이 회차의 풀이 중 응시 (회차 목록 응답의 풀이 중 응시, 없으면 null)
@@ -209,7 +227,7 @@ class _MockExamGuidePageState extends ConsumerState<MockExamGuidePage> {
   }
 }
 
-/// 풀이 중 안내: 남은 시간(목록을 받은 시점 서버 기준)·답한 문항 수
+/// 풀이 중 안내 한 줄: 남은 시간(목록을 받은 시점 서버 기준)·답한 문항 수
 class _ResumeNotice extends StatelessWidget {
   const _ResumeNotice({required this.attempt});
 
@@ -217,13 +235,27 @@ class _ResumeNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PassqlCallout(
-      kind: PassqlCalloutKind.accent,
-      icon: CupertinoIcons.timer,
-      label: '풀이 중',
-      child: Text(
-        '남은 시간 ${formatMockExamRemaining(attempt.remainingSeconds)}, '
-        '답한 문항 ${attempt.answeredCount}개예요. 이어서 풀면 남은 시간부터 계속돼요.',
+    return Text(
+      '풀이 중 | 남은 시간 ${formatMockExamRemaining(attempt.remainingSeconds)} | '
+      '${attempt.answeredCount}문항 답함',
+      style: PassqlTypography.subheadline.copyWith(
+        color: context.passqlColors.accentText,
+      ),
+    );
+  }
+}
+
+/// 학습 모드 설명 한 줄 (하단 버튼 위 회색 글)
+class _StudyModeCaption extends StatelessWidget {
+  const _StudyModeCaption();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      '학습 모드: 시간 제한 없이 바로 정답과 해설 확인, 점수 기록 제외',
+      textAlign: TextAlign.center,
+      style: PassqlTypography.footnote.copyWith(
+        color: context.passqlColors.secondaryLabel,
       ),
     );
   }

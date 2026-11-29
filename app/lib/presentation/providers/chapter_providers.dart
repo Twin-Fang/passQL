@@ -11,10 +11,14 @@ class ChapterResult {
   final bool isCorrect;
   final int durationMs;
 
+  /// 이어 풀기로 채운 앞 문제인지 (이번에 풀지 않아 소요 시간 없음, #566)
+  final bool isResumed;
+
   const ChapterResult({
     required this.questionUuid,
     required this.isCorrect,
     required this.durationMs,
+    this.isResumed = false,
   });
 }
 
@@ -24,11 +28,34 @@ class ChapterSummary {
   final List<ChapterResult> results;
   final int totalDurationMs;
 
+  /// 마지막 문제까지 풀었는지 (중간에 나가 만든 요약이면 false > 완료 보상 광고 없음)
+  final bool isFinished;
+
+  /// 결과 화면에 오답 노트 버튼을 둘지 (오답 노트에서 시작한 풀이는 닫기가 곧 오답 노트)
+  final bool shouldOfferWrongNotes;
+
   const ChapterSummary({
     required this.topicName,
     required this.results,
     required this.totalDurationMs,
+    this.isFinished = true,
+    this.shouldOfferWrongNotes = true,
   });
+
+  /// 이번에 직접 푼 문제 수 (평균 시간 기준, 이어 풀기로 채운 문제 제외)
+  int get timedResultCount =>
+      results.where((result) => !result.isResumed).length;
+
+  /// 같은 결과로 표시 옵션만 바꾼 요약
+  ChapterSummary copyWith({bool? isFinished, bool? shouldOfferWrongNotes}) =>
+      ChapterSummary(
+        topicName: topicName,
+        results: results,
+        totalDurationMs: totalDurationMs,
+        isFinished: isFinished ?? this.isFinished,
+        shouldOfferWrongNotes:
+            shouldOfferWrongNotes ?? this.shouldOfferWrongNotes,
+      );
 }
 
 /// 풀이 시작 정보: 풀 문제 목록 + 앞에서부터 이미 푼 문제의 정답 여부 (이어 풀기, #566)
@@ -144,6 +171,7 @@ class ChapterNotifier extends AutoDisposeFamilyNotifier<ChapterState, String> {
               questionUuid: start.questionUuids[index],
               isCorrect: start.resumedCorrectness[index],
               durationMs: 0,
+              isResumed: true,
             ),
         ],
         currentIndex: start.resumedCorrectness.length,

@@ -16,6 +16,7 @@ import java.util.Optional;
 /**
  * 모의고사 "다음에 할 일" (서버 판정, #861 방식): 1과목 과락 > 2과목 과락 > 총점 미달 > 합격선 근처 > 안정권 순 첫 해당
  * 버튼은 통계 AI 분석 버튼 재사용: 약한 토픽 풀기, 오답 3문제 이상이면 오답 노트
+ * 무료 회원은 planFree: 과목·토픽 분석을 드러내지 않는 처방 1개 (#1184)
  */
 public final class MockExamNextStepPlanner {
 
@@ -29,7 +30,18 @@ public final class MockExamNextStepPlanner {
     static final int REVIEW_WRONG_MIN_COUNT = 3;
     static final int REVIEW_WRONG_MAX_COUNT = 5;
 
+    // 무료 처방 버튼 (랜덤 풀기: 무료 하루 한도 안에서 바로 풀 수 있음)
+    static final String FREE_HEADLINE = "다음 공부";
+    static final String FREE_MESSAGE = "시험 범위 전체에서 고른 문제로 이어서 풀어요";
+    static final String FREE_ACTION_LABEL = "랜덤 문제 풀기";
+
     private MockExamNextStepPlanner() {
+    }
+
+    /** 무료 회원 처방: 과목·토픽 분석(프로) 없이 랜덤 풀기 버튼 1개 */
+    public static MockExamNextStep planFree() {
+        return new MockExamNextStep(FREE_HEADLINE, FREE_MESSAGE, List.of(
+            new AiAnalysisAction(AiAnalysisActionType.RANDOM_PRACTICE, null, null, PRACTICE_COUNT, FREE_ACTION_LABEL)));
     }
 
     public static MockExamNextStep plan(MockExamResultResponse result) {

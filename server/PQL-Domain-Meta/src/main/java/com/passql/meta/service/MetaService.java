@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -47,15 +48,15 @@ public class MetaService {
     public List<TopicTree> getTopicTree() {
         // 관리자 화면에서는 비활성 토픽도 포함해 전체 목록을 표시 (비활성화 후 되돌릴 수 없는 문제 방지)
         List<Topic> topics = topicRepository.findAllByOrderBySortOrderAsc();
+        // 세부 토픽 전체 1회 조회 > 토픽별 묶음 (정렬 순서 유지, 토픽마다 조회하지 않게)
+        Map<UUID, List<TopicTree.SubtopicItem>> subtopicItemsByTopicUuid = subtopicRepository.findAllByOrderBySortOrderAsc().stream()
+                .collect(Collectors.groupingBy(Subtopic::getTopicUuid, LinkedHashMap::new, Collectors.mapping(
+                        subtopic -> new TopicTree.SubtopicItem(subtopic.getCode(), subtopic.getDisplayName(),
+                                subtopic.getSortOrder(), subtopic.getIsActive()),
+                        Collectors.toList())));
         return topics.stream()
-                .map(topic -> {
-                    List<TopicTree.SubtopicItem> subs = subtopicRepository
-                            .findByTopicUuidOrderBySortOrderAsc(topic.getTopicUuid())
-                            .stream()
-                            .map(s -> new TopicTree.SubtopicItem(s.getCode(), s.getDisplayName(), s.getSortOrder(), s.getIsActive()))
-                            .toList();
-                    return new TopicTree(topic.getTopicUuid(), topic.getCode(), topic.getDisplayName(), topic.getSortOrder(), topic.getIsActive(), subs);
-                })
+                .map(topic -> new TopicTree(topic.getTopicUuid(), topic.getCode(), topic.getDisplayName(), topic.getSortOrder(),
+                        topic.getIsActive(), subtopicItemsByTopicUuid.getOrDefault(topic.getTopicUuid(), List.of())))
                 .toList();
     }
 

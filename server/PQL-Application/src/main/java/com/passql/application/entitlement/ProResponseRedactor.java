@@ -1,5 +1,6 @@
 package com.passql.application.entitlement;
 
+import com.passql.application.mockexam.MockExamNextStepPlanner;
 import com.passql.question.constant.ChoiceExplanationStatus;
 import com.passql.question.dto.SubmitResult;
 import com.passql.question.dto.explanation.ChoiceExplanation;
@@ -109,13 +110,14 @@ public class ProResponseRedactor {
             lockedMaterial.outline());
     }
 
-    /** 모의고사 결과: 무료는 과목별 분석·문항 해설·다음에 할 일 제거 (총점·합격·불합격 이유·정오 번호판 유지, #866) */
+    /** 모의고사 결과: 무료는 과목별 분석·문항 해설 제거, 다음에 할 일은 무료용 처방 (총점·합격·불합격 이유·정오 번호판 유지, #866, #1184) */
     public MockExamResultResponse redactMockExamResult(UUID memberUuid, MockExamResultResponse result) {
         if (featureAccessPolicy.canUse(memberUuid, ProFeature.MOCK_EXAM)) {
             return result;
         }
         return result.withoutProSections(List.of(
-            LockedSection.MOCK_EXAM_SUBJECT_DETAIL.name(), LockedSection.MOCK_EXAM_REVIEW.name()));
+                LockedSection.MOCK_EXAM_SUBJECT_DETAIL.name(), LockedSection.MOCK_EXAM_REVIEW.name()),
+            MockExamNextStepPlanner.planFree());
     }
 
     /**

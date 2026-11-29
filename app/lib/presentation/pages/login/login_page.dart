@@ -1,6 +1,5 @@
 import 'dart:io' show Platform;
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -79,7 +78,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           padding: const EdgeInsets.symmetric(horizontal: PassqlSpacing.xl),
           child: Column(
             children: [
-              // 로고·소개는 위쪽 빈 공간 가운데(작은 화면은 스크롤), 버튼은 엄지가 닿기 쉬운 하단(약관 바로 위)에 고정한다.
+              // 로고·한 줄 소개는 위쪽 빈 공간 가운데(작은 화면은 스크롤), 버튼은 엄지가 닿기 쉬운 하단(약관 바로 위)에 고정한다.
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -94,18 +93,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           textAlign: TextAlign.center,
                           style: PassqlTypography.title3.copyWith(
                             color: colors.label,
-                          ),
-                        ),
-                        const SizedBox(height: PassqlSpacing.md),
-                        // 다른 SQLD 앱과 다른 점 세 가지 (#975): 흰 카드 안 아이콘 타일 + 이름 + 한 줄
-                        PassqlCard(
-                          isCardTapExposedToScreenReader: false,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final feature in _features)
-                                _FeatureLine(feature: feature),
-                            ],
                           ),
                         ),
                       ],
@@ -146,46 +133,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 }
 
-// 첫 화면 소개: 한 줄 + 세 가지 (실제로 있는 기능만 적음)
+// 첫 화면 소개 한 줄 (기능 소개는 온보딩이 맡음)
 const String _headline = 'SQL을 직접 실행하고\nAI와 함께 푸는 SQLD';
-const List<({IconData icon, String title, String description})> _features = [
-  (
-    icon: CupertinoIcons.play_fill,
-    title: 'SQL 직접 실행',
-    description: '보기를 실행해 결과로 확인해요',
-  ),
-  (
-    icon: CupertinoIcons.sparkles,
-    title: 'AI 해설',
-    description: '틀린 이유를 바로 설명해 줘요',
-  ),
-  (
-    icon: CupertinoIcons.bolt_fill,
-    title: 'AI 새 보기',
-    description: '풀 때마다 새로운 보기로 풀어요',
-  ),
-];
-
-/// 소개 한 줄: 아이콘 타일 + 이름 + 한 줄 설명 (설정 화면 행과 같은 모양, 누르지 않음)
-class _FeatureLine extends StatelessWidget {
-  const _FeatureLine({required this.feature});
-
-  final ({IconData icon, String title, String description}) feature;
-
-  @override
-  Widget build(BuildContext context) {
-    return PassqlListRow(
-      title: feature.title,
-      subtitle: feature.description,
-      leading: PassqlIconTile(
-        icon: feature.icon,
-        color: context.passqlColors.accent,
-      ),
-      hasChevron: false,
-      hasHorizontalPadding: false,
-    );
-  }
-}
 
 /// 버튼 순서: 국내 사용 빈도순 (카카오·네이버 먼저), GitHub 마지막
 /// iOS 에서 소셜 로그인을 제공하면 Sign in with Apple 도 필수(App Store 심사 규정) > iOS 만 Apple 표시

@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../data/models/mock_exam/mock_exam_round_list.dart';
 import '../../../router/app_routes.dart';
+import '../../../router/previous_route.dart';
 import '../../design/design.dart';
 
 // 가답안 API 자격증 경로 값 (기출 복원 회차는 SQLD 만)
 const String _gradingCertType = 'SQLD';
 
-/// 지난 회차 가채점 진입 (#1151): 행 1개 > 탭하면 회차 고르는 시트 > 가답안·OMR 가채점 화면
+/// 기출 복원 탭 가채점 진입 (#1151): 행 1개 > 탭하면 회차 고르는 시트 > 가채점 화면
+/// 가채점 화면에서 이 목록으로 왔고 같은 회차를 고르면 새로 열지 않고 닫아서 돌아감 (#1184)
 /// 가채점이 열린 회차가 하나도 없으면 아무것도 그리지 않음
 class MockExamPastGradingEntry extends StatelessWidget {
   const MockExamPastGradingEntry({super.key, required this.pastRounds});
@@ -25,7 +27,7 @@ class MockExamPastGradingEntry extends StatelessWidget {
       child: PassqlGroupedSection(
         children: [
           PassqlListRow(
-            title: '지난 회차 가채점',
+            title: '가채점',
             subtitle: '내 답안을 OMR로 넣고 점수, 과락, 합격을 확인해요',
             hasChevron: true,
             onTap: () => _pickRound(context, gradableRounds),
@@ -69,9 +71,12 @@ class MockExamPastGradingEntry extends StatelessWidget {
       ),
     );
     if (pickedRoundNumber == null || !context.mounted) return;
-    await context.push(
-      AppRoutes.examAnswer(_gradingCertType, pickedRoundNumber),
-    );
+    final location = AppRoutes.examAnswer(_gradingCertType, pickedRoundNumber);
+    if (isPreviousRouteLocation(context, location)) {
+      context.pop();
+      return;
+    }
+    await context.push(location);
   }
 
   static String? _examDateTextOf(MockExamRoundSummary round) {
@@ -85,7 +90,9 @@ List<MockExamRoundSummary> findGradableRounds(
   List<MockExamRoundSummary> pastRounds,
 ) =>
     pastRounds
-        .where((round) => round.hasExamAnswerKey && round.examRoundNumber != null)
+        .where(
+          (round) => round.hasExamAnswerKey && round.examRoundNumber != null,
+        )
         .toList()
       ..sort(
         (first, second) =>

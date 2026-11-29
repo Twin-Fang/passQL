@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/utils/word_wrap.dart';
@@ -18,15 +19,41 @@ String stripCodeFences(String text) {
 
 /// 문제 지문 (#903): 블록(단락·보조 설명·질문·목록·표·코드)으로 나눠 그림
 /// 스키마 표는 지문 카드 안 표 자리에 (같은 컬럼 지문 표는 한 번만), 표 행은 접지 않음
-class StemText extends StatelessWidget {
+/// 블록 나누기 결과는 지문·스키마가 바뀔 때만 다시 계산 (정규식 파싱을 build 마다 반복하지 않게)
+class StemText extends StatefulWidget {
   const StemText(this.stem, {super.key, this.schemaTables = const []});
 
   final String stem;
   final List<QuestionSchemaTable> schemaTables;
 
+  /// 블록 사이 간격 (질문 앞은 한 단계 넓게)
+  static double _gapBefore(StemBlock block) =>
+      block is StemQuestion ? PassqlSpacing.md : PassqlSpacing.sm;
+
+  @override
+  State<StemText> createState() => _StemTextState();
+}
+
+class _StemTextState extends State<StemText> {
+  late List<StemBlock> _blocks = _parseBlocks();
+
+  List<StemBlock> _parseBlocks() =>
+      parseStemBlocks(widget.stem, schemaTables: widget.schemaTables);
+
+  @override
+  void didUpdateWidget(StemText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final hasStemChanged = oldWidget.stem != widget.stem;
+    final haveSchemaTablesChanged = !listEquals(
+      oldWidget.schemaTables,
+      widget.schemaTables,
+    );
+    if (hasStemChanged || haveSchemaTablesChanged) _blocks = _parseBlocks();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final blocks = parseStemBlocks(stem, schemaTables: schemaTables);
+    final blocks = _blocks;
     if (blocks.isEmpty) return const SizedBox.shrink();
     return SizedBox(
       width: double.infinity,
@@ -34,17 +61,14 @@ class StemText extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var index = 0; index < blocks.length; index++) ...[
-            if (index > 0) SizedBox(height: _gapBefore(blocks[index])),
+            if (index > 0)
+              SizedBox(height: StemText._gapBefore(blocks[index])),
             _StemBlockView(block: blocks[index]),
           ],
         ],
       ),
     );
   }
-
-  /// 블록 사이 간격 (질문 앞은 한 단계 넓게)
-  static double _gapBefore(StemBlock block) =>
-      block is StemQuestion ? PassqlSpacing.md : PassqlSpacing.sm;
 }
 
 /// 블록 1개 > 위젯

@@ -10,8 +10,9 @@ typedef PreparedLockScreenChoices = ({
   List<ChoiceItem> items,
 });
 
-/// 잠금화면 화면 단계 4개: 불러오는 중, 문제, OX 복습 카드(#1110, 카드 상태는 lockScreenOxCardProvider), 크레딧 소진
-enum LockScreenPhase { loading, question, oxCard, exhausted }
+/// 잠금화면 화면 단계 5개: 불러오는 중, 문제, OX 복습 카드(#1110, 카드 상태는 lockScreenOxCardProvider), 크레딧 소진,
+/// 한 문제 더 받기 실패(한 줄 안내 + 잠금 해제·다시 시도)
+enum LockScreenPhase { loading, question, oxCard, exhausted, loadFailed }
 
 /// 잠금화면 문제 상태 (미리보기도 같은 모양으로 본문을 그림)
 @immutable
@@ -27,6 +28,8 @@ class LockScreenQuestionState {
     this.isGeneratingChoices = false,
     this.isFairUseLimitReached = false,
     this.submitErrorMessage,
+    this.loadFailureMessage,
+    this.canRetryLoad = false,
   });
 
   final LockScreenPhase phase;
@@ -47,6 +50,12 @@ class LockScreenQuestionState {
 
   /// 제출 실패 한 줄 (한도 외 오류)
   final String? submitErrorMessage;
+
+  /// 한 문제 더 받기 실패 한 줄 (loadFailed 단계)
+  final String? loadFailureMessage;
+
+  /// 한 문제 더 다시 시도가 의미 있는지 (낼 문제 없음이면 false)
+  final bool canRetryLoad;
 
   bool get hasSubmitted => submitResult != null;
 

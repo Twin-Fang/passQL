@@ -247,6 +247,9 @@ class PassqlCodeBlock extends StatelessWidget {
     return spans;
   }
 
+  // 조합 패턴 문자열 > 정규식 (키워드·옵션 조합은 몇 가지뿐 > 조합마다 1번만 생성)
+  static final Map<String, RegExp> _segmentRegExpBySource = {};
+
   /// 따로 칠할 덩어리: 주석 줄(선택) 또는 문자열(선택) 또는 키워드(단어 경계) 또는 한글 음절 덩어리
   RegExp _segmentPattern() {
     final alternatives = [
@@ -257,6 +260,10 @@ class PassqlCodeBlock extends StatelessWidget {
       _hangulRunRe.pattern,
     ];
     if (alternatives.length == 1) return _hangulRunRe;
-    return RegExp(alternatives.join('|'), multiLine: true);
+    final source = alternatives.join('|');
+    return _segmentRegExpBySource.putIfAbsent(
+      source,
+      () => RegExp(source, multiLine: true),
+    );
   }
 }

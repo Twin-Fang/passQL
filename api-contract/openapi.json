@@ -3730,9 +3730,14 @@
           },
           "topicName" : {
             "type" : [ "string", "null" ]
+          },
+          "topicUuid" : {
+            "description" : "토픽 UUID (개념 학습·토픽 풀기 링크용, 없으면 null)",
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "choices", "correctChoiceKey", "explanationSummary", "figureSvg", "isCorrect", "questionNumber", "questionUuid", "schemaDisplay", "schemaTables", "selectedChoiceKey", "stem", "subject", "topicName" ],
+        "required" : [ "choices", "correctChoiceKey", "explanationSummary", "figureSvg", "isCorrect", "questionNumber", "questionUuid", "schemaDisplay", "schemaTables", "selectedChoiceKey", "stem", "subject", "topicName", "topicUuid" ],
         "type" : "object"
       },
       "QuestionSchemaColumn" : {

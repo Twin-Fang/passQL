@@ -8,6 +8,7 @@ import '../../providers/mock_exam_providers.dart';
 import '../../providers/plan_providers.dart';
 
 /// 모의고사 바로가기 행 (홈 구간·문제 탭 공용): 풀이 중이면 이어서 풀기 안내, 아니면 형식 한 줄
+/// 무료 회원이 무료 최신 기출을 풀 수 있으면 둘째 줄 앞에 "최신 기출 무료" (#1184)
 /// 등급 판정은 목록 화면이 서버 응답으로 (여기서는 이동만)
 class MockExamEntryRow extends ConsumerWidget {
   const MockExamEntryRow({
@@ -33,19 +34,29 @@ class MockExamEntryRow extends ConsumerWidget {
     final inProgressAttempt = rounds?.inProgressAttempt;
     final rule = rounds?.examRule;
     // 무료 회원이 지금 시작할 수 있는 체험 회차가 있으면 `무료 1회` 배지 (#980)
+    final isFreeMember = ref.watch(shouldShowProUiProvider);
     final hasFreeTrial =
         shouldShowFreeTrialBadge &&
-        ref.watch(shouldShowProUiProvider) &&
+        isFreeMember &&
         (rounds?.rounds.any(
               (round) => round.isFreeTrialRound && round.canStart,
             ) ??
             false);
-    final String subtitle = inProgressAttempt != null
-        // 풀이 중 상태는 오른쪽 배지가 말함
-        ? '제${inProgressAttempt.roundNumber}회 | 이어서 풀기'
-        : rule != null
+    final hasFreePastExam =
+        isFreeMember &&
+        (rounds?.rounds.any(
+              (round) => round.isFreePastExamRound && round.canStart,
+            ) ??
+            false);
+    final formatText = rule != null
         ? '${rule.questionCount}문항 ${rule.durationMinutes}분 | 합격, 과락 판정'
         : '합격, 과락까지 바로 판정';
+    final String subtitle = inProgressAttempt != null
+        // 풀이 중 상태는 오른쪽 배지가 말함 (FINAL·기출도 맞게 회차 제목 그대로)
+        ? '${inProgressAttempt.title} | 이어서 풀기'
+        : hasFreePastExam
+        ? '최신 기출 무료 | $formatText'
+        : formatText;
     return PassqlListRow(
       title: title,
       subtitle: subtitle,

@@ -8,9 +8,10 @@ public final class CommunityHotScore {
 
     // 뜨는 토론 후보 기준: 마지막 활동 후 경과 시간 (시간)
     public static final int ACTIVE_WINDOW_HOURS = 72;
-    private static final double POST_WEIGHT = 2.0;
-    private static final double DECAY_BASE_HOURS = 2.0;
-    private static final double DECAY_EXPONENT = 1.5;
+    // 5분 집계의 SQL 일괄 계산(CommunityStatsService)도 같은 값을 넘겨 씀
+    static final double POST_WEIGHT = 2.0;
+    static final double DECAY_BASE_HOURS = 2.0;
+    static final double DECAY_EXPONENT = 1.5;
 
     private CommunityHotScore() {
     }

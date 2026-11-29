@@ -11,7 +11,7 @@ part 'mock_exam_result.freezed.dart';
 part 'mock_exam_result.g.dart';
 
 /// 모의고사 결과 (#866): 총점·합격·불합격 이유·정오 번호판은 모두 공개
-/// 과목·토픽·문항 해설·다음에 할 일은 프로 전용 (무료는 빈 값 + lockedSections)
+/// 과목·토픽·문항 해설은 프로 전용 (무료는 빈 값 + lockedSections), 다음에 할 일은 무료면 무료 처방 (#1184)
 @freezed
 class MockExamResultResponse with _$MockExamResultResponse {
   const factory MockExamResultResponse({
@@ -130,6 +130,8 @@ class MockExamQuestionReview with _$MockExamQuestionReview {
     required MockExamSubject subject,
     required String questionUuid,
     String? topicName,
+    // 토픽 UUID (개념 학습·토픽 풀기 링크, 구버전 서버면 null, #1184)
+    String? topicUuid,
     required String stem,
     // 지문 아래 그림 SVG (ERD 등, 없으면 null, #1132)
     String? figureSvg,
@@ -193,7 +195,7 @@ class MockExamHistoryEntry with _$MockExamHistoryEntry {
 
 /// 서버가 무료 결과에서 뺀 묶음 이름 2개 (lockedSections 값)
 abstract final class MockExamLockedSectionNames {
-  // 과목별 점수·토픽별 정답률·다음에 할 일
+  // 과목별 점수·토픽별 정답률
   static const String subjectDetail = 'MOCK_EXAM_SUBJECT_DETAIL';
   // 문항별 해설
   static const String review = 'MOCK_EXAM_REVIEW';

@@ -14,7 +14,8 @@ import java.util.UUID;
 
 /**
  * 응시 결과: 총점·합격·불합격 이유·회차 순위·문항별 정오 (모두 공개)
- * 과목별 점수·토픽별 정답률·문항 해설·다음에 할 일은 프로 전용 (무료는 비우고 lockedSections 표시)
+ * 과목별 점수·토픽별 정답률·문항 해설은 프로 전용 (무료는 비우고 lockedSections 표시)
+ * 다음에 할 일은 등급별: 프로는 과목·토픽 기준 처방, 무료는 공개 정보만 쓴 처방
  */
 public record MockExamResultResponse(
     UUID attemptUuid,
@@ -63,6 +64,7 @@ public record MockExamResultResponse(
         MockExamSubject subject,
         UUID questionUuid,
         @Schema(nullable = true) String topicName,
+        @Schema(nullable = true, description = "토픽 UUID (개념 학습·토픽 풀기 링크용, 없으면 null)") UUID topicUuid,
         String stem,
         @Schema(nullable = true, description = "지문 아래 그림 SVG (없으면 null, #1132)") String figureSvg,
         @Schema(nullable = true) String schemaDisplay,
@@ -75,13 +77,13 @@ public record MockExamResultResponse(
     ) {
     }
 
-    /** 프로 전용 묶음 제거본 (무료 회원 응답) */
-    public MockExamResultResponse withoutProSections(List<String> addedLockedSections) {
+    /** 프로 전용 묶음 제거본 (무료 회원 응답): 다음에 할 일은 무료용으로 교체 */
+    public MockExamResultResponse withoutProSections(List<String> addedLockedSections, MockExamNextStep freeNextStep) {
         List<String> mergedLockedSections = new ArrayList<>(lockedSections);
         mergedLockedSections.addAll(addedLockedSections);
         return new MockExamResultResponse(attemptUuid, roundUuid, roundNumber, title, roundType, submitReason, startedAt,
             submittedAt, elapsedSeconds, totalScore, maxScore, passScore, correctCount, questionCount, isPassed,
-            failReason, passMarginText, ranking, List.of(), List.of(), questionMarks, List.of(), null, mergedLockedSections);
+            failReason, passMarginText, ranking, List.of(), List.of(), questionMarks, List.of(), freeNextStep, mergedLockedSections);
     }
 
     /** 다음에 할 일 붙이기 */

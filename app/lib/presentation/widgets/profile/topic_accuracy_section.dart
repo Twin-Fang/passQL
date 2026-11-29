@@ -22,10 +22,7 @@ const String _periodLabel = '최근 7일';
 /// 줄 = 토픽 타일 + 영역 이름 + 푼 수 + 오른쪽 정답률(약한 영역은 빨강). 누르면 그 영역 문제로.
 /// 차트는 영역 3개 이상이고 기간 안에 푼 영역이 있을 때만 (없으면 안내 한 줄 + 목록)
 class TopicAccuracySection extends ConsumerStatefulWidget {
-  const TopicAccuracySection({
-    super.key,
-    required this.topicStats,
-  });
+  const TopicAccuracySection({super.key, required this.topicStats});
 
   final List<TopicStat>? topicStats;
 
@@ -57,12 +54,6 @@ class _TopicAccuracySectionState extends ConsumerState<TopicAccuracySection> {
     final colors = context.passqlColors;
     return PassqlSection(
       title: '영역별 정답률',
-      // 구간 제목 앞 아이콘: 프로필 구간 모두 같은 모양 (#971)
-      leading: PassqlIconTile(
-        icon: CupertinoIcons.hexagon_fill,
-        color: context.passqlColors.accent,
-        isCompact: true,
-      ),
       trailing: Text(
         _periodLabel,
         style: PassqlTypography.footnote.copyWith(color: colors.secondaryLabel),
@@ -77,7 +68,7 @@ class _TopicAccuracySectionState extends ConsumerState<TopicAccuracySection> {
             )
           else if (!hasSolvedTopic)
             Text(
-              '$_periodLabel 동안 푼 문제가 없어요. 영역을 눌러 바로 풀어 보세요',
+              '$_periodLabel 동안 푼 문제가 없어요. 영역을 누르면 바로 풀 수 있어요',
               style: PassqlTypography.subheadline.copyWith(
                 color: colors.secondaryLabel,
               ),
