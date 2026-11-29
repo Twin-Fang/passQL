@@ -20,12 +20,6 @@ class ProfileExpectedPassSection extends ConsumerWidget {
         const PassqlSectionGap(),
         PassqlSection(
           title: '예상 합격률',
-          // 구간 제목 앞 아이콘: 프로필 구간 모두 같은 모양 (#971)
-          leading: PassqlIconTile(
-            icon: CupertinoIcons.chart_pie_fill,
-            color: context.passqlColors.accent,
-            isCompact: true,
-          ),
           child: ExpectedPassSummary(expectedPass: expectedPass),
         ),
       ],

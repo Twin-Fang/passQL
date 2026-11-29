@@ -15,6 +15,21 @@ String passMonthsLabelOf(PassOption option) =>
 // 원화 기호 (스토어 가격 문자열이 이 기호로 시작하면 정가도 같은 모양으로)
 const String _wonSign = '₩';
 
+/// 할인 전 값 문구: 스토어 가격과 같은 모양 (₩13,200 또는 13,200원, 이용권 카드·프로필 배너 공통)
+/// 할인 없음·원화 아님이면 null
+String? passOriginalPriceLabelOf(
+  PassOptionPricing<PassOption> pricing,
+  PassOption option,
+) {
+  final undiscountedPrice = pricing.undiscountedPriceOf(option);
+  if (undiscountedPrice == null) return null;
+  final amount = formatThousands(undiscountedPrice);
+  final displayPrice = pricing.priceByProductId[option.productId]?.displayPrice;
+  return (displayPrice?.startsWith(_wonSign) ?? false)
+      ? '$_wonSign$amount'
+      : '$amount원';
+}
+
 /// 이용권 고르기: 서버 순서대로 카드를 나란히 (#966)
 class ProOfferPassOptionList extends StatelessWidget {
   const ProOfferPassOptionList({
@@ -48,16 +63,6 @@ class ProOfferPassOptionList extends StatelessWidget {
     );
   }
 
-  /// 할인 전 값 문구: 스토어 가격과 같은 모양 (₩13,200 또는 13,200원)
-  String? _originalPriceLabelOf(PassOption option, String? displayPrice) {
-    final undiscountedPrice = pricing.undiscountedPriceOf(option);
-    if (undiscountedPrice == null) return null;
-    final amount = formatThousands(undiscountedPrice);
-    return (displayPrice?.startsWith(_wonSign) ?? false)
-        ? '$_wonSign$amount'
-        : '$amount원';
-  }
-
   /// 이용권 카드 1장: 기간, 가격, 줄 그은 정가 + 할인율, 만료일
   Widget _buildOptionTile(PassOption option) {
     final discount = pricing.discountOf(option);
@@ -67,7 +72,7 @@ class ProOfferPassOptionList extends StatelessWidget {
     return ProPassOptionTile(
       label: passMonthsLabelOf(option),
       displayPrice: displayPrice,
-      originalPriceLabel: _originalPriceLabelOf(option, displayPrice),
+      originalPriceLabel: passOriginalPriceLabelOf(pricing, option),
       discountPercent: discount?.discountPercent,
       expiryLabel: '${formatDottedDate(option.expiresAtIfPurchased)}까지',
       isSelected: option == selectedOption,

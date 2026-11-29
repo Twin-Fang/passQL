@@ -14,11 +14,6 @@ class ProfileProAnalysisLockedSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return PassqlSection(
       title: 'PRO 분석',
-      leading: PassqlIconTile(
-        icon: PassqlSemanticIcons.proLocked,
-        color: context.passqlColors.accent,
-        isCompact: true,
-      ),
       child: const ProLockedSection(
         preview: AiAnalysisLockedSample(),
         caption: LockedPreviewCaptions.proAnalysis,
