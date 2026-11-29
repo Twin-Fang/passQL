@@ -22,8 +22,8 @@ class WrongNotesShortcutRow extends ConsumerWidget {
     return PassqlListRow(
       title: '오답 노트',
       leading: PassqlIconTile(
-        icon: CupertinoIcons.xmark_circle,
-        color: colors.wrong,
+        icon: PassqlSemanticIcons.wrongAnswer,
+        color: colors.accent,
       ),
       trailing: wrongCount == null ? null : Text('$wrongCount'),
       hasChevron: true,

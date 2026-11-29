@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../data/models/progress/expected_pass_response.dart';
 import '../../design/design.dart';
@@ -63,17 +63,19 @@ class ExpectedPassSummary extends StatelessWidget {
             ),
           ),
         ],
-        // 과락 주의 과목 (평균이 과락 기준 + 4점 이하)
-        for (final subjectAverage in expectedPass.failRiskSubjects) ...[
+        // 과락 주의 과목 (평균이 과락 기준 + 4점 이하), 과목이 여러 개여도 강조 상자는 1개
+        if (expectedPass.failRiskSubjects.isNotEmpty) ...[
           const SizedBox(height: PassqlSpacing.sm),
           PassqlCallout(
             kind: PassqlCalloutKind.warning,
-            icon: CupertinoIcons.exclamationmark_triangle_fill,
             label: '과락 주의',
             child: Text(
-              '${subjectAverage.subjectName} 평균 '
-              '${formatExpectedPassNumber(subjectAverage.averageScore)}점 '
-              '(${subjectAverage.failBelowScore}점 미만이면 과락)',
+              [
+                for (final subjectAverage in expectedPass.failRiskSubjects)
+                  '${subjectAverage.subjectName} 평균 '
+                      '${formatExpectedPassNumber(subjectAverage.averageScore)}점 '
+                      '(${subjectAverage.failBelowScore}점 미만이면 과락)',
+              ].join('\n'),
               style: PassqlTypography.subheadline.copyWith(color: colors.label),
             ),
           ),

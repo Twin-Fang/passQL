@@ -61,7 +61,7 @@ class MockExamEntryRow extends ConsumerWidget {
       title: title,
       subtitle: subtitle,
       leading: PassqlIconTile(
-        icon: CupertinoIcons.doc_text_viewfinder,
+        icon: PassqlSemanticIcons.mockExam,
         color: colors.accent,
       ),
       trailing: inProgressAttempt != null

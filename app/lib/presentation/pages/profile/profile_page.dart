@@ -56,7 +56,7 @@ class ProfilePage extends ConsumerWidget {
           slivers: [
             PassqlSliverFillStatus(
               child: PassqlStatusView.error(
-                message: PassqlLoadFailureCopy.messageOf('기록을'),
+                message: loadFailureMessageOf(error, '기록을'),
                 onRetry: () => ref.invalidate(statsDataProvider),
               ),
             ),

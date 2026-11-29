@@ -14,6 +14,7 @@ class PassqlAsyncSwitcher<T> extends StatelessWidget {
     required this.dataBuilder,
     required this.onRetry,
     this.loadingBuilder,
+    this.errorBuilder,
     this.failureTargetWithParticle,
     this.dataKeyOf,
     this.alignment = Alignment.topCenter,
@@ -27,6 +28,9 @@ class PassqlAsyncSwitcher<T> extends StatelessWidget {
 
   /// 로딩 자리 (null 이면 PassqlStatusView.loading, 목록은 스켈레톤)
   final Widget Function()? loadingBuilder;
+
+  /// 오류 자리 (null 이면 PassqlStatusView.error, 사유별 화면·최소 높이가 필요한 곳만)
+  final Widget Function(Object error)? errorBuilder;
 
   /// 알 수 없는 오류일 때 실패 문구 대상: '공지를' > '공지를 불러오지 못했어요'
   final String? failureTargetWithParticle;
@@ -47,10 +51,12 @@ class PassqlAsyncSwitcher<T> extends StatelessWidget {
         ),
         error: (error, _) => KeyedSubtree(
           key: const ValueKey('error'),
-          child: PassqlStatusView.error(
-            message: loadFailureMessageOf(error, failureTargetWithParticle),
-            onRetry: onRetry,
-          ),
+          child:
+              errorBuilder?.call(error) ??
+              PassqlStatusView.error(
+                message: loadFailureMessageOf(error, failureTargetWithParticle),
+                onRetry: onRetry,
+              ),
         ),
         data: (data) => KeyedSubtree(
           key: ValueKey(dataKeyOf?.call(data) ?? 'data'),

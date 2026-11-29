@@ -83,7 +83,6 @@ class MockExamQuestionView extends StatelessWidget {
                 const PassqlBadge(
                   text: '표시함',
                   kind: PassqlBadgeKind.warning,
-                  icon: CupertinoIcons.flag_fill,
                 ),
             ],
           ),

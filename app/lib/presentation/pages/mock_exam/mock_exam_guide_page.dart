@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -153,7 +152,6 @@ class _MockExamGuidePageState extends ConsumerState<MockExamGuidePage> {
                           const SizedBox(height: PassqlSpacing.lg),
                           PassqlCallout(
                             kind: PassqlCalloutKind.accent,
-                            icon: CupertinoIcons.gift,
                             label: label,
                             child: Text(message),
                           ),
