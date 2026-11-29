@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../design/design.dart';
 import '../../providers/ox_quiz_session_notifier.dart';
 import '../../providers/ox_quiz_session_state.dart';
+import '../result/result_actions.dart';
 
 /// OX 퀴즈 묶음 요약 (#1083): 맞힌 수 > 다음 복습 예정 > 오늘 목표 > 다시 풀기
 class OxQuizSummaryView extends StatelessWidget {
@@ -73,11 +74,7 @@ class OxQuizSummaryView extends StatelessWidget {
           onPressed: onRestartPressed,
         ),
         const SizedBox(height: PassqlSpacing.sm),
-        PassqlButton(
-          label: '그만 풀기',
-          variant: PassqlButtonVariant.plain,
-          onPressed: onClosePressed,
-        ),
+        ResultCloseButton(onPressed: onClosePressed),
       ],
     );
   }

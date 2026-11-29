@@ -1,6 +1,6 @@
 /// 알림 권한 안내 문구 (시트·설정 안내 공통 원본, 서비스 알림만 안내하고 광고·마케팅 표현 금지)
 abstract final class NotificationPermissionTexts {
-  static const String sheetTitle = '시험 접수일, 놓치지 않게 알려 드릴까요?';
+  static const String sheetTitle = '시험 접수일을 알림으로 챙겨요';
   static const String sheetDescription = '이런 알림만 보내요';
 
   /// 미리 보여 줄 알림 2개 (제목, 본문, 받은 때): 서버 원서접수 마감 D-1·신고 처리 결과 알림 문구 그대로 (#1041)

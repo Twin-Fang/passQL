@@ -63,7 +63,7 @@ class QuestionLoadErrorView extends ConsumerWidget {
         fairUseLimitResetNotice,
       ),
       ErrorCode.proRequired => (
-        CupertinoIcons.sparkles,
+        PassqlSemanticIcons.proLocked,
         exception.message,
         null,
       ),

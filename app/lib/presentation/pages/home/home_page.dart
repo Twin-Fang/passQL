@@ -10,6 +10,7 @@ import '../../../router/app_routes.dart';
 import '../../../router/questions_tab_view.dart';
 import '../../design/design.dart';
 import '../../providers/community_providers.dart';
+import '../../providers/daily_set_providers.dart';
 import '../../providers/exam_answer_providers.dart';
 import '../../providers/exam_trend_providers.dart';
 import '../../providers/home_providers.dart';
@@ -163,7 +164,7 @@ class _HomeContent extends ConsumerWidget {
     );
     // 첫 구간 아래쪽: 준비도 링, 없으면 푼 문제·정답률 (면은 첫 구간이 감쌈)
     final Widget? status = readiness != null
-        ? ReadinessCard(readiness: readiness, isSection: true)
+        ? ReadinessCard(readiness: readiness)
         : progress != null
         ? FallbackStatsSection(
             solvedCount: progress.solvedCount,
@@ -237,6 +238,8 @@ class _HomeContent extends ConsumerWidget {
             onStart: () => context.push(AppRoutes.dailySet),
             onViewResult: () => context.push(AppRoutes.dailySetResult),
             onBrowse: () => context.go(AppRoutes.questions),
+            // 오늘의 세트만 다시 받기 (학습 묶음이 watch 해 홈이 함께 갱신)
+            onRetry: () => ref.invalidate(dailySetTodayProvider),
             shouldShowBrowseButton: nextStep != HomeNextStep.browseQuestions,
           ),
         ),
@@ -336,10 +339,10 @@ class _HomeContent extends ConsumerWidget {
       ..._withGaps(sectionsAfterAd, hasLeadingGap: true),
     ];
 
+    // 구간은 바로 그림 (홈의 등장 연출은 준비도 링 차오름 하나)
     return SliverList.builder(
       itemCount: items.length,
-      // 구간이 위에서부터 차례로 떠오른다
-      itemBuilder: (_, i) => PassqlReveal(index: i, child: items[i]),
+      itemBuilder: (_, i) => items[i],
     );
   }
 

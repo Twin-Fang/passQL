@@ -90,7 +90,7 @@ class _HomeWelcomeGuideTriggerState
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
-/// 환영 안내 본문 (#1041 B안): 3D 일러스트 팝 > 제목·한 줄 > 오늘 할 일 3단계(번호 원을 세로 선으로 이음, 차례로 떠오름)
+/// 환영 안내 본문 (#1041 B안): 3D 일러스트 팝 > 제목·한 줄 > 오늘 할 일 3단계(번호 원을 세로 선으로 이음)
 /// > 오늘의 세트 시작하기 / 나중에 (#1157, 다른 안내 시트와 같은 구조). 2단계 문구는 해설 등급, 3단계는 크레딧 적용 여부로 바뀜
 class _HomeWelcomeGuideBody extends StatelessWidget {
   const _HomeWelcomeGuideBody({
@@ -148,66 +148,43 @@ class _HomeWelcomeGuideBody extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 대표 3D 일러스트 (톡 튀어나옴)
+            // 대표 3D 일러스트 (시트의 등장 연출은 이 하나)
             const Center(
               child: PassqlPopIn(child: PassqlWelcomeIllustration()),
             ),
             const SizedBox(height: PassqlSpacing.xs),
-            PassqlReveal(
-              index: 1,
-              child: Column(
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      '환영해요!',
-                      textAlign: TextAlign.center,
-                      style: PassqlTypography.title2.copyWith(
-                        color: colors.label,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: PassqlSpacing.hairlineGap),
-                  Text(
-                    '이렇게 시작해요',
-                    textAlign: TextAlign.center,
-                    style: PassqlTypography.subheadline.copyWith(
-                      color: colors.secondaryLabel,
-                    ),
-                  ),
-                ],
+            Semantics(
+              header: true,
+              child: Text(
+                '환영해요',
+                textAlign: TextAlign.center,
+                style: PassqlTypography.title2.copyWith(color: colors.label),
+              ),
+            ),
+            const SizedBox(height: PassqlSpacing.hairlineGap),
+            Text(
+              '이렇게 시작해요',
+              textAlign: TextAlign.center,
+              style: PassqlTypography.subheadline.copyWith(
+                color: colors.secondaryLabel,
               ),
             ),
             const SizedBox(height: PassqlSpacing.md),
-            // 단계 한 줄씩 차례로 떠오름 (마지막 줄만 아래 선 없음)
+            // 단계 (마지막 줄만 아래 선 없음)
             for (var index = 0; index < steps.length; index++)
-              PassqlReveal(
-                index: index + 2,
-                child: _WelcomeStepRow(
-                  stepNumber: index + 1,
-                  step: steps[index],
-                  isFirst: index == 0,
-                  isLast: index == steps.length - 1,
-                ),
+              _WelcomeStepRow(
+                stepNumber: index + 1,
+                step: steps[index],
+                isFirst: index == 0,
+                isLast: index == steps.length - 1,
               ),
             const SizedBox(height: PassqlSpacing.md),
-            PassqlReveal(
-              index: steps.length + 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PassqlButton(
-                    label: '오늘의 세트 시작하기',
-                    onPressed: onStartDailySet,
-                  ),
-                  const SizedBox(height: PassqlSpacing.xs),
-                  PassqlButton(
-                    label: '나중에',
-                    variant: PassqlButtonVariant.plain,
-                    onPressed: onLater,
-                  ),
-                ],
-              ),
+            PassqlButton(label: '오늘의 세트 시작하기', onPressed: onStartDailySet),
+            const SizedBox(height: PassqlSpacing.xs),
+            PassqlButton(
+              label: '나중에',
+              variant: PassqlButtonVariant.plain,
+              onPressed: onLater,
             ),
           ],
         ),

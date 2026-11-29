@@ -9,6 +9,7 @@ import '../../design/design.dart';
 import '../common/load_more_status_sliver.dart';
 import '../../../router/questions_tab_view.dart';
 import '../../providers/community_providers.dart';
+import '../../providers/plan_providers.dart';
 import 'community_feed_card_tile.dart';
 
 /// 피드 보기 1개의 본문 sliver (#741: 큰 제목 틀 안에 들어가 스크롤·새로고침·더 불러오기는 페이지가 맡음)
@@ -18,39 +19,16 @@ class CommunityFeedList extends ConsumerWidget {
 
   final CommunityFeedSource source;
 
-  // 탭별 빈 목록 안내 + 행동 버튼 (문구는 웹 COMMUNITY_FEED_TABS 와 맞춤)
-  static const Map<
-    CommunityFeedSource,
-    ({String title, String message, String actionLabel, bool isTrendAction})
-  >
-  _emptyTexts = {
-    CommunityFeedSource.hot: (
-      title: '첫 토론을 시작해 보세요',
-      message: '문제를 풀고 첫 의견을 남겨 보세요',
-      actionLabel: _solveActionLabel,
-      isTrendAction: false,
-    ),
-    CommunityFeedSource.trend: (
-      title: '최신 경향 문제의 의견이 아직 없어요',
-      message: '출제 경향에서 최신 문제를 확인해 보세요',
-      actionLabel: '출제 경향 보기',
-      isTrendAction: true,
-    ),
-    CommunityFeedSource.solved: (
-      title: '문제를 풀면 여기에 모여요',
-      message: '풀어 본 문제의 의견이 이곳에 쌓여요',
-      actionLabel: _solveActionLabel,
-      isTrendAction: false,
-    ),
-    CommunityFeedSource.mine: (
-      title: '아직 남긴 의견이 없어요',
-      message: '푼 문제에서 헷갈린 점을 나눠 보세요',
-      actionLabel: _solveActionLabel,
-      isTrendAction: false,
-    ),
+  // 탭별 빈 목록 한 줄 (그림 + 한 줄 + 버튼 하나)
+  static const Map<CommunityFeedSource, String> _emptyTitleBySource = {
+    CommunityFeedSource.hot: '아직 토론이 없어요',
+    CommunityFeedSource.trend: '최신 경향 문제의 의견이 아직 없어요',
+    CommunityFeedSource.solved: '푼 문제의 의견이 여기에 모여요',
+    CommunityFeedSource.mine: '아직 남긴 의견이 없어요',
   };
 
   static const String _solveActionLabel = '문제 풀러 가기';
+  static const String _latestTrendActionLabel = '최신 경향 보기';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,14 +45,18 @@ class CommunityFeedList extends ConsumerWidget {
       );
     }
     if (feedState.items.isEmpty) {
-      final emptyText = _emptyTexts[source]!;
+      // 최신 경향 탭은 PRO 화면이라 무료(잠금 대상)에게는 문제 풀기로 보냄
+      final isLatestTrendAction =
+          source == CommunityFeedSource.trend &&
+          !ref.watch(shouldShowProUiProvider);
       return PassqlSliverFillStatus(
         child: PassqlStatusView.empty(
           icon: CupertinoIcons.chat_bubble_2,
-          title: emptyText.title,
-          message: emptyText.message,
-          actionLabel: emptyText.actionLabel,
-          onAction: () => emptyText.isTrendAction
+          title: _emptyTitleBySource[source]!,
+          actionLabel: isLatestTrendAction
+              ? _latestTrendActionLabel
+              : _solveActionLabel,
+          onAction: () => isLatestTrendAction
               ? context.go(QuestionsTabView.latestTrend.location)
               : context.go(AppRoutes.questions),
         ),

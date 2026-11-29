@@ -8,6 +8,7 @@ import '../../../data/community/community_image_compressor.dart';
 import '../../design/design.dart';
 import '../../providers/community_providers.dart';
 import '../common/draft_discard_guard.dart';
+import 'community_compose_bar.dart';
 
 /// 의견 작성 바텀시트: 본문(500자 카운터) + 사진 최대 2장 + '내 풀이 같이 보여주기' 토글 + UGC 안내
 /// 사진은 고르는 즉시 폰에서 WebP 로 압축, 등록하기에서 순차 업로드 > 글 작성. 등록되면 true 를 돌려주며 닫힘
@@ -200,7 +201,7 @@ class _CommunityComposeSheetState extends ConsumerState<CommunityComposeSheet> {
                         maxLines: 6,
                         maxLength: CommunityComposeSheet.maxContentLength,
                         padding: EdgeInsets.zero,
-                        placeholder: '헷갈린 점이나 풀이 팁을 남겨 보세요',
+                        placeholder: CommunityComposeBar.placeholder,
                         placeholderStyle: PassqlTypography.body.copyWith(
                           color: colors.secondaryLabel,
                         ),

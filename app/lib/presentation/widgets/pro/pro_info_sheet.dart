@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/billing/pro_purchase_port.dart';
 import '../../../core/utils/date_format.dart';
-import '../../../core/utils/exam_dday.dart';
 import '../../../core/utils/profile_pass_values.dart';
 import '../../design/design.dart';
 import '../../providers/home_providers.dart';
@@ -19,7 +18,7 @@ import 'pro_purchase_feedback.dart';
 /// 정보 시트 닫힘 사유 2종: 복원 성공 > 토스트, 연장 > 이용권 시트
 enum _ProInfoSheetResult { restored, extend }
 
-/// 이용권 정보 시트 (#749): 문장 제목(오늘 더 푼 문제) > 기간 줄 > 내 탑승권(남은 날) > 이용 중인 혜택(펼친 목록) > 구매일·주문 번호(복사) > 연장 버튼 > 작은 복원
+/// 이용권 정보 시트 (#749): 문장 제목(오늘 더 푼 문제) > 기간 줄 > 내 탑승권(남은 날은 프로필 카드 한 곳) > 이용 중인 혜택(펼친 목록) > 구매일·주문 번호(복사) > 연장 버튼 > 작은 복원
 /// 구매일·주문 번호는 서버가 주기 전까지 null 이고, 값이 있을 때만 행을 그림
 /// 연장: 정보 시트 닫힘 > 이용권 시트 (시트 위에 시트를 겹치지 않음, 서버가 현재 만료일 뒤로 이어 붙임)
 Future<void> showProInfoSheet(
@@ -110,7 +109,6 @@ class _ProInfoSheetBodyState extends ConsumerState<_ProInfoSheetBody> {
       used: plan?.todayRandomSolvedCount ?? 0,
       limit: plan?.dailyFreeLimit ?? 0,
     );
-    final daysLeft = expiresAt == null ? null : daysUntilDate(expiresAt);
     final benefits = proBenefits(dailyFreeLimit: plan?.dailyFreeLimit ?? 0);
     final period = expiresAt == null
         ? null
@@ -138,12 +136,12 @@ class _ProInfoSheetBodyState extends ConsumerState<_ProInfoSheetBody> {
                 style: PassqlTypography.title2.copyWith(color: colors.label),
                 children: extra != null
                     ? [
-                        const TextSpan(text: '오늘 이용권 덕분에\n'),
+                        const TextSpan(text: '오늘 이용권으로\n'),
                         TextSpan(
                           text: '$extra문제',
                           style: TextStyle(color: colors.accentText),
                         ),
-                        const TextSpan(text: ' 더 풀었어요!'),
+                        const TextSpan(text: ' 더 풀었어요'),
                       ]
                     // 남은 날은 탑승권 칸 한 곳에만
                     : [
@@ -191,7 +189,6 @@ class _ProInfoSheetBodyState extends ConsumerState<_ProInfoSheetBody> {
                 : '${schedule.certType} ${schedule.round}회',
             fields: [
               PassqlPassTicketField('수험생', nickname),
-              if (daysLeft != null) PassqlPassTicketField('남은 날', '$daysLeft일'),
               if (examDate != null)
                 PassqlPassTicketField('시험일', formatDottedMonthDay(examDate)),
             ],

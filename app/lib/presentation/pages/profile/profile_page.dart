@@ -9,6 +9,7 @@ import '../../design/design.dart';
 import '../../providers/home_providers.dart';
 import '../../providers/mock_exam_providers.dart';
 import '../../providers/plan_providers.dart';
+import '../../providers/progress_providers.dart';
 import '../../providers/stats_providers.dart';
 import '../../widgets/ads/ad_inline_card.dart';
 import '../../widgets/common/app_toast.dart';
@@ -19,6 +20,7 @@ import '../../widgets/profile/difficulty_accuracy_section.dart';
 import '../../widgets/profile/profile_mock_exam_trend_section.dart';
 import '../../widgets/profile/profile_plan_section.dart';
 import '../../widgets/profile/profile_status_section.dart';
+import '../../widgets/profile/profile_today_free_usage.dart';
 import '../../widgets/profile/study_record_section.dart';
 import '../../widgets/profile/study_time_pattern_section.dart';
 import '../../widgets/profile/topic_accuracy_section.dart';
@@ -27,8 +29,8 @@ import '../../widgets/stats/ai_analysis_card.dart';
 import '../../widgets/stats/ai_analysis_card_skeleton.dart';
 
 /// 내 프로필 탭 (#749, #909): 홈과 같은 구간 + 띠 구조.
-/// 내 상태(이름 줄·정답률·탑승권) > 예상 합격률 > AI 분석 > 영역별 정답률 > 최근 4주 학습 > 공부하는 시간
-/// > 난이도별 정답률 > 오답 정리 > 모의고사 점수 추이 > 광고. 홈에 있는 준비도·히트맵·바로가기는 두지 않는다.
+/// 내 상태(이름 줄·정답률·탑승권) > 예상 합격률 > 오늘 크레딧(무료) > 즐겨찾기 > AI 분석 > 영역별 정답률 > 최근 4주 학습 > 공부하는 시간
+/// > 난이도별 정답률 > 오답 정리 > 모의고사 점수 추이 > 이용권 > 광고. 홈에 있는 준비도·히트맵·바로가기는 두지 않는다.
 /// 로딩: 구간 모양 스켈레톤 / 에러: 재시도 / 성공: 구간 순차 등장, pull-to-refresh 지원.
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -67,6 +69,8 @@ class ProfilePage extends ConsumerWidget {
           onRefresh: () async {
             // 화면에 보이는 데이터 전부 (진행·토픽·학습 패턴·정답률 상세, AI 코멘트, 등급, 시험 일정, 빈 상태 세트, 모의고사 추이)
             ref.invalidate(statsDataProvider);
+            // 진행 현황 원본 (홈·통계와 공유, #1183)
+            ref.invalidate(learningProgressProvider);
             ref.invalidate(mockExamHistoryProvider);
             ref.invalidate(expectedPassProvider);
             ref.invalidate(statsAiCommentProvider);
@@ -93,7 +97,7 @@ class ProfilePage extends ConsumerWidget {
   }
 }
 
-/// 구간 목록: 내 상태 > 예상 합격률 > AI 분석 > 영역별 정답률 > 학습 기록 > 공부 시간 > 정답률 상세(프로) > 모의고사 > 광고, 하나씩 등장.
+/// 구간 목록: 내 상태 > 예상 합격률 > 오늘 크레딧 > 즐겨찾기 > AI 분석 > 영역별 정답률 > 학습 기록 > 공부 시간 > 정답률 상세(프로) > 모의고사 > 이용권 > 광고, 하나씩 등장.
 /// 구간 사이는 회색 띠. 푼 문제가 0개면 내 상태만 (볼 기록이 없음), 응답이 없는 구간은 자리째 뺌
 class _StatsContent extends StatelessWidget {
   final StatsData data;
@@ -113,10 +117,8 @@ class _StatsContent extends StatelessWidget {
       ProfileStatusSection(progress: progress),
       // 예상 합격률 (무료 포함 전원, 스스로 앞 띠, #1086)
       const ProfileExpectedPassSection(),
-      // 크레딧·이용권 구간 (스스로 앞 띠, 결제 꺼짐이면 없음)
-      const ProfilePlanSection(),
-      // 광고 1칸: 이용권 구간 바로 아래 (뜬 때만 앞 띠 + 구간, 맨 아래에 두면 거의 안 보임, #971)
-      const AdInlineCard(placement: AdPlacement.bannerStats, isSection: true),
+      // 무료 오늘 크레딧 한 줄 + 받는 방법 카드 (스스로 앞 띠, 무료(결제 켜짐)만)
+      const ProfileTodayFreeUsage(),
       // 즐겨찾기 진입 (무료 포함 전원, 스스로 앞 띠, #1082)
       const ProfileBookmarksSection(),
       // 무료(결제 켜짐): 볼 수 있는 구간 먼저, 프로 분석은 맨 아래 한 칸으로 모음 (#971)
@@ -155,6 +157,9 @@ class _StatsContent extends StatelessWidget {
         // 모의고사 추이는 스스로 앞 띠를 두고, 기록이 없으면 띠째 없음
         const ProfileMockExamTrendSection(),
       ],
+      // 결제 영역은 기록 뒤: 이용권 구간(스스로 앞 띠, 결제 꺼짐이면 없음) > 광고 1칸(뜬 때만 앞 띠 + 구간)
+      const ProfilePlanSection(),
+      const AdInlineCard(placement: AdPlacement.bannerStats, isSection: true),
     ];
 
     return SliverList.list(

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../design/design.dart';
+import '../common/scale_down_or_wrap_text.dart';
 import 'pro_discount_badge.dart';
 
 /// 이용권 카드 1장 (결제 시트에서 하나 고름, #749, #966): 기간 + 선택 표시 > 큰 가격 > 줄 그은 정가 + 할인율 > 만료일
@@ -91,29 +92,21 @@ class ProPassOptionTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: PassqlSpacing.hairlineGap),
-          // 가격 (좁은 폭·큰 글자에서는 줄여 한 줄 유지)
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              displayPrice ?? ' ',
-              maxLines: 1,
-              style: PassqlTypography.title2.copyWith(color: colors.label),
-            ),
+          // 가격 (좁은 폭·큰 글자에서는 하한까지 줄이고 넘치면 2줄)
+          ScaleDownOrWrapText(
+            displayPrice ?? ' ',
+            textAlign: TextAlign.start,
+            style: PassqlTypography.title2.copyWith(color: colors.label),
           ),
           const SizedBox(height: PassqlSpacing.hairlineGap),
           _buildDiscountLine(context),
           if (expiryLabel != null) ...[
             const SizedBox(height: PassqlSpacing.xxs),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                expiryLabel,
-                maxLines: 1,
-                style: PassqlTypography.caption.copyWith(
-                  color: colors.secondaryLabel,
-                ),
+            ScaleDownOrWrapText(
+              expiryLabel,
+              textAlign: TextAlign.start,
+              style: PassqlTypography.caption.copyWith(
+                color: colors.secondaryLabel,
               ),
             ),
           ],
@@ -128,40 +121,41 @@ class ProPassOptionTile extends StatelessWidget {
     );
   }
 
-  /// 줄 그은 정가 + 할인율 배지 (할인 없는 카드도 같은 높이를 차지해 두 카드 줄이 맞음)
+  /// 줄 그은 정가 + 할인율 배지 (할인 없는 카드도 한 줄 높이를 차지해 두 카드 줄이 맞음, 좁으면 배지가 다음 줄로)
   Widget _buildDiscountLine(BuildContext context) {
     final colors = context.passqlColors;
     final originalPriceLabel = this.originalPriceLabel;
     final discountPercent = this.discountPercent;
     final footnote = PassqlTypography.footnote;
-    return SizedBox(
-      height:
-          (footnote.fontSize ?? 0) * (footnote.height ?? 1) + PassqlSpacing.xxs,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (originalPriceLabel != null) ...[
-              Text(
-                originalPriceLabel,
-                maxLines: 1,
-                style: footnote.copyWith(
-                  color: colors.secondaryLabel,
-                  decoration: TextDecoration.lineThrough,
-                  decorationColor: colors.secondaryLabel,
-                ),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight:
+            MediaQuery.textScalerOf(
+              context,
+            ).scale((footnote.fontSize ?? 0) * (footnote.height ?? 1)) +
+            PassqlSpacing.xxs,
+      ),
+      child: Wrap(
+        spacing: PassqlSpacing.xs,
+        runSpacing: PassqlSpacing.xxs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (originalPriceLabel != null)
+            Text(
+              originalPriceLabel,
+              maxLines: 1,
+              style: footnote.copyWith(
+                color: colors.secondaryLabel,
+                decoration: TextDecoration.lineThrough,
+                decorationColor: colors.secondaryLabel,
               ),
-              const SizedBox(width: PassqlSpacing.xs),
-            ],
-            if (discountPercent != null)
-              ProDiscountBadge(
-                discountPercent: discountPercent,
-                isOnTint: isSelected,
-              ),
-          ],
-        ),
+            ),
+          if (discountPercent != null)
+            ProDiscountBadge(
+              discountPercent: discountPercent,
+              isOnTint: isSelected,
+            ),
+        ],
       ),
     );
   }

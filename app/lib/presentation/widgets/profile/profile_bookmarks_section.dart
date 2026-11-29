@@ -21,7 +21,7 @@ class ProfileBookmarksSection extends StatelessWidget {
             subtitle: '별을 누른 문제를 모아 다시 풀어요',
             leading: PassqlIconTile(
               icon: CupertinoIcons.star_fill,
-              color: context.passqlColors.warning,
+              color: context.passqlColors.accent,
             ),
             hasChevron: true,
             hasHorizontalPadding: false,

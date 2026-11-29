@@ -9,7 +9,7 @@ class CommunityComposeBar extends StatelessWidget {
 
   final VoidCallback onTap;
 
-  static const String placeholder = '헷갈린 점이나 풀이 팁을 남겨 보세요';
+  static const String placeholder = '헷갈린 점이나 풀이 팁 남기기';
 
   // 보내기 아이콘 크기: 입력칸 높이 44 안에서 한 단계 크게 (24 > 30)
   static const double _sendIconSize = 30;

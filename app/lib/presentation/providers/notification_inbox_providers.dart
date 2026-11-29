@@ -176,3 +176,19 @@ final homeNoticeProvider = Provider.autoDispose<AppNotice?>((ref) {
 Future<void> dismissHomeNotice(WidgetRef ref, String noticeId) => ref
     .read(notificationInboxProvider(NotificationCategory.notice).notifier)
     .markRead(noticeId);
+
+/// 공지 상세 열람 = 읽음 (배너·종 숫자 함께 갱신)
+/// 공지 탭 목록이 떠 있고 그 안에서 안 읽은 공지일 때만 (목록 없으면 새로 불러오지 않음)
+Future<void> markNoticeReadOnOpen(WidgetRef ref, String noticeId) async {
+  final noticeInbox = notificationInboxProvider(NotificationCategory.notice);
+  if (!ref.exists(noticeInbox)) return;
+  final isUnread =
+      ref
+          .read(noticeInbox)
+          .valueOrNull
+          ?.items
+          .any((item) => item.id == noticeId && !item.isRead) ??
+      false;
+  if (!isUnread) return;
+  await ref.read(noticeInbox.notifier).markRead(noticeId);
+}
