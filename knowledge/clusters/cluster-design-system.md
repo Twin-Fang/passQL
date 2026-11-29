@@ -2,7 +2,7 @@
 type: cluster
 topic: design-system
 created: 2026-10-29
-members: 190
+members: 192
 status: active
 related: []
 ---
@@ -97,6 +97,8 @@ related: []
 - [[DEC-0255-code-font-d2coding-subset]] → DEC-0278
 
 ## 관련 이슈
+- [[ISS-0563-app-polish-final-async-callout-badge-docs]] (resolved, #1211, PR #1213): 남은 7개 화면 `PassqlAsyncSwitcher`(+`errorBuilder`, 슬리버 화면 예외), 강조 상자 `icon` 인자 삭제, 배지 아이콘·권유형 문구 정리. 완료 리포트 [[ISS-0563-app-polish-final-async-callout-badge-docs-report]]
+- [[ISS-0562-leaderboard-rank-three-digit-wrap]] (resolved, #1210, PR #1212): 순위 칸 32px 고정 > 최소 폭, 세 자리 순위 한 줄. 완료 리포트 [[ISS-0562-leaderboard-rank-three-digit-wrap-report]]
 - [[ISS-0560-async-switcher-semantic-icons-callout-cleanup]] (resolved, #1201, PR #1208): `PassqlAsyncSwitcher` 공통화, 화면 아이콘 사전 이전, 강조 상자 `icon:` 정리. 완료 리포트 [[ISS-0560-async-switcher-semantic-icons-callout-cleanup-report]]
 - [[ISS-0554-app-web-performance-launch-font-split]] (resolved, #1186, PR #1193): 저장된 앱 설정으로 즉시 시작, 웹 첫 로딩 JS 708kB > 452kB, Pretendard 부분 글꼴 10.76MB > 3.39MB. 완료 리포트 [[ISS-0554-app-web-performance-launch-font-split-report]]
 - [[ISS-0549-design-system-ai-look-badge-callout-sparkles]] (resolved, #1181, PR #1188): 배지 3중 장식·강조 상자 원형 아이콘·AI 아닌 곳 반짝임 제거, 뜻 > 아이콘 사전 `PassqlSemanticIcons`. 완료 리포트 [[ISS-0549-design-system-ai-look-badge-callout-sparkles-report]]
