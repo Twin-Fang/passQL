@@ -4,7 +4,7 @@ import '../../../data/models/exam_trend/exam_trend_report_response.dart';
 import '../../design/design.dart';
 
 // 문제 탭 최신 경향·개념 TOP 10 보기 조각 (#523): 요약, 과목 비중, 늘어난 유형, 자주 나오는 개념, 공부 팁
-// 홈처럼 좌우 끝까지 닿는 구간 + 작은 색 타일 제목 (#726). 구간 사이 띠는 보기 쪽에서 둔다
+// 홈처럼 좌우 끝까지 닿는 구간 + 15pt 제목 (구간 제목 아이콘 없음, #1211). 구간 사이 띠는 보기 쪽에서 둔다
 
 /// 백분율 > 진행 막대 값 (0~1)
 const double _percentDenominator = 100;
@@ -21,20 +21,16 @@ EdgeInsets _rowPaddingAt(int index, int count) => EdgeInsets.only(
   bottom: index == count - 1 ? 0 : PassqlSpacing.md,
 );
 
-/// 경향 구간 틀: 작은 색 타일 + 15pt 제목, 행 사이 구분선 (들여쓰기 없음)
+/// 경향 구간 틀: 15pt 제목, 행 사이 구분선 (들여쓰기 없음)
 class _TrendSection extends StatelessWidget {
   const _TrendSection({
     this.title,
-    this.icon,
-    this.tileColor,
     this.subtitle,
     required this.rows,
   });
 
   /// 없으면 제목 없는 구간 (개념 TOP 10 광고 뒤 6~10위)
   final String? title;
-  final IconData? icon;
-  final Color? tileColor;
 
   /// 제목 아래 한 줄 (분석 근거·갱신일)
   final String? subtitle;
@@ -69,9 +65,6 @@ class _TrendSection extends StatelessWidget {
     return PassqlSection(
       title: title,
       isCompactTitle: true,
-      leading: icon == null
-          ? null
-          : PassqlIconTile(icon: icon!, color: tileColor!, isCompact: true),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
@@ -79,10 +72,6 @@ class _TrendSection extends StatelessWidget {
     );
   }
 }
-
-/// 팔레트 색조(blue·yellow) > 지금 화면 모드 색. 앱 색 토큰에 없는 제목 타일 색
-Color _hueOf(BuildContext context, String hue) =>
-    systemHueColor(hue, context.themeBrightness);
 
 /// 최신 경향 요약: 요약 문장 + 분석 근거·갱신일 (예전 '최신 경향' 칩은 제목 타일로 대체)
 class ExamTrendSummarySection extends StatelessWidget {
@@ -95,8 +84,6 @@ class ExamTrendSummarySection extends StatelessWidget {
     final colors = context.passqlColors;
     return _TrendSection(
       title: '최신 경향',
-      icon: PassqlSemanticIcons.latestTrend,
-      tileColor: colors.warning,
       rows: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,8 +117,6 @@ class ExamTrendSubjectShareSection extends StatelessWidget {
     final colors = context.passqlColors;
     return _TrendSection(
       title: '과목별 비중',
-      icon: CupertinoIcons.chart_pie_fill,
-      tileColor: _hueOf(context, 'blue'),
       rows: [
         for (final subjectShare in subjectShares)
           Column(
@@ -189,8 +174,6 @@ class ExamTrendPatternSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return _TrendSection(
       title: '최근 회차에서 늘어난 유형',
-      icon: CupertinoIcons.arrow_up_right,
-      tileColor: context.passqlColors.correct,
       rows: [
         for (final pattern in patterns)
           ExamTrendSolvableRow(
@@ -236,8 +219,6 @@ class ExamTrendConceptSection extends StatelessWidget {
       title: shouldShowHeader
           ? '자주 나오는 개념 TOP ${totalConceptCount ?? concepts.length}'
           : null,
-      icon: shouldShowHeader ? CupertinoIcons.list_number : null,
-      tileColor: context.passqlColors.accent,
       subtitle: shouldShowHeader ? basisCaption : null,
       rows: [
         for (final concept in concepts)
@@ -389,8 +370,6 @@ class ExamTrendStudyTipSection extends StatelessWidget {
     final colors = context.passqlColors;
     return _TrendSection(
       title: '공부 팁',
-      icon: CupertinoIcons.lightbulb_fill,
-      tileColor: _hueOf(context, 'yellow'),
       rows: [
         for (final studyTip in studyTips)
           Text(
