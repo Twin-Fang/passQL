@@ -12,7 +12,7 @@ class ForceUpdatePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final decision = ref.watch(appLaunchDecisionProvider).valueOrNull;
+    final decision = ref.watch(appLaunchGateScreenDecisionProvider);
     final storeUrl = decision?.versionPolicy.storeUrl;
     final hasStoreUrl = storeUrl != null && storeUrl.isNotEmpty;
     return LaunchBlockingView(
