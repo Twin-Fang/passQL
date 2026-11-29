@@ -169,6 +169,7 @@ const _$AiAnalysisActionTypeEnumMap = {
   AiAnalysisActionType.reviewWrong: 'REVIEW_WRONG',
   AiAnalysisActionType.randomPractice: 'RANDOM_PRACTICE',
   AiAnalysisActionType.practiceLatestTrend: 'PRACTICE_LATEST_TREND',
+  AiAnalysisActionType.reviewMockExamWrong: 'REVIEW_MOCK_EXAM_WRONG',
   AiAnalysisActionType.unknown: 'unknown',
 };
 

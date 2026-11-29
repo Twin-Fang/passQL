@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -159,19 +160,37 @@ public class QuestionService {
     /**
      * AI 추천 결과(questionUuid 목록)를 받아 QuestionSummary 목록으로 변환.
      * Application 레이어의 RecommendationService에서 호출한다.
+     * 조회 2회 (문제 IN, 토픽 IN), 입력 순서 유지, 잘못된 UUID·없는·비활성 문제 제외
      */
     public RecommendationsResponse getRecommendationsByUuids(List<String> questionUuids) {
-        List<Question> questions = questionUuids.stream()
-                .map(uuidText -> UuidUtils.parseOrEmpty(uuidText).flatMap(questionRepository::findById).orElse(null))
-                .filter(q -> q != null && Boolean.TRUE.equals(q.getIsActive()))
+        List<UUID> parsedQuestionUuids = questionUuids.stream()
+                .map(UuidUtils::parseOrEmpty)
+                .flatMap(Optional::stream)
                 .toList();
-        return new RecommendationsResponse(questions.stream().map(this::toSummary).toList());
+        List<Question> activeQuestions = getQuestionEntitiesInOrder(parsedQuestionUuids).stream()
+                .filter(question -> Boolean.TRUE.equals(question.getIsActive()))
+                .toList();
+        Map<UUID, Topic> topicByUuid = findTopicsByUuidOf(activeQuestions);
+        return new RecommendationsResponse(activeQuestions.stream()
+                .map(question -> toSummary(question, topicByUuid.get(question.getTopicUuid())))
+                .toList());
+    }
+
+    /** 문제 목록의 토픽 > uuid별 토픽 (IN 조회 1회) */
+    private Map<UUID, Topic> findTopicsByUuidOf(List<Question> questions) {
+        List<UUID> topicUuids = questions.stream().map(Question::getTopicUuid).filter(Objects::nonNull).distinct().toList();
+        return topicRepository.findAllById(topicUuids).stream()
+                .collect(Collectors.toMap(Topic::getTopicUuid, Function.identity()));
     }
 
     public QuestionSummary toSummary(Question q) {
+        Topic topic = q.getTopicUuid() != null ? topicRepository.findById(q.getTopicUuid()).orElse(null) : null;
+        return toSummary(q, topic);
+    }
+
+    private QuestionSummary toSummary(Question q, Topic topic) {
         String stem = q.getStem();
         String preview = TextPreview.truncate(MarkdownTextStripper.replaceTables(stem), TextPreview.QUESTION_SUMMARY_STEM_LENGTH);
-        Topic topic = q.getTopicUuid() != null ? topicRepository.findById(q.getTopicUuid()).orElse(null) : null;
         return new QuestionSummary(
                 q.getQuestionUuid(),
                 topic != null ? topic.getCode() : null,

@@ -40,6 +40,7 @@ class QuestionSolvingBody extends StatelessWidget {
     this.shouldAlwaysAllowRetry = false,
     this.shouldShowChoiceModeIndicator = true,
     this.topBadge,
+    this.gradedFooter,
   });
 
   /// 보기 방식 칩을 보일지 (오답 노트 다시 풀기는 숨김: 바꾸면 다른 오답 문제까지 바뀌어서, #907)
@@ -47,6 +48,9 @@ class QuestionSolvingBody extends StatelessWidget {
 
   /// 문제 맨 위에 붙이는 배지 (온보딩에서 들어온 첫 문제의 '첫 문제')
   final Widget? topBadge;
+
+  /// 채점 뒤 본문 맨 아래 (단건 풀이의 유사 문제)
+  final Widget? gradedFooter;
 
   final String questionUuid;
   final QuestionDetail question;
@@ -164,6 +168,7 @@ class QuestionSolvingBody extends StatelessWidget {
             ),
             if (submitResult != null && _isExecutable)
               ..._buildGradedExecutionSections(submitResult!),
+            if (submitResult != null && gradedFooter != null) gradedFooter!,
           ],
         ),
       ),

@@ -3,16 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/ads/ad_placement.dart';
-import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/home_next_step.dart';
 import '../../../data/models/notification/notification_models.dart';
 import '../../../router/app_routes.dart';
-import '../../../router/questions_tab_view.dart';
 import '../../design/design.dart';
-import '../../providers/community_providers.dart';
 import '../../providers/daily_set_providers.dart';
 import '../../providers/exam_answer_providers.dart';
-import '../../providers/exam_trend_providers.dart';
 import '../../providers/home_providers.dart';
 import '../../providers/notification_inbox_providers.dart';
 import '../../providers/pro_ui_providers.dart';
@@ -20,26 +16,22 @@ import '../../providers/unread_notification_providers.dart';
 import '../../widgets/study_guide/study_guide_entry_row.dart';
 import '../../widgets/ads/ad_inline_card.dart';
 import '../../widgets/common/app_toast.dart';
-import '../../widgets/community/community_daily_discussion_card.dart';
 import '../../widgets/home/app_notice_banner.dart';
 import '../../widgets/home/daily_set_section.dart';
-import '../../widgets/home/daily_study_tip_card.dart';
 import '../../widgets/home/exam_answer_home_section.dart';
 import '../../widgets/home/exam_dday_bar_title.dart';
-import '../../widgets/home/exam_trend_home_section.dart';
 import '../../widgets/home/fallback_stats_section.dart';
 import '../../widgets/home/greeting_section.dart';
 import '../../widgets/home/home_next_step_card.dart';
 import '../../widgets/home/home_welcome_guide.dart';
-import '../../widgets/home/heatmap_widget.dart';
 import '../../widgets/home/readiness_card.dart';
 import '../../widgets/mock_exam/mock_exam_entry_row.dart';
-import '../../widgets/home/recommendations_section.dart';
+import '../../widgets/home/recommended_questions_row.dart';
 import '../../widgets/practice/random_practice_row.dart';
 import '../../widgets/pro/pro_plan_chip_slot.dart';
 
 /// 홈 화면.
-/// homeDataProvider에서 6개 API 병렬 결과를 받아 렌더링.
+/// homeDataProvider에서 인사말·시험 일정·진행 현황·오늘의 세트 병렬 결과를 받아 렌더링.
 /// 로딩 중: 스켈레톤 / 에러: 재시도 버튼 / 성공: pull-to-refresh.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -76,8 +68,7 @@ class HomePage extends ConsumerWidget {
               notificationInboxProvider(NotificationCategory.notice),
             );
             invalidateHomeData(ref.invalidate);
-            // 출제 경향·공부 팁·가답안 구간도 함께 갱신
-            ref.invalidate(examTrendReportProvider);
+            // 가답안 구간도 함께 갱신
             ref.invalidate(examAnswerHomeEntryProvider);
             try {
               await ref.read(homeDataProvider.future);
@@ -135,13 +126,6 @@ class _HomeContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notice = ref.watch(homeNoticeProvider);
-    final discussion = ref.watch(communityDailyDiscussionProvider).valueOrNull;
-    final recommendations = ref.watch(homeRecommendationsProvider).valueOrNull;
-    final examTrendReportAsync = ref.watch(examTrendReportProvider);
-    final examTrendReport = examTrendReportAsync.valueOrNull;
-    final dailyStudyTip = examTrendReport == null
-        ? null
-        : selectDailyStudyTip(examTrendReport.studyTips, AppClock.now());
     final greeting = data.greeting;
     // 시험 직후 가답안 회차 (수집 중·공식 반영 기간만, 아니면 null > 구간 숨김, #1075)
     final examAnswerEntry = ref.watch(examAnswerHomeEntryProvider).valueOrNull;
@@ -173,7 +157,8 @@ class _HomeContent extends ConsumerWidget {
         : null;
 
     // 위 구간들: 내 상태 > 오늘 할 일
-    final sectionsTop = <Widget>[
+    // 늘 보이는 구간 3개(첫 구간·오늘의 세트·더 풀기) + 조건부(가답안), 다른 탭에 있는 구간은 두지 않음 (#1198)
+    final sections = <Widget>[
       // 첫 구간: 인사·공지 > 합격 준비도 (위 여백은 상단 바가 가짐)
       // 상태를 먼저 보여 주고, 오늘의 세트 버튼은 다음 구간으로 내려 엄지가 닿는 자리에 둔다
       PassqlSection(
@@ -244,7 +229,7 @@ class _HomeContent extends ConsumerWidget {
           ),
         ),
 
-      // 더 풀기 (#1158): 랜덤 풀기·모의고사·합격 로드맵 입구를 한 묶음, 같은 행 모양
+      // 더 풀기 (#1158): 랜덤 풀기·추천 문제·모의고사·합격 로드맵 입구를 한 묶음, 같은 행 모양
       // 다음에 할 일 카드가 맡은 랜덤 풀기는 숨김, 무료 1회 안내 중이면 모의고사 행 배지 숨김
       PassqlSection(
         title: '더 풀기',
@@ -255,6 +240,11 @@ class _HomeContent extends ConsumerWidget {
             if (ref.watch(isRandomPracticeVisibleProvider) &&
                 nextStep != HomeNextStep.randomPractice) ...[
               const RandomPracticeRow(hasHorizontalPadding: false),
+              const Divider(),
+            ],
+            // 추천 문제: 잠금 아닐 때만, 다른 탭에 입구가 없어 홈 행 하나로 남김 (#1198)
+            if (RecommendedQuestionsRow.isVisibleIn(ref)) ...[
+              const RecommendedQuestionsRow(hasHorizontalPadding: false),
               const Divider(),
             ],
             // 모의고사 (#866): 풀이 중이면 이어서 풀기
@@ -270,73 +260,10 @@ class _HomeContent extends ConsumerWidget {
       ),
     ];
 
-    // 출제 경향: 구간 면으로 감싸지 않고 회색 바탕 위에 강조색 카드를 바로 띄운다 (#701)
-    // 오늘의 세트(풀기) 바로 다음에 '이 유형 풀기' 를 이어 둔다. 위아래 lg 바탕이 구간 사이 띠 역할을 대신함
-    // (로딩 = 자리 스켈레톤, 실패·잠금·유형 없음 = 없음 > 그 자리는 보통 띠)
-    final Widget? examTrendBand =
-        examTrendReport != null && examTrendReport.risingPatterns.isNotEmpty
-        ? _BackgroundBand(
-            child: ExamTrendHomeSection(
-              // 시작 카드는 날짜마다 다음 유형으로 (같은 날은 같은 카드)
-              patterns: rotateToDailyStart(
-                examTrendReport.risingPatterns,
-                AppClock.now(),
-              ),
-              updatedDate: examTrendReport.updatedDate,
-              onSolveTopic: (topicCode, topicName) => context.push(
-                AppRoutes.questionChapterOf(
-                  topicCode: topicCode,
-                  topicName: topicName,
-                  isLatestTrendOnly: true,
-                ),
-              ),
-              onViewAll: () =>
-                  context.go(QuestionsTabView.latestTrend.location),
-            ),
-          )
-        : examTrendReportAsync.isLoading
-        ? const _BackgroundBand(
-            child: PassqlLoadingSemantics(
-              child: PassqlSkeletonBox(
-                height: _examTrendSectionHeight,
-                radius: PassqlRadius.lg,
-              ),
-            ),
-          )
-        : null;
-
-    final sectionsMiddle = <Widget>[
-      // 추천 문제는 늦게 도착해도 나머지 홈을 붙잡지 않는다 (도착하면 제자리에 끼어듦, #676)
-      if (recommendations != null && recommendations.questions.isNotEmpty)
-        RecommendationsSection(
-          questions: recommendations.questions,
-          onQuestionTap: (uuid) => context.push(AppRoutes.questionDetail(uuid)),
-          onViewMore: () => context.go(AppRoutes.questions),
-        ),
-
-      HeatmapWidget(
-        heatmap: data.heatmap,
-        streakDays: data.progress?.streakDays ?? 0,
-        isSection: true,
-      ),
-    ];
-
-    final sectionsAfterAd = <Widget>[
-      // 오늘의 공부 팁 (팁 없으면 숨김)
-      if (dailyStudyTip != null) DailyStudyTipCard(studyTip: dailyStudyTip),
-
-      // 오늘의 토론 (뜨는 토론 1위, 없으면 숨김, #525)
-      if (discussion != null) CommunityDailyDiscussionCard(card: discussion),
-    ];
-
     final items = <Widget>[
-      ..._withGaps(sectionsTop),
-      // 출제 경향 바탕 띠가 있으면 그것이 구간 사이를 대신하고, 없으면 보통 띠
-      examTrendBand ?? const PassqlSectionGap(),
-      ..._withGaps(sectionsMiddle),
-      // 학습 현황 아래 광고 구간: 광고가 뜬 뒤에만 자기 앞 띠와 면을 그림
+      ..._withGaps(sections),
+      // 맨 아래 광고 구간: 광고가 뜬 뒤에만 자기 앞 띠와 면을 그림
       const AdInlineCard(placement: AdPlacement.bannerHome, isSection: true),
-      ..._withGaps(sectionsAfterAd, hasLeadingGap: true),
     ];
 
     // 구간은 바로 그림 (홈의 등장 연출은 준비도 링 차오름 하나)
@@ -346,26 +273,20 @@ class _HomeContent extends ConsumerWidget {
     );
   }
 
-  /// 구간 사이마다 띠. [hasLeadingGap] 이면 첫 구간 앞에도 (앞 목록과 이어질 때)
-  static List<Widget> _withGaps(
-    List<Widget> sections, {
-    bool hasLeadingGap = false,
-  }) => [
+  /// 구간 사이마다 띠
+  static List<Widget> _withGaps(List<Widget> sections) => [
     for (var i = 0; i < sections.length; i++) ...[
-      if (i > 0 || hasLeadingGap) const PassqlSectionGap(),
+      if (i > 0) const PassqlSectionGap(),
       sections[i],
     ],
   ];
 }
 
-// 출제 경향 섹션 로딩 자리 높이: 머리 + 넘김 카드 + 페이지 점
-const double _examTrendSectionHeight = 290;
-
 /// 로딩 중 스켈레톤: 실제 구간과 같은 자리(구간 면 + 띠)를 잡는다.
-// 스켈레톤 자리 높이: 실제 구간(오늘의 세트, 준비도, 학습 현황) 내용 높이와 맞춤
+// 스켈레톤 자리 높이: 실제 구간(오늘의 세트, 준비도, 더 풀기) 내용 높이와 맞춤
 const double _dailySetSectionHeight = 180;
 const double _readinessSectionHeight = 180;
-const double _heatmapSectionHeight = 200;
+const double _morePracticeSectionHeight = 200;
 
 class _HomeSkeleton extends StatelessWidget {
   const _HomeSkeleton();
@@ -394,33 +315,12 @@ class _HomeSkeleton extends StatelessWidget {
             PassqlSectionGap(),
             PassqlSection(
               child: PassqlSkeletonBox(
-                height: _heatmapSectionHeight,
+                height: _morePracticeSectionHeight,
                 radius: PassqlRadius.lg,
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// 구간 면 없이 화면 배경색 위에 놓는 띠 (홈 출제 경향): 좌우 md, 위아래 lg
-class _BackgroundBand extends StatelessWidget {
-  const _BackgroundBand({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: context.passqlColors.background,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: PassqlSpacing.md,
-          vertical: PassqlSpacing.lg,
-        ),
-        child: child,
       ),
     );
   }

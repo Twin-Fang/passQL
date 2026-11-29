@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../design/design.dart';
 
@@ -46,10 +46,10 @@ class OxQuizProgressHeader extends StatelessWidget {
               ),
             ),
             if (comboCount >= _minimumVisibleComboCount) ...[
+              // 불꽃은 최신 경향 전용 > 숫자 + 글자만
               PassqlBadge(
                 text: '$comboCount연속 정답',
-                kind: PassqlBadgeKind.warning,
-                icon: CupertinoIcons.flame_fill,
+                kind: PassqlBadgeKind.neutral,
               ),
               const SizedBox(width: PassqlSpacing.xs),
             ],

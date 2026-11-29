@@ -213,6 +213,8 @@ class _ResultBody extends ConsumerWidget {
 
     return PassqlResultScaffold(
       title: _dailySetTitle,
+      // 상단 닫기 = 하단 닫기 (기록 진입도 다른 결과 화면처럼 위에서 닫음)
+      onClose: close,
       // 맞힌 수 한 줄 > 결과 표 (점수 고리 대신 SELECT 결과로, #999)
       header: PassqlKeepAllText(
         _scoreMessageOf(correctCount: correctCount, total: total),
