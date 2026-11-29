@@ -1,4 +1,5 @@
 export 'passql_haptics.dart';
+export 'passql_semantic_icons.dart';
 export 'passql_theme.dart';
 export 'tokens/passql_tokens.dart';
 export 'topic_appearance.dart';
