@@ -82,7 +82,6 @@ class _ConceptSheetBody extends StatelessWidget {
             const SizedBox(height: PassqlSpacing.md),
             PassqlCallout(
               kind: PassqlCalloutKind.warning,
-              icon: CupertinoIcons.exclamationmark_bubble_fill,
               label: '메모',
               child: Text(
                 note.trim(),

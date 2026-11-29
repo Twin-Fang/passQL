@@ -26,7 +26,6 @@ class ConceptPitfallCard extends StatelessWidget {
     );
     return PassqlCallout(
       kind: PassqlCalloutKind.warning,
-      icon: CupertinoIcons.exclamationmark_triangle_fill,
       label: '헷갈리는 점 $order',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

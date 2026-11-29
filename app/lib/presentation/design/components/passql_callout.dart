@@ -21,7 +21,9 @@ class PassqlCallout extends StatelessWidget {
   final PassqlCalloutKind kind;
   final Widget child;
 
-  /// 그리지 않음 (원형 아이콘 제거, 화면 호출부 정리 후 삭제 예정 #1184)
+  /// 그리지 않음 (원형 아이콘 제거)
+  // #1201 이후 호출부 정리 예정 (모의고사 화면 3곳이 아직 넘김)
+  @Deprecated('그리지 않음, 넘기지 않는다 (#1201)')
   final IconData? icon;
 
   /// 내용 위 작은 라벨 (예: '한 줄 핵심', '헷갈리는 점 1')

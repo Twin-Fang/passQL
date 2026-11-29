@@ -50,7 +50,6 @@ class ExamAnswerRoundSummary extends StatelessWidget {
           const SizedBox(height: PassqlSpacing.md),
           PassqlCallout(
             kind: PassqlCalloutKind.accent,
-            icon: CupertinoIcons.speaker_2_fill,
             label: '운영 안내',
             child: Text(
               notice.trim(),
