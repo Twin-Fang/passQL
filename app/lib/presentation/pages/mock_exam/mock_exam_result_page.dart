@@ -103,7 +103,10 @@ class _ResultBody extends ConsumerWidget {
                     color: colors.secondaryLabel,
                   ),
                 ),
-                AiAnalysisActionButtons(actions: nextStep.actions),
+                AiAnalysisActionButtons(
+                  actions: nextStep.actions,
+                  mockExamAttemptUuid: attemptUuid,
+                ),
               ],
             ),
           );

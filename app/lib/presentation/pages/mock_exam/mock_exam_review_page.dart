@@ -20,10 +20,14 @@ class MockExamReviewPage extends ConsumerStatefulWidget {
     super.key,
     required this.attemptUuid,
     required this.initialQuestionNumber,
+    this.isInitiallyWrongOnly = false,
   });
 
   final String attemptUuid;
   final int initialQuestionNumber;
+
+  /// 틀린 문항 필터로 열지 (결과 처방 「틀린 문항 다시 보기」 진입, #1197)
+  final bool isInitiallyWrongOnly;
 
   @override
   ConsumerState<MockExamReviewPage> createState() => _MockExamReviewPageState();
@@ -31,7 +35,7 @@ class MockExamReviewPage extends ConsumerStatefulWidget {
 
 class _MockExamReviewPageState extends ConsumerState<MockExamReviewPage> {
   late int _questionNumber = widget.initialQuestionNumber;
-  bool _isWrongOnly = false;
+  late bool _isWrongOnly = widget.isInitiallyWrongOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -91,8 +95,9 @@ class _MockExamReviewPageState extends ConsumerState<MockExamReviewPage> {
           PassqlSegment(value: true, label: '틀린 문항'),
         ],
         selectedValue: _isWrongOnly,
-        // 전환 후 보이는 문항 번호로 맞춤 (이전·다음 기준)
+        // 전환 전 보던 문항 기준 > 전환 후 보이는 문항 번호로 맞춤 (이전·다음 기준)
         onSelected: (isWrongOnly) => setState(() {
+          _questionNumber = review?.questionNumber ?? _questionNumber;
           _isWrongOnly = isWrongOnly;
           final shownReview = _shownReviewOf(_filteredReviewsOf(result));
           if (shownReview != null) {
