@@ -17,6 +17,7 @@ import '../../widgets/lock_screen/lock_screen_top_bar.dart';
 /// 잠금화면 위 문제 화면 (잠금 엔진 전용): 상단 줄 > 본문(로딩·문제+메모·OX 복습·크레딧 소진) > 채점 뒤 하단 버튼
 /// OX 복습(#1110)도 고른 뒤 같은 하단 버튼 ("한 문제 더"는 일반 문제)
 /// 하단: "잠금 해제" + "한 문제 더"(무료·프로 공통, 공정 상한이면 숨김), 소진은 PRO 구매(보조) + 광고 보고 +5(주)
+/// 한 문제 더 받기 실패는 한 줄 안내 + "잠금 해제"·"다시 시도"
 /// 무료 "한 문제 더"도 크레딧 1개 사용 > 다 쓰면 소진 화면
 /// 광고·구매·결과 보기는 잠금을 푼 뒤 앱에서 엶 (Play 정책: 잠금화면 위 광고·결제 금지)
 class LockScreenPage extends ConsumerStatefulWidget {
@@ -95,6 +96,10 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
                     ),
                     LockScreenPhase.exhausted =>
                       const LockScreenExhaustedView(),
+                    LockScreenPhase.loadFailed => PassqlStatusView.empty(
+                      icon: CupertinoIcons.exclamationmark_circle,
+                      title: state.loadFailureMessage ?? '',
+                    ),
                     LockScreenPhase.oxCard => _buildOxCardBody(),
                     // 메모: 펜 버튼으로 켜고 끔 (앱 풀이 화면과 같은 틀)
                     LockScreenPhase.question => PassqlMemoScope(
@@ -147,8 +152,28 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
     unawaited(_bridge.unlockAndOpen(LockScreenRoutes.discussion(questionUuid)));
   }
 
-  /// 하단 버튼: 소진 화면은 늘, 문제는 채점 뒤에만
+  /// 하단 버튼: 소진·받기 실패 화면은 늘, 문제는 채점 뒤에만
   Widget? _buildBottomBar(LockScreenQuestionState state) {
+    // 한 문제 더 실패: 잠금 해제 + 다시 시도(낼 문제 없음이면 잠금 해제만)
+    if (state.phase == LockScreenPhase.loadFailed) {
+      return PassqlBottomActionBar(
+        actions: [
+          PassqlButton(
+            label: '잠금 해제',
+            icon: CupertinoIcons.lock_open_fill,
+            variant: state.canRetryLoad
+                ? PassqlButtonVariant.tinted
+                : PassqlButtonVariant.filled,
+            onPressed: _unlock,
+          ),
+          if (state.canRetryLoad)
+            PassqlButton(
+              label: PassqlLoadFailureCopy.retryLabel,
+              onPressed: _loadNext,
+            ),
+        ],
+      );
+    }
     if (state.phase == LockScreenPhase.exhausted) {
       return PassqlBottomActionBar(
         actions: [

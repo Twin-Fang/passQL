@@ -5,11 +5,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/error/app_exception.dart';
 import '../../design/design.dart';
+import '../../flows/random_practice_flow.dart';
 import '../../providers/ox_quiz_session_notifier.dart';
 import '../../providers/ox_quiz_session_state.dart';
 import '../../widgets/ox_quiz/ox_quiz_card_view.dart';
 import '../../widgets/ox_quiz/ox_quiz_progress_header.dart';
 import '../../widgets/ox_quiz/ox_quiz_summary_view.dart';
+import '../../widgets/practice/open_random_practice.dart';
+import '../../widgets/pro/pro_offer_sheet.dart';
 
 /// OX 퀴즈 화면 (#1083): 오늘 목표 막대·콤보 > 카드 1장씩(O·X 큰 버튼, 바로 해설) > 끝나면 요약
 /// 문제 탭 OX 퀴즈 행에서 진입, 카드는 개념 바로 확인 문장 (무료는 무료 단원만)
@@ -69,13 +72,7 @@ class _OxQuizContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sessionNotifier = ref.read(oxQuizSessionProvider.notifier);
     if (session.cards.isEmpty) {
-      return PassqlStatusView.empty(
-        icon: CupertinoIcons.checkmark_seal,
-        title: '지금 풀 카드가 없어요',
-        message: session.hasLockedTopics
-            ? '이용권이 있으면 모든 단원 카드를 풀 수 있어요'
-            : '맞힌 카드는 복습일이 되면 다시 나와요',
-      );
+      return _OxQuizEmptyView(hasLockedTopics: session.hasLockedTopics);
     }
     final currentCard = session.currentCard;
     if (currentCard == null) {
@@ -110,5 +107,46 @@ class _OxQuizContent extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// 빈 묶음: 안내 한 줄 > 랜덤 풀기(다음 공부) > 잠긴 단원 있으면 PRO 안내 링크
+class _OxQuizEmptyView extends ConsumerWidget {
+  const _OxQuizEmptyView({required this.hasLockedTopics});
+
+  final bool hasLockedTopics;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PassqlStatusView.empty(
+          icon: CupertinoIcons.checkmark_seal,
+          title: '지금 풀 카드가 없어요',
+          message: hasLockedTopics
+              ? '이용권이 있으면 모든 단원 카드를 풀 수 있어요'
+              : '맞힌 카드는 복습일이 되면 다시 나와요',
+          actionLabel: RandomPracticeFlow.displayName,
+          onAction: () => openRandomPractice(context, ref),
+        ),
+        if (hasLockedTopics)
+          PassqlButton(
+            label: 'PRO로 보기',
+            variant: PassqlButtonVariant.plain,
+            size: PassqlButtonSize.small,
+            isFullWidth: false,
+            onPressed: () => _openProOffer(context, ref),
+          ),
+      ],
+    );
+  }
+
+  /// PRO 안내 시트 > 구매하면 잠긴 단원까지 카드 다시 받기
+  Future<void> _openProOffer(BuildContext context, WidgetRef ref) async {
+    final outcome = await showProOfferSheet(context, ref);
+    if (outcome == ProOfferSheetOutcome.purchased && context.mounted) {
+      ref.invalidate(oxQuizSessionProvider);
+    }
   }
 }

@@ -84,6 +84,25 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
     );
   }
 
+  /// 이 화면에서 답안을 제출했는지 (벗어날 때 학습 현황 갱신 여부)
+  bool _hasSubmittedAny = false;
+
+  /// dispose 시점에는 ref 를 쓸 수 없어 미리 잡아 둔 컨테이너
+  late final ProviderContainer _container;
+
+  @override
+  void initState() {
+    super.initState();
+    _container = ProviderScope.containerOf(context, listen: false);
+  }
+
+  @override
+  void dispose() {
+    // 제출마다가 아니라 풀이 흐름을 벗어날 때 한 번만 갱신 (챕터 풀이와 같은 방식)
+    if (_hasSubmittedAny) refreshLearningData(_container.invalidate);
+    super.dispose();
+  }
+
   /// 문제 상세 다시 받기 (오류 안내도 다시 가능)
   void _retryQuestionDetail() {
     _isProAccessNoticed = false;
@@ -187,8 +206,7 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
       return _submitAnswer(context, notifier);
     }
     if (!context.mounted || submitResult == null) return;
-    // 풀이 결과가 홈과 통계에 반영되도록 캐시를 비운다.
-    refreshLearningData(ref.invalidate);
+    _hasSubmittedAny = true;
     final interaction = ref.read(
       questionInteractionProvider(widget.questionUuid),
     );

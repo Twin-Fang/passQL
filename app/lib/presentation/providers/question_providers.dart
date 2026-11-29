@@ -321,7 +321,8 @@ class QuestionInteractionNotifier
       throw exception.asAppException;
     }
     // 제출 성공 뒤 (등급 갱신 오류가 제출 실패로 바뀌지 않게 try 밖)
-    state = state.copyWith(hasSubmitted: true);
+    // 로딩 해제: 결과에서 돌아와도 제출 버튼이 멈추지 않게
+    state = state.copyWith(isSubmitting: false, hasSubmitted: true);
     _refreshDailyUsageIfCounted();
     // 신고 시 어떤 선택지 세트를 풀었는지 알려야 하므로 결과에 붙여 둔다.
     return submitResult.copyWith(choiceSetUuid: choiceSetId);

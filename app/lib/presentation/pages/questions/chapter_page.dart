@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -26,6 +27,7 @@ import '../../widgets/question/question_sections.dart';
 import '../../widgets/question/question_load_error_view.dart';
 import '../../widgets/question/question_pro_access_notice.dart';
 import '../../widgets/question/question_bookmark_button.dart';
+import '../../widgets/result/result_actions.dart';
 
 /// 문제 풀이 플로우 메인 페이지 (풀스크린).
 ///
@@ -171,8 +173,16 @@ class _ChapterPageState extends ConsumerState<ChapterPage>
         onLeadingTap: () => leaveSolvingFlow(context),
         body: chapter.isLoadingList
             ? PassqlStatusView.loading()
+            : chapter.listError == null
+            // 풀 문제 0개: 다시 불러도 같아 다시 시도 대신 닫기
+            ? PassqlStatusView.empty(
+                icon: CupertinoIcons.tray,
+                title: '풀 문제가 없어요',
+                actionLabel: ResultActionLabels.close,
+                onAction: () => leaveSolvingFlow(context),
+              )
             : PassqlStatusView.error(
-                message: chapter.listError ?? '문제가 없어요',
+                message: chapter.listError!,
                 // 문제 목록을 다시 불러온다. (오늘의 세트를 이미 끝냈다면 다시 불러도 같은 안내가 나온다)
                 onRetry: () => ref
                     .read(chapterProvider(widget.flow.id).notifier)
@@ -228,7 +238,9 @@ class _ChapterPageState extends ConsumerState<ChapterPage>
           ],
         ),
         isContinuous: widget.flow.isContinuous,
-        onExit: widget.flow.isContinuous ? leaveContinuousFlow : null,
+        onExit: widget.flow.isContinuous
+            ? leaveContinuousFlow
+            : () => leaveFixedFlow(shouldConfirm: hasStarted),
       ),
       body: ChapterQuestionBody(
         questionUuid: currentUuid,
@@ -286,16 +298,14 @@ class _ChapterPageState extends ConsumerState<ChapterPage>
             ),
     );
 
-    // 시스템 뒤로가기(Android 백 버튼, iOS 스와이프)도 홈 아이콘과 같은 확인을 거친다.
+    // 시스템 뒤로가기(Android 백 버튼, iOS 스와이프)도 닫기와 같은 확인을 거친다.
     // 연속 흐름은 푼 문제가 있으면 확인 없이 요약으로
     return PopScope(
       canPop: widget.flow.isContinuous ? chapter.results.isEmpty : !hasStarted,
-      onPopInvokedWithResult: (didPop, _) async {
+      onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (widget.flow.isContinuous) return leaveContinuousFlow();
-        if (await confirmChapterExit(context) && context.mounted) {
-          leaveSolvingFlow(context);
-        }
+        leaveFixedFlow(shouldConfirm: true);
       },
       child: scaffold,
     );
