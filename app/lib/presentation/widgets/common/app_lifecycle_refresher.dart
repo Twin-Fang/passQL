@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/app_clock.dart';
 import '../../providers/learning_refresh.dart';
+import '../../providers/push_notification_providers.dart';
 import '../../providers/unread_notification_providers.dart';
 
-/// 앱 복귀 감시: 포그라운드 복귀(resumed) 시 안 읽은 알림 개수 갱신, 날짜가 바뀌었으면 날짜별 데이터 재조회
+/// 앱 복귀 감시: 포그라운드 복귀(resumed) 시 안 읽은 알림 개수·알림 권한 갱신, 날짜가 바뀌었으면 날짜별 데이터 재조회
 /// 탭 쉘을 감싸 로그인 이후 화면에서만 동작
 class AppLifecycleRefresher extends ConsumerStatefulWidget {
   const AppLifecycleRefresher({
@@ -47,6 +48,8 @@ class _AppLifecycleRefresherState extends ConsumerState<AppLifecycleRefresher>
     if (state != AppLifecycleState.resumed) return;
     // 복귀할 때마다 안 읽은 알림 개수 갱신 (날짜 변경과 무관)
     ref.read(unreadNotificationCountProvider.notifier).refresh();
+    // 기기 설정에서 알림 권한을 바꾸고 돌아온 경우 토글 맞춤
+    ref.read(pushEnabledProvider.notifier).syncWithDevicePermission();
     final today = _calendarDayOf(widget.readCurrentTime());
     if (today == _lastSyncedCalendarDay) return;
     _lastSyncedCalendarDay = today;

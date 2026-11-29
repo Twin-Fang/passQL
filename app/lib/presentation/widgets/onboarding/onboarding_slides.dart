@@ -26,11 +26,15 @@ const List<Widget> onboardingSlides = [
 class _InsertSlide extends ConsumerWidget {
   const _InsertSlide();
 
+  static const String _fallbackName = '수험생';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final nickname = ref.watch(
       authProvider.select((session) => session.valueOrNull?.nickname ?? ''),
     );
+    // SQL 카드 행의 이름 (닉네임을 아직 모르면 빈 칸 대신 수험생)
+    final sqlCardName = nickname.isEmpty ? _fallbackName : nickname;
     return OnboardingSlide(
       // 닉네임을 알면 이름을 불러 줌 (아직 모르면 이름 없이)
       title: nickname.isEmpty
@@ -39,12 +43,12 @@ class _InsertSlide extends ConsumerWidget {
       subtitle: '책 없이, 앱 하나로 준비해요.',
       visual: Center(
         child: OnboardingSqlCard(
-          code: "INSERT INTO 수험생\nVALUES ('$nickname');",
+          code: "INSERT INTO 수험생\nVALUES ('$sqlCardName');",
           statusLabel: '1행 추가됨',
           columns: const ['#', '닉네임', '상태'],
           rows: [
             const ['…', '…', '…'],
-            ['NEW', nickname, '합격 준비중'],
+            ['NEW', sqlCardName, '합격 준비중'],
           ],
           highlightedRowIndex: 1,
         ),

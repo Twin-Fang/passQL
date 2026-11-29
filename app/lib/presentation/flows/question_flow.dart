@@ -33,6 +33,9 @@ abstract class QuestionFlow {
   /// true 면 마지막 문제 뒤 [loadMoreQuestionUuids] 로 이어 받고, 나가기는 확인 없이 [onCompleted]
   bool get isContinuous => false;
 
+  /// 중간에 나가면 푼 문제까지 챕터 결과로 보여 줄지 (서버 완료 처리가 없는 묶음 흐름만)
+  bool get shouldSummarizeOnEarlyExit => false;
+
   /// 풀 문제의 UUID 목록. 실패하면 사용자에게 보여줄 수 있는 예외를 던진다.
   Future<List<String>> loadQuestionUuids(WidgetRef ref);
 
@@ -45,7 +48,10 @@ abstract class QuestionFlow {
 
   /// 문제 하나 제출할 때마다 (진도 저장이 필요한 흐름만 덮어씀, #1084)
   /// [correctness] = 지금까지 푼 문제의 정답 여부 (이어 풀기로 시작한 앞 문제 포함)
-  Future<void> onQuestionAnswered(WidgetRef ref, List<bool> correctness) async {}
+  Future<void> onQuestionAnswered(
+    WidgetRef ref,
+    List<bool> correctness,
+  ) async {}
 
   /// 마지막 문제 제출 후 처리. [sessionUuid] 는 이번 풀이의 세션 식별자다.
   Future<void> onCompleted(
@@ -76,6 +82,9 @@ class TopicFlow extends QuestionFlow {
 
   @override
   String get title => isLatestTrendOnly ? '$topicName 최신 경향' : topicName;
+
+  @override
+  bool get shouldSummarizeOnEarlyExit => true;
 
   @override
   Future<List<String>> loadQuestionUuids(WidgetRef ref) {

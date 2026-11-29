@@ -9,6 +9,7 @@ import '../../design/design.dart';
 import '../../providers/home_providers.dart';
 import '../../providers/mock_exam_providers.dart';
 import '../../providers/plan_providers.dart';
+import '../../providers/progress_providers.dart';
 import '../../providers/stats_providers.dart';
 import '../../widgets/ads/ad_inline_card.dart';
 import '../../widgets/common/app_toast.dart';
@@ -68,6 +69,8 @@ class ProfilePage extends ConsumerWidget {
           onRefresh: () async {
             // 화면에 보이는 데이터 전부 (진행·토픽·학습 패턴·정답률 상세, AI 코멘트, 등급, 시험 일정, 빈 상태 세트, 모의고사 추이)
             ref.invalidate(statsDataProvider);
+            // 진행 현황 원본 (홈·통계와 공유, #1183)
+            ref.invalidate(learningProgressProvider);
             ref.invalidate(mockExamHistoryProvider);
             ref.invalidate(expectedPassProvider);
             ref.invalidate(statsAiCommentProvider);
