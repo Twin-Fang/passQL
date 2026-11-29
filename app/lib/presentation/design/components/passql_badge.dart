@@ -1,9 +1,10 @@
 import 'package:flutter/cupertino.dart';
 
+import '../passql_semantic_icons.dart';
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
 
-/// 태그 의미 8종 > 색·아이콘 (화면은 의미만 고른다)
+/// 태그 의미 9종 > 색·아이콘 (화면은 의미만 고른다, 아이콘은 AI·최신 경향만)
 enum PassqlBadgeKind {
   topic, // 주제·분류 (강조색, 아이콘 없음)
   neutral, // 보조 정보 (회색)
@@ -13,9 +14,10 @@ enum PassqlBadgeKind {
   ai, // AI 생성 내용
   memorize, // 꼭 외울 것 (#876)
   info, // 정보·우세 (파랑, 가답안 #1075)
+  latestTrend, // 최신 출제 경향 (주황 + 불꽃)
 }
 
-/// 작은 캡슐 태그: 옅은 배경 + 얇은 테두리 + (선택) 아이콘
+/// 작은 캡슐 태그: 옅은 배경 + 글자색 (테두리 없음, 아이콘은 AI·최신 경향만, #1181)
 class PassqlBadge extends StatelessWidget {
   const PassqlBadge({
     super.key,
@@ -27,14 +29,13 @@ class PassqlBadge extends StatelessWidget {
   final String text;
   final PassqlBadgeKind kind;
 
-  /// 기본 아이콘 대신 쓸 아이콘 (null 이면 kind 기본값)
+  /// 기본 아이콘 대신 쓸 아이콘 (null 이면 kind 기본값, 대부분 없음)
   final IconData? icon;
 
   /// 캡션 글자 위아래 여백 (캡슐이 글자에 붙지 않을 만큼만)
   static const double _verticalPadding = 3;
-  // 배경·테두리 진하기 (배경은 대비 테스트가 같은 값으로 계산)
+  // 배경 진하기 (대비 테스트가 같은 값으로 계산)
   static const double backgroundAlpha = 0.12;
-  static const double _borderAlpha = 0.28;
 
   /// 의미 > (채움 색, 글자·아이콘 색). 채움은 옅게 깔고 글자는 대비 4.5 이상인 글자 토큰
   static (Color fillTone, Color textTone) tonesOf(
@@ -45,22 +46,18 @@ class PassqlBadge extends StatelessWidget {
     PassqlBadgeKind.ai => (colors.accent, colors.accentText),
     PassqlBadgeKind.neutral => (colors.secondaryLabel, colors.secondaryLabel),
     PassqlBadgeKind.success => (colors.correct, colors.correctText),
-    PassqlBadgeKind.warning => (colors.warning, colors.warningText),
+    PassqlBadgeKind.warning ||
+    PassqlBadgeKind.latestTrend => (colors.warning, colors.warningText),
     PassqlBadgeKind.important => (colors.wrong, colors.wrongText),
     PassqlBadgeKind.memorize => (colors.memorize, colors.memorizeText),
     PassqlBadgeKind.info => (colors.info, colors.infoText),
   };
 
-  /// 의미 > 기본 아이콘 (topic·neutral 은 없음)
+  /// 의미 > 기본 아이콘 (AI·최신 경향만, 나머지는 색과 글자로 충분)
   static IconData? _defaultIconOf(PassqlBadgeKind kind) => switch (kind) {
-    PassqlBadgeKind.topic ||
-    PassqlBadgeKind.neutral ||
-    PassqlBadgeKind.info => null,
-    PassqlBadgeKind.success => CupertinoIcons.checkmark_alt,
-    PassqlBadgeKind.warning => CupertinoIcons.flame_fill,
-    PassqlBadgeKind.important => CupertinoIcons.exclamationmark_circle_fill,
-    PassqlBadgeKind.ai => CupertinoIcons.sparkles,
-    PassqlBadgeKind.memorize => CupertinoIcons.bookmark_fill,
+    PassqlBadgeKind.ai => PassqlSemanticIcons.ai,
+    PassqlBadgeKind.latestTrend => PassqlSemanticIcons.latestTrend,
+    _ => null,
   };
 
   @override
@@ -75,10 +72,6 @@ class PassqlBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: fillTone.withValues(alpha: backgroundAlpha),
         borderRadius: BorderRadius.circular(PassqlRadius.capsule),
-        border: Border.all(
-          color: fillTone.withValues(alpha: _borderAlpha),
-          width: PassqlSize.hairline,
-        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

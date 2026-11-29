@@ -9,25 +9,26 @@ import '../../providers/push_notification_providers.dart';
 import '../common/app_toast.dart';
 import 'settings_group.dart';
 
-/// 알림 종류별 수신 설정 줄 (학습 리마인더·복귀 알림·시험 D-day)
+/// 알림 종류별 수신 설정 줄 (학습 리마인더·복귀 알림·시험 일정)
 const notificationPreferenceRows = <NotificationPreferenceRowSpec>[
   NotificationPreferenceRowSpec(
     group: NotificationPreferenceGroup.studyReminder,
     icon: CupertinoIcons.flame_fill,
     title: '학습 리마인더',
-    subtitle: '오늘의 세트와 연속 학습을 챙겨 드려요',
+    subtitle: '오늘의 세트, 연속 학습',
   ),
   NotificationPreferenceRowSpec(
     group: NotificationPreferenceGroup.comeback,
     icon: CupertinoIcons.hand_raised_fill,
     title: '복귀 알림',
-    subtitle: '며칠 쉬었을 때 가볍게 불러요',
+    subtitle: '며칠 쉬었을 때',
   ),
   NotificationPreferenceRowSpec(
     group: NotificationPreferenceGroup.examCountdown,
     icon: CupertinoIcons.calendar,
-    title: '시험 D-day',
-    subtitle: '시험 30일, 7일, 1일 전에 알려 드려요',
+    // 이 종류 하나가 접수·수험표·D-day·합격 발표 알림을 함께 켜고 끔
+    title: '시험 일정',
+    subtitle: '접수, 수험표, D-day, 합격 발표',
   ),
 ];
 

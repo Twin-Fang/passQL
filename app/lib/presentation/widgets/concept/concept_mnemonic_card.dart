@@ -34,7 +34,7 @@ class ConceptMnemonicCard extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  CupertinoIcons.sparkles,
+                  PassqlSemanticIcons.memorize,
                   size: PassqlIconSize.sm,
                   color: colors.accentText,
                 ),

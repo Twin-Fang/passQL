@@ -1,54 +1,68 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/profile_pass_values.dart';
-import '../../../data/models/member/member_plan_response.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
 import '../../providers/plan_providers.dart';
-import '../practice/credit_balance_header.dart';
+import '../practice/daily_limit_reward_sheet.dart';
 import 'profile_bonus_cards.dart';
 
-/// 무료 오늘 크레딧 (#816 A안): 제목·내역 링크 > 남은 크레딧 큰 숫자 / 오늘 한도 > 사용량 게이지 > 크레딧 받는 방법 카드(세트 완료·세트 정답 80%·광고)
-/// 남은 수 = 오늘 유효 한도(보너스 포함) - 오늘 푼 랜덤 문제 (0 아래로 내려가지 않음), 초기화는 KST 0시
-class ProfileTodayFreeUsage extends StatelessWidget {
-  const ProfileTodayFreeUsage({super.key, required this.plan});
-
-  final MemberPlanResponse plan;
+/// 무료 오늘 크레딧 구간 (#816 A안): 제목·내역 링크 > 남은 크레딧 한 줄(누르면 크레딧 시트) > 크레딧 받는 방법 카드
+/// 잔액 큰 숫자·게이지는 크레딧 시트 한 곳에만. 무료(결제 켜짐) + 오늘 한도 있음만, 앞 띠를 스스로 둠
+class ProfileTodayFreeUsage extends ConsumerWidget {
+  const ProfileTodayFreeUsage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.passqlColors;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final plan = ref.watch(shouldShowProUiProvider)
+        ? ref.watch(knownPlanProvider)
+        : null;
+    // 등급 응답이 없으면(개발자 도구 강제 등) 구간 생략
+    if (plan == null || plan.effectiveTodayFreeLimit <= 0) {
+      return const SizedBox.shrink();
+    }
     final limit = plan.effectiveTodayFreeLimit;
-    final used = plan.todayRandomSolvedCount;
-    final remaining = remainingFreeSolves(used: used, limit: limit);
+    final remaining = remainingFreeSolves(
+      used: plan.todayRandomSolvedCount,
+      limit: limit,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '오늘 크레딧',
-                style: PassqlTypography.headline.copyWith(color: colors.label),
+        const PassqlSectionGap(),
+        PassqlSection(
+          title: '오늘 크레딧',
+          // 날짜별 받은·쓴 내역 화면
+          trailing: PassqlSectionLink(
+            label: '내역',
+            semanticLabel: '크레딧 내역 보기',
+            onTap: () => context.push(AppRoutes.creditHistory),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PassqlListRow(
+                title: '남은 크레딧',
+                leading: const PassqlCreditIcon(size: PassqlIconSize.lg),
+                trailing: Text(
+                  '$remaining / $limit',
+                  style: PassqlTypography.headline.copyWith(
+                    color: context.passqlColors.accentText,
+                    fontFeatures: PassqlTypography.tabular,
+                  ),
+                ),
+                hasChevron: true,
+                hasHorizontalPadding: false,
+                semanticLabel: '남은 크레딧 $remaining개, 오늘 $limit개 중',
+                onTap: () => showDailyLimitRewardSheet(context),
               ),
-            ),
-            // 날짜별 받은·쓴 내역 화면
-            PassqlSectionLink(
-              label: '내역',
-              semanticLabel: '크레딧 내역 보기',
-              onTap: () => context.push(AppRoutes.creditHistory),
-            ),
-          ],
+              const SizedBox(height: PassqlSpacing.xs),
+              ProfileBonusCards(bonus: plan.dailyBonus),
+            ],
+          ),
         ),
-        const SizedBox(height: PassqlSpacing.xxs),
-        CreditBalanceHeader(
-          remainingCount: remaining,
-          baseLimit: plan.dailyFreeLimit,
-          totalLimit: limit,
-        ),
-        const SizedBox(height: PassqlSpacing.sm),
-        ProfileBonusCards(bonus: plan.dailyBonus),
       ],
     );
   }

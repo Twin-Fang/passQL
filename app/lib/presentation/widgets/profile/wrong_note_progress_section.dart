@@ -21,12 +21,6 @@ class WrongNoteProgressSection extends StatelessWidget {
     final change = weeklyRemainingWrongChange(trend);
     return PassqlSection(
       title: '오답 정리',
-      // 구간 제목 앞 아이콘: 프로필 구간 모두 같은 모양 (#971)
-      leading: PassqlIconTile(
-        icon: CupertinoIcons.xmark_square_fill,
-        color: context.passqlColors.accent,
-        isCompact: true,
-      ),
       child: everWrongCount == 0
           ? Text(
               '아직 틀린 문제가 없어요',

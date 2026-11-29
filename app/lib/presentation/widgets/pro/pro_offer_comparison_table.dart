@@ -1,14 +1,15 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../design/design.dart';
+import '../common/scale_down_or_wrap_text.dart';
 import 'pro_comparison_rows.dart';
 
 // 표 칸 폭 비율: 제목 : FREE : PRO
 const int _labelColumnFlex = 5;
 const int _freeColumnFlex = 4;
 const int _proColumnFlex = 5;
-// 표 한 줄 높이 (8줄이 스크롤 없이 한 화면에 들어가는 높이)
-const double _rowHeight = 32;
+// 표 한 줄 최소 높이 (8줄이 스크롤 없이 한 화면에 들어가는 높이, 큰 글자에서 줄바꿈되면 늘어남)
+const double _rowMinHeight = 32;
 const double _headerHeight = 30;
 // 구분선 두께
 const double _separatorWidth = 0.5;
@@ -119,93 +120,81 @@ class _ComparisonRow extends StatelessWidget {
     return Semantics(
       label: _semanticLabel,
       excludeSemantics: true,
-      child: SizedBox(
-        height: _rowHeight,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              flex: _labelColumnFlex,
-              child: DecoratedBox(
-                decoration: BoxDecoration(border: separator),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: _SingleLineText(
-                    row.label,
-                    style: PassqlTypography.footnoteSemibold.copyWith(
-                      color: colors.label,
+      // 가장 높은 칸에 맞춰 세 칸 높이를 맞춤 (구분선·PRO 칸 바탕이 끊기지 않게)
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _rowMinHeight),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: _labelColumnFlex,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(border: separator),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: ScaleDownOrWrapText(
+                      row.label,
+                      textAlign: TextAlign.start,
+                      style: PassqlTypography.footnoteSemibold.copyWith(
+                        color: colors.label,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            Expanded(
-              flex: _freeColumnFlex,
-              child: DecoratedBox(
-                decoration: BoxDecoration(border: separator),
-                child: Center(
-                  child: free == null
-                      ? Icon(
-                          CupertinoIcons.minus,
-                          size: PassqlIconSize.xs,
-                          color: colors.tertiaryLabel,
-                        )
-                      : _SingleLineText(
-                          free,
-                          style: PassqlTypography.footnote.copyWith(
-                            color: colors.secondaryLabel,
+              Expanded(
+                flex: _freeColumnFlex,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(border: separator),
+                  child: Center(
+                    child: free == null
+                        ? Icon(
+                            CupertinoIcons.minus,
+                            size: PassqlIconSize.xs,
+                            color: colors.tertiaryLabel,
+                          )
+                        : ScaleDownOrWrapText(
+                            free,
+                            style: PassqlTypography.footnote.copyWith(
+                              color: colors.secondaryLabel,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              flex: _proColumnFlex,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.card,
-                  border: separator,
-                  borderRadius: isLast
-                      ? const BorderRadius.vertical(
-                          bottom: Radius.circular(PassqlRadius.sm),
-                        )
-                      : null,
-                ),
-                child: Center(
-                  child: pro == null
-                      ? Icon(
-                          CupertinoIcons.checkmark_circle_fill,
-                          size: PassqlIconSize.md,
-                          color: colors.accent,
-                        )
-                      : _SingleLineText(
-                          pro,
-                          style: PassqlTypography.footnoteSemibold.copyWith(
-                            color: colors.accentText,
+              Expanded(
+                flex: _proColumnFlex,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.card,
+                    border: separator,
+                    borderRadius: isLast
+                        ? const BorderRadius.vertical(
+                            bottom: Radius.circular(PassqlRadius.sm),
+                          )
+                        : null,
+                  ),
+                  child: Center(
+                    child: pro == null
+                        ? Icon(
+                            CupertinoIcons.checkmark_circle_fill,
+                            size: PassqlIconSize.md,
+                            color: colors.accent,
+                          )
+                        : ScaleDownOrWrapText(
+                            pro,
+                            style: PassqlTypography.footnoteSemibold.copyWith(
+                              color: colors.accentText,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    );
-  }
-}
-
-/// 한 줄 글자: 칸보다 길면 줄바꿈 대신 줄여 그림 (큰 글자·좁은 폭에서도 표 높이 유지)
-class _SingleLineText extends StatelessWidget {
-  const _SingleLineText(this.text, {required this.style});
-
-  final String text;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(text, maxLines: 1, style: style),
     );
   }
 }

@@ -16,6 +16,35 @@ const String rewardedAdCheckingMessage = '광고 확인 중…';
 const String rewardedAdDismissedMessage = '끝까지 봐야 받아요';
 const String rewardedAdUnavailableMessage = '지금은 광고를 불러올 수 없어요';
 
+/// 하루 한도 보상형 광고 1회 > 끝까지 보면 서버 보너스 확인 (한도 화면 버튼·프로필 광고 카드 공통)
+/// 광고를 보는 사이 화면이 닫혀도 보상은 기록 > 컨테이너는 호출부가 기다리기 전에 잡아 둠
+Future<RewardedAdOutcome> watchDailyBonusAd(ProviderContainer container) =>
+    AdBonusClaim.watchAdThenConfirmBonus(
+      container,
+      showAd: (serverVerification) => container
+          .read(rewardedAdPlayerProvider)
+          .loadAndShow(
+            AdPlacement.rewardedDailyBonus,
+            serverVerification: serverVerification,
+          ),
+    );
+
+/// 광고 결과 > 실패 안내 한 줄 (보상 받음은 null)
+String? rewardedAdOutcomeMessageOf(RewardedAdOutcome outcome) =>
+    switch (outcome) {
+      RewardedAdOutcome.rewarded => null,
+      RewardedAdOutcome.unavailable => rewardedAdUnavailableMessage,
+      RewardedAdOutcome.dismissedWithoutReward => rewardedAdDismissedMessage,
+    };
+
+/// 보너스 확인 실패 > 안내 한 줄 (공정 사용 상한은 다시 열리는 때, 그 외는 서버 오류 문구)
+String rewardedAdFailureMessageOf(Object error) {
+  final exception = error.asAppException;
+  return exception.code == ErrorCode.fairUseDailyLimitReached
+      ? fairUseLimitResetNotice
+      : exception.message;
+}
+
 /// 무료 하루 한도 광고 보너스 버튼 (#808): 결제 UI 대상(무료·결제 켜짐)이면 늘 보임, 광고를 못 쓰면 비활성 + 이유 한 줄 (#963)
 /// 탭 > [onBonusAttemptStarted] > 보상 표식 만들기 > 보상형 광고(서버 검증 값: 회원·표식, #860) > 끝까지 보면 서버 보너스 확인 > [onBonusGranted]
 /// 진행 중·실패·중간 닫음은 버튼 아래 한 줄
@@ -63,30 +92,18 @@ class _RewardedAdBonusButtonState extends ConsumerState<RewardedAdBonusButton> {
   Future<bool> _watchAdForBonus(ProviderContainer container) async {
     String? failureMessage;
     try {
-      final outcome = await AdBonusClaim.watchAdThenConfirmBonus(
-        container,
-        showAd: (serverVerification) => container
-            .read(rewardedAdPlayerProvider)
-            .loadAndShow(
-              AdPlacement.rewardedDailyBonus,
-              serverVerification: serverVerification,
-            ),
-      );
-      switch (outcome) {
-        case RewardedAdOutcome.rewarded:
-          // 같은 화면에 다시 막혀도 버튼을 다시 쓸 수 있게 진행 상태부터 내림
-          if (mounted) {
-            setState(() => _isBusy = false);
-            widget.onBonusGranted();
-          }
-          return true;
-        case RewardedAdOutcome.unavailable:
-          failureMessage = rewardedAdUnavailableMessage;
-        case RewardedAdOutcome.dismissedWithoutReward:
-          failureMessage = rewardedAdDismissedMessage;
+      final outcome = await watchDailyBonusAd(container);
+      if (outcome == RewardedAdOutcome.rewarded) {
+        // 같은 화면에 다시 막혀도 버튼을 다시 쓸 수 있게 진행 상태부터 내림
+        if (mounted) {
+          setState(() => _isBusy = false);
+          widget.onBonusGranted();
+        }
+        return true;
       }
+      failureMessage = rewardedAdOutcomeMessageOf(outcome);
     } catch (error) {
-      failureMessage = _failureMessageOf(error);
+      failureMessage = rewardedAdFailureMessageOf(error);
       _hasReachedFairUseLimit =
           error.asAppException.code == ErrorCode.fairUseDailyLimitReached;
     }
@@ -97,14 +114,6 @@ class _RewardedAdBonusButtonState extends ConsumerState<RewardedAdBonusButton> {
       });
     }
     return false;
-  }
-
-  /// 보너스 확인 실패 > 버튼 아래 한 줄 (공정 사용 상한은 다시 열리는 때, 그 외는 서버 오류 문구)
-  static String _failureMessageOf(Object error) {
-    final exception = error.asAppException;
-    return exception.code == ErrorCode.fairUseDailyLimitReached
-        ? fairUseLimitResetNotice
-        : exception.message;
   }
 
   @override

@@ -20,6 +20,7 @@ import '../../widgets/question/result_rows_table.dart';
 import '../../widgets/question/stem_text.dart';
 import '../../widgets/question/sql_practice_card.dart';
 import '../../widgets/report/report_button.dart';
+import '../../widgets/result/result_actions.dart';
 import '../../widgets/result/similar_questions_section.dart';
 
 /// 정답/오답 피드백 화면.
@@ -91,108 +92,119 @@ class ResultPage extends ConsumerWidget {
         ? ref.read(questionDetailProvider(questionUuid)).valueOrNull
         : null;
 
-    return PassqlResultScaffold(
-      title: '채점 결과',
-      onClose: () => leaveSolvingFlow(context),
-      header: _ResultHeader(isCorrect: isCorrect),
-      sections: [
-        // 오답일 때만 내가 고른 SQL 을 보여 준다.
-        if (!isCorrect && result.selectedSql != null)
-          PassqlCard(
-            title: '내 답',
-            child: PassqlCodeBlock(code: result.selectedSql!),
-          ),
-        // EXECUTABLE: 정답 SQL, CONCEPT_ONLY: 정답 보기 라벨 + 본문 (본문 모르면 라벨만)
-        if (result.correctSql != null)
-          PassqlCard(
-            title: correctTitle,
-            child: PassqlCodeBlock(code: result.correctSql!),
-          )
-        else
-          PassqlCard(
-            // 본문을 보여 주면 정답·오답 모두 제목에 보기 라벨
-            title: conceptCorrectBody == null || correctLabel == null
-                ? correctTitle
-                : '정답 ($correctLabel)',
-            child: conceptCorrectBody == null
-                ? Text(
-                    correctLabel ?? '-',
-                    style: PassqlTypography.callout.copyWith(
-                      color: colors.label,
-                    ),
-                  )
-                : _ConceptChoiceBody(body: conceptCorrectBody),
-          ),
-        // 카드가 이미 좌우 inset 을 가지므로 목록 inset 과 겹치지 않게 가로 여백을 뺀다.
-        // 오답: 내 답 vs 정답 실행 결과 비교, 정답: 정답 실행 결과 (#727)
-        if (!isCorrect && selectedResult != null && correctResult != null)
-          ExecutionComparisonCard(
-            myResult: selectedResult,
-            correctResult: correctResult,
-            myChoiceLabel: arguments
-                ?.displayLabelByChoiceKey[arguments?.selectedChoiceKey],
-            correctChoiceLabel: correctLabel,
-            margin: EdgeInsets.zero,
-          )
-        else if (correctResult != null)
-          ExecuteResultCard(result: correctResult, margin: EdgeInsets.zero)
-        else if (shouldShowProUi &&
-            result.lockedSections.isExecutionResultLocked)
-          const ProLockedSection(
-            preview: ExecutionResultLockedSample(),
-            caption: LockedPreviewCaptions.executionResult,
-          ),
-        // 실행형: 정답 SQL 로 직접 실행해보기 (#727)
-        if (result.correctSql != null && questionUuid.isNotEmpty)
-          SqlPracticeCard(
-            questionUuid: questionUuid,
-            correctSql: result.correctSql,
-            mySql: isCorrect ? null : result.selectedSql,
-            schemaTables: questionDetail?.schemaTables ?? const [],
-            margin: EdgeInsets.zero,
-          ),
-        // 해설: AI 해설 본문(실패 시 근거 폴백 포함) 또는 생성 근거
-        if (explanationEntry != null)
-          // 머리는 다른 해설 자리와 같은 AI 머리(반짝이 아이콘 + 제목)
-          PassqlCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    // 뒤로가기 = 닫기 (제출을 마친 풀이 화면으로 돌아가지 않음)
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) leaveSolvingFlow(context);
+      },
+      child: PassqlResultScaffold(
+        title: '채점 결과',
+        onClose: () => leaveSolvingFlow(context),
+        header: _ResultHeader(isCorrect: isCorrect),
+        sections: [
+          // 오답일 때만 내가 고른 SQL 을 보여 준다.
+          if (!isCorrect && result.selectedSql != null)
+            PassqlCard(
+              title: '내 답',
+              child: PassqlCodeBlock(code: result.selectedSql!),
+            ),
+          // EXECUTABLE: 정답 SQL, CONCEPT_ONLY: 정답 보기 라벨 + 본문 (본문 모르면 라벨만)
+          if (result.correctSql != null)
+            PassqlCard(
+              title: correctTitle,
+              child: PassqlCodeBlock(code: result.correctSql!),
+            )
+          else
+            PassqlCard(
+              // 본문을 보여 주면 정답·오답 모두 제목에 보기 라벨
+              title: conceptCorrectBody == null || correctLabel == null
+                  ? correctTitle
+                  : '정답 ($correctLabel)',
+              child: conceptCorrectBody == null
+                  ? Text(
+                      correctLabel ?? '-',
+                      style: PassqlTypography.callout.copyWith(
+                        color: colors.label,
+                      ),
+                    )
+                  : _ConceptChoiceBody(body: conceptCorrectBody),
+            ),
+          // 카드가 이미 좌우 inset 을 가지므로 목록 inset 과 겹치지 않게 가로 여백을 뺀다.
+          // 오답: 내 답 vs 정답 실행 결과 비교, 정답: 정답 실행 결과 (#727)
+          if (!isCorrect && selectedResult != null && correctResult != null)
+            ExecutionComparisonCard(
+              myResult: selectedResult,
+              correctResult: correctResult,
+              myChoiceLabel: arguments
+                  ?.displayLabelByChoiceKey[arguments?.selectedChoiceKey],
+              correctChoiceLabel: correctLabel,
+              margin: EdgeInsets.zero,
+            )
+          else if (correctResult != null)
+            ExecuteResultCard(result: correctResult, margin: EdgeInsets.zero)
+          else if (shouldShowProUi &&
+              result.lockedSections.isExecutionResultLocked)
+            const ProLockedSection(
+              preview: ExecutionResultLockedSample(),
+              caption: LockedPreviewCaptions.executionResult,
+            ),
+          // 실행형: 정답 SQL 로 직접 실행해보기 (#727)
+          if (result.correctSql != null && questionUuid.isNotEmpty)
+            SqlPracticeCard(
+              questionUuid: questionUuid,
+              correctSql: result.correctSql,
+              mySql: isCorrect ? null : result.selectedSql,
+              schemaTables: questionDetail?.schemaTables ?? const [],
+              margin: EdgeInsets.zero,
+            ),
+          // 해설: AI 해설 본문(실패 시 근거 폴백 포함) 또는 생성 근거
+          if (explanationEntry != null)
+            // 머리는 다른 해설 자리와 같은 AI 머리(반짝이 아이콘 + 제목)
+            PassqlCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const PassqlAiHeader(title: 'AI 해설'),
+                  const SizedBox(height: PassqlSpacing.sm),
+                  AiExplanationContent(entry: explanationEntry),
+                ],
+              ),
+            )
+          else if (result.rationale != null && result.rationale!.isNotEmpty)
+            PassqlCard(
+              title: '해설',
+              child: Text(
+                result.rationale!,
+                style: PassqlTypography.callout.copyWith(color: colors.label),
+              ),
+            ),
+          // 의견 N 칩 + 문제 신고
+          if (questionUuid.isNotEmpty)
+            Row(
               children: [
-                const PassqlAiHeader(title: 'AI 해설'),
-                const SizedBox(height: PassqlSpacing.sm),
-                AiExplanationContent(entry: explanationEntry),
+                CommunityOpinionChip(questionUuid: questionUuid),
+                const Spacer(),
+                if (result.submissionUuid != null)
+                  ReportButton(
+                    questionUuid: questionUuid,
+                    submissionUuid: result.submissionUuid!,
+                    choiceSetUuid: result.choiceSetUuid,
+                  ),
               ],
             ),
-          )
-        else if (result.rationale != null && result.rationale!.isNotEmpty)
-          PassqlCard(
-            title: '해설',
-            child: Text(
-              result.rationale!,
-              style: PassqlTypography.callout.copyWith(color: colors.label),
-            ),
-          ),
-        // 의견 N 칩 + 문제 신고
-        if (questionUuid.isNotEmpty)
-          Row(
-            children: [
-              CommunityOpinionChip(questionUuid: questionUuid),
-              const Spacer(),
-              if (result.submissionUuid != null)
-                ReportButton(
-                  questionUuid: questionUuid,
-                  submissionUuid: result.submissionUuid!,
-                  choiceSetUuid: result.choiceSetUuid,
-                ),
-            ],
-          ),
-        // 유사 문제 (비동기 로드, 무료면 숨김)
-        if (questionUuid.isNotEmpty && !shouldShowProUi)
-          SimilarQuestionsSection(questionUuid: questionUuid),
-      ],
-      actions: [
-        PassqlButton(label: '닫기', onPressed: () => leaveSolvingFlow(context)),
-      ],
+          // 유사 문제 (비동기 로드, 무료면 숨김)
+          if (questionUuid.isNotEmpty && !shouldShowProUi)
+            SimilarQuestionsSection(questionUuid: questionUuid),
+        ],
+        // 다음 문제(랜덤 풀기, 크레딧 1개) > 닫기
+        primaryAction: const ContinueSolvingButton(
+          label: ResultActionLabels.nextQuestion,
+        ),
+        actions: [
+          ResultCloseButton(onPressed: () => leaveSolvingFlow(context)),
+        ],
+      ),
     );
   }
 }

@@ -7,11 +7,14 @@ import '../../../data/models/notification/notification_models.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
 import '../../providers/notification_inbox_providers.dart';
+import '../../providers/push_notification_providers.dart';
 import '../../providers/unread_notification_providers.dart';
 import '../common/app_toast.dart';
 import '../common/load_more_status_sliver.dart';
 import '../common/load_more_scroll_metrics.dart';
 import 'notification_list_row.dart';
+import 'notification_permission_flow.dart';
+import 'notification_permission_texts.dart';
 import 'open_notification_item.dart';
 
 /// 알림함 탭 1개의 본문: 머리글(모두 읽음) + 목록 + 당겨서 새로고침 + 커서 무한 스크롤
@@ -61,6 +64,9 @@ class _NotificationInboxListState extends ConsumerState<NotificationInboxList> {
   };
 
   static const String _pastNoticesLabel = '지난 공지 전체 보기';
+
+  // 알림 탭 빈 화면, 이 기기 알림이 꺼져 있을 때의 안내
+  static const String _pushOffEmptyMessage = '알림을 켜면 시험 일정과 학습 알림을 받아요';
 
   void _openPastNotices() => context.push(AppRoutes.notices);
 
@@ -118,6 +124,12 @@ class _NotificationInboxListState extends ConsumerState<NotificationInboxList> {
     );
     final colors = context.passqlColors;
     final isNoticeTab = widget.category == NotificationCategory.notice;
+    // 알림 탭 빈 화면에서 알림 켜기 버튼을 둘지 (권한 없음·미결정·수신 꺼짐, 확인 중이면 숨김)
+    final pushEnabled = ref.watch(pushEnabledProvider);
+    final shouldOfferPushEnable =
+        !isNoticeTab &&
+        !pushEnabled.isLoading &&
+        pushEnabled.valueOrNull != true;
     return CustomScrollView(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(
@@ -154,32 +166,46 @@ class _NotificationInboxListState extends ConsumerState<NotificationInboxList> {
             ),
           ),
         ),
-        // 빈 목록: 공지 탭은 빈 안내 안에 '지난 공지 전체 보기' (아래 링크와 따로 떠 있지 않게)
+        // 빈 목록: 공지 탭은 '지난 공지 전체 보기', 알림 탭은 알림이 꺼져 있으면 '알림 받기'
         if (inboxState.items.isEmpty)
           PassqlSliverFillStatus(
             child: PassqlStatusView.empty(
               icon: CupertinoIcons.bell,
               title: _emptyTexts[widget.category]!.title,
-              message: _emptyTexts[widget.category]!.message,
-              actionLabel: isNoticeTab ? _pastNoticesLabel : null,
-              onAction: isNoticeTab ? _openPastNotices : null,
+              message: shouldOfferPushEnable
+                  ? _pushOffEmptyMessage
+                  : _emptyTexts[widget.category]!.message,
+              actionLabel: isNoticeTab
+                  ? _pastNoticesLabel
+                  : shouldOfferPushEnable
+                  ? NotificationPermissionTexts.acceptLabel
+                  : null,
+              onAction: isNoticeTab
+                  ? _openPastNotices
+                  : shouldOfferPushEnable
+                  ? () => enablePushNotificationsWithGuide(context, ref)
+                  : null,
             ),
           )
         else
+          // 보이는 행만 그림 (묶음 모양은 행마다 위·아래 모서리로 이어 붙임)
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: PassqlSpacing.md),
-            sliver: SliverToBoxAdapter(
-              child: PassqlGroupedSection(
-                separatorIndent: _separatorIndent,
-                children: [
-                  for (final item in inboxState.items)
-                    NotificationListRow(
-                      key: ValueKey(item.id),
-                      item: item,
-                      onTap: () => openNotificationItem(context, ref, item),
-                    ),
-                ],
-              ),
+            sliver: SliverList.builder(
+              itemCount: inboxState.items.length,
+              itemBuilder: (context, index) {
+                final item = inboxState.items[index];
+                return _GroupedRowSlot(
+                  key: ValueKey(item.id),
+                  isFirst: index == 0,
+                  isLast: index == inboxState.items.length - 1,
+                  separatorIndent: _separatorIndent,
+                  child: NotificationListRow(
+                    item: item,
+                    onTap: () => openNotificationItem(context, ref, item),
+                  ),
+                );
+              },
             ),
           ),
         if (isNoticeTab && inboxState.items.isNotEmpty)
@@ -214,4 +240,49 @@ class _NotificationInboxListState extends ConsumerState<NotificationInboxList> {
   static String _errorMessageOf(Object error) => error is AppException
       ? error.message
       : PassqlLoadFailureCopy.messageOf('알림을');
+}
+
+/// 묶음 목록 한 칸: 카드 바탕 + 첫 칸 위·끝 칸 아래 모서리 + 다음 칸과의 구분선 ([PassqlGroupedSection] 과 같은 모양)
+class _GroupedRowSlot extends StatelessWidget {
+  const _GroupedRowSlot({
+    super.key,
+    required this.isFirst,
+    required this.isLast,
+    required this.separatorIndent,
+    required this.child,
+  });
+
+  final bool isFirst;
+  final bool isLast;
+  final double separatorIndent;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.passqlColors;
+    const corner = Radius.circular(PassqlRadius.lg);
+    return ClipRRect(
+      borderRadius: BorderRadius.vertical(
+        top: isFirst ? corner : Radius.zero,
+        bottom: isLast ? corner : Radius.zero,
+      ),
+      child: ColoredBox(
+        color: colors.card,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            child,
+            if (!isLast)
+              Padding(
+                padding: EdgeInsets.only(left: separatorIndent),
+                child: Container(
+                  height: PassqlSize.hairline,
+                  color: colors.separator,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

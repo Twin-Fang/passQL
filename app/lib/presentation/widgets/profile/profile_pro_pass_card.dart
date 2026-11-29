@@ -13,7 +13,7 @@ import '../account/purchase_history_labels.dart';
 import '../pro/pro_benefits.dart';
 import '../pro/pro_info_sheet.dart';
 
-/// 프로 이용권 카드 (#816 A안): 보라 탑승권에 남은 날 큰 숫자 + 수험생·만료일·이용권 이름, 누르면 이용권 정보 시트
+/// 프로 이용권 카드 (#816 A안): 보라 탑승권에 남은 날 큰 숫자 + 수험생·이용권 이름, 누르면 이용권 정보 시트(기간·만료일)
 /// 구매 직후 연출 대기 표시는 이 카드가 보이면 지움 (연출 없이 바로 보라 탑승권)
 class ProfileProPassCard extends ConsumerStatefulWidget {
   const ProfileProPassCard({super.key, required this.nickname});
@@ -63,8 +63,6 @@ class _ProfileProPassCardState extends ConsumerState<ProfileProPassCard> {
           : '${schedule.certType} ${schedule.round}회',
       fields: [
         PassqlPassTicketField('수험생', widget.nickname),
-        if (expiresAt != null)
-          PassqlPassTicketField('만료일', formatDottedDate(expiresAt)),
         if (passName != null) PassqlPassTicketField('이용권', passName),
       ],
       benefitIcons: [
@@ -87,7 +85,7 @@ class _ProfileProPassCardState extends ConsumerState<ProfileProPassCard> {
                     ),
                   ),
                   TextSpan(
-                    text: ' 일 남았어요',
+                    text: '일 남았어요',
                     style: PassqlTypography.subheadline.copyWith(
                       color: colors.onAccent,
                     ),

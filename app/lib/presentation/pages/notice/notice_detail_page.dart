@@ -10,6 +10,7 @@ import '../../../data/models/meta/app_config.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
 import '../../providers/notice_providers.dart';
+import '../../providers/notification_inbox_providers.dart';
 import '../../widgets/question/markdown_lite_text.dart';
 
 /// 공지 상세: 중요 배지 > 제목 > 게시일 > 구분선 > 본문(마크다운 일부, 링크 탭) > 다른 공지 보기 (#529)
@@ -22,6 +23,12 @@ class NoticeDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notice = ref.watch(noticeDetailProvider(noticeUuid));
+    // 본문을 받으면 읽음 (홈 배너·알림함·공지 목록 진입 공통)
+    ref.listen(noticeDetailProvider(noticeUuid), (previous, next) {
+      if (next.hasValue && previous?.hasValue != true) {
+        markNoticeReadOnOpen(ref, noticeUuid);
+      }
+    });
     return Scaffold(
       appBar: const PassqlNavBar(title: '공지사항', leading: PassqlNavLeading.back),
       body: notice.when(
