@@ -11,7 +11,7 @@ void addSubmissionExplanationEntry(
   required String questionUuid,
   required SubmitResult result,
   required String selectedKey,
-  required int questionNumber,
+  required int? questionNumber,
   required Map<String, String> displayLabelByChoiceKey,
 }) {
   final request = ChoiceExplanationRequest.fromSubmission(
@@ -42,10 +42,25 @@ AiExplanationEntry? watchSubmissionExplanationEntry(
 ) {
   final submissionResult = chapter.lastSubmitResult;
   if (!chapter.isAnswered || submissionResult == null) return null;
-  final request = ChoiceExplanationRequest.fromSubmission(
+  return watchExplanationEntryOfSubmission(
+    ref,
     questionUuid: questionUuid,
     result: submissionResult,
-    selectedChoiceKey: chapter.lastSelectedKey,
+    selectedKey: chapter.lastSelectedKey,
+  );
+}
+
+/// 제출 1건의 해설함 항목 구독 (단건 풀이 공용, 세트를 몰라 해설이 없으면 null, build 안에서만 호출)
+AiExplanationEntry? watchExplanationEntryOfSubmission(
+  WidgetRef ref, {
+  required String questionUuid,
+  required SubmitResult result,
+  required String? selectedKey,
+}) {
+  final request = ChoiceExplanationRequest.fromSubmission(
+    questionUuid: questionUuid,
+    result: result,
+    selectedChoiceKey: selectedKey,
   );
   if (request == null) return null;
   return ref.watch(
