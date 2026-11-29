@@ -8,6 +8,7 @@ import '../../../core/error/error_code.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../data/models/meta/app_config.dart';
 import '../../../router/app_routes.dart';
+import '../../../router/previous_route.dart';
 import '../../design/design.dart';
 import '../../providers/notice_providers.dart';
 import '../../providers/notification_inbox_providers.dart';
@@ -111,12 +112,7 @@ class _NoticeArticle extends StatelessWidget {
   }
 
   static void _openNoticeList(BuildContext context) {
-    final router = GoRouter.of(context);
-    final matches = router.routerDelegate.currentConfiguration.matches;
-    final isListBelow =
-        matches.length >= 2 &&
-        matches[matches.length - 2].matchedLocation == AppRoutes.notices;
-    if (isListBelow) {
+    if (isPreviousRouteLocation(context, AppRoutes.notices)) {
       context.pop();
     } else {
       context.push(AppRoutes.notices);

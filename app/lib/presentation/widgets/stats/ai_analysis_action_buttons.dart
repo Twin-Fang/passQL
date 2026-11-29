@@ -10,13 +10,21 @@ import '../../design/design.dart';
 import '../../providers/topic_providers.dart';
 
 /// 통계 AI 분석 바로 풀기 버튼 (#861, #862): 토픽 문제 풀기 > 챕터 흐름, 오답 다시 풀기 > 오답 노트,
-/// 랜덤 풀기 > 랜덤 풀기 풀이, 최신 경향 풀기 > 문제 탭 최신 경향 보기
+/// 랜덤 풀기 > 랜덤 풀기 풀이, 최신 경향 풀기 > 문제 탭 최신 경향 보기,
+/// 모의고사 틀린 문항 다시 보기 > 그 회차 해설 틀린 문항 (모의고사 결과만, #1197)
 /// 이동할 곳을 모르는 버튼(모르는 종류·토픽 목록에 없는 토픽)은 숨김, 남은 버튼이 없으면 자리 없음
 /// 모양: 둘째부터 목록 행(강조색 글자 ›) > 첫 처방 채운 버튼 하나
 class AiAnalysisActionButtons extends ConsumerWidget {
-  const AiAnalysisActionButtons({super.key, required this.actions});
+  const AiAnalysisActionButtons({
+    super.key,
+    required this.actions,
+    this.mockExamAttemptUuid,
+  });
 
   final List<AiAnalysisAction> actions;
+
+  /// 모의고사 결과 응시 UUID (틀린 문항 다시 보기 이동처, 통계 화면은 null > 그 버튼 숨김)
+  final String? mockExamAttemptUuid;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,6 +100,10 @@ class AiAnalysisActionButtons extends ConsumerWidget {
       // 탭 루트라 go 로 탭 전환 (홈 출제 경향과 같은 이동)
       case AiAnalysisActionType.practiceLatestTrend:
         return () => context.go(QuestionsTabView.latestTrend.location);
+      case AiAnalysisActionType.reviewMockExamWrong:
+        final attemptUuid = mockExamAttemptUuid;
+        if (attemptUuid == null) return null;
+        return () => context.push(AppRoutes.mockExamWrongReview(attemptUuid));
       case AiAnalysisActionType.unknown:
         return null;
     }
