@@ -35,8 +35,12 @@ abstract final class AppLaunchGateRouting {
   // 앱 복귀 감시 (앱 수명 동안 1개 유지)
   static AppLifecycleListener? _resumeListener;
 
-  /// 판정 구독 시작 > 재조회 계기 연결(앱 복귀, 점검 응답) > 첫 판정 대기 (실패해도 차단 없이 진행)
+  /// 저장된 설정으로 즉시 분기 > 판정 구독 시작 > 재조회 계기 연결(앱 복귀, 점검 응답)
+  /// > 저장값 없을 때만 첫 판정 대기 (실패해도 차단 없이 진행)
   static Future<void> bindAndLoad(ProviderContainer container) async {
+    // 구독 전에 적용 (새 판정이 먼저 와도 저장값이 덮어쓰지 않게)
+    final savedDecision = await _readSavedDecision(container);
+    if (savedDecision != null) gate.value = savedDecision.gate;
     container.listen<AsyncValue<AppLaunchDecision>>(appLaunchDecisionProvider, (
       _,
       next,
@@ -57,6 +61,8 @@ abstract final class AppLaunchGateRouting {
         .read(serviceMaintenanceSignalProvider)
         .maintenanceResponses
         .listen((_) => container.invalidate(appConfigProvider));
+    // 저장값이 있으면 새 설정은 뒤에서 받아 위 구독이 다시 분기 (첫 화면 대기 없음)
+    if (savedDecision != null) return;
     try {
       await container.read(appLaunchDecisionProvider.future);
     } catch (error) {
@@ -64,6 +70,18 @@ abstract final class AppLaunchGateRouting {
         'app launch gate',
         'decision failed, launch without gate : $error',
       );
+    }
+  }
+
+  /// 저장된 마지막 설정 판정 (없거나 실패면 null > 기존처럼 새 설정 대기)
+  static Future<AppLaunchDecision?> _readSavedDecision(
+    ProviderContainer container,
+  ) async {
+    try {
+      return await container.read(savedAppLaunchDecisionProvider.future);
+    } catch (error) {
+      AppLogger.warn('app launch gate', 'saved decision failed : $error');
+      return null;
     }
   }
 }

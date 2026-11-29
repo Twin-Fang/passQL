@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -98,13 +100,16 @@ final currentAppBuildNumberProvider = FutureProvider<String>((ref) async {
   return packageInfo.buildNumber;
 });
 
-/// 앱 시작 설정 1회 조회. 네트워크·서버 오류·시간 초과면 null (앱 사용을 막지 않음)
+/// 앱 시작 설정 1회 조회 > 성공 시 기기에 저장(다음 시작 즉시 판정용)
+/// 네트워크·서버 오류·시간 초과면 null (앱 사용을 막지 않음)
 final appConfigProvider = FutureProvider<AppConfig?>((ref) async {
   try {
-    return await ref
+    final config = await ref
         .read(metaApiProvider)
         .getAppConfig()
         .timeout(_appConfigTimeout);
+    await _saveLastAppConfig(config);
+    return config;
   } catch (error) {
     // 공개 API 라 인증 만료가 없음 > 모든 실패를 "설정 없음"으로 처리
     AppLogger.warn('app config', 'fetch failed, launch without gate : $error');
@@ -113,11 +118,32 @@ final appConfigProvider = FutureProvider<AppConfig?>((ref) async {
 });
 
 /// 앱 시작 판정 (설정 + 현재 버전 + 플랫폼)
+/// 새 설정을 못 받으면 저장된 마지막 설정으로 (차단 화면 문구·스토어 링크 유지)
 final appLaunchDecisionProvider = FutureProvider<AppLaunchDecision>((
   ref,
 ) async {
-  final config = await ref.watch(appConfigProvider.future);
+  final config =
+      await ref.watch(appConfigProvider.future) ?? await _readLastAppConfig();
   final currentVersion = await ref.watch(currentAppVersionProvider.future);
+  return _decideAppLaunchOnThisDevice(config, currentVersion);
+});
+
+/// 기기에 저장된 마지막 설정으로 즉시 판정 (첫 실행·저장값 손상이면 null)
+/// 현재 버전으로 다시 판정 > 앱을 업데이트했으면 저장 당시 차단이 남지 않음
+final savedAppLaunchDecisionProvider = FutureProvider<AppLaunchDecision?>((
+  ref,
+) async {
+  final savedConfig = await _readLastAppConfig();
+  if (savedConfig == null) return null;
+  final currentVersion = await ref.watch(currentAppVersionProvider.future);
+  return _decideAppLaunchOnThisDevice(savedConfig, currentVersion);
+});
+
+/// 이 기기 조건(플랫폼, 빌드 종류)으로 앱 시작 판정
+AppLaunchDecision _decideAppLaunchOnThisDevice(
+  AppConfig? config,
+  String currentVersion,
+) {
   return decideAppLaunch(
     config: config,
     currentVersion: currentVersion,
@@ -125,7 +151,33 @@ final appLaunchDecisionProvider = FutureProvider<AppLaunchDecision>((
     // 테스트 빌드 버전은 출시 버전과 따로 매겨짐 (컴파일 상수, 스토어 빌드는 false)
     isMinimumVersionCheckSkipped: AppBuildFlavor.isDevBuild,
   );
-});
+}
+
+/// 받은 설정 > JSON 문자열로 기기 저장 (실패해도 시작을 막지 않음)
+Future<void> _saveLastAppConfig(AppConfig config) async {
+  try {
+    await DevicePreferences.writeString(
+      StorageKeys.lastAppConfigJson,
+      jsonEncode(config.toJson()),
+    );
+  } catch (error) {
+    AppLogger.warn('app config', 'save failed : $error');
+  }
+}
+
+/// 저장된 JSON 문자열 > 설정 (없거나 형식이 깨졌으면 null)
+Future<AppConfig?> _readLastAppConfig() async {
+  try {
+    final savedJson = await DevicePreferences.readString(
+      StorageKeys.lastAppConfigJson,
+    );
+    if (savedJson == null) return null;
+    return AppConfig.fromJson(jsonDecode(savedJson) as Map<String, dynamic>);
+  } catch (error) {
+    AppLogger.warn('app config', 'saved config unreadable : $error');
+    return null;
+  }
+}
 
 /// 권장 업데이트 안내를 띄울 권장 버전. 띄울 필요 없거나 이미 닫은 버전이면 null
 final recommendedUpdateVersionToPromptProvider = FutureProvider<String?>((

@@ -91,7 +91,7 @@ Future<void> main() async {
   // 잠금화면 상태 알림 갱신 (Android, #990)
   startLockScreenStatusSync(container);
 
-  // 앱 시작 설정 1회 조회 > 점검·강제 업데이트 차단 분기 (실패해도 진행, #464)
+  // 앱 시작 설정 > 점검·강제 업데이트 차단 분기 (저장된 설정으로 즉시, 새 설정은 뒤에서, #464)
   await AppLaunchGateRouting.bindAndLoad(container);
 
   runApp(
