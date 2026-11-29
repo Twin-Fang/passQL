@@ -2,7 +2,7 @@ package com.passql.application.community;
 
 import com.passql.common.exception.CustomException;
 import com.passql.common.exception.constant.ErrorCode;
-import com.passql.common.util.ServiceTimeZone;
+import com.passql.common.util.RedisWindowCounter;
 import com.passql.common.util.Sha256Hex;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,7 +11,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
-import java.time.LocalDate;
 import java.util.UUID;
 
 /**
@@ -32,21 +31,21 @@ public class CommunityWriteLimiter {
     static final int MAX_IMAGE_UPLOADS_PER_MINUTE = 5;
     static final int MAX_IMAGE_UPLOADS_PER_DAY = 20;
     private static final Duration MINUTE_WINDOW = Duration.ofMinutes(1);
-    private static final Duration DAY_WINDOW = Duration.ofDays(1);
     // 같은 내용 반복 차단 시간
     private static final Duration DUPLICATE_WINDOW = Duration.ofMinutes(5);
 
     private final StringRedisTemplate stringRedisTemplate;
+    private final RedisWindowCounter redisWindowCounter;
 
     /** 작성 시도 1회 기록 > 한도 초과면 429 (분당 COMMUNITY_POST_RATE_LIMITED, 하루 COMMUNITY_POST_DAILY_LIMIT_EXCEEDED) */
     public void acquireWritePermit(UUID memberUuid) {
         try {
-            long minuteCount = increase("community:rate:min:" + memberUuid, MINUTE_WINDOW);
+            long minuteCount = redisWindowCounter.increment("community:rate:min:" + memberUuid, MINUTE_WINDOW);
             if (minuteCount > MAX_POSTS_PER_MINUTE) {
                 log.warn("[community] rejected 429 : per-minute limit, member={}", memberUuid);
                 throw new CustomException(ErrorCode.COMMUNITY_POST_RATE_LIMITED);
             }
-            long dayCount = increase("community:rate:day:" + memberUuid + ":" + LocalDate.now(ServiceTimeZone.ZONE), DAY_WINDOW);
+            long dayCount = redisWindowCounter.incrementToday("community:rate:day:", memberUuid);
             if (dayCount > MAX_POSTS_PER_DAY) {
                 log.warn("[community] rejected 429 : daily limit, member={}", memberUuid);
                 throw new CustomException(ErrorCode.COMMUNITY_POST_DAILY_LIMIT_EXCEEDED);
@@ -59,12 +58,12 @@ public class CommunityWriteLimiter {
     /** 업로드 시도 1회 기록 > 한도 초과면 429 (분당 COMMUNITY_IMAGE_UPLOAD_RATE_LIMITED, 하루 COMMUNITY_IMAGE_DAILY_LIMIT_EXCEEDED) */
     public void acquireImageUploadPermit(UUID memberUuid) {
         try {
-            long minuteCount = increase("community:img:min:" + memberUuid, MINUTE_WINDOW);
+            long minuteCount = redisWindowCounter.increment("community:img:min:" + memberUuid, MINUTE_WINDOW);
             if (minuteCount > MAX_IMAGE_UPLOADS_PER_MINUTE) {
                 log.warn("[community image] rejected 429 : per-minute limit, member={}", memberUuid);
                 throw new CustomException(ErrorCode.COMMUNITY_IMAGE_UPLOAD_RATE_LIMITED);
             }
-            long dayCount = increase("community:img:day:" + memberUuid + ":" + LocalDate.now(ServiceTimeZone.ZONE), DAY_WINDOW);
+            long dayCount = redisWindowCounter.incrementToday("community:img:day:", memberUuid);
             if (dayCount > MAX_IMAGE_UPLOADS_PER_DAY) {
                 log.warn("[community image] rejected 429 : daily limit, member={}", memberUuid);
                 throw new CustomException(ErrorCode.COMMUNITY_IMAGE_DAILY_LIMIT_EXCEEDED);
@@ -94,15 +93,6 @@ public class CommunityWriteLimiter {
         } catch (DataAccessException e) {
             log.warn("[community] duplicate record skipped : redis unavailable, cause={}", e.getClass().getSimpleName());
         }
-    }
-
-    /** 카운터 1 증가, 처음이면 만료 설정 */
-    private long increase(String key, Duration window) {
-        Long count = stringRedisTemplate.opsForValue().increment(key);
-        if (count != null && count == 1L) {
-            stringRedisTemplate.expire(key, window);
-        }
-        return count == null ? 0L : count;
     }
 
     private static String duplicateKeyOf(UUID memberUuid) {

@@ -11,6 +11,7 @@ class PassqlDifficultyIndicator extends StatelessWidget {
     super.key,
     required this.level,
     required this.textStyle,
+    this.isLabelVisible = true,
   });
 
   /// 난이도 단계 (toQuestionDifficultyLevel 로 1~5 에서 도출)
@@ -18,6 +19,9 @@ class PassqlDifficultyIndicator extends StatelessWidget {
 
   /// 옆 글자 모양 (놓이는 줄의 글자와 맞춤)
   final TextStyle textStyle;
+
+  /// 띠 옆 글자 표시 여부 (좁은 칸에서 글자를 따로 줄이거나 줄바꿈할 때 false)
+  final bool isLabelVisible;
 
   /// 글자 줄 안에 끼우는 조각 (메타 줄 Text.rich 용, 글자 높이 가운데 정렬)
   /// WidgetSpan 이 줄 글자 배율만큼 통째로 키우므로 안쪽 글자 배율은 끔 (이중 확대 방지)
@@ -58,8 +62,10 @@ class PassqlDifficultyIndicator extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(width: PassqlSpacing.xxs),
-          Text(level.label, style: textStyle),
+          if (isLabelVisible) ...[
+            const SizedBox(width: PassqlSpacing.xxs),
+            Text(level.label, style: textStyle),
+          ],
         ],
       ),
     );

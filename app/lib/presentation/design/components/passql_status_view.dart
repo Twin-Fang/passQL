@@ -15,6 +15,8 @@ class PassqlStatusView extends StatelessWidget {
     this.onRetry,
     this.actionLabel,
     this.onAction,
+    this.secondaryActionLabel,
+    this.onSecondaryAction,
     this.isLoading = false,
   });
 
@@ -26,12 +28,16 @@ class PassqlStatusView extends StatelessWidget {
     String? message,
     String? actionLabel,
     VoidCallback? onAction,
+    String? secondaryActionLabel,
+    VoidCallback? onSecondaryAction,
   }) => PassqlStatusView._(
     icon: icon,
     title: title,
     message: message,
     actionLabel: actionLabel,
     onAction: onAction,
+    secondaryActionLabel: secondaryActionLabel,
+    onSecondaryAction: onSecondaryAction,
   );
 
   factory PassqlStatusView.error({
@@ -52,6 +58,10 @@ class PassqlStatusView extends StatelessWidget {
   /// 빈 상태의 행동 버튼 (예: 문제 풀러 가기). 둘 다 있을 때만 표시
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// 행동 버튼 바로 아래 보조 글자 링크 (예: PRO로 보기). 둘 다 있을 때만 표시
+  final String? secondaryActionLabel;
+  final VoidCallback? onSecondaryAction;
 
   /// 로딩 모양(_Loading)인지
   final bool isLoading;
@@ -92,6 +102,17 @@ class PassqlStatusView extends StatelessWidget {
                 label: actionLabel!,
                 onPressed: onAction,
                 variant: PassqlButtonVariant.tinted,
+                size: PassqlButtonSize.small,
+                isFullWidth: false,
+              ),
+            ],
+            // 보조 링크: 바깥 여백 밖이 아니라 주 버튼 바로 아래에 붙임
+            if (secondaryActionLabel != null && onSecondaryAction != null) ...[
+              const SizedBox(height: PassqlSpacing.xxs),
+              PassqlButton(
+                label: secondaryActionLabel!,
+                onPressed: onSecondaryAction,
+                variant: PassqlButtonVariant.plain,
                 size: PassqlButtonSize.small,
                 isFullWidth: false,
               ),

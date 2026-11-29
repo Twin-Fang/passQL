@@ -65,7 +65,8 @@ lib/presentation/design/
 | `PassqlLoadingIndicator` (+`PassqlLoadingSize`) | 모든 로딩 스피너 (인라인·섹션·화면 잠금 3단계) |
 | `PassqlRefreshControl` | 당겨서 새로고침 sliver (#772): 당긴 만큼 켜지는 웨이브 점, 끝까지 당기면 손 뗄 때까지 물결, 손 떼는 순간 화면 전체 빛. 동작 줄이기면 켜진 점만 |
 | `PassqlGlow` | 원에서 화면 끝까지 번지는 보라 빛 (개념 다 맞힘 점수판·새로고침 공용) |
-| `PassqlStatusView` / `PassqlSkeletonBox` | 로딩·빈·오류 상태 한 모양, 스켈레톤 조각 |
+| `PassqlStatusView` / `PassqlSkeletonBox` | 로딩·빈·오류 상태 한 모양(빈 상태 보조 링크 `secondaryActionLabel` 은 주 버튼 바로 아래), 스켈레톤 조각 |
+| `PassqlAsyncSwitcher` / `loadFailureMessageOf` | 비동기 값 로딩 > 오류(다시 시도) > 내용 페이드 교체 한 부품(`.when` + `KeyedSubtree` + `PassqlStatusView.error` 손조립 금지). 실패 문구는 `loadFailureMessageOf(error, '공지를')` 하나로 (#1201) |
 | `PassqlSliverFillStatus` | 스크롤 화면 남은 높이를 채우는 상태 자리. 탭 바·광고 띠 뒤(extendBody) 높이를 빼고 보이는 영역 가운데에 둠 (#741). 스크롤 화면 안 상태 뷰는 `SliverFillRemaining` 대신 이것으로 |
 | `PassqlTextSkeleton` | 글 문단 자리(줄 N개 한 블록, 반짝임 1개, 동작 줄이기면 정지) — AI 해설 대기 (#521) |
 | `PassqlListSkeleton` | grouped 목록 로딩 자리(행 N개, 머리글) — 토픽·순위·오답 노트 |
@@ -76,7 +77,7 @@ lib/presentation/design/
 | `PassqlQueryResultTable` / `PassqlQueryResultRow` | 푼 문제를 SQL 실행 결과처럼: 코드 블록 > 결과 표(이름·정답/오답 배지·오답만 `다시 ›`, 행 차례 등장) > `N rows selected · 정답 M`, 행 상한 넘으면 접기 (#999). 결과 화면 3종은 `SolvedQuestionResultTable` 로 씀 |
 | `PassqlQueryStatusLine` | SQL 실행 결과 한 줄(성공 ✓ 정답색·경고 ! 주황): 첫 문제 완료 `1행 수정됨`, 크레딧 소진 `0 rows` (#999) |
 | `PassqlMemoScope` / `PassqlMemoCanvas` / `PassqlMemoController` | 풀이 화면 메모 (#904): 틀(펜 버튼·도구 막대·켬 안내)은 문항 영역을, 층(Canvas)은 스크롤 내용을 감쌈. 켬이면 한 손가락 그리기·두 손가락 스크롤, 끔이면 메모는 흐리게 남고 터치는 전부 아래로. 컨트롤러는 화면 State 가 들고 응시 동안만 메모리에 (문항별 획·되돌리기). 틀 밖의 층은 내용만 그림 |
-| `PassqlCallout` (+`PassqlCalloutKind`) | 강조 상자: 옅은 의미색 바탕 + 둥근 모서리 > 색 라벨 > 내용 (원형 아이콘·왼쪽 막대 없음, #1158·#1181) (강조·주의·외울 것 3종). 화면당 최대 1개(규칙 테스트). 개념 학습 한 줄 핵심·자주 틀리는 점·시험 포인트 (#835), 꼭 외울 것 카드 (#876). `icon` 인자는 그리지 않음(호출부 정리 후 삭제) |
+| `PassqlCallout` (+`PassqlCalloutKind`) | 강조 상자: 옅은 의미색 바탕 + 둥근 모서리 > 색 라벨 > 내용 (원형 아이콘·왼쪽 막대 없음, #1158·#1181) (강조·주의·외울 것 3종). 화면당 최대 1개(규칙 테스트). 개념 학습 한 줄 핵심·자주 틀리는 점·시험 포인트 (#835), 꼭 외울 것 카드 (#876). `icon` 인자는 그리지 않음, 넘기지 않는다(Deprecated, 모의고사 3곳 정리 후 삭제 #1201) |
 | `PassqlBadge` (+`PassqlBadgeKind`) / `PassqlProgressBar` | 의미별 캡슐 태그(주제·보조·완료·주황·중요·AI·최신 경향·외울 것·정보): 옅은 바탕 + 글자색만(테두리 없음). 기본 아이콘은 AI(반짝임)·최신 경향(`latestTrend`, 불꽃)만 (#1181). 진행 막대(`height` 두께, `isFillAnimated: false` 면 쓰는 쪽이 차오름을 직접 맞춤) |
 | `PassqlSegmentedProgress` (+`PassqlProgressSegmentState`) / `showPassqlRewardCelebration` | 풀이 상단 칸 N개 진행 바(맞힘 correct·틀림 wrong·지금 칸 accent 숨쉬기, 채점 칸 한 번 튐, #999). 크레딧 보상 창: 동전 팝·빛·불꽃 > +N > 이유 > `UPDATE` 한 줄·실행 결과 > 오늘 크레딧 이전 > 이후 + 기본(accent)·보너스(correct) 게이지. 동작 줄이기면 마지막 모습만 |
 | `PassqlReveal` / `passqlRevealInOrder` | 처음 그려질 때 페이드 + 위로 8px, 순번별 지연(상한 8) (#495) |

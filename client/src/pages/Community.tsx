@@ -5,7 +5,13 @@ import { useCommunityFeed } from "../hooks/useCommunity";
 import CommunityFeedCardItem from "../components/community/CommunityFeedCardItem";
 import CommunityListState from "../components/community/CommunityListState";
 import CommunityLoadMoreButton from "../components/community/CommunityLoadMoreButton";
-import { COMMUNITY_FEED_TABS, COMMUNITY_MINE_PATH, COMMUNITY_UGC_NOTICE } from "../lib/communityPresentation";
+import {
+  COMMUNITY_EMPTY_ACTION_LABEL,
+  COMMUNITY_EMPTY_ACTION_PATH,
+  COMMUNITY_FEED_TABS,
+  COMMUNITY_MINE_PATH,
+  COMMUNITY_UGC_NOTICE,
+} from "../lib/communityPresentation";
 import type { CommunityFeedSource } from "../api/community";
 
 /** 토론 피드: 뜨는 토론 | 최신 경향 | 내가 푼 문제 | 내 의견 (#525) */
@@ -49,8 +55,8 @@ export default function Community() {
           isEmpty={cards.length === 0}
           emptyMessage={selectedTab.emptyMessage}
           emptyAction={
-            <Link to={selectedTab.emptyActionPath} className="btn btn-primary btn-sm">
-              {selectedTab.emptyActionLabel}
+            <Link to={COMMUNITY_EMPTY_ACTION_PATH} className="btn btn-primary btn-sm">
+              {COMMUNITY_EMPTY_ACTION_LABEL}
             </Link>
           }
           onRetry={() => void feed.refetch()}

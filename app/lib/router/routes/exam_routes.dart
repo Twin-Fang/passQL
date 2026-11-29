@@ -111,6 +111,9 @@ List<RouteBase> buildExamRoutes(GlobalKey<NavigatorState> rootNavigatorKey) => [
                 '',
           ) ??
           1,
+      isInitiallyWrongOnly:
+          state.uri.queryParameters[AppRoutes.mockExamWrongOnlyQuery] ==
+          'true',
     ),
   ),
 ];

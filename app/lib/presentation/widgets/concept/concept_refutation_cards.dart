@@ -48,7 +48,7 @@ class _RefutationCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _RefutationLine(
-              icon: CupertinoIcons.xmark_circle_fill,
+              icon: PassqlSemanticIcons.wrongAnswer,
               iconColor: colors.wrong,
               label: '헷갈리는 말',
               text: refutation.myth,
@@ -56,7 +56,7 @@ class _RefutationCard extends StatelessWidget {
             ),
             Container(height: PassqlSize.hairline, color: colors.separator),
             _RefutationLine(
-              icon: CupertinoIcons.checkmark_circle_fill,
+              icon: PassqlSemanticIcons.correctAnswer,
               iconColor: colors.correct,
               label: '실제로는',
               text: refutation.fact,

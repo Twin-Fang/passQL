@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../core/utils/study_guide_progress.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
@@ -44,13 +43,12 @@ class StudyGuidePage extends ConsumerWidget {
             const SizedBox(height: PassqlSpacing.lg),
             const _DailyHabitSection(),
             const SizedBox(height: PassqlSpacing.xl),
-            progressAsync.when(
-              loading: () => const PassqlListSkeleton(rowCount: 4),
-              error: (error, _) => PassqlStatusView.error(
-                message: error.asAppException.message,
-                onRetry: () => ref.invalidate(studyGuideProgressProvider),
-              ),
-              data: (stageProgresses) =>
+            PassqlAsyncSwitcher(
+              value: progressAsync,
+              loadingBuilder: () => const PassqlListSkeleton(rowCount: 4),
+              onRetry: () => ref.invalidate(studyGuideProgressProvider),
+              failureTargetWithParticle: '진행 현황을',
+              dataBuilder: (stageProgresses) =>
                   _StageSection(stageProgresses: stageProgresses),
             ),
             const SizedBox(height: PassqlSpacing.xl),
@@ -195,7 +193,7 @@ class _StageSection extends StatelessWidget {
           title: '오답률 TOP 30',
           subtitle: '많이 틀리는 문제로 마무리',
           leading: PassqlIconTile(
-            icon: CupertinoIcons.xmark_seal_fill,
+            icon: CupertinoIcons.chart_bar_fill,
             color: context.passqlColors.accent,
           ),
           hasChevron: true,
@@ -220,7 +218,7 @@ class _AlwaysSection extends StatelessWidget {
           title: '오답노트',
           subtitle: '틀린 문제가 자동으로 모여요',
           leading: PassqlIconTile(
-            icon: CupertinoIcons.xmark_circle_fill,
+            icon: PassqlSemanticIcons.wrongAnswer,
             color: colors.accent,
           ),
           hasChevron: true,
@@ -230,7 +228,7 @@ class _AlwaysSection extends StatelessWidget {
           title: '즐겨찾기',
           subtitle: '별을 누른 문제 다시 풀기',
           leading: PassqlIconTile(
-            icon: CupertinoIcons.star_fill,
+            icon: PassqlSemanticIcons.bookmark,
             color: colors.accent,
           ),
           hasChevron: true,

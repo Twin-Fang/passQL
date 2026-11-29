@@ -95,7 +95,7 @@ class ExamTrendSummarySection extends StatelessWidget {
     final colors = context.passqlColors;
     return _TrendSection(
       title: '최신 경향',
-      icon: CupertinoIcons.flame_fill,
+      icon: PassqlSemanticIcons.latestTrend,
       tileColor: colors.warning,
       rows: [
         Column(

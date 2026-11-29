@@ -33,7 +33,7 @@ class NotificationTypeAppearance {
       color: colors.secondaryLabel,
     ),
     NotificationType.unknown => NotificationTypeAppearance(
-      icon: CupertinoIcons.bell_fill,
+      icon: PassqlSemanticIcons.notification,
       color: colors.accent,
     ),
   };

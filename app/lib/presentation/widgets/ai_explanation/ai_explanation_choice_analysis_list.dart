@@ -121,7 +121,6 @@ class _ChoiceAnalysisRow extends StatelessWidget {
                               kind: isCorrect
                                   ? PassqlBadgeKind.neutral
                                   : PassqlBadgeKind.important,
-                              icon: CupertinoIcons.hand_point_right_fill,
                             ),
                         ],
                       ),

@@ -15,7 +15,7 @@ import java.util.Optional;
 
 /**
  * 모의고사 "다음에 할 일" (서버 판정, #861 방식): 1과목 과락 > 2과목 과락 > 총점 미달 > 합격선 근처 > 안정권 순 첫 해당
- * 버튼은 통계 AI 분석 버튼 재사용: 약한 토픽 풀기, 오답 3문제 이상이면 오답 노트
+ * 버튼은 통계 AI 분석 버튼 재사용: 약한 토픽 풀기, 오답 3문제 이상이면 이 회차 틀린 문항 해설 (#1197)
  * 무료 회원은 planFree: 과목·토픽 분석을 드러내지 않는 처방 1개 (#1184)
  */
 public final class MockExamNextStepPlanner {
@@ -26,7 +26,7 @@ public final class MockExamNextStepPlanner {
     static final int WEAK_TOPIC_MIN_QUESTION_COUNT = 2;
     // 토픽 풀기 버튼 문제 수 (통계 AI 분석과 같은 값)
     static final int PRACTICE_COUNT = 5;
-    // 오답 노트 버튼: 틀린 답 3문제 이상, 표시 최대 5
+    // 틀린 문항 다시 보기 버튼: 틀린 답 3문제 이상, 표시 최대 5
     static final int REVIEW_WRONG_MIN_COUNT = 3;
     static final int REVIEW_WRONG_MAX_COUNT = 5;
 
@@ -34,6 +34,8 @@ public final class MockExamNextStepPlanner {
     static final String FREE_HEADLINE = "다음 공부";
     static final String FREE_MESSAGE = "시험 범위 전체에서 고른 문제로 이어서 풀어요";
     static final String FREE_ACTION_LABEL = "랜덤 문제 풀기";
+    // 틀린 문항 버튼 (모의고사 답안은 오답 노트에 쌓이지 않아 이 회차 해설로 보냄)
+    static final String REVIEW_WRONG_ACTION_LABEL = "틀린 문항 다시 보기";
 
     private MockExamNextStepPlanner() {
     }
@@ -91,7 +93,7 @@ public final class MockExamNextStepPlanner {
         return weakestTopic.map(topic -> AiAnalysisPlanner.toShortTopicName(topic.topicName())).orElse(fallback);
     }
 
-    /** 버튼 최대 2개: 약한 토픽 풀기 > 오답 노트 (답한 문항 중 틀린 것 3개 이상) */
+    /** 버튼 최대 2개: 약한 토픽 풀기 > 틀린 문항 다시 보기 (답한 문항 중 틀린 것 3개 이상) */
     private static List<AiAnalysisAction> buildActions(MockExamResultResponse result,
                                                        Optional<MockExamResultResponse.TopicResult> weakestTopic) {
         List<AiAnalysisAction> actions = new ArrayList<>();
@@ -104,8 +106,8 @@ public final class MockExamNextStepPlanner {
             .filter(mark -> mark.isAnswered() && !mark.isCorrect())
             .count();
         if (answeredWrongCount >= REVIEW_WRONG_MIN_COUNT) {
-            actions.add(new AiAnalysisAction(AiAnalysisActionType.REVIEW_WRONG, null, null,
-                (int) Math.min(answeredWrongCount, REVIEW_WRONG_MAX_COUNT), "틀린 문제 오답 노트에서 다시 풀기"));
+            actions.add(new AiAnalysisAction(AiAnalysisActionType.REVIEW_MOCK_EXAM_WRONG, null, null,
+                (int) Math.min(answeredWrongCount, REVIEW_WRONG_MAX_COUNT), REVIEW_WRONG_ACTION_LABEL));
         }
         return actions;
     }

@@ -17,7 +17,8 @@ enum AiFindingKind {
   unknown,
 }
 
-/// 바로 풀기 버튼 4종: 토픽 문제 풀기, 오답 다시 풀기, 랜덤 풀기(데이터 부족), 최신 경향 풀기(모두 안정권) + 앱이 모르는 값
+/// 바로 풀기 버튼 5종: 토픽 문제 풀기, 오답 다시 풀기, 랜덤 풀기(데이터 부족), 최신 경향 풀기(모두 안정권),
+/// 모의고사 틀린 문항 다시 보기(모의고사 처방만, #1197) + 앱이 모르는 값
 enum AiAnalysisActionType {
   @JsonValue('PRACTICE_TOPIC')
   practiceTopic,
@@ -27,6 +28,8 @@ enum AiAnalysisActionType {
   randomPractice,
   @JsonValue('PRACTICE_LATEST_TREND')
   practiceLatestTrend,
+  @JsonValue('REVIEW_MOCK_EXAM_WRONG')
+  reviewMockExamWrong,
   // 서버에 새 버튼 종류가 생겼을 때 (버튼 숨김)
   unknown,
 }

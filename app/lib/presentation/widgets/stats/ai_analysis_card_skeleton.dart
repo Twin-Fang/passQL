@@ -1,8 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 import '../../design/design.dart';
+import 'ai_analysis_card.dart' show aiAnalysisSectionTitle;
 
-/// AI 코멘트를 기다리는 동안의 자리: 머리 + 진단 한 줄 + 예상 점수 상자 + 약한 토픽 2묶음 + 버튼 (구조화 분석과 비슷한 높이)
+/// AI 코멘트를 기다리는 동안의 자리: 제목 + 진단 한 줄 + 예상 점수 상자 + 약한 토픽 2묶음 + 버튼 (구조화 분석과 비슷한 높이)
 class AiAnalysisCardSkeleton extends StatelessWidget {
   const AiAnalysisCardSkeleton({super.key});
 
@@ -10,7 +11,6 @@ class AiAnalysisCardSkeleton extends StatelessWidget {
   static const double _lineHeight = 12;
   static const double _headlineHeight = 18;
   static const double _chipHeight = 18;
-  static const double _titleWidth = 96;
   static const double _chipWidth = 40;
   static const double _topicNameWidth = 88;
   // 예상 점수 상자 높이 (머리·큰 점수·과목 막대 2줄·설명, 안쪽 여백 포함 어림값)
@@ -25,23 +25,11 @@ class AiAnalysisCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return PassqlLoadingSemantics(
       child: PassqlSection(
+        title: aiAnalysisSectionTitle,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 머리: 아이콘 타일 + 제목
-            Row(
-              children: const [
-                PassqlSkeletonBox(
-                  width: PassqlSize.iconTile,
-                  height: PassqlSize.iconTile,
-                  radius: PassqlRadius.iconTile,
-                ),
-                SizedBox(width: PassqlSpacing.xs),
-                PassqlSkeletonBox(width: _titleWidth, height: _lineHeight),
-              ],
-            ),
-            const SizedBox(height: PassqlSpacing.sm),
             // 한 줄 진단
             const FractionallySizedBox(
               widthFactor: _headlineWidthFactor,

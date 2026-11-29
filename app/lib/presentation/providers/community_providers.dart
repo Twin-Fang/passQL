@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../core/network/api_call.dart';
-import '../../core/network/safe_call.dart';
 import '../../data/community/community_image_compressor.dart';
 import '../../data/models/community/community_models.dart';
 import '../../data/sources/api_providers.dart';
@@ -349,19 +348,6 @@ final communityOpinionCountProvider = Provider.autoDispose
           .valueOrNull;
       if (posts == null) return null;
       return (count: posts.items.length, hasMore: posts.hasMore);
-    });
-
-/// 홈 '오늘의 토론': 뜨는 토론 1위 문제 (없거나 조회 실패 > null, 카드 숨김)
-final communityDailyDiscussionProvider =
-    FutureProvider.autoDispose<CommunityFeedCard?>((ref) async {
-      if (ref.watch(currentMemberUuidProvider) == null) return null;
-      final page = await safeCall(
-        ref
-            .read(communityApiProvider)
-            .getFeed(source: CommunityFeedSource.hot.serverValue),
-        label: 'communityDailyDiscussion',
-      );
-      return page?.items.firstOrNull;
     });
 
 /// 차단한 사용자 목록: 조회 + 해제 (설정 > 차단한 사용자 관리)

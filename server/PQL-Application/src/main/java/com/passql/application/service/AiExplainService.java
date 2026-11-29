@@ -5,7 +5,7 @@ import com.passql.ai.entity.AiErrorExplanation;
 import com.passql.ai.repository.AiErrorExplanationRepository;
 import com.passql.common.exception.CustomException;
 import com.passql.common.exception.constant.ErrorCode;
-import com.passql.common.util.ServiceTimeZone;
+import com.passql.common.util.RedisWindowCounter;
 import com.passql.common.util.Sha256Hex;
 import com.passql.common.util.TextPreview;
 import com.passql.question.constant.ExecutionMode;
@@ -19,11 +19,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -51,7 +48,6 @@ public class AiExplainService {
     static final int MAX_ERROR_EXPLANATION_GENERATIONS_PER_DAY = 50;
     // Redis 하루 카운터: ai-explain:error:day:{member}:{yyyy-MM-dd}
     private static final String ERROR_EXPLANATION_DAY_KEY_PREFIX = "ai-explain:error:day:";
-    private static final Duration DAY_WINDOW = Duration.ofDays(1);
 
     private final QuestionRepository questionRepository;
     private final SubmissionRepository submissionRepository;
@@ -59,7 +55,7 @@ public class AiExplainService {
     private final ChoiceExplanationService choiceExplanationService;
     private final AiExplanationGenerator explanationGenerator;
     private final QuestionExecutionService questionExecutionService;
-    private final StringRedisTemplate stringRedisTemplate;
+    private final RedisWindowCounter redisWindowCounter;
 
     /**
      * 선택지 해설 조회 (기다리지 않음, #521): 제출 확인 > 고른 보기 결정 > 저장본 또는 생성 중 상태
@@ -152,12 +148,8 @@ public class AiExplainService {
     /** 생성 1회 기록 > 하루 상한 초과면 429 RATE_LIMITED (Redis 장애 시 막지 않음) */
     private void acquireErrorExplanationGenerationPermit(UUID memberUuid) {
         try {
-            String dayKey = ERROR_EXPLANATION_DAY_KEY_PREFIX + memberUuid + ":" + LocalDate.now(ServiceTimeZone.ZONE);
-            Long generationCount = stringRedisTemplate.opsForValue().increment(dayKey);
-            if (generationCount != null && generationCount == 1L) {
-                stringRedisTemplate.expire(dayKey, DAY_WINDOW);
-            }
-            if (generationCount != null && generationCount > MAX_ERROR_EXPLANATION_GENERATIONS_PER_DAY) {
+            long generationCount = redisWindowCounter.incrementToday(ERROR_EXPLANATION_DAY_KEY_PREFIX, memberUuid);
+            if (generationCount > MAX_ERROR_EXPLANATION_GENERATIONS_PER_DAY) {
                 log.warn("[ai explain] rejected 429 : daily error explanation limit, member={}", memberUuid);
                 throw new CustomException(ErrorCode.RATE_LIMITED);
             }

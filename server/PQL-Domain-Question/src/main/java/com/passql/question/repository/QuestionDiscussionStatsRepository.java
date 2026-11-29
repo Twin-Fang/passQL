@@ -35,12 +35,13 @@ public interface QuestionDiscussionStatsRepository extends JpaRepository<Questio
     /**
      * 전체 집계 행 점수 일괄 재계산 (5분 집계, 행마다 저장하지 않게)
      * 식: (의견 수 x postWeight + 좋아요 수) / (마지막 활동 후 경과 시간 + decayBaseHours)^decayExponent (CommunityHotScore 와 같은 식)
+     * 경과 초는 PostgreSQL EXTRACT(EPOCH ...) (운영 DB, #1202)
      */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
             UPDATE question_discussion_stats
             SET hot_score = (post_count * :postWeight + like_count)
-                / POW(GREATEST(TIMESTAMPDIFF(SECOND, last_activity_at, :now), 0) / 3600.0 + :decayBaseHours, :decayExponent)
+                / POWER(GREATEST(EXTRACT(EPOCH FROM (CAST(:now AS timestamp) - last_activity_at)), 0) / 3600.0 + :decayBaseHours, :decayExponent)
             """, nativeQuery = true)
     int recalculateAllHotScores(@Param("now") LocalDateTime now, @Param("postWeight") double postWeight,
                                 @Param("decayBaseHours") double decayBaseHours, @Param("decayExponent") double decayExponent);
