@@ -2,7 +2,7 @@
 type: cluster
 topic: community
 created: 2026-10-29
-members: 25
+members: 28
 status: active
 related: []
 ---
@@ -13,7 +13,7 @@ related: []
 토론·의견·건의·커뮤니티
 
 ## 현재 상태 요약
-(2026-10-29, 자동 생성) 활성 결정 6개, 열린 이슈 3개. 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다.
+(2026-11-29) 토론 인기 점수 갱신은 PostgreSQL 에서 `EXTRACT(EPOCH FROM ...)`로 경과 초 계산 — [[ISS-0561-discussion-hot-score-postgresql-timestampdiff]]; 홈 토론 구간은 빠지고 토론 탭에 맡김 — [[DEC-0355-home-three-always-visible-sections]]; 최신 경향 빈 목록 무료는 「문제 풀러 가기」 — [[ISS-0553-profile-pass-community-polish]]. 활성 결정 6개, 열린 이슈 3개. 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다.
 
 ## 활성 결정
 - [[DEC-0069-settings-tab-rows-only-subpages]] — 설정 탭은 row 목록만 — 기능(건의사항 등)은 탭바 없는 서브페이지로
@@ -26,6 +26,9 @@ related: []
 - [[DEC-0157-community-bottom-tab]] → DEC-0167
 
 ## 관련 이슈
+- [[ISS-0561-discussion-hot-score-postgresql-timestampdiff]] (resolved, #1202, PR #1203): 토론 인기 점수 갱신이 PostgreSQL 에서 `TIMESTAMPDIFF`로 실패 > `EXTRACT(EPOCH FROM ...)`. 완료 리포트 [[ISS-0561-discussion-hot-score-postgresql-timestampdiff-report]]
+- [[ISS-0559-ranking-total-daily-counter-recommendation]] (resolved, #1200, PR #1207): 순위 응답 `totalParticipants`, `RedisWindowCounter` 공통화, 추천 조회 N+1 > IN 조회. 완료 리포트 [[ISS-0559-ranking-total-daily-counter-recommendation-report]]
+- [[ISS-0553-profile-pass-community-polish]] (resolved, #1185, PR #1192): 프로필 보너스 카드 연결, 비교표 실제 범위, 프로필 기록 먼저, 혜택 아이콘 한 색. 완료 리포트 [[ISS-0553-profile-pass-community-polish-report]]
 - [[ISS-0498-second-audit-ui-state-35]] (resolved, #995): 풀고 온 의견 잠금 해제·작성 중 이탈 확인
 - [[ISS-0382-admin-community-post-report-bulk]] (open, GitHub #627) — 관리자 토론 게시글·신고에 일괄 처리·처리 사유·제재 연계·통계가 없음
 - [[ISS-0415-feedback-single-submit-attachments-diagnostics]] (open, GitHub #708) — 의견 보내기 개편 — 단건 전송, 이미지 첨부, 진단 정보와 로그

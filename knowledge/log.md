@@ -329,3 +329,11 @@ LLM이 볼트에 수행한 모든 쓰기 작업의 누적 기록. 절대 수정/
 - 2026-11-23 21:55 | W2 | cluster-question-bank(+5)·cluster-practice(+3)·cluster-admin(+1)에 ISS-0547·DEC-0350·DEC-0351·LSN-0008 추가 | cluster-question-bank, cluster-practice, cluster-admin
 - 2026-11-26 10:50 | W6 | 이슈·완료 리포트 인제스트 (GitHub #1179, 결정 노트 없음: 캡처 기기 교체는 이유 한 줄로 충분) | ISS-0548
 - 2026-11-26 10:50 | W2 | cluster-store-release에 ISS-0548 추가, members 87→88 (W10 수정) | cluster-store-release
+- 2026-11-29 22:42 | W6 | 이슈·완료 리포트 인제스트 (GitHub #1181~#1187, #1197~#1202, source 는 GitHub URL이라 _sources 저장 없음) | ISS-0549, ISS-0550, ISS-0551, ISS-0552, ISS-0553, ISS-0554, ISS-0555, ISS-0556, ISS-0557, ISS-0558, ISS-0559, ISS-0560, ISS-0561
+- 2026-11-29 22:42 | W6 | 완료 리포트 4건 source 를 리포트 댓글 URL로 정정 (#1199·#1200·#1201·#1202 리포트 댓글 확인) | ISS-0558, ISS-0559, ISS-0560, ISS-0561
+- 2026-11-29 22:42 | W4 | DEC-0352(앱 전체 다듬기 공통 기준) 신설, DEC-0346 원형 아이콘 부분만 대신함(부분 변경, supersede 없음) | DEC-0352
+- 2026-11-29 22:42 | W4 | DEC-0353(PRO 칩 글자만, 반짝임 AI 전용) 신설, DEC-0284 체인 최신 활성 DEC-0286 을 대체 (DEC-0286 superseded_by DEC-0353) | DEC-0353, DEC-0286
+- 2026-11-29 22:42 | W4 | DEC-0354(혜택 타일 한 색) 신설, DEC-0211 대체 | DEC-0354, DEC-0211
+- 2026-11-29 22:42 | W4 | DEC-0355(홈 늘 보이는 구간 3개) 신설, DEC-0191 대체, DEC-0166·DEC-0182·DEC-0204·DEC-0347 부분 변경은 related·본문 기록 | DEC-0355, DEC-0191
+- 2026-11-29 22:42 | W4 | DEC-0356(단일 문제 하단 피드백 바)·DEC-0357(REVIEW_MOCK_EXAM_WRONG 분리)·DEC-0358(저장된 앱 설정으로 즉시 시작) 신설, 충돌 결정 없음 | DEC-0356, DEC-0357, DEC-0358
+- 2026-11-29 22:42 | W2 | 클러스터 12개에 ISS-0549~0561·DEC-0352~0358 추가, 대체된 DEC-0191·0211·0286 역사로 이동, 현재 상태 요약 2026-11-29 갱신, members 갱신(auth-member·practice 기존 차이도 실제 수로 맞춤) | cluster-design-system, cluster-practice, cluster-home, cluster-notification, cluster-auth-member, cluster-concept-learning, cluster-billing, cluster-progress-stats, cluster-community, cluster-ops-infra, cluster-ai, cluster-ci-deploy

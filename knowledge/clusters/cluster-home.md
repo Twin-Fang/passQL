@@ -2,7 +2,7 @@
 type: cluster
 topic: home
 created: 2026-10-29
-members: 88
+members: 91
 status: active
 related: []
 ---
@@ -13,9 +13,10 @@ related: []
 홈 화면·추천
 
 ## 현재 상태 요약
-(2026-11-12, 자동 생성) 활성 결정 21개, 열린 이슈 0개. 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 홈 상단 바는 로고 + 시험 D-day 배지와 크레딧 알약, 오늘의 세트와 랜덤 풀기는 별도 구간 — [[ISS-0489-pass-sheet-home-profile-cleanup]], [[ISS-0490-credit-term-purchase-funnel-events]]. (2026-11-12) 홈 시험 D-day 배지에 지금 단계 한 줄이 붙고 누르면 시험 일정 화면으로 간다 — [[ISS-0506-sqld-exam-schedule-auto-sync]]. (2026-11-13) 홈 첫 진입 환영 시트는 오늘 할 일 3단계 + `오늘의 세트 시작하기` — [[ISS-0511-qa-1112-ui-polish-eight]]. (2026-11-12) 홈 「다음에 할 일」 카드는 광고를 권하지 않고, 크레딧이 0이면 모의고사 무료 1회 카드를 보이거나 숨긴다 — [[DEC-0305-home-next-step-no-ad-card-mock-trial]]. (2026-11-16) 학습 가이드 화면(입구는 #1158 에서 홈 한 곳, 이름 합격 로드맵) — [[DEC-0331-study-guide-four-stages-progress-counts-study]] (#1078). (2026-11-18) 환영 시트는 오늘의 세트를 풀 수 있을 때만, 버튼은 `오늘의 세트 시작하기` + `나중에` — [[DEC-0345-home-welcome-sheet-only-when-daily-set-solvable]] (#1157).
+(2026-11-29) 홈은 늘 보이는 구간 3개(첫 구간 인사·다음에 할 일·준비도 / 오늘의 세트 / 더 풀기: 랜덤 풀기·추천 문제·모의고사·합격 로드맵) + 조건부 공지·가답안·맨 아래 광고 1개; 출제 경향·공부 팁은 문제 탭, 토론은 토론 탭, 학습 현황은 프로필; 추천 문제는 「더 풀기」 행 + 시트(열 때만 요청) — [[DEC-0355-home-three-always-visible-sections]](DEC-0191 대체, DEC-0166·DEC-0182 부분 변경). 공지 상세를 열면 읽음 — [[ISS-0551-first-run-home-notification-polish]]. 활성 결정 21개, 열린 이슈 0개. 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 홈 상단 바는 로고 + 시험 D-day 배지와 크레딧 알약, 오늘의 세트와 랜덤 풀기는 별도 구간 — [[ISS-0489-pass-sheet-home-profile-cleanup]], [[ISS-0490-credit-term-purchase-funnel-events]]. (2026-11-12) 홈 시험 D-day 배지에 지금 단계 한 줄이 붙고 누르면 시험 일정 화면으로 간다 — [[ISS-0506-sqld-exam-schedule-auto-sync]]. (2026-11-13) 홈 첫 진입 환영 시트는 오늘 할 일 3단계 + `오늘의 세트 시작하기` — [[ISS-0511-qa-1112-ui-polish-eight]]. (2026-11-12) 홈 「다음에 할 일」 카드는 광고를 권하지 않고, 크레딧이 0이면 모의고사 무료 1회 카드를 보이거나 숨긴다 — [[DEC-0305-home-next-step-no-ad-card-mock-trial]]. (2026-11-16) 학습 가이드 화면(입구는 #1158 에서 홈 한 곳, 이름 합격 로드맵) — [[DEC-0331-study-guide-four-stages-progress-counts-study]] (#1078). (2026-11-18) 환영 시트는 오늘의 세트를 풀 수 있을 때만, 버튼은 `오늘의 세트 시작하기` + `나중에` — [[DEC-0345-home-welcome-sheet-only-when-daily-set-solvable]] (#1157).
 
 ## 활성 결정
+- [[DEC-0355-home-three-always-visible-sections]] — 홈 늘 보이는 구간 3개(첫 구간·오늘의 세트·더 풀기) + 조건부 공지·가답안·광고, 출제 경향·공부 팁 > 문제 탭, 토론 > 토론 탭, 학습 현황 > 프로필 (#1198, DEC-0191 대체, DEC-0166·DEC-0182 부분 변경)
 - [[DEC-0347-roadmap-entry-home-only-more-practice-group]] — 학습 가이드는 합격 로드맵, 입구 홈 한 곳(부제 지금 단계), 홈 랜덤 풀기·모의고사·로드맵은 「더 풀기」 구간 하나. DEC-0331 의 입구 부분을 대신함 (#1158)
 - [[DEC-0345-home-welcome-sheet-only-when-daily-set-solvable]] — 환영 시트는 오늘의 세트를 풀 수 있을 때만(이미 풀었으면 알림 안내로, 세트 정보 없으면 미룸), 버튼 `오늘의 세트 시작하기` + `나중에`, SQLD 알아보기 버튼 제거. DEC-0302 의 환영 시트 버튼 부분을 대신함 (#1157)
 - [[DEC-0343-app-difficulty-three-segment-band-with-label]] — 난이도는 가로 3칸 띠 + 글자(쉬움 1칸, 보통 2칸, 어려움 3칸) 공통 부품 `PassqlDifficultyIndicator`, 풀이 머리·홈 추천·프로필 적용, 홈 추천 칩은 제목 위 회색 메타 한 줄 + DEC-0342의 3단계 구간·프로필 3행 유지 (#1147)
@@ -37,7 +38,6 @@ related: []
 - [[DEC-0182-home-not-wait-recommendations]] — 앱 홈 첫 표시는 추천 문제를 기다리지 않는다 (추천은 도착 후 맨 아래에 붙임)
 - [[DEC-0189-home-section-layout-single-cta]] — 앱 홈은 카드 대신 좌우 끝까지 닿는 구간(면 + 회색 띠)으로 나누고, 채운 버튼은 「오늘의 세트 풀기」 하나만 둔다 (다른 탭은 카드 유지)
 - [[DEC-0190-exam-dday-in-top-bar]] — 앱 홈의 시험 일정 카드를 없애고 상단 바 로고 자리에 시험 D-day를 둔다
-- [[DEC-0191-home-order-readiness-then-daily-set]] — 앱 홈 순서는 합격 준비도(내 상태) → 오늘의 세트(행동) → 출제 경향 → 추천 → 학습 현황 → 광고 → 공부 팁 → 토론
 - [[DEC-0192-readiness-activity-rings]] — 앱 홈 합격 준비도는 겹친 링 3개(정확도·범위·최신성) + 범례로, 색은 기존 앱 토큰
 - [[DEC-0204-profile-drops-info-shown-elsewhere]] — 앱 프로필 탭은 "내 기록을 보는 곳" — 다른 탭에 이미 있는 정보는 빼고 내 상태 > AI 분석 > 영역별 정답률 > 광고 순으로 둔다
 - [[DEC-0304-first-launch-notification-prompt-after-welcome]] — 알림 권한 안내는 처음 켤 때 홈 환영 안내 「시작하기」 직후(미결정·다시 물어도 될 때만), 안내 시트 거침 (#980, DEC-0149 대체)
@@ -45,11 +45,14 @@ related: []
 - [[DEC-0331-study-guide-four-stages-progress-counts-study]] — 학습 가이드: 매일 > 52회 이후 기출 > 이전 기출 > 모의고사 > FINAL·오답률 TOP 30, 진행은 실전 응시 또는 학습 모드 완료 회차 (#1078)
 
 ## 대체된 결정 (역사)
+- [[DEC-0191-home-order-readiness-then-daily-set]] → [[DEC-0355-home-three-always-visible-sections]] — 홈 8구간 순서 > 늘 보이는 구간 3개 (#1198)
 - [[DEC-0342-app-difficulty-text-label-three-levels]] → [[DEC-0343-app-difficulty-three-segment-band-with-label]] — 난이도 회색 글자 > 가로 3칸 띠 + 글자 (#1147)
 - [[DEC-0033-readiness-replaces-progress-rate]] → DEC-0078
 - [[DEC-0167-five-tabs-with-text-labels]] → DEC-0171
 
 ## 관련 이슈
+- [[ISS-0557-home-three-core-sections]] (resolved, #1198, PR #1205): 홈 구간 최대 10개 > 늘 보이는 구간 3개. 완료 리포트 [[ISS-0557-home-three-core-sections-report]]
+- [[ISS-0551-first-run-home-notification-polish]] (resolved, #1183, PR #1191): 공지 상세 열면 읽음, 알림 종류 「시험 일정」, 준비도 안내 행. 완료 리포트 [[ISS-0551-first-run-home-notification-polish-report]]
 - [[ISS-0544-callout-no-left-bar-roadmap-home-entry]] (resolved, #1158): 강조 상자 왼쪽 선·학습 가이드 입구 중복·홈 구간 불통일·회차 목록 정렬. 완료 리포트 [[ISS-0544-callout-no-left-bar-roadmap-home-entry-report]]
 - [[ISS-0543-home-welcome-sheet-only-when-daily-set-solvable]] (resolved, #1157): 환영 시트가 세트 푼 사람에게 세트를 다시 권하고 글자 버튼 2개가 경쟁. 완료 리포트 [[ISS-0543-home-welcome-sheet-only-when-daily-set-solvable-report]]
 - [[ISS-0541-app-difficulty-three-segment-band]] (resolved, #1147, PR #1148, 앱 배포 전): 난이도 가로 3칸 띠 공통 부품 `PassqlDifficultyIndicator`, 홈 추천 칩 > 회색 메타 한 줄. 완료 리포트 [[ISS-0541-app-difficulty-three-segment-band-report]]
