@@ -52,7 +52,7 @@ lib/
 │   │                       # daily_set(결과·리더보드), feedback, legal
 │   ├── providers/          # Riverpod Provider·Notifier·Service (회원별 Provider 는 session_reset 의 currentMemberUuidProvider watch + autoDispose)
 │   └── widgets/            # 화면 조각 (설정 그룹, 문제 풀이 본문 등)
-└── router/                 # app_router, app_routes(모든 경로 상수), result_route_arguments(결과 화면 이동 인자·extra 해석)
+└── router/                 # app_router(라우트 조립), routes/(기능별 route 목록), app_routes(모든 경로 상수), result_route_arguments(결과 화면 이동 인자·extra 해석)
 test/
 ├── architecture/           # 규칙 테스트 (아래 절 참고)
 ├── core/ data/ presentation/   # lib 구조를 따르는 계약·핵심 판정 최소 테스트 (기능 테스트는 두지 않음, #680)
