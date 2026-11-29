@@ -1,11 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/billing/pass_discount.dart';
-import '../../../core/utils/number_format.dart';
 import '../../design/design.dart';
 import '../../providers/pass_price_providers.dart';
 import '../pro/pro_discount_badge.dart';
+import '../pro/pro_offer_pass_option_list.dart';
 import '../pro/pro_offer_sheet.dart';
 
 // 보라 바탕 위 보조 글자·버튼 바탕 투명도 (탑승권 프로 보조 글자와 같은 결)
@@ -64,11 +63,14 @@ class ProfileUpgradeBanner extends ConsumerWidget {
           ),
           if (featuredOption != null)
             _PriceLine(
-              monthsLabel: '${toPassMonths(featuredOption.durationDays)}개월',
+              monthsLabel: passMonthsLabelOf(featuredOption),
               displayPrice: pricing
                   .priceByProductId[featuredOption.productId]
                   ?.displayPrice,
-              undiscountedPrice: pricing.undiscountedPriceOf(featuredOption),
+              originalPriceLabel: passOriginalPriceLabelOf(
+                pricing,
+                featuredOption,
+              ),
               discountPercent: discount?.discountPercent,
               subtleColor: subtleColor,
             ),
@@ -88,14 +90,16 @@ class _PriceLine extends StatelessWidget {
   const _PriceLine({
     required this.monthsLabel,
     required this.displayPrice,
-    required this.undiscountedPrice,
+    required this.originalPriceLabel,
     required this.discountPercent,
     required this.subtleColor,
   });
 
   final String monthsLabel;
   final String? displayPrice;
-  final int? undiscountedPrice;
+
+  /// 줄 그은 정가 (이용권 카드와 같은 표기, 할인 없음·원화 아님 > null)
+  final String? originalPriceLabel;
   final int? discountPercent;
   final Color subtleColor;
 
@@ -103,7 +107,7 @@ class _PriceLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
     final displayPrice = this.displayPrice;
-    final undiscountedPrice = this.undiscountedPrice;
+    final originalPriceLabel = this.originalPriceLabel;
     final discountPercent = this.discountPercent;
     if (displayPrice == null) return const SizedBox.shrink();
     return Padding(
@@ -116,9 +120,9 @@ class _PriceLine extends StatelessWidget {
             '$monthsLabel $displayPrice',
             style: PassqlTypography.headline.copyWith(color: colors.onAccent),
           ),
-          if (undiscountedPrice != null)
+          if (originalPriceLabel != null)
             Text(
-              '${formatThousands(undiscountedPrice)}원',
+              originalPriceLabel,
               style: PassqlTypography.footnote.copyWith(
                 color: subtleColor,
                 decoration: TextDecoration.lineThrough,

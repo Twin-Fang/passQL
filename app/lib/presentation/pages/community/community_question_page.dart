@@ -133,7 +133,6 @@ class _CommunityQuestionPageState extends ConsumerState<CommunityQuestionPage> {
             child: PassqlStatusView.empty(
               icon: CupertinoIcons.chat_bubble_2,
               title: '아직 의견이 없어요',
-              message: '첫 의견을 남겨 보세요',
             ),
           )
         else

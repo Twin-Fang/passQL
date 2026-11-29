@@ -11,12 +11,11 @@ import '../../providers/settings_providers.dart';
 import 'profile_plan_manage_row.dart';
 import 'profile_pro_extend_card.dart';
 import 'profile_pro_pass_card.dart';
-import 'profile_today_free_usage.dart';
 import 'profile_upgrade_banner.dart';
 
-/// 내 프로필 크레딧·이용권 구간 (#816 A안, #971): 등급 판정은 기존 잠금 UI 판정과 같음
-/// 무료 = 오늘 크레딧 구간 > 이용권 구간(업그레이드 배너 + 이용권 관리 행), 프로 = 이용권 구간(남은 날 탑승권 > 이어서 연장(만료 임박만) > 이용권 관리 행)
-/// 구간마다 앞 띠를 스스로 둠. 결제 꺼짐·등급 모름 = 자리째 없음
+/// 내 프로필 이용권 구간 (#816 A안, #971): 등급 판정은 기존 잠금 UI 판정과 같음, 기록 구간 뒤에 둠
+/// 무료 = 업그레이드 배너 + 이용권 관리 행, 프로 = 남은 날 탑승권 > 이어서 연장(만료 임박만) > 이용권 관리 행
+/// 앞 띠를 스스로 둠. 결제 꺼짐·등급 모름 = 자리째 없음 (무료 오늘 크레딧은 ProfileTodayFreeUsage)
 class ProfilePlanSection extends ConsumerWidget {
   const ProfilePlanSection({super.key});
 
@@ -25,17 +24,11 @@ class ProfilePlanSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(shouldShowProUiProvider)) {
-      final plan = ref.watch(knownPlanProvider);
-      return Column(
+      return const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 등급 응답이 없으면(개발자 도구 강제 등) 크레딧 구간 생략
-          if (plan != null && plan.effectiveTodayFreeLimit > 0) ...[
-            const PassqlSectionGap(),
-            PassqlSection(child: ProfileTodayFreeUsage(plan: plan)),
-          ],
-          const PassqlSectionGap(),
-          const PassqlSection(
+          PassqlSectionGap(),
+          PassqlSection(
             title: _passSectionTitle,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

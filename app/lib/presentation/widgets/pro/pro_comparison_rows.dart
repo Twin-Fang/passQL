@@ -15,7 +15,7 @@ class ProComparisonRow {
 // 표 왼쪽 제목: 혜택 이름 > 짧은 이름 (표 3칸이 한 화면 폭에 들어가게, 없으면 혜택 이름 그대로)
 const Map<String, String> _shortLabelByBenefitLabel = {
   'SQL 직접 실행': 'SQL 실행',
-  '새 보기, 토픽': '새 보기',
+  'AI 새 보기, 토픽 선택': 'AI 새 보기, 토픽',
 };
 
 // 광고 제거 혜택은 표에서 `광고: 있음 / 없음` 으로 읽히게
@@ -26,11 +26,11 @@ const ProComparisonRow _adRow = ProComparisonRow(
   pro: '없음',
 );
 
-// 모의고사: 무료 1회 체험, 프로 제한 없음 (탑승권 아이콘 줄에는 없는 표 전용 줄)
+// 모의고사: 무료 = 체험 회차 1회 + 기출 회차(횟수 제한 없음), 프로 = 전체 회차 (DEC-0328·0329, 탑승권 아이콘 줄에는 없는 표 전용 줄)
 const ProComparisonRow _mockExamRow = ProComparisonRow(
   label: '모의고사',
-  free: '1회 체험',
-  pro: '제한 없음',
+  free: '체험 1회 + 기출',
+  pro: '전체 회차',
 );
 
 /// 비교표 줄: 혜택 원본(proBenefits) > 짧은 제목 + 모의고사 줄, 값이 다른 줄 먼저·프로 전용 줄 나중
