@@ -19,8 +19,9 @@ import '../../widgets/pro/pro_offer_sheet.dart';
 import '../../widgets/review/store_review_prompt_on_result.dart';
 import '../../widgets/stats/ai_analysis_action_buttons.dart';
 
-/// 모의고사 결과 (#866): 합격·불합격 > 과목·토픽(프로) > 다음에 할 일(프로) > 정오 번호판 > 문항 해설(프로)
+/// 모의고사 결과 (#866): 합격·불합격 > 과목·토픽(프로) > 다음에 할 일 > 정오 번호판 > 문항 해설(프로)
 /// 무료는 서버가 뺀 묶음(lockedSections)을 잠금 자리 하나로 (첫 잠긴 묶음 자리, 둘 다면 합침, #993), 정오 번호판은 공개
+/// 무료 다음에 할 일(서버 무료 처방)은 잠금 자리 위 (막다른 결과 방지, #1184)
 /// 기출 복원 회차는 맨 아래 면책 한 줄 (#1079)
 class MockExamResultPage extends ConsumerWidget {
   const MockExamResultPage({
@@ -89,28 +90,34 @@ class _ResultBody extends ConsumerWidget {
     final colors = context.passqlColors;
     final nextStep = examResult.nextStep;
     final lockedSection = _lockedSectionOf(examResult);
+    final nextStepCard = nextStep == null
+        ? null
+        : PassqlCard(
+            title: nextStep.headline,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  nextStep.message,
+                  style: PassqlTypography.subheadline.copyWith(
+                    color: colors.secondaryLabel,
+                  ),
+                ),
+                AiAnalysisActionButtons(actions: nextStep.actions),
+              ],
+            ),
+          );
     final sections = <Widget>[
       MockExamScoreHero(examResult: examResult),
-      if (examResult.isSubjectDetailLocked)
-        ?lockedSection
-      else if (examResult.subjects.isNotEmpty)
-        MockExamSubjectBreakdown(examResult: examResult),
-      if (nextStep != null)
-        PassqlCard(
-          title: nextStep.headline,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                nextStep.message,
-                style: PassqlTypography.subheadline.copyWith(
-                  color: colors.secondaryLabel,
-                ),
-              ),
-              AiAnalysisActionButtons(actions: nextStep.actions),
-            ],
-          ),
-        ),
+      // 무료: 다음에 할 일 > 잠금 자리, 프로: 과목·토픽 > 다음에 할 일
+      if (examResult.isSubjectDetailLocked) ...[
+        ?nextStepCard,
+        ?lockedSection,
+      ] else ...[
+        if (examResult.subjects.isNotEmpty)
+          MockExamSubjectBreakdown(examResult: examResult),
+        ?nextStepCard,
+      ],
       PassqlCard(
         title: '문항별 정오',
         child: Column(
@@ -151,9 +158,10 @@ class _ResultBody extends ConsumerWidget {
         PassqlSpacing.xl,
       ),
       children: [
+        // 등장 연출은 점수 숫자 하나 (구간은 바로 그림)
         for (var index = 0; index < sections.length; index++) ...[
           if (index > 0) const SizedBox(height: PassqlSpacing.lg),
-          PassqlReveal(index: index, child: sections[index]),
+          sections[index],
         ],
       ],
     );

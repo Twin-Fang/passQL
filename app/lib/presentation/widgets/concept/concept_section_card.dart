@@ -6,7 +6,7 @@ import 'concept_lesson_body.dart';
 import 'concept_pitfall_card.dart';
 import 'concept_reading_parser.dart';
 
-/// 개념 문단 한 구간 (#848): 교과서식 머리(큰 번호·종류 라벨 > 제목 > 부제) + 레슨 블록 본문
+/// 개념 문단 한 구간 (#848): 머리(작은 번호 또는 종류 라벨 > 제목 > 부제) + 레슨 블록 본문, 본문이라 바로 그림
 /// 자주 헷갈리는 점 > 주의색 머리, 꼭 외울 것 > 노랑 머리, 시험 포인트 > 강조 상자, 옛 글의 굵은 문장 함정 > 함정 카드
 class ConceptSectionCard extends StatelessWidget {
   const ConceptSectionCard({
@@ -21,24 +21,20 @@ class ConceptSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kind = ConceptReadingParser.kindOf(section.anchor);
-    final header = PassqlScrollReveal(
-      child: _SectionHeader(order: order, section: section, kind: kind),
-    );
+    final header = _SectionHeader(order: order, section: section, kind: kind);
     if (kind == ConceptSectionKind.examPoint) {
       return PassqlSection(
-        child: PassqlScrollReveal(
-          child: PassqlCallout(
-            kind: PassqlCalloutKind.accent,
-            icon: CupertinoIcons.checkmark_seal_fill,
-            label: '시험 포인트',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _SectionTitleText(section: section, isCompact: true),
-                const SizedBox(height: PassqlSpacing.sm),
-                ConceptLessonBody(section.bodyMd),
-              ],
-            ),
+        child: PassqlCallout(
+          kind: PassqlCalloutKind.accent,
+          icon: CupertinoIcons.checkmark_seal_fill,
+          label: '시험 포인트',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SectionTitleText(section: section, isCompact: true),
+              const SizedBox(height: PassqlSpacing.sm),
+              ConceptLessonBody(section.bodyMd),
+            ],
           ),
         ),
       );
@@ -59,7 +55,7 @@ class ConceptSectionCard extends StatelessWidget {
   }
 }
 
-/// 문단 머리: 큰 번호(01)·종류 라벨 한 줄 > 제목 > 부제
+/// 문단 머리: 종류 라벨(헷갈리는 점·암기 카드) 또는 두 자리 번호 한 줄 > 제목 > 부제
 /// 번호는 풀이 화면 '다시 읽기' 라벨과 같은 순서
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({
@@ -75,56 +71,24 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
-    final (icon, label, tone) = switch (kind) {
-      ConceptSectionKind.why => (
-        CupertinoIcons.question_circle_fill,
-        '왜 배우나요',
-        colors.accentText,
-      ),
-      ConceptSectionKind.definition => (
-        CupertinoIcons.book_fill,
-        '정의',
-        colors.accentText,
-      ),
-      ConceptSectionKind.confusing => (
-        CupertinoIcons.exclamationmark_triangle_fill,
-        '자주 틀리는 점',
-        colors.warningText,
-      ),
-      ConceptSectionKind.memorize => (
-        CupertinoIcons.bookmark_fill,
-        // 제목이 늘 '꼭 외울 것'이라 라벨은 블록 성격으로
-        '암기 카드',
-        colors.memorizeText,
-      ),
-      _ => (null, null, colors.accentText),
+    final (label, tone) = switch (kind) {
+      // 왜·정의는 제목이 같은 말이라 라벨 대신 번호
+      ConceptSectionKind.confusing => ('자주 틀리는 점', colors.warningText),
+      // 제목이 늘 '꼭 외울 것'이라 라벨은 블록 성격으로
+      ConceptSectionKind.memorize => ('암기 카드', colors.memorizeText),
+      _ => (null, colors.secondaryLabel),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // 두 자리 번호 (교과서 단원 번호처럼 크게)
-            Text(
-              order.toString().padLeft(2, '0'),
-              style: PassqlTypography.title2.copyWith(color: tone),
-            ),
-            if (label != null) ...[
-              const SizedBox(width: PassqlSpacing.sm),
-              PassqlBadge(
-                text: label,
-                icon: icon,
-                kind: switch (kind) {
-                  ConceptSectionKind.confusing => PassqlBadgeKind.warning,
-                  ConceptSectionKind.memorize => PassqlBadgeKind.memorize,
-                  _ => PassqlBadgeKind.topic,
-                },
-              ),
-            ],
-          ],
+        Text(
+          label ?? order.toString().padLeft(2, '0'),
+          style: PassqlTypography.footnoteSemibold.copyWith(
+            color: tone,
+            fontFeatures: PassqlTypography.tabular,
+          ),
         ),
-        const SizedBox(height: PassqlSpacing.xs),
+        const SizedBox(height: PassqlSpacing.xxs),
         _SectionTitleText(section: section),
       ],
     );
@@ -193,10 +157,7 @@ class _ConfusingBody extends StatelessWidget {
         ],
         for (final (index, pitfall) in pitfalls.indexed) ...[
           if (index > 0) const SizedBox(height: PassqlSpacing.sm),
-          PassqlScrollReveal(
-            index: index,
-            child: ConceptPitfallCard(order: index + 1, pitfall: pitfall),
-          ),
+          ConceptPitfallCard(order: index + 1, pitfall: pitfall),
         ],
       ],
     );

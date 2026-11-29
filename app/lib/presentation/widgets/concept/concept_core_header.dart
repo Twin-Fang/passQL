@@ -6,6 +6,7 @@ import 'concept_reading_parser.dart';
 
 /// 개념 맨 위 구간 (#848): 읽는 시간 줄 > 한 줄 핵심(큰 글씨) > 이번에 배울 것 목차 칩 (누르면 그 문단으로)
 /// 꼭 기억할 것(coreMd)은 맨 끝 한 장 요약(ConceptLessonRecap)으로
+/// 머리·목차라 등장 연출 없이 바로 그림 (#1184)
 class ConceptCoreHeader extends StatelessWidget {
   const ConceptCoreHeader({
     super.key,
@@ -30,46 +31,38 @@ class ConceptCoreHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PassqlReveal(
-            child: Row(
-              children: [
-                Icon(
-                  CupertinoIcons.time,
-                  size: PassqlIconSize.sm,
-                  color: colors.iconSecondary,
+          Row(
+            children: [
+              Icon(
+                CupertinoIcons.time,
+                size: PassqlIconSize.sm,
+                color: colors.iconSecondary,
+              ),
+              const SizedBox(width: PassqlSpacing.xxs),
+              Text(
+                '약 $readMinutes분 | ${sections.length}개 구간',
+                style: PassqlTypography.footnote.copyWith(
+                  color: colors.secondaryLabel,
                 ),
-                const SizedBox(width: PassqlSpacing.xxs),
-                Text(
-                  '약 $readMinutes분 | ${sections.length}개 구간',
-                  style: PassqlTypography.footnote.copyWith(
-                    color: colors.secondaryLabel,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
           if (summaryText.isNotEmpty) ...[
             const SizedBox(height: PassqlSpacing.sm),
-            PassqlReveal(
-              index: 1,
-              child: Semantics(
-                header: true,
-                child: Text(
-                  summaryText,
-                  style: PassqlTypography.title1.copyWith(color: colors.label),
-                ),
+            Semantics(
+              header: true,
+              child: Text(
+                summaryText,
+                style: PassqlTypography.title1.copyWith(color: colors.label),
               ),
             ),
           ],
           if (sections.isNotEmpty) ...[
             const SizedBox(height: PassqlSpacing.lg),
-            PassqlReveal(
-              index: 2,
-              child: Text(
-                '이번에 배울 것',
-                style: PassqlTypography.footnoteSemibold.copyWith(
-                  color: colors.secondaryLabel,
-                ),
+            Text(
+              '이번에 배울 것',
+              style: PassqlTypography.footnoteSemibold.copyWith(
+                color: colors.secondaryLabel,
               ),
             ),
             const SizedBox(height: PassqlSpacing.xs),
@@ -79,17 +72,12 @@ class ConceptCoreHeader extends StatelessWidget {
               runSpacing: PassqlSpacing.xs,
               children: [
                 for (final (index, section) in sections.indexed)
-                  PassqlReveal(
-                    index: index + 3,
-                    child: _TableOfContentsChip(
-                      order: index + 1,
-                      title: ConceptReadingParser.splitTitle(
-                        section.title,
-                      ).title,
-                      onPressed: () => onSectionPressed(section.anchor),
-                      isMemorizeSection:
-                          section.anchor == ConceptReadingParser.memorizeAnchor,
-                    ),
+                  _TableOfContentsChip(
+                    order: index + 1,
+                    title: ConceptReadingParser.splitTitle(section.title).title,
+                    onPressed: () => onSectionPressed(section.anchor),
+                    isMemorizeSection:
+                        section.anchor == ConceptReadingParser.memorizeAnchor,
                   ),
               ],
             ),

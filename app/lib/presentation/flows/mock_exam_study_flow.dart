@@ -7,6 +7,7 @@ import '../../core/monitoring/app_analytics.dart';
 import '../../router/app_routes.dart';
 import '../providers/chapter_providers.dart';
 import '../providers/mock_exam_providers.dart';
+import '../providers/study_guide_providers.dart';
 import 'question_flow.dart';
 
 /// 모의고사 학습 모드 흐름 (#1084): 회차 50문항 시험 번호 순서 > 같은 풀이 화면(바로 채점·해설·실행 결과 비교) > 챕터 결과
@@ -47,9 +48,12 @@ class MockExamStudyFlow extends QuestionFlow {
     );
   }
 
+  /// 진도 저장 > 회차 행 진도 다시 읽기
   @override
-  Future<void> onQuestionAnswered(WidgetRef ref, List<bool> correctness) =>
-      MockExamStudyProgressStore.saveCorrectness(roundUuid, correctness);
+  Future<void> onQuestionAnswered(WidgetRef ref, List<bool> correctness) async {
+    await MockExamStudyProgressStore.saveCorrectness(roundUuid, correctness);
+    ref.invalidate(mockExamStudyProgressProvider(roundUuid));
+  }
 
   @override
   Future<void> onCompleted(
@@ -59,6 +63,10 @@ class MockExamStudyFlow extends QuestionFlow {
     String sessionUuid,
   ) async {
     await MockExamStudyProgressStore.markCompleted(roundUuid);
+    // 회차 행·로드맵 단계 진행 바로 반영
+    ref
+      ..invalidate(mockExamStudyProgressProvider(roundUuid))
+      ..invalidate(studyGuideProgressProvider);
     ref
         .read(appAnalyticsProvider)
         .logChapterCompleted(

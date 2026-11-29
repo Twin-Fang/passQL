@@ -8,16 +8,18 @@ import '../../../data/models/mock_exam/mock_exam_enums.dart';
 import '../../../data/models/mock_exam/mock_exam_round_list.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
+import '../../providers/mock_exam_providers.dart';
 import '../common/app_toast.dart';
 import '../pro/pro_offer_sheet.dart';
 
 /// 회차 행 상태 5종 (첫 줄 표시 기준, 위에서부터 우선, freeRound = 무료 체험·무료 기출)
 enum _RoundRowState { inProgress, attempted, locked, freeRound, notStarted }
 
-/// 회차 행: 번호 배지 + 첫 줄(최고 점수·합격 배지 / 진행 / 미응시·무료·PRO) + 작은 둘째 줄 + 쉐브론
+/// 회차 행: 번호 배지 + 첫 줄(최고 점수·합격 글자 / 진행 / 미응시·학습 진도·무료·PRO) + 작은 둘째 줄 + 쉐브론
 /// 기출 복원 회차(#1079)는 둘째 줄에 실제 회차·시험일, 무료 배지는 "무료"
+/// 학습 모드 진도(#1184): 실전 기록 없으면 첫 줄, 있으면 둘째 줄 앞에 "학습 32/50"·"학습 완료"
 /// 제목은 번호 배지와 겹쳐 화면에서 빼고 읽기 문구에만 둠
-/// 탭: 풀이 중 > 이어 풀기, 시작 가능 > 안내, 체험 소진·이용권 필요 > (지난 결과 있으면 결과) 아니면 이용권 안내, 다른 회차 풀이 중 > 안내 문구
+/// 탭: 풀이 중 > 이어 풀기, 시작·학습 가능 > 안내(학습 모드), 체험 소진·이용권 필요 > (지난 결과 있으면 결과) 아니면 이용권 안내, 다른 회차 풀이 중 > 안내 문구
 class MockExamRoundRow extends ConsumerWidget {
   const MockExamRoundRow({
     super.key,
@@ -38,8 +40,10 @@ class MockExamRoundRow extends ConsumerWidget {
 
   static const String _notStartedText = '아직 안 풀었어요';
 
+  /// 실전·학습 모두 막힘 (학습 가능 회차는 잠금 표시 안 함)
   bool get _isLocked =>
       !round.canStart &&
+      !round.canStudy &&
       (round.startBlockReason == MockExamStartBlockReason.proRequired ||
           round.startBlockReason == MockExamStartBlockReason.freeTrialUsed);
 
@@ -63,7 +67,7 @@ class MockExamRoundRow extends ConsumerWidget {
     return _RoundRowState.notStarted;
   }
 
-  /// 최고 기록 응시 판정 > 배지 문구 (과락이면 사유 붙임, 판정 모르면 null)
+  /// 최고 기록 응시 판정 > 끝 상태 글자 (과락이면 사유 붙임, 판정 모르면 null)
   String? get _bestResultText {
     final isPassed = round.bestAttemptIsPassed;
     if (isPassed == null) return null;
@@ -73,15 +77,37 @@ class MockExamRoundRow extends ConsumerWidget {
         : '불합격';
   }
 
+  /// 학습 모드 진도 > "학습 32/50"·"학습 완료" (진도 없으면 null, 이번 바퀴 진행이 완료보다 우선)
+  String? _studyProgressTextOf(MockExamStudyProgress? studyProgress) {
+    if (studyProgress == null) return null;
+    if (studyProgress.answeredCount > 0) {
+      return '학습 ${studyProgress.answeredCount}/${rule.questionCount}';
+    }
+    return studyProgress.isCompleted ? '학습 완료' : null;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = _state;
-    final subtitle = _subtitleOf(state);
+    final studyProgressText = _studyProgressTextOf(
+      ref.watch(mockExamStudyProgressProvider(round.roundUuid)).valueOrNull,
+    );
+    // 실전 기록 없는 행: 첫 줄 "아직 안 풀었어요" 자리에 학습 진도
+    final hasExamRecord =
+        state == _RoundRowState.inProgress || state == _RoundRowState.attempted;
+    final notStartedText = hasExamRecord
+        ? _notStartedText
+        : studyProgressText ?? _notStartedText;
+    final subtitle = [
+      if (hasExamRecord) ?studyProgressText,
+      _subtitleOf(state),
+    ].join(' | ');
     return PassqlListRow(
       title: round.title,
-      titleContent: _headlineOf(state),
+      titleContent: _headlineOf(state, notStartedText),
       subtitle: subtitle,
-      semanticLabel: '${round.title}, ${_headlineSemanticOf(state)}, $subtitle',
+      semanticLabel:
+          '${round.title}, ${_headlineSemanticOf(state, notStartedText)}, $subtitle',
       leading: _RoundNumberBadge(
         roundNumber: round.roundNumber,
         isLocked: _isLocked,
@@ -91,42 +117,44 @@ class MockExamRoundRow extends ConsumerWidget {
     );
   }
 
-  /// 상태 > 첫 줄 (최고 점수+합격 배지 / 풀이 중 진행 / 미응시+무료·PRO)
-  Widget _headlineOf(_RoundRowState state) => switch (state) {
-    _RoundRowState.inProgress => _InProgressHeadline(
-      answeredCount: _ownInProgressAttempt?.answeredCount,
-      questionCount: rule.questionCount,
-    ),
-    _RoundRowState.attempted => _HeadlineLine(
-      text: '최고 ',
-      score: round.bestScore,
-      isScorePassed: round.bestAttemptIsPassed ?? false,
-      trailing: _bestResultText == null
-          ? null
-          : PassqlBadge(
-              text: _bestResultText!,
-              kind: round.bestAttemptIsPassed!
-                  ? PassqlBadgeKind.success
-                  : PassqlBadgeKind.important,
-            ),
-    ),
-    // 누르면 행 탭이 PRO 안내를 띄움
-    _RoundRowState.locked => const _HeadlineLine(
-      text: _notStartedText,
-      trailing: PassqlPlanChip(isPro: true),
-    ),
-    _RoundRowState.freeRound => _HeadlineLine(
-      text: _notStartedText,
-      trailing: PassqlBadge(
-        text: _freeBadgeText,
-        kind: PassqlBadgeKind.success,
-      ),
-    ),
-    _RoundRowState.notStarted => const _HeadlineLine(text: _notStartedText),
-  };
+  /// 상태 > 첫 줄 (최고 점수+합격 글자 / 풀이 중 진행 / 미응시·학습 진도+무료·PRO)
+  Widget _headlineOf(_RoundRowState state, String notStartedText) =>
+      switch (state) {
+        _RoundRowState.inProgress => _InProgressHeadline(
+          answeredCount: _ownInProgressAttempt?.answeredCount,
+          questionCount: rule.questionCount,
+        ),
+        // 합격 여부는 끝 글자 한 번만 (점수 색·배지로 겹쳐 말하지 않음)
+        _RoundRowState.attempted => _HeadlineLine(
+          text: '최고 ',
+          score: round.bestScore,
+          trailing: _bestResultText == null
+              ? null
+              : _ResultStatusText(
+                  text: _bestResultText!,
+                  isPassed: round.bestAttemptIsPassed!,
+                ),
+        ),
+        // 누르면 행 탭이 PRO 안내를 띄움
+        _RoundRowState.locked => _HeadlineLine(
+          text: notStartedText,
+          trailing: const PassqlPlanChip(isPro: true),
+        ),
+        _RoundRowState.freeRound => _HeadlineLine(
+          text: notStartedText,
+          trailing: PassqlBadge(
+            text: _freeBadgeText,
+            kind: PassqlBadgeKind.success,
+          ),
+        ),
+        _RoundRowState.notStarted => _HeadlineLine(text: notStartedText),
+      };
 
   /// 상태 > 첫 줄 읽기 문구 (화면 첫 줄과 같은 정보)
-  String _headlineSemanticOf(_RoundRowState state) => switch (state) {
+  String _headlineSemanticOf(
+    _RoundRowState state,
+    String notStartedText,
+  ) => switch (state) {
     _RoundRowState.inProgress =>
       _ownInProgressAttempt == null
           ? '풀이 중'
@@ -135,9 +163,9 @@ class MockExamRoundRow extends ConsumerWidget {
       '최고 ${round.bestScore}점',
       ?_bestResultText,
     ].join(' '),
-    _RoundRowState.locked => '$_notStartedText, PRO',
-    _RoundRowState.freeRound => '$_notStartedText, $_freeBadgeText',
-    _RoundRowState.notStarted => _notStartedText,
+    _RoundRowState.locked => '$notStartedText, PRO',
+    _RoundRowState.freeRound => '$notStartedText, $_freeBadgeText',
+    _RoundRowState.notStarted => notStartedText,
   };
 
   /// 무료 배지: 무료 기출은 횟수 제한 없음, 무료 체험은 1회
@@ -201,7 +229,8 @@ class MockExamRoundRow extends ConsumerWidget {
       context.push(AppRoutes.mockExamAttempt(lastAttempt.attemptUuid));
       return;
     }
-    if (round.canStart) {
+    // 실전을 못 시작해도 학습 가능하면 안내 화면의 학습 모드로 (체험 1회 뒤, #1184)
+    if (round.canStart || round.canStudy) {
       context.push(AppRoutes.mockExamGuide(round.roundUuid));
       return;
     }
@@ -292,27 +321,18 @@ class _RoundNumberBadge extends StatelessWidget {
   }
 }
 
-/// 첫 줄 공통: 보조 글자("최고 "·"아직 안 풀었어요") + (선택) 점수 + (선택) 배지·칩
-/// 좁은 폭·큰 글자에서는 배지가 다음 줄로 내려감
+/// 첫 줄 공통: 보조 글자("최고 "·"아직 안 풀었어요") + (선택) 점수 + (선택) 상태 글자·배지·칩
+/// 좁은 폭·큰 글자에서는 끝 요소가 다음 줄로 내려감
 class _HeadlineLine extends StatelessWidget {
-  const _HeadlineLine({
-    required this.text,
-    this.score,
-    this.isScorePassed = false,
-    this.trailing,
-  });
+  const _HeadlineLine({required this.text, this.score, this.trailing});
 
   final String text;
   final int? score;
-
-  /// 점수 색 기준: 그 응시의 실제 합격 여부 (과락이면 총점이 높아도 초록 아님)
-  final bool isScorePassed;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
-    final scoreColor = isScorePassed ? colors.correctText : colors.label;
     return Wrap(
       spacing: PassqlSpacing.xs,
       runSpacing: PassqlSpacing.hairlineGap,
@@ -329,7 +349,7 @@ class _HeadlineLine extends StatelessWidget {
                 TextSpan(
                   text: '$score점',
                   style: PassqlTypography.title3.copyWith(
-                    color: scoreColor,
+                    color: colors.label,
                     fontFeatures: PassqlTypography.tabular,
                   ),
                 ),
@@ -338,6 +358,27 @@ class _HeadlineLine extends StatelessWidget {
         ),
         ?trailing,
       ],
+    );
+  }
+}
+
+/// 최고 기록 판정 글자: 합격 초록, 불합격 빨강 (바탕 없는 글자만)
+class _ResultStatusText extends StatelessWidget {
+  const _ResultStatusText({required this.text, required this.isPassed});
+
+  final String text;
+
+  /// 그 응시의 실제 합격 여부 (과락이면 총점이 높아도 불합격)
+  final bool isPassed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.passqlColors;
+    return Text(
+      text,
+      style: PassqlTypography.subheadlineSemibold.copyWith(
+        color: isPassed ? colors.correctText : colors.wrongText,
+      ),
     );
   }
 }

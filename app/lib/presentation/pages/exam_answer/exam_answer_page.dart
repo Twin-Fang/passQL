@@ -8,6 +8,7 @@ import '../../../core/error/error_code.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../data/models/exam_answer/exam_answer_round_response.dart';
 import '../../../router/app_routes.dart';
+import '../../../router/previous_route.dart';
 import '../../design/design.dart';
 import '../../providers/exam_answer_providers.dart';
 import '../../widgets/exam_answer/exam_answer_key_tab.dart';
@@ -44,10 +45,7 @@ class _ExamAnswerPageState extends ConsumerState<ExamAnswerPage> {
     final roundAsync = ref.watch(examAnswerRoundProvider(_roundKey));
     final roundResponse = roundAsync.valueOrNull;
     return Scaffold(
-      appBar: const PassqlNavBar(
-        title: '가답안과 가채점',
-        leading: PassqlNavLeading.back,
-      ),
+      appBar: const PassqlNavBar(title: '가채점', leading: PassqlNavLeading.back),
       body: roundResponse != null
           ? _buildContent(roundResponse)
           : roundAsync.hasError
@@ -64,7 +62,7 @@ class _ExamAnswerPageState extends ConsumerState<ExamAnswerPage> {
       return PassqlStatusView.empty(
         icon: CupertinoIcons.doc_text_search,
         title: '아직 가답안이 없어요',
-        message: '시험이 끝나면 가답안과 가채점이 열려요',
+        message: '시험이 끝나면 가채점이 열려요',
       );
     }
     return PassqlStatusView.error(
@@ -102,11 +100,14 @@ class _ExamAnswerPageState extends ConsumerState<ExamAnswerPage> {
                 const SizedBox(height: PassqlSpacing.xs),
                 Align(
                   alignment: Alignment.centerLeft,
-                  // 이동 대상은 기출 복원 탭 목록 (회차 직행 아님, #1176)
+                  // 이동 대상은 기출 복원 탭 목록 (회차 직행 아님, #1176), 목록에서 왔으면 닫아서 돌아감 (#1184)
                   child: PassqlSectionLink(
                     label: '기출 복원 풀기',
                     semanticLabel: '기출 복원 회차 목록 열기',
-                    onTap: () => context.push(AppRoutes.mockExamsPastTab),
+                    onTap: () =>
+                        isPreviousRouteLocation(context, AppRoutes.mockExams)
+                        ? context.pop()
+                        : context.push(AppRoutes.mockExamsPastTab),
                   ),
                 ),
               ],

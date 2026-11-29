@@ -7,11 +7,14 @@ import '../../../data/models/mock_exam/mock_exam_result.dart';
 import '../../../data/models/mock_exam/mock_exam_sheet.dart';
 import '../../design/design.dart';
 import '../../providers/mock_exam_providers.dart';
+import '../../providers/topic_providers.dart';
+import '../../widgets/exam_answer/exam_answer_concept_links.dart';
 import '../../widgets/question/choice_display_label.dart';
 import '../../widgets/mock_exam/mock_exam_question_view.dart';
 
-/// 모의고사 문항 해설 (#866, 프로): 내 답·정답 표시 보기 > 보기별 근거 > 요약 해설, 이전·다음 / 오답만 보기
+/// 모의고사 문항 해설 (#866, 프로): 내 답·정답 표시 보기 > 보기별 근거 > 요약 해설 > (틀린 문항) 개념 학습·토픽 풀기 링크, 이전·다음 / 오답만 보기
 /// 결과 화면과 같은 결과 응답을 씀 (저장된 해설만, AI 호출 없음)
+/// 전체·틀린 문항 전환은 늘 보임, 제목 번호는 지금 보이는 문항 (#1184)
 class MockExamReviewPage extends ConsumerStatefulWidget {
   const MockExamReviewPage({
     super.key,
@@ -33,9 +36,13 @@ class _MockExamReviewPageState extends ConsumerState<MockExamReviewPage> {
   @override
   Widget build(BuildContext context) {
     final resultAsync = ref.watch(mockExamResultProvider(widget.attemptUuid));
+    final loadedResult = resultAsync.valueOrNull;
+    final shownReview = loadedResult == null
+        ? null
+        : _shownReviewOf(_filteredReviewsOf(loadedResult));
     return Scaffold(
       appBar: PassqlNavBar(
-        title: '$_questionNumber번 해설',
+        title: shownReview == null ? '해설' : '${shownReview.questionNumber}번 해설',
         leading: PassqlNavLeading.back,
       ),
       body: SafeArea(
@@ -52,40 +59,65 @@ class _MockExamReviewPageState extends ConsumerState<MockExamReviewPage> {
     );
   }
 
+  /// 지금 필터의 문항 목록 (틀린 문항 = 오답·안 푼 문항)
+  List<MockExamQuestionReview> _filteredReviewsOf(
+    MockExamResultResponse result,
+  ) => _isWrongOnly
+      ? result.reviews.where((review) => !review.isCorrect).toList()
+      : result.reviews;
+
+  /// 보이는 문항: 고른 번호가 목록에 없으면 첫 문항 (목록이 비면 null)
+  MockExamQuestionReview? _shownReviewOf(
+    List<MockExamQuestionReview> reviews,
+  ) =>
+      reviews
+          .where((review) => review.questionNumber == _questionNumber)
+          .firstOrNull ??
+      reviews.firstOrNull;
+
   Widget _buildBody(MockExamResultResponse result) {
-    final reviews = _isWrongOnly
-        ? result.reviews.where((review) => !review.isCorrect).toList()
-        : result.reviews;
-    if (reviews.isEmpty) {
-      return PassqlStatusView.empty(
-        icon: CupertinoIcons.checkmark_seal,
-        title: '틀린 문항이 없어요',
+    final reviews = _filteredReviewsOf(result);
+    final review = _shownReviewOf(reviews);
+    final filterControl = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        PassqlSpacing.md,
+        PassqlSpacing.xs,
+        PassqlSpacing.md,
+        0,
+      ),
+      child: PassqlSegmentedControl<bool>(
+        segments: const [
+          PassqlSegment(value: false, label: '전체'),
+          PassqlSegment(value: true, label: '틀린 문항'),
+        ],
+        selectedValue: _isWrongOnly,
+        // 전환 후 보이는 문항 번호로 맞춤 (이전·다음 기준)
+        onSelected: (isWrongOnly) => setState(() {
+          _isWrongOnly = isWrongOnly;
+          final shownReview = _shownReviewOf(_filteredReviewsOf(result));
+          if (shownReview != null) {
+            _questionNumber = shownReview.questionNumber;
+          }
+        }),
+      ),
+    );
+    if (review == null) {
+      return Column(
+        children: [
+          filterControl,
+          Expanded(
+            child: PassqlStatusView.empty(
+              icon: CupertinoIcons.checkmark_seal,
+              title: '틀린 문항이 없어요',
+            ),
+          ),
+        ],
       );
     }
-    final currentIndex = reviews.indexWhere(
-      (review) => review.questionNumber == _questionNumber,
-    );
-    final review = reviews[currentIndex < 0 ? 0 : currentIndex];
     final reviewIndex = reviews.indexOf(review);
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            PassqlSpacing.md,
-            PassqlSpacing.xs,
-            PassqlSpacing.md,
-            0,
-          ),
-          child: PassqlSegmentedControl<bool>(
-            segments: const [
-              PassqlSegment(value: false, label: '전체'),
-              PassqlSegment(value: true, label: '틀린 문항'),
-            ],
-            selectedValue: _isWrongOnly,
-            onSelected: (isWrongOnly) =>
-                setState(() => _isWrongOnly = isWrongOnly),
-          ),
-        ),
+        filterControl,
         Expanded(
           child: PassqlPageSlideSwitcher(
             child: SingleChildScrollView(
@@ -154,15 +186,24 @@ class _MockExamReviewPageState extends ConsumerState<MockExamReviewPage> {
   }
 }
 
-/// 보기 아래 해설: 내 답 한 줄 > 보기별 근거 > 요약 해설
-class _ReviewExplanation extends StatelessWidget {
+/// 보기 아래 해설: 내 답 한 줄 > 보기별 근거 > 요약 해설 > (틀린 문항) 개념 학습·토픽 풀기 링크
+class _ReviewExplanation extends ConsumerWidget {
   const _ReviewExplanation({required this.review});
 
   final MockExamQuestionReview review;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.passqlColors;
+    // 응답은 토픽 UUID 만 실음 > 링크가 받는 토픽 코드는 토픽 목록에서 짝지음
+    final topicCode = review.isCorrect
+        ? null
+        : ref
+              .watch(topicsProvider)
+              .valueOrNull
+              ?.where((topic) => topic.topicUuid == review.topicUuid)
+              .firstOrNull
+              ?.code;
     final labelByKey = choiceDisplayLabelsOf(
       review.choices.map((choice) => choice.toChoiceItem()).toList(),
     );
@@ -210,6 +251,10 @@ class _ReviewExplanation extends StatelessWidget {
               label: '핵심 정리',
               child: Text(review.explanationSummary!),
             ),
+          ],
+          if (topicCode != null) ...[
+            const SizedBox(height: PassqlSpacing.md),
+            ExamAnswerConceptLinks(topicCode: topicCode),
           ],
         ],
       ),
