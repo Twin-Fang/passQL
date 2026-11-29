@@ -3,10 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../data/models/question/submit_result.dart';
+import '../../../presentation/providers/ai_explanation_session_provider.dart';
 import '../../../presentation/providers/learning_refresh.dart';
+import '../../../presentation/providers/plan_providers.dart';
 import '../../../presentation/providers/question_providers.dart';
-import '../../../router/app_routes.dart';
+import '../../../router/solving_flow_exit.dart';
 import '../../design/design.dart';
+import '../../widgets/ai_explanation/ai_explanation_dock.dart';
+import '../../widgets/ai_explanation/submission_explanation_entry.dart';
+import '../../widgets/chapter/chapter_feedback_bar.dart';
 import '../../widgets/practice/daily_limit_reward_view.dart';
 import '../../widgets/pro/pro_access_feedback.dart';
 import '../../widgets/question/question_bookmark_button.dart';
@@ -16,10 +21,12 @@ import '../../widgets/question/question_pro_access_notice.dart';
 import '../../widgets/question/question_solving_body.dart';
 import '../../widgets/question/question_solving_skeleton.dart';
 import '../../widgets/question/choice_display_label.dart';
-import '../../../router/result_route_arguments.dart';
+import '../../widgets/result/result_actions.dart';
+import '../../widgets/result/similar_questions_section.dart';
 
 /// 문제 상세 + 풀기 화면 (풀스크린).
 /// 진입 시 GET /questions/{uuid} > 선택지 준비 (세트가 없거나 새 보기 모드면 SSE 자동 시작)
+/// 제출 뒤: 제자리 채점 표시 + 하단 피드백 바 + 해설 시트 (챕터 풀이와 같은 방식)
 class QuestionDetailPage extends ConsumerStatefulWidget {
   final String questionUuid;
 
@@ -87,6 +94,12 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
   /// 이 화면에서 답안을 제출했는지 (벗어날 때 학습 현황 갱신 여부)
   bool _hasSubmittedAny = false;
 
+  /// 채점 결과 (있으면 선택지 채점 표시 + 피드백 바)
+  SubmitResult? _gradedResult;
+
+  /// 채점 당시 고른 보기 키 (채점 뒤 선택이 바뀌어도 표시 고정)
+  String? _gradedSelectedKey;
+
   /// dispose 시점에는 ref 를 쓸 수 없어 미리 잡아 둔 컨테이너
   late final ProviderContainer _container;
 
@@ -94,6 +107,13 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
   void initState() {
     super.initState();
     _container = ProviderScope.containerOf(context, listen: false);
+    // 해설 패널은 앱 공용 상태 > 아래 화면(유사 문제로 연 앞 문제)의 열린 해설을 닫고 시작
+    if (_container.exists(aiExplanationSessionProvider)) {
+      Future.microtask(
+        () =>
+            _container.read(aiExplanationSessionProvider.notifier).closePanel(),
+      );
+    }
   }
 
   @override
@@ -132,58 +152,105 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
         // 즐겨찾기 별 (#1082)
         trailing: QuestionBookmarkButton(questionUuid: widget.questionUuid),
       ),
-      // 로딩 자리 스켈레톤 > 내용 페이드 교체
-      body: PassqlFadeSwitcher(
-        child: detailAsync.when(
-          loading: () =>
-              const QuestionSolvingSkeleton(key: ValueKey('loading')),
-          error: (error, _) {
-            _showProAccessFeedbackOnce(error);
-            return KeyedSubtree(
-              key: const ValueKey('error'),
-              child: QuestionLoadErrorView(
-                error: error,
-                onRetry: _retryQuestionDetail,
-              ),
-            );
-          },
-          data: (question) {
-            // 로드 성공 > 알림 진입 억제 해제 (이후 실패는 일반 진입처럼 안내)
-            _isProAccessNoticed = false;
-            // 최초 1회: 선택지 준비(재사용·생성 판단은 notifier 몫)
-            if (!_isChoicesInitialized) {
-              _isChoicesInitialized = true;
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                notifier.initializeChoices(question);
-              });
-            }
-
-            if (choiceLimitFailure != null) {
-              return QuestionLoadErrorView(
-                key: const ValueKey('limit'),
-                error: choiceLimitFailure,
-                onRetry: notifier.startSseGeneration,
+      // 로딩 자리 스켈레톤 > 내용 페이드 교체, 해설 시트는 본문 위에 떠서 하단 바를 가리지 않음
+      body: AiExplanationDock(
+        child: PassqlFadeSwitcher(
+          child: detailAsync.when(
+            loading: () =>
+                const QuestionSolvingSkeleton(key: ValueKey('loading')),
+            error: (error, _) {
+              _showProAccessFeedbackOnce(error);
+              return KeyedSubtree(
+                key: const ValueKey('error'),
+                child: QuestionLoadErrorView(
+                  error: error,
+                  onRetry: _retryQuestionDetail,
+                ),
               );
-            }
-            return QuestionSolvingBody(
-              key: const ValueKey('data'),
-              questionUuid: widget.questionUuid,
-              question: question,
-              interaction: interaction,
-              notifier: notifier,
-              shouldShowChoiceModeIndicator: !widget.isWrongNoteRetry,
-              // 재시도가 소용없는 오류여도 다시 눌러 볼 수 있게 (막다른 길 방지)
-              shouldAlwaysAllowRetry: true,
-            );
-          },
+            },
+            data: (question) {
+              // 로드 성공 > 알림 진입 억제 해제 (이후 실패는 일반 진입처럼 안내)
+              _isProAccessNoticed = false;
+              // 최초 1회: 선택지 준비(재사용·생성 판단은 notifier 몫)
+              if (!_isChoicesInitialized) {
+                _isChoicesInitialized = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  notifier.initializeChoices(question);
+                });
+              }
+
+              if (choiceLimitFailure != null) {
+                return QuestionLoadErrorView(
+                  key: const ValueKey('limit'),
+                  error: choiceLimitFailure,
+                  onRetry: notifier.startSseGeneration,
+                );
+              }
+              // Scaffold 안쪽 context 여야 extendBody 가 더한 하단 바 높이를 읽는다.
+              return Builder(
+                key: const ValueKey('data'),
+                builder: (context) => QuestionSolvingBody(
+                  questionUuid: widget.questionUuid,
+                  question: question,
+                  interaction: interaction,
+                  notifier: notifier,
+                  submitResult: _gradedResult,
+                  gradedSelectedKey: _gradedSelectedKey,
+                  shouldShowChoiceModeIndicator: !widget.isWrongNoteRetry,
+                  // 재시도가 소용없는 오류여도 다시 눌러 볼 수 있게 (막다른 길 방지)
+                  shouldAlwaysAllowRetry: true,
+                  // 유사 문제 (무료면 숨김)
+                  gradedFooter: ref.watch(shouldShowProUiProvider)
+                      ? null
+                      : SimilarQuestionsSection(
+                          questionUuid: widget.questionUuid,
+                        ),
+                ),
+              );
+            },
+          ),
         ),
       ),
-      bottomNavigationBar: detailAsync.hasValue && choiceLimitFailure == null
+      // 하단 바 — 미제출: 제출 / 채점 뒤: 피드백 바 / 한도 화면: 없음
+      bottomNavigationBar: !detailAsync.hasValue || choiceLimitFailure != null
+          ? null
+          : _gradedResult == null
           ? QuestionSubmitBar(
               interaction: interaction,
               onSubmit: () => _submitAnswer(context, notifier),
             )
-          : null,
+          : _buildFeedbackBar(_gradedResult!, interaction),
+    );
+  }
+
+  /// 채점 뒤 하단 바: 정답/오답 + 해설 미리보기 > 닫기 · 다음 문제 풀기(랜덤 풀기, 크레딧 1개)
+  Widget _buildFeedbackBar(
+    SubmitResult gradedResult,
+    QuestionInteractionState interaction,
+  ) {
+    final explanationEntry = watchExplanationEntryOfSubmission(
+      ref,
+      questionUuid: widget.questionUuid,
+      result: gradedResult,
+      selectedKey: _gradedSelectedKey,
+    );
+    return ChapterFeedbackBar(
+      result: gradedResult,
+      questionUuid: widget.questionUuid,
+      explanationEntry: explanationEntry,
+      onOpenExplanation: explanationEntry == null
+          ? null
+          : () => ref
+                .read(aiExplanationSessionProvider.notifier)
+                .openEntry(explanationEntry.id),
+      correctDisplayLabel: findChoiceDisplayLabel(
+        interaction.activeChoices,
+        gradedResult.correctKey,
+      ),
+      actions: [
+        ResultCloseButton(onPressed: () => leaveSolvingFlow(context)),
+        const ContinueSolvingButton(label: ResultActionLabels.nextQuestion),
+      ],
     );
   }
 
@@ -191,6 +258,14 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
     BuildContext context,
     QuestionInteractionNotifier notifier,
   ) async {
+    // 고른 보기·표시 라벨 미리 저장 (제출 뒤 interaction 이 바뀔 수 있음)
+    final interactionBeforeSubmit = ref.read(
+      questionInteractionProvider(widget.questionUuid),
+    );
+    final selectedKey = interactionBeforeSubmit.selectedChoiceKey ?? '';
+    final displayLabelByChoiceKey = choiceDisplayLabelsOf(
+      interactionBeforeSubmit.activeChoices,
+    );
     final SubmitResult? submitResult;
     try {
       submitResult = await notifier.submit();
@@ -206,27 +281,19 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
       return _submitAnswer(context, notifier);
     }
     if (!context.mounted || submitResult == null) return;
-    _hasSubmittedAny = true;
-    final interaction = ref.read(
-      questionInteractionProvider(widget.questionUuid),
-    );
-    context.push(
-      AppRoutes.questionResult(widget.questionUuid),
-      extra: QuestionResultArguments(
-        result: submitResult,
-        correctDisplayLabel: findChoiceDisplayLabel(
-          interaction.activeChoices,
-          submitResult.correctKey,
-        ),
-        correctChoiceBody: findChoiceBody(
-          interaction.activeChoices,
-          submitResult.correctKey,
-        ),
-        selectedChoiceKey: interaction.selectedChoiceKey,
-        displayLabelByChoiceKey: choiceDisplayLabelsOf(
-          interaction.activeChoices,
-        ),
-      ),
+    // 채점 표시 > 해설함 추가 (미리보기 해설 조회 시작)
+    setState(() {
+      _hasSubmittedAny = true;
+      _gradedResult = submitResult;
+      _gradedSelectedKey = selectedKey;
+    });
+    addSubmissionExplanationEntry(
+      ref,
+      questionUuid: widget.questionUuid,
+      result: submitResult,
+      selectedKey: selectedKey,
+      questionNumber: null,
+      displayLabelByChoiceKey: displayLabelByChoiceKey,
     );
   }
 }
