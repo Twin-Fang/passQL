@@ -15,7 +15,7 @@ class ProfileProAnalysisLockedSection extends StatelessWidget {
     return PassqlSection(
       title: 'PRO 분석',
       leading: PassqlIconTile(
-        icon: CupertinoIcons.sparkles,
+        icon: PassqlSemanticIcons.proLocked,
         color: context.passqlColors.accent,
         isCompact: true,
       ),
