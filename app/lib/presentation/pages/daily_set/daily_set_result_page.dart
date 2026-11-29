@@ -342,15 +342,23 @@ class LeaderboardRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              SizedBox(
-                width: PassqlSpacing.xxl,
-                child: Text(
-                  '${entry.rank}',
-                  style: PassqlTypography.headline.copyWith(
-                    color: entry.rank <= 3
-                        ? colors.accentText
-                        : colors.secondaryLabel,
-                    fontFeatures: PassqlTypography.tabular,
+              // 순위 칸: 두 자리까지 최소 폭 안(닉네임 정렬 유지), 세 자리 이상은 숫자 폭만큼 늘림 (#1210)
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: PassqlSpacing.xxl,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: PassqlSpacing.xs),
+                  child: Text(
+                    '${entry.rank}',
+                    maxLines: 1,
+                    softWrap: false,
+                    style: PassqlTypography.headline.copyWith(
+                      color: entry.rank <= 3
+                          ? colors.accentText
+                          : colors.secondaryLabel,
+                      fontFeatures: PassqlTypography.tabular,
+                    ),
                   ),
                 ),
               ),
