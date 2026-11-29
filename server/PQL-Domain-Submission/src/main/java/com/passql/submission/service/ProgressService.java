@@ -40,8 +40,14 @@ public class ProgressService {
     private final MemberRepository memberRepository;
     private final TopicRepository topicRepository;
     private final ExamScheduleService examScheduleService;
+    private final MemberProgressCache memberProgressCache;
 
+    /** 진척도: 60초 캐시 우선 (제출 저장 시 비움) > 없으면 집계 */
     public ProgressResponse getProgress(UUID memberUuid) {
+        return memberProgressCache.get(memberUuid, this::calculateProgress);
+    }
+
+    private ProgressResponse calculateProgress(UUID memberUuid) {
         if (!memberRepository.existsByMemberUuidAndIsDeletedFalse(memberUuid)) {
             throw new CustomException(ErrorCode.MEMBER_NOT_FOUND);
         }

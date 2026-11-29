@@ -78,10 +78,6 @@ public interface SubmissionRepository extends JpaRepository<Submission, UUID> {
             """)
     List<SolvedQuestionProjection> findSolvedQuestionsWithWrongFlag(@Param("memberUuid") UUID memberUuid);
 
-    // 기간 안의 마지막 제출 — 완료한 오늘의 세트를 다시 열 때 문제별 정오를 복원하는 데 쓴다 (#372)
-    Optional<Submission> findFirstByMemberUuidAndQuestionUuidAndSubmittedAtBetweenOrderBySubmittedAtDesc(
-            UUID memberUuid, UUID questionUuid, java.time.LocalDateTime from, java.time.LocalDateTime to);
-
     /** 한 풀이 세션(sessionUuid)에서 회원이 제출한 답안. 점수를 서버가 직접 계산할 때 쓴다. */
     List<Submission> findByMemberUuidAndSessionUuidOrderBySubmittedAtAsc(UUID memberUuid, UUID sessionUuid);
 

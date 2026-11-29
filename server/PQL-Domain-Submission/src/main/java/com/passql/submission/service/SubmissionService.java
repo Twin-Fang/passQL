@@ -48,6 +48,7 @@ public class SubmissionService {
     private final ExecutionLogRepository executionLogRepository;
     private final CachedSandboxExecutor cachedSandboxExecutor;
     private final TransactionTemplate transactionTemplate;
+    private final MemberProgressCache memberProgressCache;
 
     /**
      * 답안 제출: 제출 확인·채점·기록 저장(짧은 트랜잭션) > 실행형이면 양쪽 SQL 실행 비교(트랜잭션 밖) > 결과
@@ -193,6 +194,7 @@ public class SubmissionService {
                 .sessionUuid(sessionUuid)
                 .submittedAt(LocalDateTime.now())
                 .build());
+        memberProgressCache.evictAfterCommit(memberUuid);
         return new GradedSubmission(selected, correct, isCorrect, submission, choiceSet);
     }
 
