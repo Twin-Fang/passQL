@@ -13,7 +13,8 @@ import '../../providers/study_guide_providers.dart';
 import '../../widgets/study_guide/study_guide_entry_row.dart';
 import '../../widgets/study_guide/study_guide_stage_row.dart';
 
-/// 합격 로드맵 (#1078, #1158 이름 변경): 소개 > 매일(개념·오늘의 세트·잠금화면) > 단계 4개(진행·지금 할 단계) > 언제나(오답노트·즐겨찾기) > 팁
+/// 합격 로드맵 (#1078, #1158 이름 변경): 제목 > 매일(개념·오늘의 세트·잠금화면) > 단계 4개(진행·지금 할 단계) > 언제나(오답노트·즐겨찾기) > 팁 한 줄
+/// 행 타일은 강조색 한 색 (#1184)
 /// 단계 진행은 회차 목록(실전 응시) + 기기 학습 모드 완료 기준 (studyGuideProgressProvider)
 class StudyGuidePage extends ConsumerWidget {
   const StudyGuidePage({super.key});
@@ -40,13 +41,6 @@ class StudyGuidePage extends ConsumerWidget {
               '합격까지 이 순서로 공부해요',
               style: PassqlTypography.title2.copyWith(color: colors.label),
             ),
-            const SizedBox(height: PassqlSpacing.xs),
-            Text(
-              '매일 조금씩 개념과 문제를 풀고, 기출과 모의고사를 단계별로 넓혀 가요. 지금 할 단계를 표시해 드려요.',
-              style: PassqlTypography.subheadline.copyWith(
-                color: colors.secondaryLabel,
-              ),
-            ),
             const SizedBox(height: PassqlSpacing.lg),
             const _DailyHabitSection(),
             const SizedBox(height: PassqlSpacing.xl),
@@ -61,13 +55,15 @@ class StudyGuidePage extends ConsumerWidget {
             ),
             const SizedBox(height: PassqlSpacing.xl),
             const _AlwaysSection(),
-            const SizedBox(height: PassqlSpacing.lg),
-            const PassqlCallout(
-              kind: PassqlCalloutKind.accent,
-              icon: CupertinoIcons.lightbulb_fill,
-              label: '공부 팁',
+            // 공부 팁: 목록 아래 회색 설명글
+            const SizedBox(height: PassqlSpacing.sm),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: PassqlSpacing.md),
               child: Text(
-                '기출은 학습 모드로 먼저 익히고, 실전 모드로 90분 안에 푸는 연습을 해요. 틀린 문제는 오답노트에 자동으로 모여요.',
+                '기출은 학습 모드로 먼저 익히고, 실전 모드로 90분 안에 푸는 연습을 해요.',
+                style: PassqlTypography.footnote.copyWith(
+                  color: colors.secondaryLabel,
+                ),
               ),
             ),
           ],
@@ -84,10 +80,13 @@ class _DailyHabitSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.passqlColors;
+    final isConceptAvailable = ref.watch(isConceptLearningAvailableProvider);
+    // 개념 학습 행이 이어서 할 단원을 바로 열 수 있게 미리 받아 둠
+    if (isConceptAvailable) ref.watch(conceptTopicsProvider);
     return PassqlGroupedSection(
       header: '매일 꾸준히',
       children: [
-        if (ref.watch(isConceptLearningAvailableProvider))
+        if (isConceptAvailable)
           PassqlListRow(
             title: '개념 학습',
             subtitle: '단원 순서대로 핵심 개념 익히기',
@@ -96,14 +95,14 @@ class _DailyHabitSection extends ConsumerWidget {
               color: colors.accent,
             ),
             hasChevron: true,
-            onTap: () => context.go(AppRoutes.concepts),
+            onTap: () => _openConceptLearning(context, ref),
           ),
         PassqlListRow(
           title: '오늘의 세트',
           subtitle: '하루 몇 문제로 감 유지하기',
           leading: PassqlIconTile(
             icon: CupertinoIcons.calendar_today,
-            color: colors.correct,
+            color: colors.accent,
           ),
           hasChevron: true,
           onTap: () => context.push(AppRoutes.dailySet),
@@ -114,7 +113,7 @@ class _DailyHabitSection extends ConsumerWidget {
             subtitle: '휴대폰을 켤 때마다 한 문제',
             leading: PassqlIconTile(
               icon: CupertinoIcons.lock_fill,
-              color: colors.warning,
+              color: colors.accent,
             ),
             hasChevron: true,
             onTap: () => context.push(AppRoutes.lockScreenPreview),
@@ -122,6 +121,24 @@ class _DailyHabitSection extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// 개념 학습: 이어서 할 단원을 쌓아 열기 (다른 행처럼 뒤로 가면 로드맵)
+/// 단원 목록이 아직 없거나 모두 끝냈으면 개념 탭으로 전환 (탭 루트는 쌓을 수 없음)
+void _openConceptLearning(BuildContext context, WidgetRef ref) {
+  final openTopics = ref
+      .read(conceptTopicsProvider)
+      .valueOrNull
+      ?.topics
+      .where((topic) => !topic.isLocked);
+  final continueTopic = openTopics
+      ?.where((topic) => topic.completedCount < topic.conceptCount)
+      .firstOrNull;
+  if (continueTopic == null) {
+    context.go(AppRoutes.concepts);
+    return;
+  }
+  context.push(AppRoutes.conceptTopic(continueTopic.topicUuid));
 }
 
 /// 단계 4개: 최신 기출 > 이전 기출 > 모의고사 > FINAL·오답률 TOP 30
@@ -179,7 +196,7 @@ class _StageSection extends StatelessWidget {
           subtitle: '많이 틀리는 문제로 마무리',
           leading: PassqlIconTile(
             icon: CupertinoIcons.xmark_seal_fill,
-            color: context.passqlColors.wrong,
+            color: context.passqlColors.accent,
           ),
           hasChevron: true,
           onTap: () => context.push(AppRoutes.hardestQuestions),
@@ -204,7 +221,7 @@ class _AlwaysSection extends StatelessWidget {
           subtitle: '틀린 문제가 자동으로 모여요',
           leading: PassqlIconTile(
             icon: CupertinoIcons.xmark_circle_fill,
-            color: colors.wrong,
+            color: colors.accent,
           ),
           hasChevron: true,
           onTap: () => context.push(AppRoutes.wrongNotes),
@@ -214,7 +231,7 @@ class _AlwaysSection extends StatelessWidget {
           subtitle: '별을 누른 문제 다시 풀기',
           leading: PassqlIconTile(
             icon: CupertinoIcons.star_fill,
-            color: colors.warning,
+            color: colors.accent,
           ),
           hasChevron: true,
           onTap: () => context.push(AppRoutes.bookmarks),

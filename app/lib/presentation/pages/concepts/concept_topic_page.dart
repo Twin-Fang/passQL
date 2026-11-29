@@ -6,11 +6,14 @@ import '../../../data/models/concept/concept_models.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
 import '../../providers/concept_providers.dart';
+import '../../providers/topic_providers.dart';
 import '../../widgets/concept/concept_status_mark.dart';
 import '../../widgets/pro/locked_preview_samples.dart';
 import '../../widgets/pro/pro_locked_section.dart';
+import '../../widgets/pro/pro_offer_sheet.dart';
 
 /// 단원 상세 (#577, #764): 머리 구간(남은 개념 큰 글자·막대) > 개념 구간(상태별 줄) > 하단 이어서 학습 버튼
+/// 모두 끝낸 단원은 하단에 이 단원 문제 풀기 + 다음 단원 (다음 단원이 잠겼으면 PRO 안내, #1184)
 /// 순서를 강제하지 않음: 어떤 개념이든 바로 열 수 있음. 잠긴 단원은 블러 잠금
 class ConceptTopicPage extends ConsumerWidget {
   const ConceptTopicPage({super.key, required this.topicUuid});
@@ -45,9 +48,10 @@ class ConceptTopicPage extends ConsumerWidget {
               )
             : _ConceptListBody(list: list),
       ),
-      bottomNavigationBar:
-          loadedList == null || loadedList.isLocked || nextConcept == null
+      bottomNavigationBar: loadedList == null || loadedList.isLocked
           ? null
+          : nextConcept == null
+          ? _TopicFinishedActionBar(topicUuid: topicUuid)
           : PassqlBottomActionBar(
               actions: [
                 PassqlButton(
@@ -214,5 +218,67 @@ class _ConceptRow extends StatelessWidget {
       hasChevron: true,
       onTap: () => context.push(AppRoutes.conceptStudy(concept.conceptUuid)),
     );
+  }
+}
+
+/// 단원을 끝낸 뒤 다음 행동: 이 단원 문제 풀기(토픽 챕터) + 다음 단원(잠겼으면 PRO 안내)
+/// 토픽·다음 단원을 모르면 그 버튼만 빠지고, 둘 다 없으면 자리 없음
+class _TopicFinishedActionBar extends ConsumerWidget {
+  const _TopicFinishedActionBar({required this.topicUuid});
+
+  final String topicUuid;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // 개념 단원 uuid = 문제 토픽 uuid (챕터 경로는 토픽 코드를 받음)
+    final topic = ref
+        .watch(topicsProvider)
+        .valueOrNull
+        ?.where((topic) => topic.topicUuid == topicUuid)
+        .firstOrNull;
+    final nextTopic = _findNextTopic(
+      ref.watch(conceptTopicsProvider).valueOrNull?.topics,
+    );
+    final actions = [
+      if (topic != null)
+        PassqlButton(
+          label: '이 단원 문제 풀기',
+          variant: nextTopic == null
+              ? PassqlButtonVariant.filled
+              : PassqlButtonVariant.tinted,
+          onPressed: () => context.push(
+            AppRoutes.questionChapterOf(
+              topicCode: topic.code,
+              topicName: topic.displayName,
+            ),
+          ),
+        ),
+      if (nextTopic != null)
+        PassqlButton(
+          label: nextTopic.isLocked ? 'PRO로 다음 단원' : '다음 단원',
+          // 다음 단원은 쌓지 않고 교체 (뒤로 가면 단원 목록)
+          onPressed: () => nextTopic.isLocked
+              ? showProOfferSheet(context, ref)
+              : context.pushReplacement(
+                  AppRoutes.conceptTopic(nextTopic.topicUuid),
+                ),
+        ),
+    ];
+    if (actions.isEmpty) return const SizedBox.shrink();
+    return PassqlBottomActionBar(actions: actions);
+  }
+
+  /// 순서상 바로 다음 단원 (마지막 단원·목록 모름이면 null)
+  ConceptTopicSummary? _findNextTopic(List<ConceptTopicSummary>? topics) {
+    if (topics == null) return null;
+    final sortedTopics = [...topics]
+      ..sort((first, second) => first.orderIndex.compareTo(second.orderIndex));
+    final currentIndex = sortedTopics.indexWhere(
+      (topic) => topic.topicUuid == topicUuid,
+    );
+    if (currentIndex < 0 || currentIndex + 1 >= sortedTopics.length) {
+      return null;
+    }
+    return sortedTopics[currentIndex + 1];
   }
 }

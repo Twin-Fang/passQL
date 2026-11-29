@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/mock_exam/mock_exam_study_progress_store.dart';
 import '../../data/models/mock_exam/mock_exam_result.dart';
 import '../../data/models/mock_exam/mock_exam_round_list.dart';
 import '../../data/models/progress/expected_pass_response.dart';
@@ -43,6 +44,23 @@ final expectedPassProvider = FutureProvider.autoDispose<ExpectedPassResponse>((
 final mockExamResultProvider = FutureProvider.autoDispose
     .family<MockExamResultResponse, String>((ref, attemptUuid) async {
       return ref.read(mockExamApiProvider).getResult(attemptUuid);
+    });
+
+/// 학습 모드 기기 진도 (회차 행 표시): 푼 문항 수(이번 바퀴), 한 번이라도 끝냈는지
+typedef MockExamStudyProgress = ({int answeredCount, bool isCompleted});
+
+/// 회차별 학습 모드 진도 (기기 저장, #1184): 학습 흐름이 풀 때마다·끝낼 때 다시 읽게 무효화
+final mockExamStudyProgressProvider = FutureProvider.autoDispose
+    .family<MockExamStudyProgress, String>((ref, roundUuid) async {
+      final correctness = await MockExamStudyProgressStore.readCorrectness(
+        roundUuid,
+      );
+      final completedRoundUuids =
+          await MockExamStudyProgressStore.readCompletedRoundUuids();
+      return (
+        answeredCount: correctness.length,
+        isCompleted: completedRoundUuids.contains(roundUuid),
+      );
     });
 
 /// 학습 모드 문항 uuid (#1084, 시험 번호 순서, 학습 가능 판정은 서버)
