@@ -125,6 +125,7 @@ public final class MockExamResultAssembler {
             item.getSubject(),
             item.getQuestionUuid(),
             paper.topicNameOf(item),
+            item.getTopicUuid(),
             question != null ? question.getStem() : "",
             question != null ? question.getFigureSvg() : null,
             question != null ? question.getSchemaDisplay() : null,
