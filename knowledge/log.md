@@ -337,3 +337,6 @@ LLM이 볼트에 수행한 모든 쓰기 작업의 누적 기록. 절대 수정/
 - 2026-11-29 22:42 | W4 | DEC-0355(홈 늘 보이는 구간 3개) 신설, DEC-0191 대체, DEC-0166·DEC-0182·DEC-0204·DEC-0347 부분 변경은 related·본문 기록 | DEC-0355, DEC-0191
 - 2026-11-29 22:42 | W4 | DEC-0356(단일 문제 하단 피드백 바)·DEC-0357(REVIEW_MOCK_EXAM_WRONG 분리)·DEC-0358(저장된 앱 설정으로 즉시 시작) 신설, 충돌 결정 없음 | DEC-0356, DEC-0357, DEC-0358
 - 2026-11-29 22:42 | W2 | 클러스터 12개에 ISS-0549~0561·DEC-0352~0358 추가, 대체된 DEC-0191·0211·0286 역사로 이동, 현재 상태 요약 2026-11-29 갱신, members 갱신(auth-member·practice 기존 차이도 실제 수로 맞춤) | cluster-design-system, cluster-practice, cluster-home, cluster-notification, cluster-auth-member, cluster-concept-learning, cluster-billing, cluster-progress-stats, cluster-community, cluster-ops-infra, cluster-ai, cluster-ci-deploy
+- 2026-11-29 23:20 | W6 | #1210·#1211 이슈·완료 리포트 노트 생성 | ISS-0562, ISS-0563
+- 2026-11-29 23:20 | W2 | cluster-design-system·cluster-progress-stats 관련 이슈에 ISS-0562·0563 추가, members 갱신 | cluster-design-system, cluster-progress-stats
+- 2026-11-29 23:22 | W2 | members 실제 수로 정정(완료 리포트 제외) | cluster-design-system, cluster-progress-stats
