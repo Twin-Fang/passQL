@@ -24,9 +24,9 @@ class ConceptsHomePage extends ConsumerWidget {
       slivers: [
         topicList.when(
           loading: () => const SliverToBoxAdapter(child: PassqlListSkeleton()),
-          error: (_, _) => PassqlSliverFillStatus(
+          error: (error, _) => PassqlSliverFillStatus(
             child: PassqlStatusView.error(
-              message: PassqlLoadFailureCopy.messageOf('개념 목록을'),
+              message: loadFailureMessageOf(error, '개념 목록을'),
               onRetry: () => ref.invalidate(conceptTopicsProvider),
             ),
           ),
@@ -37,7 +37,7 @@ class ConceptsHomePage extends ConsumerWidget {
                   child: PassqlStatusView.empty(
                     icon: CupertinoIcons.lightbulb,
                     title: '개념 학습을 준비하고 있어요',
-                    message: '단원별 개념 설명과 확인 문제가 곧 열려요.',
+                    message: '단원별 개념 설명과 확인 문제가 곧 열려요',
                   ),
                 ),
         ),

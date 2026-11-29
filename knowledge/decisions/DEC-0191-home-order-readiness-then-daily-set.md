@@ -4,9 +4,9 @@ id: DEC-0191
 created: 2026-10-27
 reviewed: null
 topics: [home]
-status: active
+status: superseded
 supersedes: null
-superseded_by: null
+superseded_by: DEC-0355
 related: ["[[ISS-0413-app-home-ui-ux-redesign]]", "[[ISS-0413-app-home-ui-ux-redesign-report]]"]
 ---
 

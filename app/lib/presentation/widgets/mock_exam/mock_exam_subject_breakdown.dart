@@ -101,7 +101,6 @@ class _SubjectCard extends StatelessWidget {
             const PassqlBadge(
               text: '과락',
               kind: PassqlBadgeKind.important,
-              icon: CupertinoIcons.exclamationmark_triangle_fill,
             ),
             const SizedBox(height: PassqlSpacing.xxs),
             Text(

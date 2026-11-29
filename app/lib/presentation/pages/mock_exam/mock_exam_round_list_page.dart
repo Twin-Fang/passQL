@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../data/models/mock_exam/mock_exam_enums.dart';
 import '../../../data/models/mock_exam/mock_exam_round_list.dart';
 import '../../../router/app_routes.dart';
@@ -66,63 +65,52 @@ class _MockExamRoundListPageState extends ConsumerState<MockExamRoundListPage> {
     return Scaffold(
       appBar: PassqlNavBar(title: 'SQLD 모의고사', leading: PassqlNavLeading.back),
       body: SafeArea(
-        child: PassqlFadeSwitcher(
-          child: roundsAsync.when(
-            loading: () => const SingleChildScrollView(
-              key: ValueKey('loading'),
-              padding: _listPadding,
-              child: PassqlListSkeleton(rowCount: 6),
-            ),
-            error: (error, _) => KeyedSubtree(
-              key: const ValueKey('error'),
-              child: PassqlStatusView.error(
-                message: error.asAppException.message,
-                onRetry: () => ref.invalidate(mockExamRoundsProvider),
-              ),
-            ),
-            data: (roundList) => ListView(
-              key: const ValueKey('data'),
-              padding: _listPadding,
-              children: [
-                PassqlSegmentedControl<_RoundListTab>(
-                  segments: const [
-                    PassqlSegment(value: _RoundListTab.mock, label: '모의고사'),
-                    PassqlSegment(
-                      value: _RoundListTab.pastExam,
-                      label: '기출 복원',
-                    ),
-                  ],
-                  selectedValue: selectedTab,
-                  onSelected: (tab) => setState(() => _userSelectedTab = tab),
-                ),
-                const SizedBox(height: PassqlSpacing.lg),
-                // 풀이 중 응시는 두 탭 공통 (동시에 1개)
-                if (roundList.inProgressAttempt
-                    case final inProgressAttempt?) ...[
-                  _InProgressCard(inProgressAttempt: inProgressAttempt),
-                  const SizedBox(height: PassqlSpacing.xl),
+        // 로딩 자리 스켈레톤 > 회차 목록·오류 페이드 교체
+        child: PassqlAsyncSwitcher(
+          value: roundsAsync,
+          loadingBuilder: () => const SingleChildScrollView(
+            padding: _listPadding,
+            child: PassqlListSkeleton(rowCount: 6),
+          ),
+          onRetry: () => ref.invalidate(mockExamRoundsProvider),
+          failureTargetWithParticle: '회차를',
+          dataBuilder: (roundList) => ListView(
+            padding: _listPadding,
+            children: [
+              PassqlSegmentedControl<_RoundListTab>(
+                segments: const [
+                  PassqlSegment(value: _RoundListTab.mock, label: '모의고사'),
+                  PassqlSegment(value: _RoundListTab.pastExam, label: '기출 복원'),
                 ],
-                PassqlFadeSwitcher(
-                  child: selectedTab == _RoundListTab.mock
-                      ? _MockRoundTab(
-                          key: const ValueKey(_RoundListTab.mock),
-                          roundList: roundList,
-                        )
-                      : MockExamPastRoundSections(
-                          key: const ValueKey(_RoundListTab.pastExam),
-                          pastRounds: roundList.rounds
-                              .where(
-                                (round) =>
-                                    round.roundType ==
-                                    MockExamRoundType.pastExam,
-                              )
-                              .toList(),
-                          rule: roundList.examRule,
-                          inProgressAttempt: roundList.inProgressAttempt,
-                        ),
-                ),
+                selectedValue: selectedTab,
+                onSelected: (tab) => setState(() => _userSelectedTab = tab),
+              ),
+              const SizedBox(height: PassqlSpacing.lg),
+              // 풀이 중 응시는 두 탭 공통 (동시에 1개)
+              if (roundList.inProgressAttempt
+                  case final inProgressAttempt?) ...[
+                _InProgressCard(inProgressAttempt: inProgressAttempt),
+                const SizedBox(height: PassqlSpacing.xl),
               ],
-            ),
+              PassqlFadeSwitcher(
+                child: selectedTab == _RoundListTab.mock
+                    ? _MockRoundTab(
+                        key: const ValueKey(_RoundListTab.mock),
+                        roundList: roundList,
+                      )
+                    : MockExamPastRoundSections(
+                        key: const ValueKey(_RoundListTab.pastExam),
+                        pastRounds: roundList.rounds
+                            .where(
+                              (round) =>
+                                  round.roundType == MockExamRoundType.pastExam,
+                            )
+                            .toList(),
+                        rule: roundList.examRule,
+                        inProgressAttempt: roundList.inProgressAttempt,
+                      ),
+              ),
+            ],
           ),
         ),
       ),
@@ -161,9 +149,8 @@ class _MockRoundTab extends StatelessWidget {
         if (finalRounds.isEmpty)
           const PassqlCallout(
             kind: PassqlCalloutKind.accent,
-            icon: CupertinoIcons.flag,
             label: 'FINAL',
-            child: Text('시험 3일 전에 고난도 FINAL 회차가 열려요. 열리면 알림으로 알려 드릴게요.'),
+            child: Text('시험 3일 전에 고난도 FINAL 회차가 열려요. 열리면 알림이 와요.'),
           )
         else
           PassqlGroupedSection(

@@ -30,7 +30,7 @@ import '../../../router/questions_tab_view.dart';
 const int _nativeAdAfterTopicCount = 5;
 
 /// 토픽 목록 머리글 (스켈레톤과 같은 자리)
-const _topicListHeader = '학습할 토픽을 골라 보세요';
+const _topicListHeader = '전체 토픽';
 
 /// 내용 묶음 사이 가로·위 여백
 const _sectionPadding = EdgeInsets.fromLTRB(

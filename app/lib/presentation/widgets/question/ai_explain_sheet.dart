@@ -46,37 +46,15 @@ class AiExplainSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.passqlColors;
     final preparedExplanation = initialExplanation;
-    final Widget content;
-    if (preparedExplanation != null && preparedExplanation.isNotEmpty) {
-      // 미리 생성된 해설: 요청 없이 바로
-      content = _ExplanationBody(
-        key: const ValueKey('data'),
-        explanationText: preparedExplanation,
-      );
-    } else {
-      final request = AiExplanationRequest(
-        isErrorExplanation: isErrorExplain,
-        payload: payload,
-      );
-      content = ref
-          .watch(aiExplanationProvider(request))
-          .when(
-            loading: () =>
-                const _AiExplanationSkeleton(key: ValueKey('loading')),
-            error: (_, _) => ConstrainedBox(
-              key: const ValueKey('error'),
-              constraints: const BoxConstraints(minHeight: _placeholderHeight),
-              child: PassqlStatusView.error(
-                message: PassqlLoadFailureCopy.messageOf('AI 해설을'),
-                onRetry: () => ref.invalidate(aiExplanationProvider(request)),
-              ),
-            ),
-            data: (explanationText) => _ExplanationBody(
-              key: const ValueKey('data'),
-              explanationText: explanationText,
-            ),
-          );
-    }
+    final request = AiExplanationRequest(
+      isErrorExplanation: isErrorExplain,
+      payload: payload,
+    );
+    // 미리 생성된 해설이면 요청 없이 바로 내용
+    final explanationAsync =
+        preparedExplanation != null && preparedExplanation.isNotEmpty
+        ? AsyncValue.data(preparedExplanation)
+        : ref.watch(aiExplanationProvider(request));
     // 로딩 > 본문으로 바뀔 때 시트 높이가 툭 변하지 않게 크기와 내용을 함께 전환
     return AnimatedSize(
       duration: PassqlMotion.durationOf(context, PassqlMotion.standard),
@@ -84,7 +62,21 @@ class AiExplainSheet extends ConsumerWidget {
       alignment: Alignment.topCenter,
       child: ColoredBox(
         color: colors.cardElevated,
-        child: PassqlFadeSwitcher(child: content),
+        child: PassqlAsyncSwitcher(
+          value: explanationAsync,
+          loadingBuilder: () => const _AiExplanationSkeleton(),
+          onRetry: () => ref.invalidate(aiExplanationProvider(request)),
+          // 시트가 납작해지지 않게 최소 높이
+          errorBuilder: (error) => ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: _placeholderHeight),
+            child: PassqlStatusView.error(
+              message: loadFailureMessageOf(error, 'AI 해설을'),
+              onRetry: () => ref.invalidate(aiExplanationProvider(request)),
+            ),
+          ),
+          dataBuilder: (explanationText) =>
+              _ExplanationBody(explanationText: explanationText),
+        ),
       ),
     );
   }
@@ -92,7 +84,7 @@ class AiExplainSheet extends ConsumerWidget {
 
 /// 해설 본문: AI 태그 팝 + 단어 순차 등장
 class _ExplanationBody extends StatelessWidget {
-  const _ExplanationBody({super.key, required this.explanationText});
+  const _ExplanationBody({required this.explanationText});
 
   final String explanationText;
 
@@ -121,7 +113,7 @@ class _ExplanationBody extends StatelessWidget {
 
 /// AI 해설을 기다리는 자리: 반짝이 + 글 줄 스켈레톤 한 블록
 class _AiExplanationSkeleton extends StatelessWidget {
-  const _AiExplanationSkeleton({super.key});
+  const _AiExplanationSkeleton();
 
   @override
   Widget build(BuildContext context) {

@@ -4,9 +4,9 @@ id: DEC-0211
 created: 2026-10-29
 reviewed: null
 topics: [design-system, billing]
-status: active
+status: superseded
 supersedes: null
-superseded_by: null
+superseded_by: DEC-0354
 related: ["[[ISS-0428-app-profile-tab-redesign]]", "[[ISS-0428-app-profile-tab-redesign-report]]", "[[DEC-0210-benefit-icons-reuse-app-icons]]"]
 ---
 

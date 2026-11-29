@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../core/review/store_review_prompter.dart';
 import '../../../data/models/mock_exam/mock_exam_enums.dart';
 import '../../../data/models/mock_exam/mock_exam_result.dart';
@@ -45,13 +44,11 @@ class MockExamResultPage extends ConsumerWidget {
         onLeadingTap: () => _close(context),
       ),
       body: SafeArea(
-        child: resultAsync.when(
-          loading: () => const PassqlStatusView.loading(),
-          error: (error, _) => PassqlStatusView.error(
-            message: error.asAppException.message,
-            onRetry: () => ref.invalidate(mockExamResultProvider(attemptUuid)),
-          ),
-          data: (examResult) {
+        child: PassqlAsyncSwitcher(
+          value: resultAsync,
+          onRetry: () => ref.invalidate(mockExamResultProvider(attemptUuid)),
+          failureTargetWithParticle: '결과를',
+          dataBuilder: (examResult) {
             final resultBody = _ResultBody(
               attemptUuid: attemptUuid,
               examResult: examResult,

@@ -2,7 +2,7 @@
 type: cluster
 topic: ci-deploy
 created: 2026-10-29
-members: 75
+members: 76
 status: active
 related: []
 ---
@@ -13,9 +13,10 @@ related: []
 CI/CD·배포·버전 관리·빌드
 
 ## 현재 상태 요약
-(2026-11-12, 자동 생성) 활성 결정 20개, 열린 이슈 1개. 빌드 프로파일 `build-profile.json`의 `test`가 개발자 도구 값을 켜고 `release`가 꺼짐을 검증한다 — [[DEC-0240-dev-tools-two-layer-gate-test-builds]]. release 단계는 iOS·Android 스토어 워크플로 모두에 있고, 규칙 테스트가 두 워크플로의 `APP_FLAVOR` 부재와 release 적용을 검사한다 — [[DEC-0246-dev-tools-no-prod-writes-store-exclusion]] (main 머지, 작성 시점 미배포). 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. iOS 배포는 App Store 에 심사 대기·심사 중 버전이 있으면 TestFlight 만 올린다 — [[DEC-0280-ios-deploy-skip-app-store-step-while-in-review]]. iOS 배포 워크플로는 실행 브랜치와 관계없이 main 을 체크아웃한다 — [[ISS-0484-ios-deploy-mutates-version-in-review]]. (2026-11-12) 배포 워크플로가 인앱 결제 키 Secret `APP_STORE_IAP_*`를 컨테이너에 연결 — [[DEC-0298-app-store-iap-key-separate-secret]]. (2026-11-12) 개발용 테스트 빌드는 최소 지원 버전 비교를 건너뛴다(점검 중은 막음) — [[DEC-0307-dev-build-skips-minimum-version]]. Ruby 쓰는 Android 잡은 `ubuntu-24.04` 고정 — [[DEC-0309-android-ruby-jobs-pin-ubuntu-2404]].
+(2026-11-29) 앱 시작 판정(점검·최소 버전)은 저장된 마지막 앱 설정으로 즉시, 새 설정은 뒤에서 받아 차단 필요 시 재이동 — [[DEC-0358-app-start-cached-app-config]]. 활성 결정 20개, 열린 이슈 1개. 빌드 프로파일 `build-profile.json`의 `test`가 개발자 도구 값을 켜고 `release`가 꺼짐을 검증한다 — [[DEC-0240-dev-tools-two-layer-gate-test-builds]]. release 단계는 iOS·Android 스토어 워크플로 모두에 있고, 규칙 테스트가 두 워크플로의 `APP_FLAVOR` 부재와 release 적용을 검사한다 — [[DEC-0246-dev-tools-no-prod-writes-store-exclusion]] (main 머지, 작성 시점 미배포). 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. iOS 배포는 App Store 에 심사 대기·심사 중 버전이 있으면 TestFlight 만 올린다 — [[DEC-0280-ios-deploy-skip-app-store-step-while-in-review]]. iOS 배포 워크플로는 실행 브랜치와 관계없이 main 을 체크아웃한다 — [[ISS-0484-ios-deploy-mutates-version-in-review]]. (2026-11-12) 배포 워크플로가 인앱 결제 키 Secret `APP_STORE_IAP_*`를 컨테이너에 연결 — [[DEC-0298-app-store-iap-key-separate-secret]]. (2026-11-12) 개발용 테스트 빌드는 최소 지원 버전 비교를 건너뛴다(점검 중은 막음) — [[DEC-0307-dev-build-skips-minimum-version]]. Ruby 쓰는 Android 잡은 `ubuntu-24.04` 고정 — [[DEC-0309-android-ruby-jobs-pin-ubuntu-2404]].
 
 ## 활성 결정
+- [[DEC-0358-app-start-cached-app-config]] — 앱 시작은 저장된 마지막 앱 설정으로 즉시 판정, 새 설정은 뒤에서 받아 차단 필요 시 재이동, 첫 실행만 최대 4초 (#1186·#1201)
 - [[DEC-0298-app-store-iap-key-separate-secret]] — App Store Server API 인앱 결제 키는 별도 Secret APP_STORE_IAP_* 3개, 없으면 환불 점검 건너뜀 (#1032)
 - [[DEC-0280-ios-deploy-skip-app-store-step-while-in-review]] — 심사 대기·심사 중 버전이 있거나 확인 불가면 iOS 배포는 TestFlight 업로드만
 - [[DEC-0009-main-verify-deploy-branch-release]] — `main`은 빌드 검증만, 실제 배포는 `deploy` 브랜치에서만 트리거

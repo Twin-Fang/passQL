@@ -4,9 +4,9 @@ id: DEC-0286
 created: 2026-11-12
 reviewed: null
 topics: [billing, design-system]
-status: active
+status: superseded
 supersedes: DEC-0284
-superseded_by: null
+superseded_by: DEC-0353
 related: ["[[ISS-0489-pass-sheet-home-profile-cleanup]]", "[[DEC-0284-pass-sheet-plain-copy-small-discount-badge]]", "[[DEC-0272-non-krw-price-hides-won-amounts]]"]
 ---
 

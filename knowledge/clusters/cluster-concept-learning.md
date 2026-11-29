@@ -2,7 +2,7 @@
 type: cluster
 topic: concept-learning
 created: 2026-10-29
-members: 24
+members: 25
 status: active
 related: []
 ---
@@ -13,7 +13,7 @@ related: []
 개념 학습·단원
 
 ## 현재 상태 요약
-(2026-11-07, 자동 생성) 활성 결정 9개, 열린 이슈 2개. 개념 글 소제목 부제 구분자는 운영 콘텐츠와 레포 원본 모두 `: `로 바뀌었고 앱 해석기는 `: `와 옛 줄표를 모두 읽는다: [[DEC-0277-no-dash-middle-dot-server-cleaner]] (#905), [[DEC-0278-stem-blocks-single-table-shape]] (#903). 레슨 블록 구조는 그대로이고 문단 제목 표기만 바뀌어 [[DEC-0256-concept-lesson-blocks-by-table-header]]를 DEC-0277 이 대체했다. 개념 글은 유형별 레슨 블록(#848, [[DEC-0277-no-dash-middle-dot-server-cleaner]]가 이어받음), 결과가 만들어지는 과정은 움직이는 그림 블록 — [[DEC-0257-concept-animated-diagram-blocks]] (#853). 외울 말은 `**` 형광펜, 개념마다 꼭 외울 것 문단, 표 폭은 빌드에서 검사 — [[DEC-0266-concept-bold-highlight-memorize-section]] (#876, PR #890 머지·이슈 열림). 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 지문 블록 규칙은 [[DEC-0292-stem-table-match-by-name-short-code-caption]]이 DEC-0278을 이어받음(표 이름 기준·코드 제목 짧은 이름표만, 나머지 그대로).
+(2026-11-29) 개념 단원 끝에도 다음 행동 주 버튼, 개념 문단 머리 간소화 — [[ISS-0552-mock-exam-past-exam-guide-concept-polish]] (공통 기준 [[DEC-0352-app-wide-polish-standards]]). 활성 결정 9개, 열린 이슈 2개. 개념 글 소제목 부제 구분자는 운영 콘텐츠와 레포 원본 모두 `: `로 바뀌었고 앱 해석기는 `: `와 옛 줄표를 모두 읽는다: [[DEC-0277-no-dash-middle-dot-server-cleaner]] (#905), [[DEC-0278-stem-blocks-single-table-shape]] (#903). 레슨 블록 구조는 그대로이고 문단 제목 표기만 바뀌어 [[DEC-0256-concept-lesson-blocks-by-table-header]]를 DEC-0277 이 대체했다. 개념 글은 유형별 레슨 블록(#848, [[DEC-0277-no-dash-middle-dot-server-cleaner]]가 이어받음), 결과가 만들어지는 과정은 움직이는 그림 블록 — [[DEC-0257-concept-animated-diagram-blocks]] (#853). 외울 말은 `**` 형광펜, 개념마다 꼭 외울 것 문단, 표 폭은 빌드에서 검사 — [[DEC-0266-concept-bold-highlight-memorize-section]] (#876, PR #890 머지·이슈 열림). 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 지문 블록 규칙은 [[DEC-0292-stem-table-match-by-name-short-code-caption]]이 DEC-0278을 이어받음(표 이름 기준·코드 제목 짧은 이름표만, 나머지 그대로).
 
 ## 활성 결정
 - [[DEC-0292-stem-table-match-by-name-short-code-caption]] — 스키마 표는 이름이 같은 지문 표 자리에만, 코드 제목은 짧은 이름표 주석만 (#1015, DEC-0278 대체)
@@ -33,6 +33,7 @@ related: []
 - [[DEC-0256-concept-lesson-blocks-by-table-header]] → DEC-0277
 
 ## 관련 이슈
+- [[ISS-0552-mock-exam-past-exam-guide-concept-polish]] (resolved, #1184, PR #1195): 무료 모의고사 결과에도 다음 공부 1개, 기출 ↔ 가채점 닫아서 돌아가기, 개념 단원 끝 다음 행동. 완료 리포트 [[ISS-0552-mock-exam-past-exam-guide-concept-polish-report]]
 - [[ISS-0533-lock-screen-ox-card-no-credit]] (resolved, #1110): Android 잠금화면 표시 3번에 1번 OX 카드, 크레딧 없음, 비율 설정 화면 없음. 완료 리포트 [[ISS-0531-ox-quiz-expected-pass-lock-screen-ox-report]]
 - [[ISS-0531-ox-quiz-leitner-review]] (resolved, #1083): 개념 '바로 확인' 표를 OX 카드로, Leitner 5칸 간격 반복, PR #1118·릴리스 #1119. 완료 리포트(#1086·#1110 공유) [[ISS-0531-ox-quiz-expected-pass-lock-screen-ox-report]]
 - [[ISS-0474-question-format-rule-forbidden-punctuation]] (resolved, GitHub #905): 문제 형식 규칙 하네스: 줄표 금지, 표는 스키마 한 곳, SQL 서식, 운영 데이터와 프롬프트 정리
