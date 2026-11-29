@@ -26,10 +26,15 @@ export 'lock_screen_question_state.dart';
 
 /// 잠금화면 문제 흐름 (잠금 엔진 전용): 표시 > 로그인 > OX 차례(문제 3번 > OX 1번, #1110)면 OX 카드 > 크레딧 확인 > 문제 받기 > 탭 즉시 제출 > 한 문제 더(무료는 크레딧 소진 시 소진 화면)
 /// 조용히 닫는 경우 4개: 미로그인, 낼 문제 없음(204), 네트워크·서버 오류, READY 세트 없음(1회 재시도 뒤)
+/// 단, "한 문제 더"의 받기 실패는 닫지 않고 한 줄 안내 + 잠금 해제·다시 시도
 /// 선택지 방식은 앱 "새 보기로 풀기" 실효 모드를 따름: 연습 = 상세의 READY(OK) 세트, 새 보기 = SSE 생성(20초 넘거나 실패면 READY 세트로 대체)
 class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
   // 바로 쓸 수 있는 선택지 세트 상태값 (서버 choice_set.status)
   static const String _readyChoiceSetStatus = 'OK';
+
+  // 한 문제 더 실패 안내 문구: 낼 문제 없음(204), 받기 실패(네트워크·서버·세트 없음)
+  static const String _noQuestionMessage = '지금 더 풀 문제가 없어요';
+  static const String _loadFailedMessage = '문제를 불러오지 못했어요';
 
   // AI 선택지 생성 최대 대기 (넘으면 기본 세트로 대체하거나 다음 문제)
   static const Duration _choiceGenerationTimeout = Duration(seconds: 20);
@@ -67,7 +72,11 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
     final generation = ++_showGeneration;
     state = const LockScreenQuestionState();
     if (ref.read(freeRemainingSolvesProvider) == 0) return _showExhausted();
-    await _loadQuestion(generation, canRetryWithoutReadySet: true);
+    await _loadQuestion(
+      generation,
+      canRetryWithoutReadySet: true,
+      isOneMore: true,
+    );
   }
 
   /// 보기 탭 = 바로 제출 > 채점 표시 > 등급 다시 받기(알약 숫자 감소·상태 알림)
@@ -133,10 +142,11 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
   }
 
   /// 문제 받기 > 상세 > 선택지 준비 (연습: READY 세트, 새 보기: SSE 생성 > 실패면 READY 세트)
-  /// 쓸 세트가 없으면 다음 문제 1회 재시도 뒤 닫기
+  /// 쓸 세트가 없으면 다음 문제 1회 재시도 뒤 닫기 ([isOneMore] 면 닫지 않고 실패 안내)
   Future<void> _loadQuestion(
     int generation, {
     required bool canRetryWithoutReadySet,
+    bool isOneMore = false,
   }) async {
     // 보기 방식 조회는 문제 받기와 동시에 (무료·결제 켜짐이면 연습)
     final freshChoiceModeCheck = isFreshChoiceModeEffective(ref);
@@ -152,7 +162,14 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
           .getLockScreenQuestion(isExecutableExcluded);
       final questionUuid = lockScreenQuestionUuidOf(response.data);
       if (!_isCurrent(generation)) return;
-      if (questionUuid == null) return _dismissQuietly('no question');
+      if (questionUuid == null) {
+        return _endLoad(
+          'no question',
+          isOneMore: isOneMore,
+          failureMessage: _noQuestionMessage,
+          canRetryLoad: false,
+        );
+      }
       question = await ref.read(questionApiProvider).getQuestion(questionUuid);
     } catch (error) {
       if (!_isCurrent(generation)) return;
@@ -160,7 +177,12 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
       if (exception.code == ErrorCode.freeDailyLimitReached) {
         return _showExhausted();
       }
-      return _dismissQuietly('load failed ${exception.code.name}');
+      return _endLoad(
+        'load failed ${exception.code.name}',
+        isOneMore: isOneMore,
+        failureMessage: _loadFailedMessage,
+        canRetryLoad: true,
+      );
     }
     if (!_isCurrent(generation)) return;
     final readyChoiceSet = question.choiceSets
@@ -179,9 +201,18 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
     if (!_isCurrent(generation)) return;
     if (choices == null) {
       if (canRetryWithoutReadySet) {
-        return _loadQuestion(generation, canRetryWithoutReadySet: false);
+        return _loadQuestion(
+          generation,
+          canRetryWithoutReadySet: false,
+          isOneMore: isOneMore,
+        );
       }
-      return _dismissQuietly('no ready choice set');
+      return _endLoad(
+        'no ready choice set',
+        isOneMore: isOneMore,
+        failureMessage: _loadFailedMessage,
+        canRetryLoad: true,
+      );
     }
     state = LockScreenQuestionState(
       phase: LockScreenPhase.question,
@@ -249,6 +280,22 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
     state = const LockScreenQuestionState(phase: LockScreenPhase.exhausted);
     unawaited(_bridge.markExhaustedToday());
     unawaited(ref.read(appAnalyticsProvider).logLockScreenExhaustedShown());
+  }
+
+  /// 받기 끝내기: 첫 표시면 조용히 닫기, 한 문제 더면 실패 안내 단계
+  void _endLoad(
+    String reason, {
+    required bool isOneMore,
+    required String failureMessage,
+    required bool canRetryLoad,
+  }) {
+    if (!isOneMore) return _dismissQuietly(reason);
+    AppLogger.info('lock screen', 'one more failed : $reason');
+    state = LockScreenQuestionState(
+      phase: LockScreenPhase.loadFailed,
+      loadFailureMessage: failureMessage,
+      canRetryLoad: canRetryLoad,
+    );
   }
 
   void _dismissQuietly(String reason) {

@@ -10,10 +10,11 @@ import '../../../presentation/providers/onboarding_providers.dart';
 import '../../../router/app_routes.dart';
 import '../../../router/solving_flow_exit.dart';
 import '../../design/design.dart';
+import '../../widgets/chapter/chapter_app_bar.dart';
 import '../../widgets/common/app_toast.dart';
 import 'chapter_page.dart';
 
-/// 문제 풀이 진행: 다음 문제 > (온보딩 축하) > 연속 흐름 이어 받기 > 완료(요약·흐름 처리) > 나가기
+/// 문제 풀이 진행: 다음 문제 > (온보딩 축하) > 연속 흐름 이어 받기 > 완료(요약·흐름 처리) > 나가기(묶음 흐름은 중간 요약)
 /// 화면 그리기·제출은 [ChapterPage] 상태가 맡음
 mixin ChapterFlowProgression on ConsumerState<ChapterPage> {
   /// 마지막 문제 이후 완료 처리(점수 등록 등)가 진행 중인지. 중복 실행과 연타를 막는다.
@@ -143,6 +144,30 @@ mixin ChapterFlowProgression on ConsumerState<ChapterPage> {
       return;
     }
     _complete();
+  }
+
+  /// 묶음 흐름 나가기 (닫기·뒤로가기): 시작했으면 확인 > 이번에 푼 문제 있고 요약 흐름이면 중간 요약, 아니면 흐름 나가기
+  Future<void> leaveFixedFlow({required bool shouldConfirm}) async {
+    if (_isCompleting || _hasLeftFlow) return;
+    if (shouldConfirm && !await confirmChapterExit(context)) return;
+    if (!mounted || _hasLeftFlow) return;
+    _hasLeftFlow = true;
+    final chapterNotifier = ref.read(chapterProvider(widget.flow.id).notifier);
+    final hasSolvedInSession = ref
+        .read(chapterProvider(widget.flow.id))
+        .results
+        .any((result) => !result.isResumed);
+    if (!widget.flow.shouldSummarizeOnEarlyExit || !hasSolvedInSession) {
+      leaveSolvingFlow(context);
+      return;
+    }
+    // 풀이 화면 자리를 중간 요약으로 교체 (완료 분석 이벤트·보상 광고 없음)
+    context.pushReplacement(
+      AppRoutes.chapterResult,
+      extra: chapterNotifier
+          .buildSummary(widget.flow.title)
+          .copyWith(isFinished: false),
+    );
   }
 
   /// 마지막 문제까지 끝남 — 요약을 만들어 이후 처리는 흐름에 맡긴다.

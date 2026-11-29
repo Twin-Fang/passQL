@@ -22,6 +22,9 @@ class BookmarkFlow extends QuestionFlow {
   String get title => '즐겨찾기 풀기';
 
   @override
+  bool get shouldSummarizeOnEarlyExit => true;
+
+  @override
   Future<List<String>> loadQuestionUuids(WidgetRef ref) =>
       fetchBookmarkPracticeQuestionUuids(ref);
 

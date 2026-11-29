@@ -31,6 +31,9 @@ class ConceptRelatedFlow extends QuestionFlow {
   String get title => '$conceptTitle 관련 문제';
 
   @override
+  bool get shouldSummarizeOnEarlyExit => true;
+
+  @override
   Future<List<String>> loadQuestionUuids(WidgetRef ref) async {
     final detail = await ref.read(conceptDetailProvider(conceptUuid).future);
     return detail.relatedQuestionUuids.take(maximumQuestionCount).toList();
