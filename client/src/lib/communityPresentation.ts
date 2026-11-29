@@ -10,17 +10,20 @@ export const toCommunityQuestionPath = (questionUuid: string) => `/community/que
 // 의견 최대 글자 수 (서버 검증과 동일: 1~500)
 export const COMMUNITY_POST_MAX_LENGTH = 500;
 
+// 빈 목록 버튼: 모든 탭 문제 풀기로 (앱 community_feed_list.dart 와 같은 문구, 웹은 결제 화면 없어 최신 경향도 동일)
+export const COMMUNITY_EMPTY_ACTION_LABEL = "문제 풀러 가기";
+export const COMMUNITY_EMPTY_ACTION_PATH = "/questions";
+
+// 탭별 빈 목록 한 줄 (앱 community_feed_list.dart _emptyTitleBySource 와 같은 문구)
 export const COMMUNITY_FEED_TABS: readonly {
   readonly source: CommunityFeedSource;
   readonly label: string;
   readonly emptyMessage: string;
-  readonly emptyActionLabel: string;
-  readonly emptyActionPath: string;
 }[] = [
-  { source: "hot", label: "뜨는 토론", emptyMessage: "첫 토론을 시작해 보세요", emptyActionLabel: "문제 풀러 가기", emptyActionPath: "/questions" },
-  { source: "trend", label: "최신 경향", emptyMessage: "최신 경향 문제의 의견이 아직 없어요", emptyActionLabel: "출제 경향 보기", emptyActionPath: "/exam-trend" },
-  { source: "solved", label: "내가 푼 문제", emptyMessage: "문제를 풀면 여기에 모여요", emptyActionLabel: "문제 풀러 가기", emptyActionPath: "/questions" },
-  { source: "mine", label: "내 의견", emptyMessage: "아직 남긴 의견이 없어요", emptyActionLabel: "문제 풀러 가기", emptyActionPath: "/questions" },
+  { source: "hot", label: "뜨는 토론", emptyMessage: "아직 토론이 없어요" },
+  { source: "trend", label: "최신 경향", emptyMessage: "최신 경향 문제의 의견이 아직 없어요" },
+  { source: "solved", label: "내가 푼 문제", emptyMessage: "푼 문제의 의견이 여기에 모여요" },
+  { source: "mine", label: "내 의견", emptyMessage: "아직 남긴 의견이 없어요" },
 ];
 
 export const COMMUNITY_REPORT_CATEGORIES: readonly { readonly value: string; readonly label: string }[] = [
