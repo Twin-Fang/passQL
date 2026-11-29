@@ -73,7 +73,7 @@ class _CoverToggleRow extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            isCovering ? '줄을 누르면 답이 보여요' : '답을 가리고 떠올려 보세요',
+            isCovering ? '줄을 누르면 답이 보여요' : '답을 가리면 떠올리며 외울 수 있어요',
             style: PassqlTypography.caption.copyWith(
               color: colors.secondaryLabel,
             ),

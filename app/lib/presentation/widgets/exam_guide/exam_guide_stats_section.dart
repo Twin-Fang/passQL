@@ -21,7 +21,7 @@ class ExamGuideStatsSection extends StatelessWidget {
       return PassqlStatusView.empty(
         icon: CupertinoIcons.chart_bar,
         title: '아직 통계가 없어요',
-        message: '공식 통계가 올라오면 여기에 보여 드릴게요',
+        message: '공식 통계가 올라오면 여기에 보여요',
       );
     }
     final latest = statistics.last;
