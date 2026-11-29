@@ -131,7 +131,7 @@ class _TableOfContentsChip extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(right: PassqlSpacing.xxs),
                     child: Icon(
-                      CupertinoIcons.bookmark_fill,
+                      PassqlSemanticIcons.memorize,
                       size: PassqlIconSize.sm,
                       color: colors.label,
                     ),

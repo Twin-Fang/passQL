@@ -100,7 +100,7 @@ class _BookmarkRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return QuestionPreviewRow(
       leading: Icon(
-        CupertinoIcons.star_fill,
+        PassqlSemanticIcons.bookmark,
         size: PassqlIconSize.lg,
         color: context.passqlColors.warning,
       ),

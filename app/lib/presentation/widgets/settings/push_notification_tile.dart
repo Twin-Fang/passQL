@@ -21,7 +21,7 @@ class PushNotificationTile extends ConsumerWidget {
     final isEnabled = pushEnabled.valueOrNull ?? false;
 
     return SettingsRow(
-      icon: CupertinoIcons.bell_fill,
+      icon: PassqlSemanticIcons.notification,
       iconColor: colors.accent,
       title: '알림 받기',
       subtitle: isEnabled ? '오늘의 세트, 새 소식' : '알림을 보내지 않아요',

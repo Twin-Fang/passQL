@@ -277,7 +277,7 @@ class _ProfileTabTrailing extends StatelessWidget {
             onPressed: () => context.push(AppRoutes.settings),
             // 홈 알림 종과 같은 크기·색 (탭 상단 아이콘 통일, #701)
             child: Icon(
-              CupertinoIcons.gear,
+              PassqlSemanticIcons.settings,
               size: PassqlIconSize.xl,
               color: colors.label,
             ),

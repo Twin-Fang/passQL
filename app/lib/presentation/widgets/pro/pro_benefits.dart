@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../design/design.dart';
 import '../../flows/random_practice_flow.dart';
 
 /// 무료 하루 크레딧 수를 서버에서 못 받았을 때의 표시값
@@ -48,7 +49,7 @@ List<ProBenefit> proBenefits({required int dailyFreeLimit}) {
       label: '해설',
       free: '기본 해설',
       pro: '보기별 상세 답안지',
-      icon: CupertinoIcons.sparkles,
+      icon: PassqlSemanticIcons.ai,
     ),
     const ProBenefit(
       label: 'AI 새 보기, 토픽 선택',
@@ -60,7 +61,7 @@ List<ProBenefit> proBenefits({required int dailyFreeLimit}) {
       label: '최신 경향 문제',
       free: null,
       pro: null,
-      icon: CupertinoIcons.flame_fill,
+      icon: PassqlSemanticIcons.latestTrend,
     ),
     const ProBenefit(
       label: '통계',
@@ -80,7 +81,7 @@ List<ProBenefit> proBenefits({required int dailyFreeLimit}) {
         label: '개념 학습',
         free: '앞 단원',
         pro: '전체',
-        icon: CupertinoIcons.lightbulb,
+        icon: PassqlSemanticIcons.concept,
       ),
   ];
 }

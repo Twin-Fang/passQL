@@ -121,7 +121,7 @@ class _LoadingBody extends StatelessWidget {
         Row(
           children: [
             Icon(
-              CupertinoIcons.sparkles,
+              PassqlSemanticIcons.ai,
               size: PassqlIconSize.xs,
               color: colors.accent,
             ),
