@@ -12,6 +12,8 @@ abstract final class AppRoutes {
   static const String mockExamRoundUuidParameter = 'roundUuid';
   static const String mockExamAttemptUuidParameter = 'attemptUuid';
   static const String mockExamQuestionNumberQuery = 'number';
+  // 해설 처음 필터: true 면 틀린 문항만 (#1197)
+  static const String mockExamWrongOnlyQuery = 'wrongOnly';
   static const String examAnswerCertTypeParameter = 'certType';
   static const String examAnswerRoundParameter = 'round';
   // 커뮤니티 피드 시작 탭 (값은 CommunityFeedSource.serverValue)
@@ -308,12 +310,16 @@ abstract final class AppRoutes {
   static String mockExamResult(String attemptUuid) =>
       '${mockExamAttempt(attemptUuid)}/result';
 
-  /// 라우터 정의용 문항 해설 경로 패턴: /mock-exams/attempts/:attemptUuid/review?number=N
+  /// 라우터 정의용 문항 해설 경로 패턴: /mock-exams/attempts/:attemptUuid/review?number=N(&wrongOnly=true)
   static const String mockExamReviewPattern = '$mockExamAttemptPattern/review';
 
   /// 문항 해설. 결과 번호판에서 진입 ([questionNumber] 번부터)
   static String mockExamReview(String attemptUuid, int questionNumber) =>
       '${mockExamAttempt(attemptUuid)}/review?$mockExamQuestionNumberQuery=$questionNumber';
+
+  /// 문항 해설 틀린 문항만 (첫 틀린 문항부터). 결과 처방 「틀린 문항 다시 보기」에서 진입 (#1197)
+  static String mockExamWrongReview(String attemptUuid) =>
+      '${mockExamAttempt(attemptUuid)}/review?$mockExamWrongOnlyQuery=true';
 
   // 회차별 가답안·OMR 가채점 (#1075)
   /// 라우터 정의용 경로 패턴: /exam-answers/:certType/:round

@@ -8,7 +8,7 @@ import '../config/app_build_flavor.dart';
 enum AdPlacement {
   // 탭 셸 하단 탭 바 아래 한 줄 네이티브 띠 (메인 탭 5개 공통 1개, #527)
   nativeStrip('NATIVE_STRIP'),
-  // 콘텐츠 안 인라인 배너 카드 2곳: 홈 학습 현황 > 추천 문제 사이, 통계 맨 아래 (설정 탭은 회원 탈퇴와 가까워 제외)
+  // 콘텐츠 안 인라인 배너 카드 2곳: 홈 더 풀기 아래 맨 끝, 통계 맨 아래 (설정 탭은 회원 탈퇴와 가까워 제외)
   bannerHome('BANNER_HOME'),
   bannerStats('BANNER_STATS'),
   // 문제 탭 토픽 목록 사이 네이티브 1칸
