@@ -331,7 +331,6 @@ class _ProOfferSheetBodyState extends ConsumerState<_ProOfferSheetBody> {
                   examSchedule: schedule,
                   selectedOption: selectedOption,
                   benefits: benefits,
-                  activeProExpiresAt: activeProExpiresAt,
                 ),
                 const SizedBox(height: PassqlSpacing.md),
                 // 이용권 고르기 (서버 순서대로, 결제 중에는 바꿀 수 없음)

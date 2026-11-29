@@ -66,12 +66,33 @@ public class MemberNotificationService {
     @Transactional
     public MemberNotification notifyMember(UUID memberUuid, MemberNotificationType notificationType, String title,
                                            String body, PushLinkTarget linkTarget, UUID linkQuestionUuid) {
-        MemberNotification notification = memberNotificationRepository.save(MemberNotification.create(
-                memberUuid, notificationType, title, body, linkTarget, linkQuestionUuid, null));
-        unreadNotificationCountCache.evict(memberUuid);
+        MemberNotification notification = saveInboxNotification(memberUuid, notificationType, title, body, linkTarget, linkQuestionUuid);
         eventPublisher.publishEvent(new NotificationDispatchEvent(null, memberUuid, notificationType, title, body,
                 linkTarget, linkQuestionUuid, false, true));
         return notification;
+    }
+
+    /** 회원 1명 알림함 저장 > 캐시 삭제 (푸시 없음, 여러 회원 푸시는 requestPushToMembers 로 한 번에) */
+    @Transactional
+    public MemberNotification saveInboxNotification(UUID memberUuid, MemberNotificationType notificationType, String title,
+                                                    String body, PushLinkTarget linkTarget, UUID linkQuestionUuid) {
+        MemberNotification notification = memberNotificationRepository.save(MemberNotification.create(
+                memberUuid, notificationType, title, body, linkTarget, linkQuestionUuid, null));
+        unreadNotificationCountCache.evict(memberUuid);
+        return notification;
+    }
+
+    /**
+     * 알림함에 이미 저장된 회원들 > 푸시 전달 요청 1건 (실행기 작업 1개로 기기 조회·배지·전달)
+     * 회원마다 작업을 만들면 알림 실행기 대기열(100건)을 넘겨 푸시가 빠짐
+     */
+    public void requestPushToMembers(List<UUID> memberUuids, MemberNotificationType notificationType, String title,
+                                     String body, PushLinkTarget linkTarget) {
+        if (memberUuids.isEmpty()) {
+            return;
+        }
+        eventPublisher.publishEvent(new NotificationDispatchEvent(null, null, notificationType, title, body,
+                linkTarget, null, false, true, List.copyOf(memberUuids), null));
     }
 
     /** 전체 회원 알림: 커밋 뒤 비동기로 저장(팬아웃) > 푸시 전달 (deliveryMode INBOX_ONLY 면 푸시 생략) */

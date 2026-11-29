@@ -76,8 +76,8 @@ lib/presentation/design/
 | `PassqlQueryResultTable` / `PassqlQueryResultRow` | 푼 문제를 SQL 실행 결과처럼: 코드 블록 > 결과 표(이름·정답/오답 배지·오답만 `다시 ›`, 행 차례 등장) > `N rows selected · 정답 M`, 행 상한 넘으면 접기 (#999). 결과 화면 3종은 `SolvedQuestionResultTable` 로 씀 |
 | `PassqlQueryStatusLine` | SQL 실행 결과 한 줄(성공 ✓ 정답색·경고 ! 주황): 첫 문제 완료 `1행 수정됨`, 크레딧 소진 `0 rows` (#999) |
 | `PassqlMemoScope` / `PassqlMemoCanvas` / `PassqlMemoController` | 풀이 화면 메모 (#904): 틀(펜 버튼·도구 막대·켬 안내)은 문항 영역을, 층(Canvas)은 스크롤 내용을 감쌈. 켬이면 한 손가락 그리기·두 손가락 스크롤, 끔이면 메모는 흐리게 남고 터치는 전부 아래로. 컨트롤러는 화면 State 가 들고 응시 동안만 메모리에 (문항별 획·되돌리기). 틀 밖의 층은 내용만 그림 |
-| `PassqlCallout` (+`PassqlCalloutKind`) | 강조 상자: 옅은 의미색 바탕 + 둥근 모서리 + 원형 아이콘 > 라벨 > 내용 (왼쪽 막대 없음, #1158) (강조·주의·외울 것 3종). 개념 학습 한 줄 핵심·자주 틀리는 점·시험 포인트 (#835), 꼭 외울 것 카드 (#876) |
-| `PassqlBadge` (+`PassqlBadgeKind`) / `PassqlLatestTrendBadge` / `PassqlProgressBar` | 의미별 캡슐 태그(주제·보조·완료·연속·중요·AI·최신 경향·외울 것, 아이콘·테두리), '최신 경향' 배지(문구 원본, #523), 진행 막대(`height` 두께, `isFillAnimated: false` 면 쓰는 쪽이 차오름을 직접 맞춤) |
+| `PassqlCallout` (+`PassqlCalloutKind`) | 강조 상자: 옅은 의미색 바탕 + 둥근 모서리 > 색 라벨 > 내용 (원형 아이콘·왼쪽 막대 없음, #1158·#1181) (강조·주의·외울 것 3종). 화면당 최대 1개(규칙 테스트). 개념 학습 한 줄 핵심·자주 틀리는 점·시험 포인트 (#835), 꼭 외울 것 카드 (#876). `icon` 인자는 그리지 않음(호출부 정리 후 삭제) |
+| `PassqlBadge` (+`PassqlBadgeKind`) / `PassqlProgressBar` | 의미별 캡슐 태그(주제·보조·완료·주황·중요·AI·최신 경향·외울 것·정보): 옅은 바탕 + 글자색만(테두리 없음). 기본 아이콘은 AI(반짝임)·최신 경향(`latestTrend`, 불꽃)만 (#1181). 진행 막대(`height` 두께, `isFillAnimated: false` 면 쓰는 쪽이 차오름을 직접 맞춤) |
 | `PassqlSegmentedProgress` (+`PassqlProgressSegmentState`) / `showPassqlRewardCelebration` | 풀이 상단 칸 N개 진행 바(맞힘 correct·틀림 wrong·지금 칸 accent 숨쉬기, 채점 칸 한 번 튐, #999). 크레딧 보상 창: 동전 팝·빛·불꽃 > +N > 이유 > `UPDATE` 한 줄·실행 결과 > 오늘 크레딧 이전 > 이후 + 기본(accent)·보너스(correct) 게이지. 동작 줄이기면 마지막 모습만 |
 | `PassqlReveal` / `passqlRevealInOrder` | 처음 그려질 때 페이드 + 위로 8px, 순번별 지연(상한 8) (#495) |
 | `PassqlScrollReveal` | 스크롤로 화면에 들어올 때 한 번 페이드 + 위로, 순번별 지연 (개념 레슨 블록, #848). 스크롤 영역 밖이면 바로 등장, 동작 줄이기면 정지 |
@@ -95,7 +95,8 @@ lib/presentation/design/
 | `PassqlCreditIcon` | 크레딧 아이콘 에셋(번개 동전, #971). 무료 한도 표시는 이 아이콘 + 숫자로만 (상단 알약 `RemainingSolvesPill`, 프로필 오늘 크레딧, 세트 보너스 줄) |
 | `PassqlProIcon` | PRO 아이콘 에셋(무한 젬, #1014, 원본 brand/pro_icon_1024.png). 쓰는 곳: 이용권 시트 머리(큰 크기 + 3D 스핀), 탑승권 프로 떼는 칸, 프로필 업그레이드 배너 |
 | `Passql3dTilt` | 젬 3D 연출(#1014): 원근 회전 등장 스핀 + 빛 쓸기, 값 바뀔 때 작은 뒤집기, 드래그 기울기. 동작 줄이기면 정지 |
-| `PassqlPlanChip` | 등급 칩: 무료 회색 `FREE`(탭 가능) · 프로 보라 `PRO`(탭 없음) (#576) |
+| `PassqlPlanChip` | 등급 칩: 무료 회색 `FREE`(탭 가능) · 프로 보라 `PRO` 글자만(탭 없음, 반짝임 없음 #1181) (#576) |
+| `PassqlSemanticIcons` | 뜻 > 아이콘 사전 12종(오답·정답·북마크·외울 것·AI·최신 경향·PRO 잠김·공부 가이드·모의고사·개념·알림·설정). 같은 뜻은 이 상수 하나로. PRO 등급 표시는 `PassqlProIcon` (#1181) |
 | `PassqlTextScaleLimit` | 시스템 글자 크기 상한(`MaterialApp.builder` 한 곳에서 앱 전체 적용, #486) |
 | `PassqlNavLeading` / `PassqlTabItem` | 상단 바 왼쪽 버튼 종류(없음·뒤로·닫기), 탭 바 항목 |
 
@@ -114,6 +115,7 @@ lib/presentation/design/
 - 아이콘은 `CupertinoIcons` (이모지 금지). 예외: 하단 탭 바는 부품별 움직임 때문에 `PassqlTabIcon`(Lucide 계열 선 아이콘 직접 그림, #755)
 - 애니메이션 시간·곡선은 `PassqlMotion` 토큰으로. `Curves.`, `duration: Duration(` 직접 사용 금지. 동작 줄이기(`PassqlMotion.isReduced`)는 공통 컴포넌트가 처리한다
 - 화면 코드의 투명도는 `PassqlOpacity` 토큰으로. `withValues(alpha: 0.5)`, `withOpacity(0.5)` 처럼 숫자 직접 사용 금지 (#789)
+- 반짝임(`CupertinoIcons.sparkles`·`PassqlSemanticIcons.ai`)은 AI 기능 파일만(`_allowedUsages` 목록). 강조 상자 `PassqlCallout(` 은 파일당 최대 1개 (#1181)
 
 강제 위치: `test/architecture/design_system_rules_test.dart`. 예외가 꼭 필요하면 테스트 안 `_allowedUsages` 에 파일·패턴·이유를 적는다.
 
@@ -154,9 +156,19 @@ lib/presentation/design/
 - 받는 방법 카드(크레딧 더 받기)는 아이콘 원 > 이름 > 수량 > 상태 한 줄. 받은 것은 초록, 지금 할 수 있는 것은 강조색
 - 한 시트 안 카드들은 같은 머리 구성(아이콘 타일 + 제목 + 한 줄 설명)을 쓴다
 - 흰 구간 면 위에 흰 카드를 또 얹지 않는다 (카드 안 카드 금지). 구간 면 위에서는 테두리·옅은 바탕으로만 묶는다
-- 왼쪽 세로 막대(한쪽 테두리) 상자 금지. 종류는 옅은 바탕·아이콘·라벨로 구분 (규칙 테스트, #1158)
+- 왼쪽 세로 막대(한쪽 테두리) 상자 금지. 종류는 옅은 바탕·라벨 글자색으로 구분 (규칙 테스트, #1158)
 
-### 5.6 시안을 보여 줄 때
+### 5.6 공통 기준 (앱 전체 다듬기, 2026-11-29 #1181)
+- 문구: 사실을 짧은 명사구나 해요체 한 문장으로. 느낌표는 결과 연출(만점·첫 완료) 한 곳만. "~해 보세요/~볼까요/~드려요" 권유·응원 부연 금지. 화면 부제 기본 없음. 같은 뜻 버튼은 한 단어(나가기 = "닫기")
+- 배지: 행 하나에 최대 1개, 값의 오른쪽 끝. 옅은 바탕 + 글자색만(테두리 없음). 아이콘은 AI(반짝임)·최신 경향(불꽃)만. 이미 색으로 보인 값은 배지로 다시 적지 않음
+- 아이콘: 뜻 > 아이콘 사전 한 곳(`PassqlSemanticIcons`). 반짝임은 AI 전용, PRO 는 `PassqlProIcon` 젬. 목록 행 타일은 한 색(강조색, 설정류는 회색). 빨강·초록·주황은 상태 표시에만. 구간 제목에는 아이콘을 달지 않음
+- 상자: 강조 상자(`PassqlCallout`)는 화면당 최대 1개. 안내는 목록 묶음 아래 회색 설명글이 기본. 카드 안 카드 금지. 바탕·테두리·그림자 중 하나만. 왼쪽 세로 선 상자 절대 금지
+- 연출: 화면당 등장 연출 1개(가장 중요한 숫자·결과). 목록·설정·본문·목차는 바로 그림
+- 화면 구성: "일러스트 + 제목 + 3줄 목록 + 버튼 2개" 템플릿 금지 > 그림 + 한 줄 + 버튼 하나
+- 간격·둥글기: 토큰만. 정보는 한 번만(5.1)
+- 다음 행동: 끝나는 화면(결과·완료·빈 상태)마다 주 버튼 하나로 다음 공부를 잇는다. 막다른 길 금지
+
+### 5.7 시안을 보여 줄 때
 - 지금 화면을 실제 코드로 렌더해 먼저 보고, 그 위에서 바꾼 것을 다시 렌더해 나란히 보여 준다 (HTML 로 새로 그린 그림은 실제와 달라 보인다)
 - 라이트·다크 둘 다, 스크롤 없이 한 화면에 들어가는지, 글자가 줄바꿈으로 깨지지 않는지 확인한 뒤에 보여 준다
 - 에셋(`Image.asset`)은 테스트 렌더에서 `precacheImage` 로 미리 불러와야 그림에 찍힌다

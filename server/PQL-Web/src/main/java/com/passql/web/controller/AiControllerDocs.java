@@ -29,6 +29,7 @@ public interface AiControllerDocs {
       @ApiLog(date = "2026.04.19", author = Author.SUHSAECHAN, issueNumber = 120, description = "X-Member-UUID 헤더 → @AuthMember JWT 인증 전환"),
       @ApiLog(date = "2026.11.07", author = Author.SUHSAECHAN, issueNumber = 879, description = "본문 Map → ExplainErrorRequest(필드 이름 그대로), questionUuid 누락·형식 오류는 500 대신 400"),
       @ApiLog(date = "2026.11.12", author = Author.SUHSAECHAN, issueNumber = 992, description = "결제 켜짐 무료 회원도 오늘의 세트 문제는 사용 (그 외 403 PRO_REQUIRED)"),
+      @ApiLog(date = "2026.11.29", author = Author.SUHSAECHAN, issueNumber = 1187, description = "해설·저장본 기준 오류를 서버가 같은 SQL 을 실행한 오류로 확정, 새 해설 생성 회원당 하루 50회 (초과 429 RATE_LIMITED)"),
   })
   @Operation(summary = "SQL 에러 해설")
   ResponseEntity<AiResult> explainError(

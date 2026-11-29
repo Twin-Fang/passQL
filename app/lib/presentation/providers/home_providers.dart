@@ -10,9 +10,11 @@ import '../../data/models/daily_set/daily_set_models.dart';
 import '../../data/models/progress/heatmap_response.dart';
 import '../../data/models/progress/progress_response.dart';
 import '../../data/models/exam/exam_schedule_response.dart';
+import 'daily_set_providers.dart';
 import 'dev_situation_overrides.dart';
 import 'mock_exam_providers.dart';
 import 'pro_ui_providers.dart';
+import 'progress_providers.dart';
 import 'session_reset.dart';
 
 /// 홈 첫 표시에 필요한 API 응답을 담는 집계 모델.
@@ -76,11 +78,12 @@ final _serverExamScheduleProvider =
     });
 
 /// 내 프로필 빈 상태(푼 문제 0개)의 버튼 분기용 오늘의 세트 (#749). 홈 학습 묶음(진행·히트맵 포함)을 부르지 않으려고 따로 둔다
+/// 오늘의 세트 원본은 [dailySetTodayProvider] 하나 (홈과 같은 응답 공유)
 final profileDailySetProvider =
     FutureProvider.autoDispose<DailySetTodayResponse?>((ref) async {
       if (ref.watch(currentMemberUuidProvider) == null) return null;
       return safeCall(
-        ref.read(dailySetApiProvider).getToday(),
+        ref.watch(dailySetTodayProvider.future),
         label: 'profileDailySet',
       );
     });
@@ -115,17 +118,19 @@ final homeRecommendationsProvider =
     });
 
 /// 진행 현황·오늘의 세트·히트맵 3개 병렬 호출. 풀이 후 갱신 대상(refreshLearningData)
+/// 진행 현황·오늘의 세트는 다른 화면과 공유하는 원본 Provider 를 씀 (같은 API 중복 호출 방지)
 /// 로그아웃이면 빈 묶음 (API 호출 없음)
 final homeLearningStatusProvider =
     FutureProvider.autoDispose<HomeLearningStatus>((ref) async {
       if (ref.watch(currentMemberUuidProvider) == null) {
         return const HomeLearningStatus();
       }
-      final progressClient = ref.read(progressApiProvider);
-      final progress = SafeCallSlot(progressClient.getProgress());
-      final dailySet = SafeCallSlot(ref.read(dailySetApiProvider).getToday());
+      final progress = SafeCallSlot(ref.watch(learningProgressProvider.future));
+      final dailySet = SafeCallSlot(ref.watch(dailySetTodayProvider.future));
       // getHeatmap(from, to): null 이면 서버 기본 기간
-      final heatmap = SafeCallSlot(progressClient.getHeatmap(null, null));
+      final heatmap = SafeCallSlot(
+        ref.read(progressApiProvider).getHeatmap(null, null),
+      );
       await safeCallAll([progress, dailySet, heatmap]);
       return HomeLearningStatus(
         progress: progress.value,
@@ -175,6 +180,9 @@ void invalidateHomeData(void Function(ProviderOrFamily provider) invalidate) {
   invalidate(_serverExamScheduleProvider);
   invalidate(homeRecommendationsProvider);
   invalidate(homeLearningStatusProvider);
+  // 학습 묶음이 watch 하는 공유 원본 (진행 현황·오늘의 세트)
+  invalidate(learningProgressProvider);
+  invalidate(dailySetTodayProvider);
   // 다음에 할 일 카드의 모의고사 무료 1회 판정 (웹 등 앱 밖 응시 반영, #1035)
   invalidate(mockExamRoundsProvider);
   // 테스트에서 합친 Provider 만 override 해도 다시 불러오도록 함께 비움

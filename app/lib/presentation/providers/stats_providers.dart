@@ -7,6 +7,7 @@ import '../../data/models/progress/ai_comment_response.dart';
 import '../../data/models/progress/accuracy_detail_response.dart';
 import '../../data/models/progress/study_pattern_response.dart';
 import 'pro_ui_providers.dart';
+import 'progress_providers.dart';
 import 'session_reset.dart';
 
 /// 통계 화면 집계 모델.
@@ -34,7 +35,11 @@ final statsDataProvider = FutureProvider.autoDispose<StatsData>((ref) async {
   final progressClient = ref.read(progressApiProvider);
 
   // 진행 현황(progress)이 실패하면 "0문제·0%"로 그려져 기록이 사라진 것처럼 보이므로 오류로 처리한다 (#375).
-  final progress = SafeCallSlot(progressClient.getProgress(), isRequired: true);
+  // 진행 현황은 홈과 같은 원본 공유 ([learningProgressProvider])
+  final progress = SafeCallSlot(
+    ref.watch(learningProgressProvider.future),
+    isRequired: true,
+  );
   final studyPattern = SafeCallSlot(progressClient.getStudyPattern());
   // 프로 묶음(토픽 분석·정답률 상세)만 잠금 판정 뒤 요청 (진행 현황은 기다리지 않음, 판정 값이 바뀔 때만 다시 실행)
   final isProStatsLocked = watchIsProFeatureLocked(ref);

@@ -10,15 +10,16 @@ import com.passql.application.service.statsanalysis.SessionCommentService.Sessio
 import com.passql.submission.repository.SubmissionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -31,6 +32,14 @@ public class AiCommentService {
     private static final long CACHE_TTL_HOURS = 2;
     /** 통계 화면 캐시 TTL — 키에 날짜가 있어 하루 넘게 둘 필요 없음 (#699) */
     private static final long STATS_CACHE_TTL_HOURS = 24;
+    // 통계 분석 실패(LLM·해석) 응답 캐시 (분): 같은 실패로 진입마다 다시 과금하지 않게
+    private static final long STATS_FAILURE_CACHE_TTL_MINUTES = 10;
+    // 통계 분석 단일 생성 잠금: {캐시 키}:lock, LLM 응답 시간보다 길게 (초)
+    private static final String STATS_GENERATION_LOCK_SUFFIX = ":lock";
+    private static final long STATS_GENERATION_LOCK_SECONDS = 60;
+    // 다른 요청이 생성 중이면 캐시 대기: 500ms 간격 20회 (최대 10초)
+    private static final int STATS_GENERATION_WAIT_ATTEMPTS = 20;
+    private static final long STATS_GENERATION_WAIT_MILLISECONDS = 500;
     /** 통계 화면 갱신 단위 (최근 풀이 수 10문제마다 새 코멘트, #699) */
     static final int STATS_REFRESH_SOLVED_COUNT = 10;
     // 통계 분석 응답 형식 버전: 필드·판정 규칙이 바뀌면 올려 예전 캐시를 읽지 않게
@@ -60,29 +69,82 @@ public class AiCommentService {
         String cacheKey = sessionUuid != null
                 ? CACHE_KEY_PREFIX + memberUuid + ":" + sessionUuid
                 : CACHE_KEY_PREFIX + memberUuid + ":stats:" + toStatsRefreshBucket(LocalDate.now(), countRecentSubmissions(memberUuid));
-        long cacheTtlHours = sessionUuid != null ? CACHE_TTL_HOURS : STATS_CACHE_TTL_HOURS;
-
         AiCommentResponse cached = readCache(cacheKey, memberUuid);
         if (cached != null) {
             return cached;
         }
 
-        // 통계 화면: 분석 실패(LLM·해석)면 insight 없이 응답하고 캐시하지 않음 > 다음 진입에 다시 시도
         if (sessionUuid == null) {
-            StatsAnalysisResult statsResult = statsAnalysisService.analyze(memberUuid);
-            if (statsResult.isCacheable()) {
-                writeCache(cacheKey, statsResult.response(), cacheTtlHours, memberUuid, null);
-            }
-            return statsResult.response();
+            return generateStatsComment(memberUuid, cacheKey);
         }
 
         // 결과 화면: 서버 문장은 항상 응답, LLM 실패면 캐시하지 않음 (#862)
         SessionCommentResult sessionResult = sessionCommentService.comment(memberUuid, sessionUuid);
         AiCommentResponse response = new AiCommentResponse(sessionResult.comment(), LocalDateTime.now());
         if (sessionResult.isCacheable()) {
-            writeCache(cacheKey, response, cacheTtlHours, memberUuid, sessionUuid);
+            writeCache(cacheKey, response, Duration.ofHours(CACHE_TTL_HOURS), memberUuid, sessionUuid);
         }
         return response;
+    }
+
+    /**
+     * 통계 화면 생성: 단일 생성 잠금 > 분석 > 캐시 (성공 24시간, 실패 10분) > 잠금 해제
+     * 잠금을 못 얻으면 먼저 시작한 요청의 캐시 대기 > 그래도 없으면 LLM 없이 서버 판정만
+     */
+    private AiCommentResponse generateStatsComment(UUID memberUuid, String cacheKey) {
+        String lockKey = cacheKey + STATS_GENERATION_LOCK_SUFFIX;
+        if (!tryAcquireGenerationLock(lockKey)) {
+            AiCommentResponse generatedByOtherRequest = waitForCache(cacheKey, memberUuid);
+            return generatedByOtherRequest != null
+                    ? generatedByOtherRequest
+                    : statsAnalysisService.analyzeWithoutInsights(memberUuid).response();
+        }
+        try {
+            StatsAnalysisResult statsResult = statsAnalysisService.analyze(memberUuid);
+            Duration cacheTtl = statsResult.isCacheable()
+                    ? Duration.ofHours(STATS_CACHE_TTL_HOURS)
+                    : Duration.ofMinutes(STATS_FAILURE_CACHE_TTL_MINUTES);
+            writeCache(cacheKey, statsResult.response(), cacheTtl, memberUuid, null);
+            return statsResult.response();
+        } finally {
+            releaseGenerationLock(lockKey);
+        }
+    }
+
+    /** Redis setIfAbsent 잠금 (Redis 장애 시 잠금 없이 생성) */
+    private boolean tryAcquireGenerationLock(String lockKey) {
+        try {
+            return Boolean.TRUE.equals(redisTemplate.opsForValue()
+                    .setIfAbsent(lockKey, "1", Duration.ofSeconds(STATS_GENERATION_LOCK_SECONDS)));
+        } catch (DataAccessException e) {
+            log.warn("[ai comment] generation lock skipped : redis unavailable, cause={}", e.getClass().getSimpleName());
+            return true;
+        }
+    }
+
+    private void releaseGenerationLock(String lockKey) {
+        try {
+            redisTemplate.delete(lockKey);
+        } catch (DataAccessException e) {
+            log.warn("[ai comment] generation lock release failed : cause={}", e.getClass().getSimpleName());
+        }
+    }
+
+    /** 다른 요청의 생성 결과 캐시 대기 (최대 10초, 없으면 null) */
+    private AiCommentResponse waitForCache(String cacheKey, UUID memberUuid) {
+        for (int attempt = 0; attempt < STATS_GENERATION_WAIT_ATTEMPTS; attempt++) {
+            try {
+                Thread.sleep(STATS_GENERATION_WAIT_MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+            AiCommentResponse cached = readCache(cacheKey, memberUuid);
+            if (cached != null) {
+                return cached;
+            }
+        }
+        return null;
     }
 
     private AiCommentResponse readCache(String cacheKey, UUID memberUuid) {
@@ -98,11 +160,11 @@ public class AiCommentService {
         }
     }
 
-    /** 캐시 저장 (결과 화면 2시간, 통계 화면 24시간) */
-    private void writeCache(String cacheKey, AiCommentResponse response, long cacheTtlHours, UUID memberUuid, UUID sessionUuid) {
+    /** 캐시 저장 (결과 화면 2시간, 통계 화면 24시간·실패 10분) */
+    private void writeCache(String cacheKey, AiCommentResponse response, Duration cacheTtl, UUID memberUuid, UUID sessionUuid) {
         try {
             String json = objectMapper.writeValueAsString(response);
-            redisTemplate.opsForValue().set(cacheKey, json, cacheTtlHours, TimeUnit.HOURS);
+            redisTemplate.opsForValue().set(cacheKey, json, cacheTtl);
         } catch (JsonProcessingException e) {
             log.warn("Failed to cache AI comment for member={}, session={}", memberUuid, sessionUuid, e);
         }

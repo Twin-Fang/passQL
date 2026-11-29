@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -141,26 +142,29 @@ public class AutoNotificationService {
         int dailyLimit = getDailyLimitPerMember();
         List<UUID> targetMemberUuids = autoNotificationTargetQueryRepository
                 .findTargetMemberUuids(ruleType, today, rule.getThresholdDays(), dailyLimit);
-        int sentCount = 0;
+        List<UUID> savedMemberUuids = new ArrayList<>();
         for (UUID memberUuid : targetMemberUuids) {
             try {
-                // 선점 > 저장·푸시 > 기록에 알림 연결 (열람·복귀 통계)
+                // 선점 > 알림함 저장 > 기록에 알림 연결 (열람·복귀 통계)
                 UUID autoNotificationLogUuid = UUID.randomUUID();
                 if (!autoNotificationTargetQueryRepository.tryClaim(autoNotificationLogUuid, memberUuid, ruleType, today, dailyLimit)) {
                     continue;
                 }
-                MemberNotification notification = memberNotificationService.notifyMember(memberUuid,
+                MemberNotification notification = memberNotificationService.saveInboxNotification(memberUuid,
                         MemberNotificationType.DAILY_SET_REMINDER, title, body, rule.getLinkTarget(), null);
-                sentCount++;
+                savedMemberUuids.add(memberUuid);
                 autoNotificationTargetQueryRepository.linkMemberNotification(autoNotificationLogUuid,
                         notification.getMemberNotificationUuid());
             } catch (Exception e) {
                 log.warn("[auto notification] member failed : type={}, cause={}", ruleType, e.getClass().getSimpleName());
             }
         }
+        // 푸시는 규칙당 1건으로 묶어 요청 (저장된 회원 전체)
+        memberNotificationService.requestPushToMembers(savedMemberUuids, MemberNotificationType.DAILY_SET_REMINDER,
+                title, body, rule.getLinkTarget());
         examNotificationOccasionFinder.markDispatched(occasion.get());
-        log.info("[auto notification] dispatched : type={}, targets={}, sent={}", ruleType, targetMemberUuids.size(), sentCount);
-        return sentCount;
+        log.info("[auto notification] dispatched : type={}, targets={}, sent={}", ruleType, targetMemberUuids.size(), savedMemberUuids.size());
+        return savedMemberUuids.size();
     }
 
     // 치환 자리("{round}" 등) > 값

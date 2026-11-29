@@ -11,4 +11,5 @@ public interface SubtopicRepository extends JpaRepository<Subtopic, UUID> {
     Optional<Subtopic> findByCode(String code);
     List<Subtopic> findByTopicUuidOrderBySortOrderAsc(UUID topicUuid);
     List<Subtopic> findByIsActiveTrueOrderBySortOrderAsc();
+    List<Subtopic> findAllByOrderBySortOrderAsc();
 }

@@ -39,14 +39,21 @@ public class AiGatewayClient {
     private static final int HEALTH_CHECK_TIMEOUT_MILLISECONDS = 3000;
     private static final String HEALTH_PATH = "/health";
     private static final String INDEX_STATUS_PATH = "/api/ai/index-status";
+    private static final String RECOMMEND_PATH = "/api/ai/recommend";
+    private static final String PRUNE_INDEX_PATH = "/api/ai/prune-index";
     // AI 서버 실패 응답 본문의 실패 종류 필드 (AI 서버 core/exception_handlers.py)
     private static final String ERROR_KIND_FIELD = "error_kind";
     // 벡터 색인·검색 경로 5개 (LLM 아님 > 호출 출처 VECTOR_SEARCH 로 기록, #699)
     private static final Set<String> VECTOR_SEARCH_PATHS = Set.of(
-            "/api/ai/index-question", "/api/ai/index-questions-bulk", "/api/ai/recommend",
-            INDEX_STATUS_PATH, "/api/ai/prune-index");
+            "/api/ai/index-question", "/api/ai/index-questions-bulk", RECOMMEND_PATH,
+            INDEX_STATUS_PATH, PRUNE_INDEX_PATH);
+    // 짧은 제한 시간 경로 3개: 추천·색인 상태·고아 정리 (LLM 생성용 긴 제한 시간에 요청 스레드가 묶이지 않게)
+    private static final Set<String> SHORT_TIMEOUT_VECTOR_PATHS = Set.of(RECOMMEND_PATH, INDEX_STATUS_PATH, PRUNE_INDEX_PATH);
+    // 벡터 검색 서킷 이름 (application.yml resilience4j.circuitbreaker.instances)
+    private static final String VECTOR_SEARCH_CIRCUIT_NAME = "vectorSearch";
 
     private final RestTemplate restTemplate;
+    private final RestTemplate vectorSearchRestTemplate;
     private final RestTemplate healthCheckRestTemplate;
     private final ObjectMapper snakeCaseMapper;
     private final GeminiFallbackClient fallbackClient;
@@ -59,7 +66,8 @@ public class AiGatewayClient {
             AiCallLogService aiCallLogService,
             @Value("${passql.ai-server.base-url:http://localhost:8001}") String baseUrl,
             @Value("${passql.ai-server.api-key:}") String apiKey,
-            @Value("${passql.ai-server.timeout-ms:15000}") int timeoutMs
+            @Value("${passql.ai-server.timeout-ms:15000}") int timeoutMs,
+            @Value("${passql.ai-server.vector-search-timeout-ms:5000}") int vectorSearchTimeoutMilliseconds
     ) {
         this.fallbackClient = fallbackClient;
         this.aiCallLogService = aiCallLogService;
@@ -70,16 +78,18 @@ public class AiGatewayClient {
         this.snakeCaseMapper = new ObjectMapper();
         this.snakeCaseMapper.setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
 
-        // RestTemplate with timeout
-        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofMillis(timeoutMs));
-        factory.setReadTimeout(Duration.ofMillis(timeoutMs));
-        this.restTemplate = new RestTemplate(factory);
+        // LLM 생성용 (긴 제한 시간), 벡터 검색용 (짧은 제한 시간), 상태 확인용 (3초)
+        this.restTemplate = createRestTemplate(timeoutMs);
+        this.vectorSearchRestTemplate = createRestTemplate(vectorSearchTimeoutMilliseconds);
+        this.healthCheckRestTemplate = createRestTemplate(HEALTH_CHECK_TIMEOUT_MILLISECONDS);
+    }
 
-        var healthCheckFactory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
-        healthCheckFactory.setConnectTimeout(Duration.ofMillis(HEALTH_CHECK_TIMEOUT_MILLISECONDS));
-        healthCheckFactory.setReadTimeout(Duration.ofMillis(HEALTH_CHECK_TIMEOUT_MILLISECONDS));
-        this.healthCheckRestTemplate = new RestTemplate(healthCheckFactory);
+    /** 연결·읽기 제한 시간이 같은 RestTemplate */
+    private static RestTemplate createRestTemplate(int timeoutMilliseconds) {
+        var requestFactory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Duration.ofMillis(timeoutMilliseconds));
+        requestFactory.setReadTimeout(Duration.ofMillis(timeoutMilliseconds));
+        return new RestTemplate(requestFactory);
     }
 
     // ========================
@@ -162,16 +172,17 @@ public class AiGatewayClient {
     // ========================
 
     /**
-     * 사용자 신호 기반 개인화 문제 추천.
-     * Fallback 없음 — 호출부에서 null 결과 시 RANDOM fallback 처리.
+     * 사용자 신호 기반 개인화 문제 추천 (짧은 제한 시간 + 서킷, 열리면 AI 서버 호출 없이 바로 null)
+     * 실패·서킷 열림 > null, 호출부에서 RANDOM fallback·빈 목록 처리
      */
+    @CircuitBreaker(name = VECTOR_SEARCH_CIRCUIT_NAME, fallbackMethod = "recommendFallback")
     public RecommendResult recommend(RecommendRequest request) {
-        try {
-            return postToPython("/api/ai/recommend", request, RecommendResult.class);
-        } catch (Exception e) {
-            log.warn("[AiGateway] recommend 실패 (RANDOM fallback 예정): error={}", e.getMessage());
-            return null;
-        }
+        return postToPython(RECOMMEND_PATH, request, RecommendResult.class);
+    }
+
+    private RecommendResult recommendFallback(RecommendRequest request, Throwable t) {
+        log.warn("[AiGateway] recommend 실패 (RANDOM fallback 예정): error={}", t.getMessage());
+        return null;
     }
 
     // ========================
@@ -186,7 +197,7 @@ public class AiGatewayClient {
     public IndexStatusResult getIndexStatus(IndexStatusRequest request) {
         try {
             log.info("[AiGateway] getIndexStatus 요청: db_uuid_count={}", request.questionUuids().size());
-            IndexStatusResult result = postToPython("/api/ai/index-status", request, IndexStatusResult.class);
+            IndexStatusResult result = postToPython(INDEX_STATUS_PATH, request, IndexStatusResult.class);
             log.info("[AiGateway] getIndexStatus 완료: unindexed_count={}", result.unindexedCount());
             return result;
         } catch (Exception e) {
@@ -201,7 +212,7 @@ public class AiGatewayClient {
      */
     public PruneIndexResult pruneIndex(IndexStatusRequest request) {
         try {
-            PruneIndexResult result = postToPython("/api/ai/prune-index", request, PruneIndexResult.class);
+            PruneIndexResult result = postToPython(PRUNE_INDEX_PATH, request, PruneIndexResult.class);
             log.info("[AiGateway] pruneIndex 완료: deleted_count={}", result.deletedCount());
             return result;
         } catch (Exception e) {
@@ -335,7 +346,8 @@ public class AiGatewayClient {
             String body = snakeCaseMapper.writeValueAsString(request);
             HttpEntity<String> entity = new HttpEntity<>(body, headers);
 
-            ResponseEntity<String> response = restTemplate.exchange(
+            RestTemplate pathRestTemplate = SHORT_TIMEOUT_VECTOR_PATHS.contains(path) ? vectorSearchRestTemplate : restTemplate;
+            ResponseEntity<String> response = pathRestTemplate.exchange(
                     url, HttpMethod.POST, entity, String.class);
 
             if (!response.getStatusCode().is2xxSuccessful()) {

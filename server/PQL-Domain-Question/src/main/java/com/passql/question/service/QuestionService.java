@@ -35,7 +35,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 문제 조회·목록·추천·수정 (상세 조립 QuestionDetailService, 관리자 검색 AdminQuestionSearchService, 세트 조회 QuestionChoiceSetQueryService)
@@ -88,6 +91,13 @@ public class QuestionService {
     /** 존재하지 않는 UUID면 null 반환 — HomeService의 데일리 세트 조회 시 소프트 폴백용 */
     public Question getQuestionEntityOrNull(UUID questionUuid) {
         return questionRepository.findById(questionUuid).orElse(null);
+    }
+
+    /** 문제 UUID 목록 > 문제 목록 (IN 조회 1회, 입력 순서 유지, 없는 문제 제외) */
+    public List<Question> getQuestionEntitiesInOrder(List<UUID> questionUuids) {
+        Map<UUID, Question> questionByUuid = questionRepository.findAllById(questionUuids).stream()
+                .collect(Collectors.toMap(Question::getQuestionUuid, Function.identity()));
+        return questionUuids.stream().map(questionByUuid::get).filter(Objects::nonNull).toList();
     }
 
     /**

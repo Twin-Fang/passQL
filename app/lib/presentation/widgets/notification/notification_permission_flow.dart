@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/error/app_exception.dart';
 import '../../../core/monitoring/app_analytics.dart';
 import '../../../core/notification/notification_permission_prompt_result.dart';
+import '../../../core/push/push_messaging_client.dart';
 import '../../../data/push/push_notification_service.dart';
 import '../../design/design.dart';
 import '../../providers/push_notification_providers.dart';
@@ -60,5 +62,40 @@ Future<void> guideToDeviceNotificationSettings(
       .openDeviceNotificationSettings();
   if (!isOpened && context.mounted) {
     showAppToast(context, NotificationPermissionTexts.manualSettingsGuide);
+  }
+}
+
+/// 알림 켜기 (설정 토글·빈 알림함 공통): 권한 상태별 분기 > 실패 사유 토스트
+/// 분기 3개: 안 물음 > 안내 시트 > 시스템 권한, 거부 > 기기 설정 안내, 허용 > 서버 저장
+Future<void> enablePushNotificationsWithGuide(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  final permissionStatus = await ref
+      .read(pushNotificationServiceProvider)
+      .readPermissionStatus();
+  if (!context.mounted) return;
+  switch (permissionStatus) {
+    case PushPermissionStatus.notDetermined:
+      await runNotificationPermissionPrompt(context, ref);
+      return;
+    case PushPermissionStatus.denied:
+      await guideToDeviceNotificationSettings(context, ref);
+      return;
+    case PushPermissionStatus.granted:
+      break;
+  }
+  String? failureMessage;
+  try {
+    await ref.read(pushEnabledProvider.notifier).setPushEnabled(true);
+  } on PushPermissionDeniedException {
+    if (context.mounted) await guideToDeviceNotificationSettings(context, ref);
+  } on PushSettingException catch (exception) {
+    failureMessage = exception.message;
+  } on AppException catch (exception) {
+    failureMessage = exception.message;
+  }
+  if (failureMessage != null && context.mounted) {
+    showAppToast(context, failureMessage);
   }
 }

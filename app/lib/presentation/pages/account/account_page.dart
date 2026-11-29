@@ -18,11 +18,8 @@ class AccountPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isBillingUiTarget = ref.watch(isBillingUiTargetProvider);
     return Scaffold(
-      // 이용권 묶음이 없으면(결제 꺼짐) 제목도 계정만
-      appBar: PassqlNavBar(
-        title: isBillingUiTarget ? '계정, 이용권' : '계정',
-        leading: PassqlNavLeading.back,
-      ),
+      // 이용권 묶음 유무와 상관없이 한 이름
+      appBar: const PassqlNavBar(title: '내 계정', leading: PassqlNavLeading.back),
       body: ListView(
         padding: const EdgeInsets.all(PassqlSpacing.md),
         children: [

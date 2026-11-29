@@ -72,7 +72,10 @@ class _PassqlQueryResultTableState extends State<PassqlQueryResultTable> {
         ? rows.take(rowLimit).toList()
         : rows;
     final correctCount = rows.where((row) => row.isCorrect).length;
-    final separator = Container(height: PassqlSize.hairline, color: colors.separator);
+    final separator = Container(
+      height: PassqlSize.hairline,
+      color: colors.separator,
+    );
     return PassqlCard(
       isCardTapExposedToScreenReader: false,
       child: Column(
@@ -151,9 +154,6 @@ class _PassqlQueryResultTableState extends State<PassqlQueryResultTable> {
           kind: row.isCorrect
               ? PassqlBadgeKind.success
               : PassqlBadgeKind.important,
-          icon: row.isCorrect
-              ? CupertinoIcons.checkmark_alt
-              : CupertinoIcons.xmark,
         ),
         retry: row.isCorrect
             ? null
@@ -178,7 +178,11 @@ class _PassqlQueryResultTableState extends State<PassqlQueryResultTable> {
     return PassqlPressable(
       onTap: onTap,
       semanticLabel:
-          '${row.label}, ${row.isCorrect ? '정답, 문제 보기' : row.isRetriedCorrect ? '오답, 다시 풀어 맞힘' : '오답, 다시 풀기'}',
+          '${row.label}, ${row.isCorrect
+              ? '정답, 문제 보기'
+              : row.isRetriedCorrect
+              ? '오답, 다시 풀어 맞힘'
+              : '오답, 다시 풀기'}',
       child: cells,
     );
   }

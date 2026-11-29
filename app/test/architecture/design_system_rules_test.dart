@@ -5,8 +5,15 @@ import 'source_scan.dart';
 /// 디자인 시스템 우회 금지 규칙: 화면 코드(pages·widgets·flows)는 토큰과 공통 컴포넌트만 쓴다.
 /// 원본: lib/presentation/design (tokens, components). 새 예외는 [_allowedUsages] 에 이유와 함께 추가
 
-/// 금지 패턴 14종 > 대신 쓸 공통 지점
+/// 반짝임 아이콘 금지 패턴 이름 (AI 전용, DEC-0059·#1181)
+const _sparklesPatternName = '반짝임 아이콘';
+
+/// 금지 패턴 15종 > 대신 쓸 공통 지점
 final _bannedPatterns = <String, (RegExp, String)>{
+  _sparklesPatternName: (
+    RegExp(r'CupertinoIcons\.sparkles\b|PassqlSemanticIcons\.ai\b'),
+    'AI 가 아니면 PassqlSemanticIcons 의 뜻에 맞는 아이콘 (PRO 는 PassqlProIcon)',
+  ),
   'Color(0x': (RegExp(r'Color\(0x'), 'PassqlColors 토큰 (context.passqlColors)'),
   'Colors.white/black': (
     RegExp(r'Colors\.(white|black)\b'),
@@ -97,10 +104,41 @@ const Map<String, Map<String, String>> _allowedUsages = {
   'lib/presentation/widgets/community/community_compose_sheet.dart': {
     _sheetCloseIconPatternName: '사진 미리보기의 사진 제거 배지 (시트 닫기 아님)',
   },
+  // AI 기능 7곳: 반짝임 = AI 표시
+  'lib/presentation/pages/login/login_page.dart': {
+    _sparklesPatternName: '첫 화면 기능 소개의 AI 해설 항목',
+  },
+  'lib/presentation/widgets/ai_explanation/ai_explanation_history_button.dart':
+      {_sparklesPatternName: 'AI 해설 기록 버튼'},
+  'lib/presentation/widgets/ai_explanation/ai_explanation_content.dart': {
+    _sparklesPatternName: 'AI 해설 본문 머리',
+  },
+  'lib/presentation/widgets/ai_explanation/ai_explanation_preview_card.dart': {
+    _sparklesPatternName: 'AI 해설 미리보기 카드',
+  },
+  'lib/presentation/widgets/ai_explanation/ai_explanation_dock.dart': {
+    _sparklesPatternName: 'AI 해설 하단 독',
+  },
+  'lib/presentation/widgets/question/ai_explain_sheet.dart': {
+    _sparklesPatternName: 'AI 해설 시트 머리',
+  },
+  'lib/presentation/widgets/pro/pro_benefits.dart': {
+    _sparklesPatternName: 'PRO 혜택 중 AI 상세 해설 항목',
+  },
+};
+
+/// 화면 파일 하나의 강조 상자(PassqlCallout) 상한 (#1181)
+const _maximumCalloutsPerFile = 1;
+
+/// 강조 상자 상한 예외: {파일 경로: 이유}
+const Map<String, String> _allowedMultipleCallouts = {
+  'lib/presentation/pages/mock_exam/mock_exam_guide_page.dart': '#1184 정리 예정',
 };
 
 /// 왼쪽 세로 막대 테두리 (AI 티 나는 콜아웃 모양, #1158)
-final _leftAccentBarPattern = RegExp(r'Border\(\s*left:|\bleft:\s*BorderSide\(');
+final _leftAccentBarPattern = RegExp(
+  r'Border\(\s*left:|\bleft:\s*BorderSide\(',
+);
 
 /// 왼쪽 막대 예외: {파일 경로: 이유}
 const Map<String, String> _allowedLeftAccentBars = {
@@ -190,15 +228,33 @@ void main() {
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
 
+  test('화면 파일 하나에 강조 상자(PassqlCallout)는 최대 1개', () {
+    final violations = <String>[];
+    for (final directory in _screenCodeDirectories) {
+      for (final file in handWrittenDartFiles(directory)) {
+        final path = normalizedPath(file);
+        if (_allowedMultipleCallouts.containsKey(path)) continue;
+        final calloutCount = codeLinesOf(
+          file,
+        ).where((line) => line.$2.contains('PassqlCallout(')).length;
+        if (calloutCount > _maximumCalloutsPerFile) {
+          violations.add('$path 강조 상자 $calloutCount개 > 회색 설명글·목록 묶음으로');
+        }
+      }
+    }
+    expect(violations, isEmpty, reason: violations.join('\n'));
+  });
+
   test('예외 목록은 실제로 존재하는 파일만 가리킨다(지운 파일의 예외가 남지 않게)', () {
     final screenFiles = {
       for (final directory in _screenCodeDirectories)
         for (final file in handWrittenDartFiles(directory))
           normalizedPath(file),
     };
-    final staleEntries = _allowedUsages.keys
-        .where((path) => !screenFiles.contains(path))
-        .toList();
+    final staleEntries = [
+      ..._allowedUsages.keys,
+      ..._allowedMultipleCallouts.keys,
+    ].where((path) => !screenFiles.contains(path)).toList();
     expect(staleEntries, isEmpty);
   });
 }

@@ -1,14 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { signInWithPopup } from "firebase/auth";
-import { firebaseAuth, googleProvider, appleProvider } from "../lib/firebase";
 import { fetchSocialLoginConfig, login } from "../api/auth";
 import type { AuthProvider, AuthorizationCodeProvider } from "../types/api";
 import { buildAuthorizeUrl } from "../lib/socialLoginRedirect";
 import { useAuthStore } from "../stores/authStore";
 import { ApiError } from "../api/client";
 import type { LegalType } from "../types/api";
-import LegalModal from "../components/LegalModal";
 import { AppleIcon, GithubIcon, GoogleIcon, KakaoIcon, NaverIcon } from "../components/SocialLoginIcons";
 import { LOGIN_PROVIDER_LABEL } from "../lib/loginProviderPresentation";
 import { useRecentLoginProviderStore } from "../stores/recentLoginProviderStore";
@@ -22,6 +19,16 @@ const SOCIAL_LOGIN_BUTTONS: ReadonlyArray<{ provider: AuthProvider; className: s
   { provider: "GITHUB", className: "btn-social--github", logo: <GithubIcon /> },
   { provider: "APPLE", className: "btn-social--apple", logo: <AppleIcon /> },
 ];
+
+// 약관 모달: 마크다운 렌더러까지 끌고 와 첫 로딩에서 분리 (열 때 로딩)
+const LegalModal = lazy(() => import("../components/LegalModal"));
+
+/** Firebase 로그인 모듈 동적 로딩 (첫 로딩 청크에서 분리, 같은 Promise 재사용) */
+let firebaseSignInModulesLoad: Promise<[typeof import("firebase/auth"), typeof import("../lib/firebase")]> | null = null;
+function loadFirebaseSignInModules() {
+  firebaseSignInModulesLoad ??= Promise.all([import("firebase/auth"), import("../lib/firebase")]);
+  return firebaseSignInModulesLoad;
+}
 
 // "최근 로그인" 배지 문구 (화면·스크린리더 공통, #908)
 const RECENT_LOGIN_BADGE_LABEL = "최근 로그인";
@@ -37,6 +44,11 @@ export default function Login() {
   const rememberRecentLoginProvider = useRecentLoginProviderStore((s) => s.rememberRecentLoginProvider);
 
   const isLoading = loadingProvider !== null;
+
+  // 화면이 뜬 뒤 미리 받아 둠 (버튼 누른 뒤 대기가 길면 브라우저가 팝업을 막음)
+  useEffect(() => {
+    void loadFirebaseSignInModules().catch(() => {});
+  }, []);
 
   /** 로그인 성공 응답 > 토큰 저장 > 최근 로그인 기록 > 홈 */
   const completeLogin = (provider: AuthProvider, response: Awaited<ReturnType<typeof login>>) => {
@@ -55,6 +67,7 @@ export default function Login() {
     setLoadingProvider(provider);
     setError(null);
     try {
+      const [{ signInWithPopup }, { firebaseAuth, googleProvider, appleProvider }] = await loadFirebaseSignInModules();
       const result = await signInWithPopup(firebaseAuth, provider === "GOOGLE" ? googleProvider : appleProvider);
       const idToken = await result.user.getIdToken();
       completeLogin(provider, await login({ authProvider: provider, idToken }));
@@ -173,7 +186,9 @@ export default function Login() {
 
       {/* daisyUI 반응형 모달 — 모바일 하단 시트, 데스크톱 중앙 */}
       {legalModal !== null && (
-        <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
+        <Suspense fallback={null}>
+          <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
+        </Suspense>
       )}
     </div>
   );

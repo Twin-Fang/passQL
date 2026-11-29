@@ -3,6 +3,7 @@ package com.passql.question.repository;
 import com.passql.question.entity.QuestionDiscussionStats;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -30,6 +31,19 @@ public interface QuestionDiscussionStatsRepository extends JpaRepository<Questio
             ORDER BY s.lastActivityAt DESC, s.questionUuid DESC
             """)
     List<QuestionDiscussionStats> findLatestTrend(Pageable pageable);
+
+    /**
+     * 전체 집계 행 점수 일괄 재계산 (5분 집계, 행마다 저장하지 않게)
+     * 식: (의견 수 x postWeight + 좋아요 수) / (마지막 활동 후 경과 시간 + decayBaseHours)^decayExponent (CommunityHotScore 와 같은 식)
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = """
+            UPDATE question_discussion_stats
+            SET hot_score = (post_count * :postWeight + like_count)
+                / POW(GREATEST(TIMESTAMPDIFF(SECOND, last_activity_at, :now), 0) / 3600.0 + :decayBaseHours, :decayExponent)
+            """, nativeQuery = true)
+    int recalculateAllHotScores(@Param("now") LocalDateTime now, @Param("postWeight") double postWeight,
+                                @Param("decayBaseHours") double decayBaseHours, @Param("decayExponent") double decayExponent);
 
     @Query("SELECT s FROM QuestionDiscussionStats s WHERE s.postCount > 0 AND s.questionUuid IN :questionUuids")
     List<QuestionDiscussionStats> findWithPostsByQuestionUuidIn(@Param("questionUuids") Collection<UUID> questionUuids);
