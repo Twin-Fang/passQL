@@ -20,6 +20,7 @@ import com.passql.question.service.ChoiceSetResolver;
 import com.passql.question.service.QuestionService;
 import com.passql.submission.entity.Submission;
 import com.passql.submission.repository.SubmissionRepository;
+import com.passql.submission.service.MemberProgressCache;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -48,6 +49,7 @@ public class QuizSessionService {
     private final ObjectMapper objectMapper;
     private final MemberService memberService;
     private final FeatureAccessPolicy featureAccessPolicy;
+    private final MemberProgressCache memberProgressCache;
 
     /**
      * 퀴즈 세션을 생성한다. 활성 AI_ONLY 문제 중 최대 10개를 무작위 픽.
@@ -155,6 +157,7 @@ public class QuizSessionService {
                 .questionIndex(index)
                 .build();
         submissionRepository.save(submission);
+        memberProgressCache.evictAfterCommit(session.getMemberUuid());
 
         // currentIndex 업데이트
         session.setCurrentIndex(index + 1);

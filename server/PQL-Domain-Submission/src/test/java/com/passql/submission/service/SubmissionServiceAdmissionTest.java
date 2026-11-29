@@ -31,7 +31,7 @@ class SubmissionServiceAdmissionTest {
     private final SubmissionService submissionService = new SubmissionService(
         submissionRepository, choiceSetRepository, mock(QuestionChoiceSetItemRepository.class),
         mock(QuestionRepository.class), mock(ExecutionLogRepository.class), mock(CachedSandboxExecutor.class),
-        transactionTemplate);
+        transactionTemplate, new MemberProgressCache());
 
     @Test
     @SuppressWarnings("unchecked")

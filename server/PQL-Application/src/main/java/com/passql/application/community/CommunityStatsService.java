@@ -35,24 +35,39 @@ public class CommunityStatsService {
     private final CommunityPostRepository communityPostRepository;
     private final QuestionDiscussionStatsRepository questionDiscussionStatsRepository;
 
-    /** 노출 중 글 집계 > 점수 계산 > 집계 행 생성·갱신, 글이 없어진 문제의 집계 행 삭제 */
+    /**
+     * 5분 집계: 노출 중 글 집계 > 새 문제만 행 생성, 수치가 바뀐 행만 갱신 > 점수 SQL 1회로 일괄 재계산 > 글이 없어진 행 일괄 삭제
+     * 시간에 따라 모든 행 점수가 바뀌어도 행마다 UPDATE 하지 않게
+     */
     @Transactional
     public int refreshDiscussionStats(LocalDateTime now) {
         List<QuestionPostAggregate> aggregates = communityPostRepository.aggregateVisibleByQuestion();
         Map<UUID, QuestionDiscussionStats> existingByQuestionUuid = questionDiscussionStatsRepository.findAll().stream()
                 .collect(Collectors.toMap(QuestionDiscussionStats::getQuestionUuid, Function.identity()));
 
-        List<QuestionDiscussionStats> changed = new ArrayList<>();
+        List<QuestionDiscussionStats> createdStats = new ArrayList<>();
         Set<UUID> aliveQuestionUuids = new HashSet<>();
         for (QuestionPostAggregate aggregate : aggregates) {
             aliveQuestionUuids.add(aggregate.getQuestionUuid());
-            changed.add(applyAggregate(existingByQuestionUuid.get(aggregate.getQuestionUuid()), aggregate, now));
+            QuestionDiscussionStats existing = existingByQuestionUuid.get(aggregate.getQuestionUuid());
+            if (existing == null) {
+                createdStats.add(applyAggregate(null, aggregate, now));
+            } else {
+                // 점수는 아래 SQL 이 다시 계산 > 기존 값 유지 (수치가 같으면 변경 감지로 UPDATE 없음)
+                existing.update((int) aggregate.getPostCount(), (int) aggregate.getLikeCount(), existing.getHotScore(),
+                        aggregate.getLastPostedAt());
+            }
         }
-        questionDiscussionStatsRepository.saveAll(changed);
+        questionDiscussionStatsRepository.saveAll(createdStats);
+        questionDiscussionStatsRepository.recalculateAllHotScores(now, CommunityHotScore.POST_WEIGHT,
+                CommunityHotScore.DECAY_BASE_HOURS, CommunityHotScore.DECAY_EXPONENT);
+
         List<UUID> staleQuestionUuids = existingByQuestionUuid.keySet().stream()
                 .filter(questionUuid -> !aliveQuestionUuids.contains(questionUuid)).toList();
-        questionDiscussionStatsRepository.deleteAllById(staleQuestionUuids);
-        return changed.size();
+        if (!staleQuestionUuids.isEmpty()) {
+            questionDiscussionStatsRepository.deleteAllByIdInBatch(staleQuestionUuids);
+        }
+        return aggregates.size();
     }
 
     /**

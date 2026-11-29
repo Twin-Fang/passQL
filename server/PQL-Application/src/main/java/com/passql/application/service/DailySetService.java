@@ -13,11 +13,13 @@ import com.passql.question.dto.LeaderboardResponse;
 import com.passql.question.entity.DailySetSubmission;
 import com.passql.question.entity.DailyChallenge;
 import com.passql.question.repository.DailyChallengeRepository;
+import com.passql.question.repository.DailySetLeaderboardRow;
 import com.passql.question.repository.DailySetSubmissionRepository;
 import com.passql.submission.entity.Submission;
 import com.passql.submission.repository.SubmissionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DailySetService {
+
+    // 순위 화면에 보이는 상위 인원 (전체 기록을 읽지 않게, 내 순위는 따로 계산)
+    static final int LEADERBOARD_TOP_COUNT = 100;
+    // 닉네임 없는 회원 표시
+    private static final String UNKNOWN_NICKNAME = "알 수 없음";
 
     private final DailySetSubmissionRepository dailySetSubmissionRepository;
     private final MemberRepository memberRepository;
@@ -48,8 +55,9 @@ public class DailySetService {
         // 클라이언트가 보낸 점수는 믿지 않고, 이 세션에서 실제로 채점된 제출 기록으로 서버가 계산한다.
         int correctCount = countVerifiedCorrect(memberUuid, request.sessionUuid(), today);
 
+        DailySetSubmission mySubmission;
         try {
-            dailySetSubmissionRepository.saveAndFlush(
+            mySubmission = dailySetSubmissionRepository.saveAndFlush(
                     DailySetSubmission.builder()
                             .memberUuid(memberUuid)
                             .challengeDate(today)
@@ -61,17 +69,12 @@ public class DailySetService {
             throw new CustomException(ErrorCode.DAILY_SET_ALREADY_COMPLETED);
         }
 
-        List<DailySetSubmission> board = visibleBoard(today);
-
-        // 제출자의 현재 순위 계산 (1-based)
-        int rank = 1;
-        for (DailySetSubmission s : board) {
-            if (s.getMemberUuid().equals(memberUuid)) break;
-            rank++;
-        }
+        // 제출자의 현재 순위 (1부터) + 순위 대상 전체 인원 (전체 기록을 읽지 않고 COUNT 2회)
+        int rank = calculateRank(mySubmission);
+        int participantCount = (int) dailySetSubmissionRepository.countVisible(today, MemberStatus.WITHDRAWN);
 
         MemberActivityLogger.recordDailySetCompleted(memberUuid, correctCount, rank);
-        return new DailySetCompleteResponse(correctCount, rank, board.size());
+        return new DailySetCompleteResponse(correctCount, rank, participantCount);
     }
 
     /**
@@ -112,41 +115,50 @@ public class DailySetService {
         return (int) firstTodayByQuestion.values().stream().filter(Submission::getIsCorrect).count();
     }
 
+    /**
+     * 오늘의 세트 순위: 상위 100명 (닉네임 함께 조회) + 내 기록 (상위 밖이면 순위 계산 쿼리 1회)
+     * 탈퇴한 회원(또는 회원 정보가 없는 기록)은 제외 (#377, 탈퇴 안내대로 익명 닉네임으로도 노출하지 않음)
+     */
     public LeaderboardResponse getLeaderboard(UUID memberUuid) {
         LocalDate today = LocalDate.now();
-        List<DailySetSubmission> board = visibleBoard(today);
-
-        List<UUID> memberUuids = board.stream().map(DailySetSubmission::getMemberUuid).toList();
-        Map<UUID, String> nicknameMap = memberRepository.findAllById(memberUuids).stream()
-                .collect(Collectors.toMap(Member::getMemberUuid, Member::getNickname));
+        List<DailySetLeaderboardRow> topRows = dailySetSubmissionRepository.findVisibleTopRows(
+                today, MemberStatus.WITHDRAWN, PageRequest.of(0, LEADERBOARD_TOP_COUNT));
 
         List<LeaderboardEntry> entries = new ArrayList<>();
         LeaderboardEntry myEntry = null;
-
-        for (int i = 0; i < board.size(); i++) {
-            DailySetSubmission s = board.get(i);
-            String nickname = nicknameMap.getOrDefault(s.getMemberUuid(), "알 수 없음");
-            LeaderboardEntry entry = new LeaderboardEntry(i + 1, nickname, s.getCorrectCount());
+        for (int index = 0; index < topRows.size(); index++) {
+            DailySetLeaderboardRow row = topRows.get(index);
+            LeaderboardEntry entry = new LeaderboardEntry(index + 1, toDisplayNickname(row.getNickname()), row.getCorrectCount());
             entries.add(entry);
-            if (s.getMemberUuid().equals(memberUuid)) {
+            if (row.getMemberUuid().equals(memberUuid)) {
                 myEntry = entry;
             }
         }
-
+        if (myEntry == null && memberUuid != null) {
+            myEntry = findMyEntryOutsideTop(memberUuid, today);
+        }
         return new LeaderboardResponse(today, entries, myEntry);
     }
 
-    /**
-     * 순위에 보일 기록만 남긴다. 탈퇴한 회원(또는 회원 정보가 없는 기록)은 제외한다 (#377).
-     * 탈퇴 안내에서 "계정과 개인정보가 삭제된다"고 했으므로 익명 닉네임으로도 노출하지 않는다.
-     */
-    private List<DailySetSubmission> visibleBoard(LocalDate date) {
-        List<DailySetSubmission> board = dailySetSubmissionRepository.findByChallengeDateOrderByScore(date);
-        Set<UUID> active = memberRepository
-                .findAllById(board.stream().map(DailySetSubmission::getMemberUuid).toList()).stream()
-                .filter(m -> m.getStatus() != MemberStatus.WITHDRAWN)
-                .map(Member::getMemberUuid)
-                .collect(Collectors.toSet());
-        return board.stream().filter(s -> active.contains(s.getMemberUuid())).toList();
+    /** 상위 밖 내 기록 > 순위 항목 (기록 없음·탈퇴 회원이면 null) */
+    private LeaderboardEntry findMyEntryOutsideTop(UUID memberUuid, LocalDate today) {
+        Optional<DailySetSubmission> mySubmission = dailySetSubmissionRepository.findByMemberUuidAndChallengeDate(memberUuid, today);
+        Optional<Member> member = memberRepository.findById(memberUuid)
+                .filter(foundMember -> foundMember.getStatus() != MemberStatus.WITHDRAWN);
+        if (mySubmission.isEmpty() || member.isEmpty()) {
+            return null;
+        }
+        return new LeaderboardEntry(calculateRank(mySubmission.get()), toDisplayNickname(member.get().getNickname()),
+                mySubmission.get().getCorrectCount());
+    }
+
+    /** 내 순위 (1부터): 정답 수가 더 많거나 같은 점수에 먼저 완료한 인원 + 1 */
+    private int calculateRank(DailySetSubmission submission) {
+        return (int) dailySetSubmissionRepository.countVisibleRankedAhead(submission.getChallengeDate(), MemberStatus.WITHDRAWN,
+                submission.getCorrectCount(), submission.getCompletedAt()) + 1;
+    }
+
+    private static String toDisplayNickname(String nickname) {
+        return nickname == null ? UNKNOWN_NICKNAME : nickname;
     }
 }
