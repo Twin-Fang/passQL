@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/app_exception.dart';
-import '../../../core/push/push_messaging_client.dart';
 import '../../../data/push/push_notification_service.dart';
 import '../../design/design.dart';
 import '../../providers/push_notification_providers.dart';
@@ -25,7 +24,7 @@ class PushNotificationTile extends ConsumerWidget {
       icon: CupertinoIcons.bell_fill,
       iconColor: colors.accent,
       title: '알림 받기',
-      subtitle: isEnabled ? '오늘의 세트, 새 소식을 알려 드려요' : '알림을 보내지 않아요',
+      subtitle: isEnabled ? '오늘의 세트, 새 소식' : '알림을 보내지 않아요',
       shouldShowChevron: false,
       trailing: CupertinoSwitch(
         value: isEnabled,
@@ -38,46 +37,22 @@ class PushNotificationTile extends ConsumerWidget {
     );
   }
 
+  /// 켜기: 권한 안내 공통 흐름, 끄기: 서버 저장 (실패 사유 토스트, 값은 Notifier 가 되돌림)
   Future<void> _change(
     BuildContext context,
     WidgetRef ref,
     bool isEnabled,
   ) async {
-    if (isEnabled && await _guideIfPermissionNotGranted(context, ref)) return;
-    String? failureMessage;
+    if (isEnabled) {
+      await enablePushNotificationsWithGuide(context, ref);
+      return;
+    }
     try {
-      await ref.read(pushEnabledProvider.notifier).setPushEnabled(isEnabled);
-    } on PushPermissionDeniedException {
-      if (context.mounted) await guideToDeviceNotificationSettings(context, ref);
+      await ref.read(pushEnabledProvider.notifier).setPushEnabled(false);
     } on PushSettingException catch (exception) {
-      failureMessage = exception.message;
+      if (context.mounted) showAppToast(context, exception.message);
     } on AppException catch (exception) {
-      failureMessage = exception.message;
-    }
-    // 값은 Notifier 가 이전 상태로 되돌려 둠. 이유만 알림
-    if (failureMessage != null && context.mounted) {
-      showAppToast(context, failureMessage);
-    }
-  }
-
-  /// 켜기 전 권한 확인: 안 물었으면 안내 시트, 거부 상태면 기기 설정 안내 (처리했으면 true)
-  Future<bool> _guideIfPermissionNotGranted(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
-    final permissionStatus = await ref
-        .read(pushNotificationServiceProvider)
-        .readPermissionStatus();
-    if (!context.mounted) return true;
-    switch (permissionStatus) {
-      case PushPermissionStatus.granted:
-        return false;
-      case PushPermissionStatus.notDetermined:
-        await runNotificationPermissionPrompt(context, ref);
-        return true;
-      case PushPermissionStatus.denied:
-        await guideToDeviceNotificationSettings(context, ref);
-        return true;
+      if (context.mounted) showAppToast(context, exception.message);
     }
   }
 }

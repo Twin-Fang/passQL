@@ -56,7 +56,6 @@ class HomeNextStepCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.passqlColors;
-    final remainingCredits = ref.watch(freeRemainingSolvesProvider);
     // 크레딧을 다 쓴 날은 카드를 숨김 (홈 첫 화면에서 광고·결제를 앞세우지 않음, 상단 크레딧 알약이 안내)
     if (nextStep == HomeNextStep.earnCredits) return const SizedBox.shrink();
     final (
@@ -67,8 +66,8 @@ class HomeNextStepCard extends ConsumerWidget {
     ) = switch (nextStep) {
       HomeNextStep.dailySet => (
         '오늘의 세트 $dailySetQuestionCount문제',
-        // 크레딧이 적용되는 회원에게만 크레딧 안내
-        remainingCredits == null ? '오늘 문제로 실력을 확인해요' : '크레딧 없이 풀 수 있어요',
+        // 첫 세트 전에는 할 일만 (크레딧 설명은 상단 알약 시트가 맡음)
+        '오늘 문제로 실력을 확인해요',
         '오늘의 세트 풀기',
         onStartDailySet,
       ),
@@ -81,7 +80,7 @@ class HomeNextStepCard extends ConsumerWidget {
       HomeNextStep.randomPractice => (
         '랜덤 풀기로 이어 가요',
         // 남은 크레딧 수는 상단 바 알약이 보여 줌 (한 화면 한 번)
-        '안 푼 문제부터 골라 드려요',
+        '안 푼 문제부터 나와요',
         '이어서 풀기',
         () => openRandomPractice(context, ref),
       ),
@@ -89,7 +88,7 @@ class HomeNextStepCard extends ConsumerWidget {
       HomeNextStep.earnCredits => ('', '', '', () {}),
       HomeNextStep.mockExamTrial => (
         'SQLD 모의고사 1회 무료',
-        '실제 시험처럼 풀고 합격 판정을 받아 봐요',
+        '실제 시험처럼 풀고 합격 판정을 받아요',
         '모의고사 풀기',
         () => context.push(AppRoutes.mockExams),
       ),
