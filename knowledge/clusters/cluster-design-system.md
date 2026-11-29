@@ -2,7 +2,7 @@
 type: cluster
 topic: design-system
 created: 2026-10-29
-members: 184
+members: 190
 status: active
 related: []
 ---
@@ -13,9 +13,12 @@ related: []
 디자인 토큰·공통 UI 컴포넌트·폰트·테마
 
 ## 현재 상태 요약
-(2026-11-12, 자동 생성) 활성 결정 50개, 열린 이슈 3개. 2026-11-07 main 머지(배포 전): 풀이 메모 컴포넌트 `PassqlMemoScope`([[ISS-0473-solving-memo-pen-toggle]]), 차트 `PassqlBarChart`([[DEC-0274-stats-radar-above-list-study-pattern-free]], DEC-0206 대체), 아바타 `PassqlAvatar`와 제공자 아이콘([[DEC-0276-account-provider-icon-email-avatar]], DEC-0263 대체), 지문 표 한 가지 모양과 테두리 SQL 상자([[DEC-0278-stem-blocks-single-table-shape]]). 코드 상자 속 한글은 본문 글꼴(DEC-0255 를 DEC-0278 이 대체, 코드 글꼴 D2Coding 부분 글꼴은 그대로). 코드 글꼴은 D2Coding 부분 글꼴(#849, 한글은 본문 글꼴로 바뀌어 [[DEC-0278-stem-blocks-single-table-shape]]가 대체). 하단 탭 바는 아이콘 + 라벨을 바 안 세로 가운데, 높이 50 — [[DEC-0241-tab-bar-content-vertically-centered]] (#817 릴리스 반영). 앱 아이콘은 연보라 그라데이션 + `pass`/`QL` 2줄 — [[DEC-0242-app-icon-lavender-two-line-pass-ql]] (main 머지, 작성 시점 미배포). 프로필 상단은 A안(카드형)이고 프로필·정보 시트 탑승권 칸 통일([[DEC-0208-pass-ticket-fields-unified]])은 대체됐으며, 이용권 행은 `/account` 한 곳·프로필은 "이용권 관리" 한 줄(DEC-0263 에서 정하고 [[DEC-0276-account-provider-icon-email-avatar]]가 이어받음). 이용권 혜택은 광고 제거를 더한 7개 — [[DEC-0262-pro-benefits-seven-ad-removal]] (DEC-0205 대체). 개념 글 `**` 는 외울 말 형광펜(`memorizeHighlight` 토큰) — [[DEC-0266-concept-bold-highlight-memorize-section]]. 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 이용권 시트 작은 할인 배지·PRO 마크·보상 연출(`passql_reward_celebration`) — [[DEC-0284-pass-sheet-plain-copy-small-discount-badge]] (#963). (2026-11-12) 화면 원칙(정보 한 번만, 접지 않기, 한 단어 한 아이콘)을 `Design.md` 5장에 적음 — [[DEC-0287-credit-term-top-bar-balance]], [[DEC-0286-pass-sheet-comparison-table-price-cards]]. (2026-11-12) 지문 표 대체는 이름 기준, 코드 제목은 짧은 이름표 주석만 — [[DEC-0292-stem-table-match-by-name-short-code-caption]](DEC-0278 대체). (2026-11-12) 3D 연출 공통 부품 `Passql3dTilt`(동작 줄이기면 정지)와 PRO 무한 젬 `PassqlProIcon` — [[DEC-0299-gem-3d-via-perspective-single-pro-gem]]. (2026-11-13) 난이도 별·숫자 카운트업은 공통 부품 `PassqlDifficultyStars`·`PassqlCountUp`, 표 머리 PK·FK는 색 배지, 크레딧 뜻 번개는 모두 `PassqlCreditIcon` — [[ISS-0511-qa-1112-ui-polish-eight]]. (2026-11-16) 가답안·가채점 화면(앱·소개 사이트)에 DEC-0116·DEC-0189 원칙 적용 — [[DEC-0321-exam-answer-screen-list-rows-no-chip-gradient]] (#1109, 릴리스 #1115). (2026-11-16) 가답안 공유 이미지는 다크 모드여도 흰 바탕 — [[DEC-0332-exam-answer-share-image-always-light]](DEC-0321 대체); 모의고사 순위는 빈 답안 제외 — [[DEC-0333-mock-exam-ranking-excludes-empty-attempts]] (#1126, 릴리스 #1130).
+(2026-11-29) 앱 전체 다듬기 공통 기준 [[DEC-0352-app-wide-polish-standards]]: 배지는 테두리 없이 옅은 바탕 + 글자색, 아이콘은 AI·최신 경향만; 뜻 > 아이콘은 `PassqlSemanticIcons` 한 곳; 강조 상자는 화면당 1개·원형 아이콘 없음(왼쪽 막대 금지는 DEC-0346 그대로); 반짝임은 AI 전용·PRO 칩은 글자만 [[DEC-0353-pro-chip-text-only-sparkles-ai-only]](DEC-0286 대체, 이용권 시트 비교표·가격 카드는 그대로); 혜택 타일 한 색 [[DEC-0354-benefit-tiles-single-color]](DEC-0211 대체); 로딩·오류 전환은 `PassqlAsyncSwitcher` — [[ISS-0560-async-switcher-semantic-icons-callout-cleanup]]; Pretendard 부분 글꼴 3.39MB — [[ISS-0554-app-web-performance-launch-font-split]]. 활성 결정 50개, 열린 이슈 3개. 2026-11-07 main 머지(배포 전): 풀이 메모 컴포넌트 `PassqlMemoScope`([[ISS-0473-solving-memo-pen-toggle]]), 차트 `PassqlBarChart`([[DEC-0274-stats-radar-above-list-study-pattern-free]], DEC-0206 대체), 아바타 `PassqlAvatar`와 제공자 아이콘([[DEC-0276-account-provider-icon-email-avatar]], DEC-0263 대체), 지문 표 한 가지 모양과 테두리 SQL 상자([[DEC-0278-stem-blocks-single-table-shape]]). 코드 상자 속 한글은 본문 글꼴(DEC-0255 를 DEC-0278 이 대체, 코드 글꼴 D2Coding 부분 글꼴은 그대로). 코드 글꼴은 D2Coding 부분 글꼴(#849, 한글은 본문 글꼴로 바뀌어 [[DEC-0278-stem-blocks-single-table-shape]]가 대체). 하단 탭 바는 아이콘 + 라벨을 바 안 세로 가운데, 높이 50 — [[DEC-0241-tab-bar-content-vertically-centered]] (#817 릴리스 반영). 앱 아이콘은 연보라 그라데이션 + `pass`/`QL` 2줄 — [[DEC-0242-app-icon-lavender-two-line-pass-ql]] (main 머지, 작성 시점 미배포). 프로필 상단은 A안(카드형)이고 프로필·정보 시트 탑승권 칸 통일([[DEC-0208-pass-ticket-fields-unified]])은 대체됐으며, 이용권 행은 `/account` 한 곳·프로필은 "이용권 관리" 한 줄(DEC-0263 에서 정하고 [[DEC-0276-account-provider-icon-email-avatar]]가 이어받음). 이용권 혜택은 광고 제거를 더한 7개 — [[DEC-0262-pro-benefits-seven-ad-removal]] (DEC-0205 대체). 개념 글 `**` 는 외울 말 형광펜(`memorizeHighlight` 토큰) — [[DEC-0266-concept-bold-highlight-memorize-section]]. 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 이용권 시트 작은 할인 배지·PRO 마크·보상 연출(`passql_reward_celebration`) — [[DEC-0284-pass-sheet-plain-copy-small-discount-badge]] (#963). (2026-11-12) 화면 원칙(정보 한 번만, 접지 않기, 한 단어 한 아이콘)을 `Design.md` 5장에 적음 — [[DEC-0287-credit-term-top-bar-balance]], [[DEC-0286-pass-sheet-comparison-table-price-cards]]. (2026-11-12) 지문 표 대체는 이름 기준, 코드 제목은 짧은 이름표 주석만 — [[DEC-0292-stem-table-match-by-name-short-code-caption]](DEC-0278 대체). (2026-11-12) 3D 연출 공통 부품 `Passql3dTilt`(동작 줄이기면 정지)와 PRO 무한 젬 `PassqlProIcon` — [[DEC-0299-gem-3d-via-perspective-single-pro-gem]]. (2026-11-13) 난이도 별·숫자 카운트업은 공통 부품 `PassqlDifficultyStars`·`PassqlCountUp`, 표 머리 PK·FK는 색 배지, 크레딧 뜻 번개는 모두 `PassqlCreditIcon` — [[ISS-0511-qa-1112-ui-polish-eight]]. (2026-11-16) 가답안·가채점 화면(앱·소개 사이트)에 DEC-0116·DEC-0189 원칙 적용 — [[DEC-0321-exam-answer-screen-list-rows-no-chip-gradient]] (#1109, 릴리스 #1115). (2026-11-16) 가답안 공유 이미지는 다크 모드여도 흰 바탕 — [[DEC-0332-exam-answer-share-image-always-light]](DEC-0321 대체); 모의고사 순위는 빈 답안 제외 — [[DEC-0333-mock-exam-ranking-excludes-empty-attempts]] (#1126, 릴리스 #1130).
 
 ## 활성 결정
+- [[DEC-0354-benefit-tiles-single-color]] — 이용권 혜택 아이콘 타일은 한 색, 프로필 구간 제목 아이콘 없음 (#1185, DEC-0211 대체)
+- [[DEC-0353-pro-chip-text-only-sparkles-ai-only]] — PRO 칩은 반짝임 없이 글자만, 반짝임은 AI 전용. 이용권 시트 비교표·가격 카드는 DEC-0286 그대로 이어받음 (#1181, DEC-0286 대체)
+- [[DEC-0352-app-wide-polish-standards]] — 앱 전체 다듬기 공통 기준: 문구·배지(테두리 없음, AI·최신 경향만 아이콘)·아이콘 사전·강조 상자 화면당 1개(원형 아이콘 없음, DEC-0346 의 아이콘 부분만 대신함)·연출 1개·끝나는 화면 다음 행동 (#1181)
 - [[DEC-0346-callout-no-left-accent-bar]] — 강조 상자는 왼쪽 막대 없이 옅은 바탕 + 둥근 모서리 + 원형 아이콘, 왼쪽 막대는 규칙 테스트로 금지 (#1158)
 - [[DEC-0338-app-figure-white-paper-tap-to-zoom]] — 앱 그림은 지문 카드 아래 흰 종이(검정 선, 라이트·다크 공통) + 눌러서 크게 보기(시안 C), `QuestionFigure` 한 부품·토큰, 머메이드 앱 렌더링 안 함 (#1132)
 - [[DEC-0343-app-difficulty-three-segment-band-with-label]] — 난이도는 가로 3칸 띠 + 글자(쉬움 1칸, 보통 2칸, 어려움 3칸) 공통 부품 `PassqlDifficultyIndicator`, 풀이 머리·홈 추천·프로필 적용, 홈 추천 칩은 제목 위 회색 메타 한 줄 + DEC-0342의 3단계 구간·프로필 3행 유지 (#1147)
@@ -49,7 +52,6 @@ related: []
 - [[DEC-0207-pass-ticket-upright-float-shadow]] — passQL PASS 탑승권은 시트에서도 기울이지 않고 정방향으로 두고, 띄움 그림자만 쓴다
 - [[DEC-0209-pass-ticket-label-size-only]] — 탑승권 정보 칸은 라벨만 12 → 11로 줄이고 값은 13을 유지한다
 - [[DEC-0210-benefit-icons-reuse-app-icons]] — 이용권 혜택 아이콘은 앱에서 같은 기능에 이미 쓰는 아이콘으로 통일한다
-- [[DEC-0211-benefit-colors-per-benefit]] — 혜택 아이콘 색은 혜택마다 다른 색으로 두고, 출제 경향 불꽃만 문제 탭 불꽃 색(`warning`)을 쓴다
 - [[DEC-0212-keep-benefit-icon-row-in-ticket]] — 탑승권 안의 혜택 아이콘 줄은 유지한다 (세 곳 모양 통일)
 - [[DEC-0215-tab-bar-icons-custom-drawn-exception]] — 하단 탭 바 아이콘만 직접 그린 아이콘(선택 시 같은 윤곽 강조색 채움, 일부 움직임). DEC-0116 아이콘 통일의 조건부 예외
 - [[DEC-0216-count-badge-contrast-exception]] — 안 읽은 개수 배지는 iOS 시스템 빨강 + 흰 숫자. DEC-0168 글자 대비 4.5의 조건부 예외
@@ -71,11 +73,12 @@ related: []
 - [[DEC-0266-concept-bold-highlight-memorize-section]] — 개념 글 `**` 형광펜, 개념마다 꼭 외울 것(`#memorize`, `| 외울 것 | 답 |`) 문단, 표 폭 빌드 점검 (#876)
 - [[DEC-0274-stats-radar-above-list-study-pattern-free]]: 영역별 정답률은 레이더 그래프 위, 목록 아래(토글 없음), 학습 패턴 무료, 정답률 상세(난이도, 오답 정리) 프로 (#909, DEC-0206 대체)
 - [[DEC-0276-account-provider-icon-email-avatar]]: 닉네임 변경은 계정 화면 관리에서만(펜 없음), 로그인 방법은 제공자 아이콘 + 이메일, 소셜 프로필 이미지, 최근 로그인 배지 (#908, DEC-0263 대체)
-- [[DEC-0286-pass-sheet-comparison-table-price-cards]] — 이용권 시트: 나란한 가격 카드(줄 그은 정가 + -25%), 접지 않는 무료·프로 비교표, 탑승권 한 색 아이콘·수험생 (#966, DEC-0284 대체)
 - [[DEC-0287-credit-term-top-bar-balance]] — 무료 한도는 `크레딧`, 잔액은 탭 상단 바 알약(누르면 크레딧 시트: PRO 주 버튼 > 광고 > 오늘의 세트), 상태는 아이콘·색 (#966, #971)
 - [[DEC-0332-exam-answer-share-image-always-light]] — 가답안·가채점 화면은 DEC-0321 원칙(목록 행·의미색 글자·채운 버튼 하나) 그대로, 공유 이미지는 다크 모드여도 항상 흰 바탕·라이트 로고 (#1126, DEC-0321 대체)
 
 ## 대체된 결정 (역사)
+- [[DEC-0211-benefit-colors-per-benefit]] → [[DEC-0354-benefit-tiles-single-color]] — 혜택마다 다른 색 > 한 색 (#1185)
+- [[DEC-0286-pass-sheet-comparison-table-price-cards]] → [[DEC-0353-pro-chip-text-only-sparkles-ai-only]] — 이용권 시트 결정은 그대로 이어받고 PRO 칩 반짝임만 제거 (#1181)
 - [[DEC-0342-app-difficulty-text-label-three-levels]] → [[DEC-0343-app-difficulty-three-segment-band-with-label]] — 난이도 회색 글자 > 가로 3칸 띠 + 글자 (#1147)
 - [[DEC-0303-display-parts-difficulty-stars-count-up-key-badge-cutoff]] → [[DEC-0342-app-difficulty-text-label-three-levels]] — 난이도 별 부품 > 글자 3단계 (#1145)
 - [[DEC-0321-exam-answer-screen-list-rows-no-chip-gradient]] → [[DEC-0332-exam-answer-share-image-always-light]] — 공유 이미지 "다크면 앱 배경" > 항상 흰 바탕 (#1126)
@@ -94,6 +97,9 @@ related: []
 - [[DEC-0255-code-font-d2coding-subset]] → DEC-0278
 
 ## 관련 이슈
+- [[ISS-0560-async-switcher-semantic-icons-callout-cleanup]] (resolved, #1201, PR #1208): `PassqlAsyncSwitcher` 공통화, 화면 아이콘 사전 이전, 강조 상자 `icon:` 정리. 완료 리포트 [[ISS-0560-async-switcher-semantic-icons-callout-cleanup-report]]
+- [[ISS-0554-app-web-performance-launch-font-split]] (resolved, #1186, PR #1193): 저장된 앱 설정으로 즉시 시작, 웹 첫 로딩 JS 708kB > 452kB, Pretendard 부분 글꼴 10.76MB > 3.39MB. 완료 리포트 [[ISS-0554-app-web-performance-launch-font-split-report]]
+- [[ISS-0549-design-system-ai-look-badge-callout-sparkles]] (resolved, #1181, PR #1188): 배지 3중 장식·강조 상자 원형 아이콘·AI 아닌 곳 반짝임 제거, 뜻 > 아이콘 사전 `PassqlSemanticIcons`. 완료 리포트 [[ISS-0549-design-system-ai-look-badge-callout-sparkles-report]]
 - [[ISS-0545-mock-exam-trend-bar-blob-grading-review-unknown-label]] (resolved, #1166, PR #1167): 점수 추이 낮은 점수 막대 덩어리(반경 8·바닥선 없음) > PassqlBarChart 모양 상수 참조, 가채점 복습 머리글 「틀리거나 모르는 문항」. 완료 리포트 [[ISS-0545-mock-exam-trend-bar-blob-grading-review-unknown-label-report]]
 - [[ISS-0544-callout-no-left-bar-roadmap-home-entry]] (resolved, #1158): 강조 상자 왼쪽 선 제거, 목록 묶음 행 stretch, 회차 난이도 아이콘
 - [[ISS-0541-app-difficulty-three-segment-band]] (resolved, #1147, PR #1148, 앱 배포 전): 난이도 가로 3칸 띠 공통 부품 `PassqlDifficultyIndicator`, 홈 추천 칩 > 회색 메타 한 줄. 완료 리포트 [[ISS-0541-app-difficulty-three-segment-band-report]]
