@@ -16,7 +16,7 @@ class HardestQuestionsEntryRow extends StatelessWidget {
       subtitle: '다른 수험생이 처음에 많이 틀린 문제',
       leading: PassqlIconTile(
         icon: CupertinoIcons.chart_bar_fill,
-        color: context.passqlColors.warning,
+        color: context.passqlColors.accent,
       ),
       hasChevron: true,
       onTap: () => context.push(AppRoutes.hardestQuestions),

@@ -194,14 +194,13 @@ class _MockExamSolvingPageState extends ConsumerState<MockExamSolvingPage>
                 ),
         ),
         body: SafeArea(
-          child: sessionAsync.when(
-            loading: () => const PassqlStatusView.loading(),
-            error: (error, _) => PassqlStatusView.error(
-              message: error.asAppException.message,
-              onRetry: () =>
-                  ref.invalidate(mockExamSessionProvider(widget.attemptUuid)),
-            ),
-            data: (session) => session.isFinished || session.questions.isEmpty
+          child: PassqlAsyncSwitcher(
+            value: sessionAsync,
+            onRetry: () =>
+                ref.invalidate(mockExamSessionProvider(widget.attemptUuid)),
+            failureTargetWithParticle: '시험지를',
+            dataBuilder: (session) =>
+                session.isFinished || session.questions.isEmpty
                 ? const PassqlStatusView.loading()
                 : _SolvingBody(
                     session: session,

@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../core/utils/relative_time.dart';
 import '../../../data/models/progress/wrong_questions_response.dart';
 import '../../../router/app_routes.dart';
@@ -53,31 +52,22 @@ class WrongNotesSection extends ConsumerWidget {
             ),
           ),
         // 로딩 자리 스켈레톤 > 목록·빈·오류 페이드 교체
-        PassqlFadeSwitcher(
-          child: wrongQuestionsAsync.when(
-            loading: () => const PassqlListSkeleton(key: ValueKey('loading')),
-            error: (error, _) => KeyedSubtree(
-              key: const ValueKey('error'),
-              child: PassqlStatusView.error(
-                message: error.asAppException.message,
-                onRetry: () => ref.invalidate(wrongQuestionsProvider),
-              ),
-            ),
-            data: (data) => KeyedSubtree(
-              key: const ValueKey('data'),
-              child: data.items.isEmpty
-                  ? PassqlStatusView.empty(
-                      icon: CupertinoIcons.checkmark_seal,
-                      title: '남은 오답이 없어요',
-                      message: '틀린 문제를 다시 맞히면 목록에서 빠져요',
-                    )
-                  : PassqlGroupedSection(
-                      children: [
-                        for (final item in data.items) _WrongRow(item: item),
-                      ],
-                    ),
-            ),
-          ),
+        PassqlAsyncSwitcher(
+          value: wrongQuestionsAsync,
+          loadingBuilder: () => const PassqlListSkeleton(),
+          onRetry: () => ref.invalidate(wrongQuestionsProvider),
+          failureTargetWithParticle: '오답 노트를',
+          dataBuilder: (data) => data.items.isEmpty
+              ? PassqlStatusView.empty(
+                  icon: CupertinoIcons.checkmark_seal,
+                  title: '남은 오답이 없어요',
+                  message: '틀린 문제를 다시 맞히면 목록에서 빠져요',
+                )
+              : PassqlGroupedSection(
+                  children: [
+                    for (final item in data.items) _WrongRow(item: item),
+                  ],
+                ),
         ),
       ],
     );
@@ -97,8 +87,8 @@ class _WrongRow extends StatelessWidget {
       // 정리된 문제(다시 맞힘)는 정답 표식
       leading: Icon(
         item.isResolved
-            ? CupertinoIcons.checkmark_circle_fill
-            : CupertinoIcons.xmark_circle_fill,
+            ? PassqlSemanticIcons.correctAnswer
+            : PassqlSemanticIcons.wrongAnswer,
         size: PassqlIconSize.lg,
         color: item.isResolved ? colors.correct : colors.wrong,
       ),

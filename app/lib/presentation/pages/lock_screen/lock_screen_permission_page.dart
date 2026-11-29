@@ -232,14 +232,14 @@ class _LockScreenPermissionPageState
             const SizedBox(height: PassqlSpacing.md),
             PassqlPopIn(
               child: Text(
-                '준비 끝!',
+                '준비 끝',
                 textAlign: TextAlign.center,
                 style: PassqlTypography.title2.copyWith(color: colors.label),
               ),
             ),
             const SizedBox(height: PassqlSpacing.xs),
             PassqlKeepAllText(
-              '지금 화면을 껐다 켜 보세요',
+              '화면을 껐다 켜면 잠금화면에 문제가 떠요',
               textAlign: TextAlign.center,
               style: PassqlTypography.subheadline.copyWith(
                 color: colors.secondaryLabel,

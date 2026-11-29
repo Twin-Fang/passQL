@@ -68,7 +68,7 @@ class ConceptSolveView extends ConsumerWidget {
           return PassqlStatusView.empty(
             icon: CupertinoIcons.square_list,
             title: '아직 확인 문제가 없어요',
-            message: '읽기로 개념을 먼저 정리해 보세요.',
+            message: '읽기에서 개념을 먼저 정리할 수 있어요',
           );
         }
         final study = ref.watch(conceptStudyProvider(conceptUuid));
