@@ -1,8 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../router/app_routes.dart';
 import '../../../router/solving_flow_exit.dart';
 import '../../design/design.dart';
 import '../../providers/chapter_providers.dart';
@@ -10,10 +8,10 @@ import '../../../core/lock_screen/lock_screen_intro_rule.dart';
 import '../../providers/plan_providers.dart';
 import '../../widgets/lock_screen/lock_screen_intro_sheet.dart';
 import '../../widgets/notification/study_result_seen_recorder.dart';
-import '../../widgets/practice/open_random_practice.dart';
+import '../../widgets/result/result_actions.dart';
 import '../../widgets/result/solved_question_result_table.dart';
 
-/// 랜덤 풀기 그만두기 요약: 맞힌 수 > 이번에 푼 문제 표(틀린 문제 먼저, 토픽) > 계속 풀기·홈으로 (#963, #980)
+/// 랜덤 풀기 그만두기 요약: 맞힌 수 > 이번에 푼 문제 표(틀린 문제 먼저, 토픽) > 이어 풀기·닫기 (#963, #980)
 /// 이동 인자 [summary] 로 렌더링 (없으면 결과 없음 화면). 전면 광고 없음
 class RandomPracticeSummaryPage extends ConsumerWidget {
   const RandomPracticeSummaryPage({super.key, this.summary});
@@ -72,21 +70,10 @@ class RandomPracticeSummaryPage extends ConsumerWidget {
               ],
             ),
           ],
+          // 이어 풀기(홈 줄과 같은 한도 판정, 요약 자리를 새 랜덤 풀이로 교체) > 닫기
+          primaryAction: const ContinueSolvingButton(),
           actions: [
-            PassqlButton(
-              label: '홈으로',
-              variant: PassqlButtonVariant.tinted,
-              onPressed: () => context.go(AppRoutes.home),
-            ),
-            // 홈 줄과 같은 한도 판정을 거쳐 요약 자리를 새 랜덤 풀이로 교체
-            PassqlButton(
-              label: '계속 풀기',
-              onPressed: () => openRandomPractice(
-                context,
-                ref,
-                shouldReplaceCurrentRoute: true,
-              ),
-            ),
+            ResultCloseButton(onPressed: () => leaveSolvingFlow(context)),
           ],
         ),
       ),

@@ -23,6 +23,9 @@ class HardestFlow extends QuestionFlow {
   String get title => '오답률 TOP $hardestQuestionLimit';
 
   @override
+  bool get shouldSummarizeOnEarlyExit => true;
+
+  @override
   Future<List<String>> loadQuestionUuids(WidgetRef ref) =>
       fetchHardestQuestionUuids(ref);
 
