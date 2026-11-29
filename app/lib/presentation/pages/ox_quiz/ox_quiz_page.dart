@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../design/design.dart';
 import '../../flows/random_practice_flow.dart';
 import '../../providers/ox_quiz_session_notifier.dart';
@@ -33,21 +32,12 @@ class OxQuizPage extends ConsumerWidget {
             PassqlSpacing.xl,
           ),
           // 로딩 스켈레톤 > 카드·요약·빈·오류 페이드 교체
-          child: PassqlFadeSwitcher(
-            child: sessionAsync.when(
-              loading: () => const PassqlListSkeleton(key: ValueKey('loading')),
-              error: (error, _) => KeyedSubtree(
-                key: const ValueKey('error'),
-                child: PassqlStatusView.error(
-                  message: error.asAppException.message,
-                  onRetry: () => ref.invalidate(oxQuizSessionProvider),
-                ),
-              ),
-              data: (session) => KeyedSubtree(
-                key: ValueKey(_contentKeyOf(session)),
-                child: _OxQuizContent(session: session),
-              ),
-            ),
+          child: PassqlAsyncSwitcher(
+            value: sessionAsync,
+            loadingBuilder: () => const PassqlListSkeleton(),
+            onRetry: () => ref.invalidate(oxQuizSessionProvider),
+            dataKeyOf: _contentKeyOf,
+            dataBuilder: (session) => _OxQuizContent(session: session),
           ),
         ),
       ),
@@ -118,27 +108,16 @@ class _OxQuizEmptyView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        PassqlStatusView.empty(
-          icon: CupertinoIcons.checkmark_seal,
-          title: '지금 풀 카드가 없어요',
-          message: hasLockedTopics
-              ? '이용권이 있으면 모든 단원 카드를 풀 수 있어요'
-              : '맞힌 카드는 복습일이 되면 다시 나와요',
-          actionLabel: RandomPracticeFlow.displayName,
-          onAction: () => openRandomPractice(context, ref),
-        ),
-        if (hasLockedTopics)
-          PassqlButton(
-            label: 'PRO로 보기',
-            variant: PassqlButtonVariant.plain,
-            size: PassqlButtonSize.small,
-            isFullWidth: false,
-            onPressed: () => _openProOffer(context, ref),
-          ),
-      ],
+    return PassqlStatusView.empty(
+      icon: CupertinoIcons.checkmark_seal,
+      title: '지금 풀 카드가 없어요',
+      message: hasLockedTopics
+          ? '이용권이 있으면 모든 단원 카드를 풀 수 있어요'
+          : '맞힌 카드는 복습일이 되면 다시 나와요',
+      actionLabel: RandomPracticeFlow.displayName,
+      onAction: () => openRandomPractice(context, ref),
+      secondaryActionLabel: hasLockedTopics ? 'PRO로 보기' : null,
+      onSecondaryAction: () => _openProOffer(context, ref),
     );
   }
 

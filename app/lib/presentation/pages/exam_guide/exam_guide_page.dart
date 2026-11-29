@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../design/design.dart';
 import '../../providers/exam_guide_providers.dart';
 import '../../widgets/exam_guide/exam_guide_intro_section.dart';
@@ -40,49 +39,34 @@ class _ExamGuidePageState extends ConsumerState<ExamGuidePage> {
         leading: PassqlNavLeading.back,
       ),
       body: SafeArea(
-        child: PassqlFadeSwitcher(
-          child: guideAsync.when(
-            loading: () => const KeyedSubtree(
-              key: ValueKey('loading'),
-              child: PassqlStatusView.loading(),
-            ),
-            error: (error, _) => KeyedSubtree(
-              key: const ValueKey('error'),
-              child: PassqlStatusView.error(
-                message: error.asAppException.message,
-                onRetry: () => ref.invalidate(sqldExamGuideProvider),
+        child: PassqlAsyncSwitcher(
+          value: guideAsync,
+          onRetry: () => ref.invalidate(sqldExamGuideProvider),
+          dataBuilder: (guide) => ListView(
+            padding: _contentPadding,
+            children: [
+              PassqlSegmentedControl<ExamGuideTab>(
+                segments: const [
+                  PassqlSegment(value: ExamGuideTab.intro, label: '시험 소개'),
+                  PassqlSegment(value: ExamGuideTab.statistics, label: '역대 통계'),
+                ],
+                selectedValue: selectedTab,
+                onSelected: (tab) => setState(() => selectedTab = tab),
               ),
-            ),
-            data: (guide) => ListView(
-              key: const ValueKey('content'),
-              padding: _contentPadding,
-              children: [
-                PassqlSegmentedControl<ExamGuideTab>(
-                  segments: const [
-                    PassqlSegment(value: ExamGuideTab.intro, label: '시험 소개'),
-                    PassqlSegment(
-                      value: ExamGuideTab.statistics,
-                      label: '역대 통계',
-                    ),
-                  ],
-                  selectedValue: selectedTab,
-                  onSelected: (tab) => setState(() => selectedTab = tab),
-                ),
-                const SizedBox(height: PassqlSpacing.lg),
-                PassqlFadeSwitcher(
-                  child: switch (selectedTab) {
-                    ExamGuideTab.intro => ExamGuideIntroSection(
-                      key: const ValueKey(ExamGuideTab.intro),
-                      guide: guide,
-                    ),
-                    ExamGuideTab.statistics => ExamGuideStatsSection(
-                      key: const ValueKey(ExamGuideTab.statistics),
-                      guide: guide,
-                    ),
-                  },
-                ),
-              ],
-            ),
+              const SizedBox(height: PassqlSpacing.lg),
+              PassqlFadeSwitcher(
+                child: switch (selectedTab) {
+                  ExamGuideTab.intro => ExamGuideIntroSection(
+                    key: const ValueKey(ExamGuideTab.intro),
+                    guide: guide,
+                  ),
+                  ExamGuideTab.statistics => ExamGuideStatsSection(
+                    key: const ValueKey(ExamGuideTab.statistics),
+                    guide: guide,
+                  ),
+                },
+              ),
+            ],
           ),
         ),
       ),

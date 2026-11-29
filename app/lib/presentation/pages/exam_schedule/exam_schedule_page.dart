@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../core/utils/app_clock.dart';
+import '../../../data/models/exam/sqld_exam_schedule_overview_response.dart';
 import '../../../core/utils/external_url_launcher.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
@@ -29,56 +29,47 @@ class ExamSchedulePage extends ConsumerWidget {
         leading: PassqlNavLeading.back,
       ),
       body: SafeArea(
-        child: PassqlFadeSwitcher(
-          child: overviewAsync.when(
-            loading: () => const KeyedSubtree(
-              key: ValueKey('loading'),
-              child: PassqlStatusView.loading(),
-            ),
-            error: (error, _) => KeyedSubtree(
-              key: const ValueKey('error'),
-              child: PassqlStatusView.error(
-                message: error.asAppException.message,
-                onRetry: () => ref.invalidate(sqldExamScheduleOverviewProvider),
-              ),
-            ),
-            data: (overview) =>
-                overview.schedules.isEmpty && overview.nextSchedule == null
-                ? KeyedSubtree(
-                    key: const ValueKey('empty'),
-                    child: PassqlStatusView.empty(
-                      icon: CupertinoIcons.calendar,
-                      title: '아직 올라온 시험 일정이 없어요',
-                      message: '공식 사이트에서 일정을 확인해 주세요',
-                      actionLabel: '공식 사이트 열기',
-                      onAction: () => _openExternal(
-                        context,
-                        overview.officialScheduleUrl ??
-                            SqldExamFacts.fallbackOfficialScheduleUrl,
-                      ),
-                    ),
-                  )
-                : ExamScheduleContent(
-                    key: const ValueKey('data'),
-                    overview: overview,
-                    today: AppClock.now(),
-                    onApplyPressed: () => _openExternal(
-                      context,
-                      overview.officialScheduleUrl ??
-                          SqldExamFacts.fallbackOfficialScheduleUrl,
-                    ),
-                    onMockExamPressed: () =>
-                        unawaited(context.push(AppRoutes.mockExams)),
-                    onOfficialGuidePressed: () =>
-                        _openExternal(context, SqldExamFacts.officialGuideUrl),
-                    onExamGuidePressed: () =>
-                        unawaited(context.push(AppRoutes.examGuide)),
+        child: PassqlAsyncSwitcher(
+          value: overviewAsync,
+          onRetry: () => ref.invalidate(sqldExamScheduleOverviewProvider),
+          failureTargetWithParticle: '시험 일정을',
+          dataKeyOf: (overview) =>
+              _isScheduleEmpty(overview) ? 'empty' : 'data',
+          dataBuilder: (overview) => _isScheduleEmpty(overview)
+              ? PassqlStatusView.empty(
+                  icon: CupertinoIcons.calendar,
+                  title: '아직 올라온 시험 일정이 없어요',
+                  message: '공식 사이트에서 일정을 확인해 주세요',
+                  actionLabel: '공식 사이트 열기',
+                  onAction: () => _openExternal(
+                    context,
+                    overview.officialScheduleUrl ??
+                        SqldExamFacts.fallbackOfficialScheduleUrl,
                   ),
-          ),
+                )
+              : ExamScheduleContent(
+                  overview: overview,
+                  today: AppClock.now(),
+                  onApplyPressed: () => _openExternal(
+                    context,
+                    overview.officialScheduleUrl ??
+                        SqldExamFacts.fallbackOfficialScheduleUrl,
+                  ),
+                  onMockExamPressed: () =>
+                      unawaited(context.push(AppRoutes.mockExams)),
+                  onOfficialGuidePressed: () =>
+                      _openExternal(context, SqldExamFacts.officialGuideUrl),
+                  onExamGuidePressed: () =>
+                      unawaited(context.push(AppRoutes.examGuide)),
+                ),
         ),
       ),
     );
   }
+
+  /// 회차 일정도 다음 시험도 없으면 빈 상태
+  static bool _isScheduleEmpty(SqldExamScheduleOverviewResponse overview) =>
+      overview.schedules.isEmpty && overview.nextSchedule == null;
 
   /// 공식 사이트 외부 브라우저로 열기 (못 열면 안내)
   static Future<void> _openExternal(BuildContext context, String url) async {

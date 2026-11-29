@@ -112,9 +112,7 @@ class _CommunityQuestionPageState extends ConsumerState<CommunityQuestionPage> {
       return error == null
           ? const PassqlStatusView.loading()
           : PassqlStatusView.error(
-              message: error is AppException
-                  ? error.message
-                  : PassqlLoadFailureCopy.messageOf('의견을'),
+              message: loadFailureMessageOf(error, '의견을'),
               onRetry: () =>
                   ref.invalidate(communityQuestionPostsProvider(_query)),
             );

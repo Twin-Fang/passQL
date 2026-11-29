@@ -11,7 +11,10 @@ import 'ai_analysis_forecast_block.dart';
 import 'ai_analysis_readiness_block.dart';
 import 'ai_analysis_score_gain_block.dart';
 
-/// AI 영역 분석 구간 (#749 구간형): 반짝이 머리(+ 판정 기간) + 본문 + 아래 작은 분석 시각
+// AI 분석 구간 제목 (카드·실패 자리·스켈레톤 공통, 다른 프로필 구간처럼 글자만)
+const String aiAnalysisSectionTitle = 'AI 분석';
+
+/// AI 영역 분석 구간 (#749 구간형): 제목(+ 판정 기간) + 본문 + 아래 작은 분석 시각
 /// 본문: 구조화 분석(#861) 있으면 진단·예상 점수·약한 토픽·다음 할 일, 없으면 글 코멘트(단어 순차 등장). aiComment 가 null 이면 숨김
 class AiAnalysisCard extends StatelessWidget {
   final AiCommentResponse? aiComment;
@@ -27,22 +30,19 @@ class AiAnalysisCard extends StatelessWidget {
     final periodLabel = analysis?.periodLabel ?? '';
 
     return PassqlSection(
+      title: aiAnalysisSectionTitle,
+      // 판정 기간: 통계 토픽 표(최근 7일)와 숫자가 달라 보이는 이유를 머리에서 밝힘 (#862)
+      trailing: periodLabel.isEmpty
+          ? null
+          : Text(
+              periodLabel,
+              style: PassqlTypography.footnote.copyWith(
+                color: context.passqlColors.secondaryLabel,
+              ),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 판정 기간: 통계 토픽 표(최근 7일)와 숫자가 달라 보이는 이유를 머리에서 밝힘 (#862)
-          PassqlAiHeader(
-            title: 'AI 분석',
-            trailing: periodLabel.isEmpty
-                ? null
-                : Text(
-                    periodLabel,
-                    style: PassqlTypography.caption.copyWith(
-                      color: context.passqlColors.secondaryLabel,
-                    ),
-                  ),
-          ),
-          const SizedBox(height: PassqlSpacing.sm),
           if (analysis != null)
             _AiStatsAnalysisBody(analysis: analysis)
           else
@@ -163,7 +163,7 @@ class _AiAnalysisNoteLine extends StatelessWidget {
   }
 }
 
-/// AI 분석 실패 자리 (#862): 같은 머리 + 안내 한 줄 + 다시 시도 (조용히 사라지면 프로 기능이 없는 줄 앎)
+/// AI 분석 실패 자리 (#862): 같은 제목 + 안내 한 줄 + 다시 시도 (조용히 사라지면 프로 기능이 없는 줄 앎)
 class AiAnalysisErrorSection extends StatelessWidget {
   const AiAnalysisErrorSection({super.key, required this.onRetry});
 
@@ -173,11 +173,10 @@ class AiAnalysisErrorSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
     return PassqlSection(
+      title: aiAnalysisSectionTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const PassqlAiHeader(title: 'AI 분석'),
-          const SizedBox(height: PassqlSpacing.sm),
           Row(
             children: [
               Icon(

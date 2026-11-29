@@ -5,6 +5,7 @@ export 'tokens/passql_tokens.dart';
 export 'topic_appearance.dart';
 export 'components/passql_3d_tilt.dart';
 export 'components/passql_ai_header.dart';
+export 'components/passql_async_switcher.dart';
 export 'components/passql_avatar.dart';
 export 'components/passql_badge.dart';
 export 'components/passql_bar_chart.dart';

@@ -111,7 +111,7 @@ class _NotificationInboxListState extends ConsumerState<NotificationInboxList> {
     if (inboxState == null) {
       return inbox.hasError
           ? PassqlStatusView.error(
-              message: _errorMessageOf(inbox.error!),
+              message: loadFailureMessageOf(inbox.error!, '알림을'),
               onRetry: () =>
                   ref.invalidate(notificationInboxProvider(widget.category)),
             )
@@ -236,10 +236,6 @@ class _NotificationInboxListState extends ConsumerState<NotificationInboxList> {
       ],
     );
   }
-
-  static String _errorMessageOf(Object error) => error is AppException
-      ? error.message
-      : PassqlLoadFailureCopy.messageOf('알림을');
 }
 
 /// 묶음 목록 한 칸: 카드 바탕 + 첫 칸 위·끝 칸 아래 모서리 + 다음 칸과의 구분선 ([PassqlGroupedSection] 과 같은 모양)

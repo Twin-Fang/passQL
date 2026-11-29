@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../core/utils/relative_time.dart';
 import '../../../data/models/question/hardest_questions_response.dart';
 import '../../../router/app_routes.dart';
@@ -39,28 +38,17 @@ class HardestQuestionsPage extends ConsumerWidget {
             PassqlSpacing.xl,
           ),
           // 로딩 자리 스켈레톤 > 목록·빈·오류 페이드 교체
-          child: PassqlFadeSwitcher(
-            child: hardestAsync.when(
-              loading: () => const PassqlListSkeleton(key: ValueKey('loading')),
-              error: (error, _) => KeyedSubtree(
-                key: const ValueKey('error'),
-                child: PassqlStatusView.error(
-                  message: error.asAppException.message,
-                  onRetry: () => ref.invalidate(hardestQuestionsProvider),
-                ),
-              ),
-              data: (response) => KeyedSubtree(
-                key: const ValueKey('data'),
-                child: response.items.isEmpty
-                    ? PassqlStatusView.empty(
-                        icon: CupertinoIcons.chart_bar,
-                        title: '아직 순위를 낼 만큼 푼 기록이 없어요',
-                        message:
-                            '${response.minimumAttemptCount}명 이상 푼 문제부터 보여요',
-                      )
-                    : _HardestContent(response: response),
-              ),
-            ),
+          child: PassqlAsyncSwitcher(
+            value: hardestAsync,
+            loadingBuilder: () => const PassqlListSkeleton(),
+            onRetry: () => ref.invalidate(hardestQuestionsProvider),
+            dataBuilder: (response) => response.items.isEmpty
+                ? PassqlStatusView.empty(
+                    icon: CupertinoIcons.chart_bar,
+                    title: '아직 순위를 낼 만큼 푼 기록이 없어요',
+                    message: '${response.minimumAttemptCount}명 이상 푼 문제부터 보여요',
+                  )
+                : _HardestContent(response: response),
           ),
         ),
       ),

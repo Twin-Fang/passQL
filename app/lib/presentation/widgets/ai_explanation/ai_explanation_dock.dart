@@ -338,7 +338,7 @@ class _SheetHeader extends ConsumerWidget {
                       )
                     else
                       Icon(
-                        CupertinoIcons.sparkles,
+                        PassqlSemanticIcons.ai,
                         size: PassqlIconSize.md,
                         color: colors.accent,
                       ),

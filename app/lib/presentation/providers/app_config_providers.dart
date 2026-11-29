@@ -139,6 +139,14 @@ final savedAppLaunchDecisionProvider = FutureProvider<AppLaunchDecision?>((
   return _decideAppLaunchOnThisDevice(savedConfig, currentVersion);
 });
 
+/// 차단 화면이 그릴 판정: 새 판정 > (조회 대기 중이면) 저장된 판정 > 아직 없으면 null
+/// 저장값으로 차단 화면을 띄운 직후에도 스토어 버튼·점검 문구를 바로 그림 (#1201)
+final appLaunchGateScreenDecisionProvider = Provider<AppLaunchDecision?>(
+  (ref) =>
+      ref.watch(appLaunchDecisionProvider).valueOrNull ??
+      ref.watch(savedAppLaunchDecisionProvider).valueOrNull,
+);
+
 /// 이 기기 조건(플랫폼, 빌드 종류)으로 앱 시작 판정
 AppLaunchDecision _decideAppLaunchOnThisDevice(
   AppConfig? config,

@@ -33,7 +33,7 @@ class AiExplanationHistoryButton extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              CupertinoIcons.sparkles,
+              PassqlSemanticIcons.ai,
               size: PassqlIconSize.md,
               color: colors.accent,
             ),

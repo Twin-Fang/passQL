@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../core/utils/app_clock.dart';
 import '../../../core/utils/date_format.dart';
 import '../../../data/models/member/credit_history_response.dart';
@@ -31,34 +30,21 @@ class CreditHistoryPage extends ConsumerWidget {
         leading: PassqlNavLeading.back,
       ),
       body: SafeArea(
-        child: PassqlFadeSwitcher(
-          child: history.when(
-            loading: () => const SingleChildScrollView(
-              key: ValueKey('loading'),
-              padding: _listPadding,
-              child: PassqlListSkeleton(),
-            ),
-            error: (error, _) => KeyedSubtree(
-              key: const ValueKey('error'),
-              child: PassqlStatusView.error(
-                message: error.asAppException.message,
-                onRetry: () => ref.invalidate(creditHistoryProvider),
-              ),
-            ),
-            data: (days) => days.isEmpty
-                ? KeyedSubtree(
-                    key: const ValueKey('empty'),
-                    child: PassqlStatusView.empty(
-                      icon: CupertinoIcons.clock,
-                      title: '아직 크레딧 내역이 없어요',
-                    ),
-                  )
-                : _CreditHistoryDayList(
-                    key: const ValueKey('data'),
-                    days: days,
-                    padding: _listPadding,
-                  ),
+        child: PassqlAsyncSwitcher(
+          value: history,
+          loadingBuilder: () => const SingleChildScrollView(
+            padding: _listPadding,
+            child: PassqlListSkeleton(),
           ),
+          onRetry: () => ref.invalidate(creditHistoryProvider),
+          failureTargetWithParticle: '크레딧 내역을',
+          dataKeyOf: (days) => days.isEmpty ? 'empty' : 'data',
+          dataBuilder: (days) => days.isEmpty
+              ? PassqlStatusView.empty(
+                  icon: CupertinoIcons.clock,
+                  title: '아직 크레딧 내역이 없어요',
+                )
+              : _CreditHistoryDayList(days: days, padding: _listPadding),
         ),
       ),
     );
@@ -67,11 +53,7 @@ class CreditHistoryPage extends ConsumerWidget {
 
 /// 날짜별 묶음 목록: 서버 순서(오늘 먼저) 그대로, 마지막 묶음 아래에 조회 기간 안내
 class _CreditHistoryDayList extends StatelessWidget {
-  const _CreditHistoryDayList({
-    super.key,
-    required this.days,
-    required this.padding,
-  });
+  const _CreditHistoryDayList({required this.days, required this.padding});
 
   final List<CreditHistoryDayResponse> days;
   final EdgeInsets padding;

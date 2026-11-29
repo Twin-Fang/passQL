@@ -26,7 +26,6 @@ class ConceptSectionCard extends StatelessWidget {
       return PassqlSection(
         child: PassqlCallout(
           kind: PassqlCalloutKind.accent,
-          icon: CupertinoIcons.checkmark_seal_fill,
           label: '시험 포인트',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

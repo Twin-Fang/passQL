@@ -175,8 +175,8 @@ class _VerdictBanner extends StatelessWidget {
         children: [
           Icon(
             isCorrect
-                ? CupertinoIcons.checkmark_circle_fill
-                : CupertinoIcons.xmark_circle_fill,
+                ? PassqlSemanticIcons.correctAnswer
+                : PassqlSemanticIcons.wrongAnswer,
             size: PassqlIconSize.lg,
             color: isCorrect ? colors.correct : colors.wrong,
           ),

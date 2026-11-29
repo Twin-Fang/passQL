@@ -76,7 +76,7 @@ class _HeroIcon extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: Icon(
-          CupertinoIcons.bell_fill,
+          PassqlSemanticIcons.notification,
           size: PassqlIconSize.sheetHero,
           color: colors.accent,
         ),
@@ -148,7 +148,7 @@ class _NotificationPreviewCard extends StatelessWidget {
               Row(
                 children: [
                   PassqlIconTile(
-                    icon: CupertinoIcons.bell_fill,
+                    icon: PassqlSemanticIcons.notification,
                     color: colors.accent,
                     isCompact: true,
                   ),

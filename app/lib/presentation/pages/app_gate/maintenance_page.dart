@@ -41,7 +41,7 @@ class _MaintenancePageState extends ConsumerState<MaintenancePage> {
 
   @override
   Widget build(BuildContext context) {
-    final decision = ref.watch(appLaunchDecisionProvider).valueOrNull;
+    final decision = ref.watch(appLaunchGateScreenDecisionProvider);
     return LaunchBlockingView(
       icon: CupertinoIcons.wrench_fill,
       title: '서비스 점검 중이에요',

@@ -3,11 +3,12 @@ import 'package:flutter/cupertino.dart';
 import '../../../data/models/progress/difficulty_level_stat.dart';
 import '../../../data/models/progress/difficulty_stat.dart';
 import '../../design/design.dart';
+import '../common/scale_down_or_wrap_text.dart';
 import 'topic_accuracy_rows.dart';
 
 // 정답률 숫자 칸 폭 (100% 까지 오른쪽 맞춤)
 const double _percentColumnWidth = 44;
-// 단계 칸 폭 (난이도 띠 + "어려움" 세 글자가 한 줄, 큰 글자는 칸 안으로 줄임)
+// 단계 칸 폭 (난이도 띠 + "어려움" 세 글자가 한 줄)
 const double _levelColumnWidth = 88;
 
 /// 난이도별 정답률 (#909, 프로): 단계(쉬움, 보통, 어려움)마다 난이도 띠·이름 + 막대 + 정답률 + 푼 문제 수, 약한 단계(60% 미만)는 빨강.
@@ -55,6 +56,9 @@ class _DifficultyRow extends StatelessWidget {
     final colors = context.passqlColors;
     final percent = (stat.correctRate * 100).round();
     final isWeak = stat.correctRate < weakAccuracyThreshold;
+    final levelLabelStyle = PassqlTypography.subheadline.copyWith(
+      color: colors.secondaryLabel,
+    );
     return Semantics(
       container: true,
       label: '${stat.level.label}, ${stat.solvedCount}문제, 정답률 $percent%',
@@ -64,17 +68,25 @@ class _DifficultyRow extends StatelessWidget {
           child: Row(
             children: [
               // 단계 라벨: 난이도 띠 + 글자 (풀이 머리·홈 추천과 같은 부품, #1147)
+              // 큰 글자는 이름만 85%까지 줄이고 그래도 넘치면 줄바꿈 (띠는 그대로)
               SizedBox(
                 width: _levelColumnWidth,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: PassqlDifficultyIndicator(
-                    level: stat.level,
-                    textStyle: PassqlTypography.subheadline.copyWith(
-                      color: colors.secondaryLabel,
+                child: Row(
+                  children: [
+                    PassqlDifficultyIndicator(
+                      level: stat.level,
+                      textStyle: levelLabelStyle,
+                      isLabelVisible: false,
                     ),
-                  ),
+                    const SizedBox(width: PassqlSpacing.xxs),
+                    Flexible(
+                      child: ScaleDownOrWrapText(
+                        stat.level.label,
+                        style: levelLabelStyle,
+                        textAlign: TextAlign.start,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(

@@ -40,7 +40,6 @@ class _ConceptMemorizeCardState extends State<ConceptMemorizeCard> {
     final facts = widget.memorize.facts;
     return PassqlCallout(
       kind: PassqlCalloutKind.memorize,
-      icon: CupertinoIcons.bookmark_fill,
       label: '외울 답 ${facts.length}개',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
