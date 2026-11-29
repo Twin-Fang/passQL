@@ -2017,7 +2017,7 @@ export interface paths {
         };
         /**
          * 결과
-         * @description 총점·합격·불합격 이유·회차 순위(응시자 10명 미만 null)·문항 정오 공개. 과목별 점수·토픽별 정답률·문항 해설·다음에 할 일은 프로 전용(무료는 빈 값 + lockedSections). 풀이 중 409 MOCK_EXAM_NOT_SUBMITTED.
+         * @description 총점·합격·불합격 이유·회차 순위(응시자 10명 미만 null)·문항 정오 공개. 과목별 점수·토픽별 정답률·문항 해설·다음에 할 일은 프로 전용(무료는 빈 값 + lockedSections). 다음에 할 일 버튼 type: PRACTICE_TOPIC 토픽 풀기·REVIEW_MOCK_EXAM_WRONG 이 회차 해설 틀린 문항 보기(오답 3개 이상)·RANDOM_PRACTICE(무료). 풀이 중 409 MOCK_EXAM_NOT_SUBMITTED.
          */
         get: operations["getResult"];
         put?: never;
@@ -2811,7 +2811,7 @@ export interface components {
             /** Format: uuid */
             topicUuid: string | null;
             /** @enum {string} */
-            type: "PRACTICE_TOPIC" | "REVIEW_WRONG" | "RANDOM_PRACTICE" | "PRACTICE_LATEST_TREND";
+            type: "PRACTICE_TOPIC" | "REVIEW_WRONG" | "RANDOM_PRACTICE" | "PRACTICE_LATEST_TREND" | "REVIEW_MOCK_EXAM_WRONG";
         };
         AiAnalysisFinding: {
             /** Format: uuid */

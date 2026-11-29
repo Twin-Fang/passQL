@@ -69,9 +69,11 @@ public interface MockExamControllerDocs {
   @ApiLogs({
       @ApiLog(date = "2026.11.07", author = Author.SUHSAECHAN, issueNumber = 866, description = "모의고사 결과 API 추가"),
       @ApiLog(date = "2026.11.12", author = Author.SUHSAECHAN, issueNumber = 1041, description = "회차 순위(ranking: 순위·응시자 수·상위 %) 추가, 무료도 공개"),
+      @ApiLog(date = "2026.11.29", author = Author.SUHSAECHAN, issueNumber = 1197, description = "다음에 할 일 틀린 문항 버튼 type REVIEW_WRONG > REVIEW_MOCK_EXAM_WRONG (이 회차 해설 틀린 문항)"),
   })
   @Operation(summary = "결과",
-      description = "총점·합격·불합격 이유·회차 순위(응시자 10명 미만 null)·문항 정오 공개. 과목별 점수·토픽별 정답률·문항 해설·다음에 할 일은 프로 전용(무료는 빈 값 + lockedSections). 풀이 중 409 MOCK_EXAM_NOT_SUBMITTED.")
+      description = "총점·합격·불합격 이유·회차 순위(응시자 10명 미만 null)·문항 정오 공개. 과목별 점수·토픽별 정답률·문항 해설·다음에 할 일은 프로 전용(무료는 빈 값 + lockedSections). "
+          + "다음에 할 일 버튼 type: PRACTICE_TOPIC 토픽 풀기·REVIEW_MOCK_EXAM_WRONG 이 회차 해설 틀린 문항 보기(오답 3개 이상)·RANDOM_PRACTICE(무료). 풀이 중 409 MOCK_EXAM_NOT_SUBMITTED.")
   ResponseEntity<MockExamResultResponse> getResult(LoginMember loginMember, UUID attemptUuid);
 
   @ApiLogs({

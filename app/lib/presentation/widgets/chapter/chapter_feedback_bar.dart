@@ -10,7 +10,7 @@ import '../report/report_button.dart';
 /// 제출 후 하단 피드백 바.
 ///
 /// 상단: 정답/오답 표시 + 신고 > AI 해설 미리보기(해설이 있을 때)
-/// 하단: 다음 문제 / 결과 보기 버튼
+/// 하단: 다음 문제 / 결과 보기 버튼 (단건 풀이는 [actions] 로 교체)
 class ChapterFeedbackBar extends StatefulWidget {
   final SubmitResult result;
   final String questionUuid;
@@ -28,7 +28,10 @@ class ChapterFeedbackBar extends StatefulWidget {
 
   /// 다음 문제를 이어 받는 중 (연속 흐름, 버튼 로딩)
   final bool isLoadingNext;
-  final VoidCallback onNext;
+  final VoidCallback? onNext;
+
+  /// 하단 버튼 교체 (단건 풀이: 닫기 + 다음 문제 풀기), null 이면 다음/결과 보기 하나
+  final List<Widget>? actions;
 
   const ChapterFeedbackBar({
     super.key,
@@ -37,9 +40,10 @@ class ChapterFeedbackBar extends StatefulWidget {
     this.correctDisplayLabel,
     this.explanationEntry,
     this.onOpenExplanation,
-    required this.isLastQuestion,
+    this.isLastQuestion = false,
     this.isLoadingNext = false,
-    required this.onNext,
+    this.onNext,
+    this.actions,
   });
 
   @override
@@ -112,13 +116,15 @@ class _ChapterFeedbackBarState extends State<ChapterFeedbackBar> {
             ),
         ],
       ),
-      actions: [
-        PassqlButton(
-          label: widget.isLastQuestion ? '결과 보기' : '다음',
-          isLoading: widget.isLoadingNext,
-          onPressed: widget.onNext,
-        ),
-      ],
+      actions:
+          widget.actions ??
+          [
+            PassqlButton(
+              label: widget.isLastQuestion ? '결과 보기' : '다음',
+              isLoading: widget.isLoadingNext,
+              onPressed: widget.onNext,
+            ),
+          ],
     );
   }
 }
