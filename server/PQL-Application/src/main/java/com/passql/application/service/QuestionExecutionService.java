@@ -37,7 +37,11 @@ public class QuestionExecutionService {
      * 영구 sandbox DB 가 있으면 그 DB, 없으면 임시 DB(DDL+샘플 적용 후 drop)에서 실행
      */
     public ExecuteResult executeChoice(UUID questionUuid, String sql) {
-        Question question = questionService.getQuestionEntity(questionUuid);
+        return executeChoice(questionService.getQuestionEntity(questionUuid), sql);
+    }
+
+    /** 이미 조회한 문제로 실행 (오류 해설이 서버 실행 오류를 얻을 때 재조회 없이) */
+    public ExecuteResult executeChoice(Question question, String sql) {
         if (question.getExecutionMode() != ExecutionMode.EXECUTABLE) {
             throw new CustomException(ErrorCode.INVALID_EXECUTION_MODE);
         }

@@ -54,6 +54,12 @@ public class StatsAnalysisService {
         return new StatsAnalysisResult(toResponse(analysis), insightByTopicUuid.isPresent());
     }
 
+    /** LLM 없이 서버 판정만 (다른 요청이 같은 분석을 생성 중일 때, 캐시하지 않음) */
+    public StatsAnalysisResult analyzeWithoutInsights(UUID memberUuid) {
+        StatsAnalysisPlan plan = AiAnalysisPlanner.plan(statsAnalysisDataLoader.loadInput(memberUuid));
+        return new StatsAnalysisResult(toResponse(plan.analysis()), false);
+    }
+
     /** 프롬프트 변수 3개 치환 > LLM > 토픽별 한 문장 (실패면 empty) */
     private Optional<Map<UUID, String>> requestInsights(UUID memberUuid, List<TopicLearningStat> focusTopics) {
         try {
