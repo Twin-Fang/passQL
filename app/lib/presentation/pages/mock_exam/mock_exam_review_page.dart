@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/error/app_exception.dart';
 import '../../../data/models/mock_exam/mock_exam_result.dart';
 import '../../../data/models/mock_exam/mock_exam_sheet.dart';
 import '../../design/design.dart';
@@ -50,14 +49,12 @@ class _MockExamReviewPageState extends ConsumerState<MockExamReviewPage> {
         leading: PassqlNavLeading.back,
       ),
       body: SafeArea(
-        child: resultAsync.when(
-          loading: () => const PassqlStatusView.loading(),
-          error: (error, _) => PassqlStatusView.error(
-            message: error.asAppException.message,
-            onRetry: () =>
-                ref.invalidate(mockExamResultProvider(widget.attemptUuid)),
-          ),
-          data: _buildBody,
+        child: PassqlAsyncSwitcher(
+          value: resultAsync,
+          onRetry: () =>
+              ref.invalidate(mockExamResultProvider(widget.attemptUuid)),
+          failureTargetWithParticle: '해설을',
+          dataBuilder: _buildBody,
         ),
       ),
     );
