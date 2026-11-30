@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../passql_theme.dart';
@@ -90,6 +92,7 @@ class PassqlCodeBlock extends StatelessWidget {
   /// 줄바꿈 모드: 원래 줄은 제 들여쓰기 그대로, 넘친 뒷부분은 그 들여쓰기 + [_continuationIndentColumns]칸 (#1233)
   /// 이어지는 줄이 새 줄과 같은 칸에서 시작하면 구분되지 않아서 2칸 더 들임, 정렬용 들여쓰기(ELSE·END)는 원래 칸 유지
   /// 들여쓰기 상한 = 한 줄 글자 수의 [_maximumIndentWidthRatio] (좁은 폭 깊은 들여쓰기에서 본문이 밀려 넘침 방지, #1225)
+  /// 상한을 넘는 블록은 모든 줄 들여쓰기를 같은 비율로 줄임 (ELSE·END 처럼 깊이가 다른 줄이 한 칸으로 겹치지 않게)
   Widget _wrappedLines(BuildContext context, TextStyle style) {
     final colors = context.passqlColors;
     final textScaler = MediaQuery.textScalerOf(context);
@@ -102,10 +105,15 @@ class PassqlCodeBlock extends StatelessWidget {
           constraints.maxWidth,
           characterWidth,
         );
+        final codeLines = code.split('\n');
+        final deepestIndentColumns = codeLines
+            .where((line) => line.trim().isNotEmpty)
+            .map(_leadingSpaceCountOf)
+            .fold(0, math.max);
         final lines = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final line in code.split('\n'))
+            for (final line in codeLines)
               ..._wrappedLine(
                 line,
                 style,
@@ -113,6 +121,7 @@ class PassqlCodeBlock extends StatelessWidget {
                 colors,
                 textScaler,
                 maximumIndentColumns: maximumIndentColumns,
+                deepestIndentColumns: deepestIndentColumns,
                 lineWidth: constraints.maxWidth,
                 characterWidth: characterWidth,
               ),
@@ -131,6 +140,7 @@ class PassqlCodeBlock extends StatelessWidget {
     PassqlColors colors,
     TextScaler textScaler, {
     required int maximumIndentColumns,
+    required int deepestIndentColumns,
     required double lineWidth,
     required double characterWidth,
   }) {
@@ -151,10 +161,11 @@ class PassqlCodeBlock extends StatelessWidget {
       child: Text.rich(TextSpan(style: style, children: spansOf(piece))),
     );
     final body = line.trimLeft();
-    final leadingLength = line.length - body.length;
-    final indentColumns = leadingLength < maximumIndentColumns
+    final leadingLength = _leadingSpaceCountOf(line);
+    // 깊은 블록: 가장 깊은 줄이 상한에 오도록 비례 축소 (줄 사이 깊이 순서 유지)
+    final indentColumns = deepestIndentColumns <= maximumIndentColumns
         ? leadingLength
-        : maximumIndentColumns;
+        : (leadingLength * maximumIndentColumns / deepestIndentColumns).round();
     final firstLineEnd = _firstLineEndOf(
       TextSpan(style: measuredStyle, children: spansOf(body)),
       lineWidth - indentColumns * characterWidth,
@@ -167,6 +178,10 @@ class PassqlCodeBlock extends StatelessWidget {
       indented(indentColumns + _continuationIndentColumns, rest),
     ];
   }
+
+  /// 줄 앞 공백 글자 수
+  static int _leadingSpaceCountOf(String line) =>
+      line.length - line.trimLeft().length;
 
   /// 글 > 주어진 폭에서 첫 줄이 끝나는 글자 위치 (한 줄에 들어가면 글 길이)
   static int _firstLineEndOf(

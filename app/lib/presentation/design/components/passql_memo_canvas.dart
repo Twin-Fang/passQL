@@ -138,13 +138,7 @@ class _PassqlMemoCanvasState extends State<PassqlMemoCanvas> {
     return Stack(
       fit: StackFit.passthrough,
       children: [
-        // 펜 버튼·도구 막대가 마지막 내용을 가리지 않게 아래 여백
-        Padding(
-          padding: const EdgeInsets.only(
-            bottom: PassqlMemoScope.floatingControlsReservedHeight,
-          ),
-          child: widget.child,
-        ),
+        widget.child,
         Positioned.fill(
           child: IgnorePointer(
             ignoring: !isMemoMode,

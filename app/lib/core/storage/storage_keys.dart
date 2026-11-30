@@ -1,4 +1,4 @@
-/// 기기 저장 키 원본 38개: 일반 저장소(DevicePreferences) 32개 + 보안 저장소(TokenStore 5개·가채점 기기 토큰 1개) 6개
+/// 기기 저장 키 원본 40개: 일반 저장소(DevicePreferences) 34개 + 보안 저장소(TokenStore 5개·가채점 기기 토큰 1개) 6개
 /// 값은 기존 설치의 저장 데이터를 읽는 키 > 문자열 값을 바꾸지 않음
 abstract final class StorageKeys {
   // ─── 일반 저장소 (SharedPreferences, 앱 삭제 시 함께 지워짐) ───
@@ -38,6 +38,9 @@ abstract final class StorageKeys {
   static const String appOpenAdShownCount = 'ads_app_open_shown_count';
   // 홈 첫 방문 환영 안내 시트를 봤는지 (bool, 기기에서 한 번만, #975)
   static const String homeWelcomeGuideSeen = 'home_welcome_guide_seen';
+  // 풀이 화면 기능 첫 만남 말풍선을 봤는지 (bool, 기기에서 한 번만, #1233): 메모 펜, 문제 다시 보기 줄
+  static const String solvingMemoTipSeen = 'solving_memo_tip_seen';
+  static const String solvingStemRecallTipSeen = 'solving_stem_recall_tip_seen';
   // 신규 가입 후 온보딩을 아직 마치지 않았는지 (bool, 로그인 세션이 끝나면 지움)
   static const String onboardingPending = 'onboarding_pending';
   // 내 프로필 프로 탑승권을 접어 두었는지 (bool, 없으면 접힘, #749)

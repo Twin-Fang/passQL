@@ -25,6 +25,7 @@ class MockExamQuestionView extends StatelessWidget {
     this.onChoiceTap,
     this.isFlagged = false,
     this.footer,
+    this.stemKey,
   });
 
   final int questionNumber;
@@ -44,6 +45,9 @@ class MockExamQuestionView extends StatelessWidget {
 
   /// 보기 아래 (해설: 보기 근거·요약)
   final Widget? footer;
+
+  /// 지문 카드 키 (문제 다시 보기 줄이 화면 밖 여부를 잼, #1233)
+  final Key? stemKey;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +92,7 @@ class MockExamQuestionView extends StatelessWidget {
           ),
         ),
         QuestionStem(
+          key: stemKey,
           stem: stem,
           schemaTables: schemaTables,
           figureSvg: figureSvg,

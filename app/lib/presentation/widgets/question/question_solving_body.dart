@@ -21,6 +21,7 @@ import 'execute_result_card.dart';
 import 'execution_comparison_card.dart';
 import 'question_choices.dart';
 import 'question_sections.dart';
+import 'question_stem_recall_overlay.dart';
 import 'schema_section.dart';
 import 'reveal_above_bottom_bar.dart';
 import 'sql_practice_card.dart';
@@ -39,12 +40,16 @@ class QuestionSolvingBody extends StatelessWidget {
     this.gradedSelectedKey,
     this.shouldAlwaysAllowRetry = false,
     this.shouldShowChoiceModeIndicator = true,
+    this.shouldShowFeatureTips = true,
     this.topBadge,
     this.gradedFooter,
   });
 
   /// 보기 방식 칩을 보일지 (오답 노트 다시 풀기는 숨김: 바꾸면 다른 오답 문제까지 바뀌어서, #907)
   final bool shouldShowChoiceModeIndicator;
+
+  /// 기능 첫 만남 말풍선을 띄울지 (온보딩 흐름은 끔)
+  final bool shouldShowFeatureTips;
 
   /// 문제 맨 위에 붙이는 배지 (온보딩에서 들어온 첫 문제의 '첫 문제')
   final Widget? topBadge;
@@ -91,6 +96,18 @@ class QuestionSolvingBody extends StatelessWidget {
   Widget build(BuildContext context) {
     // Scaffold 안쪽 context 여야 extendBody 가 더한 하단 바 높이를 읽는다.
     // 전부 미리 그림 (화면 밖 실행 결과도 자리를 알아야 스크롤로 보여 줄 수 있음)
+    // 보기로 내려가 지문이 안 보이면 위에 「문제」 줄 > 눌러서 지문 펼침 (#1233)
+    return QuestionStemRecallOverlay(
+      stem: question.stem,
+      schemaTables: question.schemaTables,
+      figureSvg: question.figureSvg,
+      shouldShowTip: shouldShowFeatureTips,
+      builder: (context, stemKey) => _buildScrollBody(context, stemKey),
+    );
+  }
+
+  /// 풀이 스크롤 본문 (지문 카드에 [stemKey])
+  Widget _buildScrollBody(BuildContext context, GlobalKey stemKey) {
     return SingleChildScrollView(
       padding: EdgeInsets.only(
         bottom: MediaQuery.paddingOf(context).bottom + PassqlSpacing.xl,
@@ -115,6 +132,7 @@ class QuestionSolvingBody extends StatelessWidget {
             QuestionHeader(question: question),
             // 지문 + 테이블 (테이블은 지문 카드 안, #903)
             QuestionStem(
+              key: stemKey,
               stem: question.stem,
               schemaTables: question.schemaTables,
               figureSvg: question.figureSvg,

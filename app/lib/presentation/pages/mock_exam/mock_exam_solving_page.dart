@@ -20,6 +20,8 @@ import '../../widgets/mock_exam/mock_exam_palette_sheet.dart';
 import '../../widgets/mock_exam/mock_exam_question_view.dart';
 import '../../widgets/mock_exam/mock_exam_solving_action_bar.dart';
 import '../../widgets/mock_exam/mock_exam_timer_chip.dart';
+import '../../widgets/question/question_stem_recall_overlay.dart';
+import '../../widgets/question/solving_feature_tip.dart';
 
 /// 모의고사 풀이 (#866): 남은 시간·문항 이동·표시·문항 목록·제출, 시간 끝 자동 제출
 /// 정답·해설·SQL 실행·광고 없음. 답은 보기 탭마다 서버 저장, 남은 시간은 서버 값 + 단조 시계
@@ -205,6 +207,17 @@ class _MockExamSolvingPageState extends ConsumerState<MockExamSolvingPage>
               : _NavTrailing(
                   remainingSeconds: _remainingSeconds,
                   hasUnsyncedAnswer: session.hasUnsyncedAnswer,
+                  // 메모 펜 (#1233): 문항 번호별 메모, 문항 받기 전이면 없음
+                  memoToggle: session.questions.isEmpty
+                      ? null
+                      : SolvingFeatureTip.memo(
+                          isEnabled: true,
+                          child: PassqlMemoToggleButton(
+                            controller: _memoController,
+                            activePageKey:
+                                session.currentQuestion.questionNumber,
+                          ),
+                        ),
                 ),
         ),
         body: SafeArea(
@@ -247,10 +260,12 @@ class _NavTrailing extends StatelessWidget {
   const _NavTrailing({
     required this.remainingSeconds,
     required this.hasUnsyncedAnswer,
+    this.memoToggle,
   });
 
   final ValueListenable<int> remainingSeconds;
   final bool hasUnsyncedAnswer;
+  final Widget? memoToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -258,6 +273,7 @@ class _NavTrailing extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        ?memoToggle,
         if (hasUnsyncedAnswer) ...[
           Semantics(
             label: '저장 안 된 답이 있어요. 연결되면 다시 저장해요',
@@ -309,31 +325,38 @@ class _SolvingBody extends StatelessWidget {
     final answer = session.answerOf(question.questionNumber);
     return Column(
       children: [
-        // 메모: 펜 버튼으로 켜고 끔, 끄면 터치는 전부 문항으로 (#904)
+        // 메모: 상단 바 펜으로 켜고 끔, 끄면 터치는 전부 문항으로 (#904)
         Expanded(
           child: PassqlMemoScope(
             controller: memoController,
             activePageKey: question.questionNumber,
             child: PassqlPageSlideSwitcher(
-              child: SingleChildScrollView(
+              // 보기로 내려가 지문이 안 보이면 위에 「문제」 줄 > 눌러서 지문 펼침 (#1233)
+              child: QuestionStemRecallOverlay(
                 key: ValueKey(question.questionNumber),
-                padding: const EdgeInsets.only(bottom: PassqlSpacing.xl),
-                child: PassqlMemoCanvas(
-                  pageKey: question.questionNumber,
-                  child: MockExamQuestionView(
-                    questionNumber: question.questionNumber,
-                    subject: question.subject,
-                    topicName: question.topicName,
-                    stem: question.stem,
-                    schemaTables: question.schemaTables,
-                    figureSvg: question.figureSvg,
-                    choices: question.choices,
-                    isFlagged: answer.isFlagged,
-                    choiceStateOf: (choice) =>
-                        choice.key == answer.selectedChoiceKey
-                        ? PassqlChoiceState.selected
-                        : PassqlChoiceState.idle,
-                    onChoiceTap: (choice) => onChoiceTap(choice.key),
+                stem: question.stem,
+                schemaTables: question.schemaTables,
+                figureSvg: question.figureSvg,
+                builder: (context, stemKey) => SingleChildScrollView(
+                  padding: const EdgeInsets.only(bottom: PassqlSpacing.xl),
+                  child: PassqlMemoCanvas(
+                    pageKey: question.questionNumber,
+                    child: MockExamQuestionView(
+                      stemKey: stemKey,
+                      questionNumber: question.questionNumber,
+                      subject: question.subject,
+                      topicName: question.topicName,
+                      stem: question.stem,
+                      schemaTables: question.schemaTables,
+                      figureSvg: question.figureSvg,
+                      choices: question.choices,
+                      isFlagged: answer.isFlagged,
+                      choiceStateOf: (choice) =>
+                          choice.key == answer.selectedChoiceKey
+                          ? PassqlChoiceState.selected
+                          : PassqlChoiceState.idle,
+                      onChoiceTap: (choice) => onChoiceTap(choice.key),
+                    ),
                   ),
                 ),
               ),
