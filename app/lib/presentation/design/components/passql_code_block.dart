@@ -89,21 +89,41 @@ class PassqlCodeBlock extends StatelessWidget {
 
   /// 줄바꿈 모드: 원래 줄마다 [앞 칸 | 나머지], 넘친 뒷부분은 앞 칸 오른쪽에서 이어짐 (#1035)
   /// 앞 칸 = 줄 앞 공백 + 짧은 첫 단어와 뒤 공백 (`SELECT `, `-- `), 긴 첫 단어면 줄 앞 공백만
+  /// 앞 칸 폭 상한 = 한 줄 글자 수의 [_maximumHangingWidthRatio] (좁은 폭 깊은 들여쓰기에서 본문이 밀려 넘침 방지, #1225)
   Widget _wrappedLines(BuildContext context, TextStyle style) {
     final colors = context.passqlColors;
-    final lines = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final line in code.split('\n')) _wrappedLine(line, style, colors),
-      ],
+    final textScaler = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maximumHangingColumns = _maximumHangingColumnsFor(
+          constraints.maxWidth,
+          style,
+          textScaler,
+        );
+        final lines = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final line in code.split('\n'))
+              _wrappedLine(line, style, colors, maximumHangingColumns),
+          ],
+        );
+        return isSelectable ? SelectionArea(child: lines) : lines;
+      },
     );
-    return isSelectable ? SelectionArea(child: lines) : lines;
   }
 
-  Widget _wrappedLine(String line, TextStyle style, PassqlColors colors) {
+  Widget _wrappedLine(
+    String line,
+    TextStyle style,
+    PassqlColors colors,
+    int maximumHangingColumns,
+  ) {
     final isCommentLine =
         shouldColorCommentLines && line.trimLeft().startsWith('--');
-    final prefixLength = _hangingPrefixLength(line);
+    final (:leadingColumns, :hangingWord, :body) = _hangingPrefixOf(
+      line,
+      maximumHangingColumns,
+    );
     Text pieceText(String piece) => Text.rich(
       TextSpan(
         style: style,
@@ -119,32 +139,64 @@ class PassqlCodeBlock extends StatelessWidget {
     );
     // 빈 줄도 한 줄 높이 유지
     if (line.isEmpty) return Text(' ', style: style);
-    if (prefixLength == 0) return pieceText(line);
+    if (leadingColumns == 0 && hangingWord.isEmpty) return pieceText(body);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 앞 칸 공백은 줄 끝 공백으로 잘리지 않게 줄바꿈 없는 공백으로
         pieceText(
-          line.substring(0, prefixLength).replaceAll(_blankRe, _noBreakSpace),
+          (_noBreakSpace * leadingColumns) +
+              hangingWord.replaceAll(_blankRe, _noBreakSpace),
         ),
-        Expanded(child: pieceText(line.substring(prefixLength))),
+        Expanded(child: pieceText(body)),
       ],
     );
   }
 
-  /// 앞 칸 글자 수: 줄 앞 공백 + (첫 단어가 [_maximumHangingWordLength] 이하면 첫 단어와 뒤 공백)
-  /// 나머지가 비면 0 (한 덩어리로 그림)
-  static int _hangingPrefixLength(String line) {
+  /// 줄 > 앞 칸(줄 앞 공백 칸 수, 매달 첫 단어와 뒤 공백) + 나머지 본문
+  /// 줄 앞 공백은 상한까지만, 첫 단어는 [_maximumHangingWordLength] 이하·합이 상한 안·뒤에 본문이 남을 때만
+  static ({int leadingColumns, String hangingWord, String body})
+  _hangingPrefixOf(String line, int maximumHangingColumns) {
     final match = _hangingPrefixRe.firstMatch(line);
-    if (match == null) return 0;
+    if (match == null) return (leadingColumns: 0, hangingWord: '', body: line);
     final leadingLength = match.group(1)!.length;
+    final leadingColumns = leadingLength < maximumHangingColumns
+        ? leadingLength
+        : maximumHangingColumns;
     final word = match.group(2) ?? '';
-    final prefixLength =
-        word.isNotEmpty && word.length <= _maximumHangingWordLength
-        ? match.end
-        : leadingLength;
-    return prefixLength >= line.length ? 0 : prefixLength;
+    final wordWithBlank = line.substring(leadingLength, match.end);
+    final canHangWord =
+        word.isNotEmpty &&
+        word.length <= _maximumHangingWordLength &&
+        match.end < line.length &&
+        leadingColumns + wordWithBlank.length <= maximumHangingColumns;
+    return (
+      leadingColumns: leadingColumns,
+      hangingWord: canHangWord ? wordWithBlank : '',
+      body: line.substring(canHangWord ? match.end : leadingLength),
+    );
   }
+
+  /// 앞 칸 최대 글자 수 = 줄 폭에 들어가는 고정폭 글자 수 x 비율 (글자 확대 반영)
+  static int _maximumHangingColumnsFor(
+    double maximumWidth,
+    TextStyle style,
+    TextScaler textScaler,
+  ) {
+    if (!maximumWidth.isFinite) return 1 << 20;
+    final painter = TextPainter(
+      text: TextSpan(text: 'M', style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    )..layout();
+    final characterWidth = painter.width;
+    painter.dispose();
+    if (characterWidth <= 0) return 0;
+    return (maximumWidth / characterWidth * _maximumHangingWidthRatio).floor();
+  }
+
+  /// 앞 칸이 차지할 수 있는 줄 폭 비율 (넓은 폰 약 15칸, 좁은 폰·큰 글자 약 9칸)
+  static const double _maximumHangingWidthRatio = 1 / 3;
 
   /// 앞 칸 공백 (스페이스·탭)
   static final RegExp _blankRe = RegExp(r'[ \t]');
