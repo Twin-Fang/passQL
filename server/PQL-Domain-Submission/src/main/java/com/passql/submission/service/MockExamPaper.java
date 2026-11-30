@@ -59,7 +59,7 @@ public record MockExamPaper(
             question != null ? question.getStem() : "",
             question != null ? question.getFigureSvg() : null,
             question != null ? question.getSchemaDisplay() : null,
-            question != null ? SchemaPreviewParser.parse(question.getSchemaDdl(), question.getSchemaSampleData()) : List.of(),
+            question != null ? SchemaPreviewParser.parse(question.getSchemaDdl(), question.getSchemaSampleData(), question.getStem()) : List.of(),
             choices,
             answerOrNull != null ? answerOrNull.getSelectedChoiceKey() : null,
             answerOrNull != null && Boolean.TRUE.equals(answerOrNull.getIsFlagged()));

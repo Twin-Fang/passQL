@@ -129,7 +129,7 @@ public final class MockExamResultAssembler {
             question != null ? question.getStem() : "",
             question != null ? question.getFigureSvg() : null,
             question != null ? question.getSchemaDisplay() : null,
-            question != null ? SchemaPreviewParser.parse(question.getSchemaDdl(), question.getSchemaSampleData()) : List.of(),
+            question != null ? SchemaPreviewParser.parse(question.getSchemaDdl(), question.getSchemaSampleData(), question.getStem()) : List.of(),
             choices,
             selectedChoiceKey,
             paper.correctChoiceKeyOf(item),
