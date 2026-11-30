@@ -4,7 +4,7 @@ import '../../design/design.dart';
 import '../question/markdown_lite_text.dart';
 import 'concept_lesson_block.dart';
 
-/// 용어 카드 묶음 (#848): 용어 크게(강조색) > 뜻 한 줄, 카드마다 차례로 등장
+/// 용어 카드 묶음 (#848): 용어 크게(강조색) > 뜻 한 줄
 class ConceptTermCards extends StatelessWidget {
   const ConceptTermCards({super.key, required this.terms});
 
@@ -17,10 +17,7 @@ class ConceptTermCards extends StatelessWidget {
       children: [
         for (final (index, term) in terms.indexed) ...[
           if (index > 0) const SizedBox(height: PassqlSpacing.xs),
-          PassqlScrollReveal(
-            index: index,
-            child: _TermCard(term: term),
-          ),
+          _TermCard(term: term),
         ],
       ],
     );

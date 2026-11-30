@@ -334,7 +334,7 @@ class _TopicSections extends ConsumerWidget {
     if (!hasNativeAdSlot) {
       return PassqlGroupedSection(
         header: _topicListHeader,
-        children: _topicRows(topics, latestTrendTopicCodes, firstIndex: 0),
+        children: _topicRows(topics, latestTrendTopicCodes),
       );
     }
     final leadingTopics = topics.take(_nativeAdAfterTopicCount).toList();
@@ -344,11 +344,7 @@ class _TopicSections extends ConsumerWidget {
       children: [
         PassqlGroupedSection(
           header: _topicListHeader,
-          children: _topicRows(
-            leadingTopics,
-            latestTrendTopicCodes,
-            firstIndex: 0,
-          ),
+          children: _topicRows(leadingTopics, latestTrendTopicCodes),
         ),
         // 광고가 뜬 때만 위 간격 (아래 간격은 묶음 사이 기본 간격)
         const AdNativeSlot(
@@ -357,30 +353,22 @@ class _TopicSections extends ConsumerWidget {
         ),
         const SizedBox(height: PassqlSpacing.md),
         PassqlGroupedSection(
-          children: _topicRows(
-            trailingTopics,
-            latestTrendTopicCodes,
-            firstIndex: _nativeAdAfterTopicCount,
-          ),
+          children: _topicRows(trailingTopics, latestTrendTopicCodes),
         ),
       ],
     );
   }
 
-  // 토픽 행이 위에서부터 차례로 나타난다 (두 묶음에 걸쳐 순번 이어짐)
+  // 토픽 행 (목록은 연출 없이 바로 그림)
   List<Widget> _topicRows(
     List<TopicTree> rowTopics,
-    Set<String> latestTrendTopicCodes, {
-    required int firstIndex,
-  }) => [
-    for (final (offset, topic) in rowTopics.indexed)
-      PassqlReveal(
-        index: firstIndex + offset,
-        child: TopicCard(
-          topic: topic,
-          onTap: () => onTopicTap(topic),
-          hasLatestTrendQuestion: latestTrendTopicCodes.contains(topic.code),
-        ),
+    Set<String> latestTrendTopicCodes,
+  ) => [
+    for (final topic in rowTopics)
+      TopicCard(
+        topic: topic,
+        onTap: () => onTopicTap(topic),
+        hasLatestTrendQuestion: latestTrendTopicCodes.contains(topic.code),
       ),
   ];
 }

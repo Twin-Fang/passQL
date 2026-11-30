@@ -5,7 +5,7 @@ import 'package:flutter/cupertino.dart';
 import '../../design/design.dart';
 import 'concept_lesson_block.dart';
 
-/// 외우는 법 카드 (#848·#853): 강조색 바탕 > 두문자 글자 타일이 차례로 톡 > 글자별 뜻 목록
+/// 외우는 법 카드 (#848·#853): 강조색 바탕 > 두문자 글자 타일 > 글자별 뜻 목록
 /// 글자 타일을 누르면 뒤집혀 그 글자가 가리키는 말이 보임 (예: 원부이결다조, 원 > 1차 정규형)
 class ConceptMnemonicCard extends StatelessWidget {
   const ConceptMnemonicCard({super.key, required this.mnemonic});
@@ -48,7 +48,7 @@ class ConceptMnemonicCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: PassqlSpacing.sm),
-            // 두문자 글자 타일 (한 글자씩 톡 튀어나옴)
+            // 두문자 글자 타일
             // 글자 수가 많아도 한 줄에 들어가게 타일 크기를 폭에 맞춤 (최대 56)
             LayoutBuilder(
               builder: (context, constraints) {
@@ -60,11 +60,8 @@ class ConceptMnemonicCard extends StatelessWidget {
                   spacing: PassqlSpacing.xs,
                   runSpacing: PassqlSpacing.xs,
                   children: [
-                    for (final (index, letter) in letters.indexed)
-                      PassqlScrollReveal(
-                        index: index,
-                        child: _FlipLetterTile(letter: letter, size: tileSize),
-                      ),
+                    for (final letter in letters)
+                      _FlipLetterTile(letter: letter, size: tileSize),
                   ],
                 );
               },

@@ -87,18 +87,15 @@ class _ConceptListBody extends StatelessWidget {
       ),
       children: [
         const PassqlSectionGap(),
-        PassqlReveal(child: _TopicProgressSection(list: list)),
+        _TopicProgressSection(list: list),
         const PassqlSectionGap(),
-        PassqlReveal(
-          index: 1,
-          child: PassqlSection(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (index, concept) in list.concepts.indexed)
-                  _ConceptRow(order: index + 1, concept: concept),
-              ],
-            ),
+        PassqlSection(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (index, concept) in list.concepts.indexed)
+                _ConceptRow(order: index + 1, concept: concept),
+            ],
           ),
         ),
       ],
