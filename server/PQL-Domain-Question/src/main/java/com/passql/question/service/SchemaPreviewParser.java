@@ -38,6 +38,9 @@ public final class SchemaPreviewParser {
     // 따옴표 문자열 리터럴 (접두 3종: DATE·TIMESTAMP·TIME, N 문자열)
     private static final Pattern STRING_LITERAL = Pattern.compile(
             "^(?:(?:DATE|TIMESTAMP|TIME)\\s+|N)?'(.*)'$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    // 날짜 변환 함수 2종 (TO_DATE, TO_TIMESTAMP): TO_DATE('2026-01-01', 'YYYY-MM-DD') > 첫 인자 문자열 (#1236)
+    private static final Pattern DATE_CONVERSION_CALL = Pattern.compile(
+            "^TO_(?:DATE|TIMESTAMP)\\s*\\(\\s*'([^']*)'\\s*(?:,\\s*'[^']*'\\s*)?\\)$", Pattern.CASE_INSENSITIVE);
     private static final String SQL_NULL = "NULL";
     // 컬럼이 아닌 테이블 제약 정의 시작어
     private static final Set<String> NON_COLUMN_LEADING_WORDS = Set.of(
@@ -195,10 +198,12 @@ public final class SchemaPreviewParser {
         return rowTexts;
     }
 
-    /** 값 원문 > 표시 값 (NULL > null, 'a''b' > a'b, DATE '2024-01-01' > 2024-01-01, 그 외 원문) */
+    /** 값 원문 > 표시 값 (NULL > null, 'a''b' > a'b, DATE '2024-01-01'·TO_DATE('2024-01-01', 'YYYY-MM-DD') > 2024-01-01, 그 외 원문) */
     private static String toCellValue(String valueText) {
         String trimmed = valueText.trim();
         if (trimmed.equalsIgnoreCase(SQL_NULL)) return null;
+        Matcher dateConversion = DATE_CONVERSION_CALL.matcher(trimmed);
+        if (dateConversion.matches()) return dateConversion.group(1);
         Matcher literal = STRING_LITERAL.matcher(trimmed);
         if (literal.matches() && !literal.group(1).replace("''", "").contains("'")) {
             return literal.group(1).replace("''", "'");
