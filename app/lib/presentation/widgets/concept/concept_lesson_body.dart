@@ -15,7 +15,7 @@ import 'concept_set_diagram.dart';
 import 'concept_step_timeline.dart';
 import 'concept_term_cards.dart';
 
-/// 개념 문단 본문 (#848·#853): 마크다운 > 레슨 블록 > 블록마다 스크롤 등장 (그림 블록은 들어온 뒤 움직임)
+/// 개념 문단 본문 (#848·#853): 마크다운 > 레슨 블록, 본문은 바로 그림 (그림 블록만 들어온 뒤 움직임)
 /// 표는 화면 폭에 맞춰 칸 안 줄바꿈, 그래도 넘치면 가로 스크롤 (#876). 코드는 줄바꿈 없이 가로 스크롤
 class ConceptLessonBody extends StatelessWidget {
   const ConceptLessonBody(this.markdown, {super.key});
@@ -30,7 +30,7 @@ class ConceptLessonBody extends StatelessWidget {
       children: [
         for (final (index, block) in blocks.indexed) ...[
           if (index > 0) const SizedBox(height: PassqlSpacing.md),
-          PassqlScrollReveal(index: index, child: _blockWidgetOf(block)),
+          _blockWidgetOf(block),
         ],
       ],
     );

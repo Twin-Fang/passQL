@@ -1,6 +1,6 @@
 /**
- * Flutter iOS TestFlight 통합 마법사
- * 파일 업로드, Base64 변환, localStorage 진행률 저장 포함
+ * Flutter iOS TestFlight all-in-one wizard
+ * Includes file upload, Base64 conversion and localStorage progress saving
  */
 
 // ============================================
@@ -17,21 +17,21 @@ const state = {
     profileName: '',
     appName: '',
     encryptionType: 'none',
-    // 파일 데이터 (Base64)
+    // File data (Base64)
     p12Base64: '',
     p12Password: '',
     provisionBase64: '',
     p8Base64: '',
     apiKeyId: '',
     issuerId: '',
-    // Custom Secrets (사용자 추가)
+    // Custom Secrets (added by the user)
     customSecrets: []
     // [{
     //   key: 'SECRET_NAME',
     //   value: '...',
     //   fileName: 'file.json',
     //   type: 'text' | 'binary',
-    //   hint: '사용법 힌트'
+    //   hint: 'usage hint'
     // }]
 };
 
@@ -47,12 +47,12 @@ function loadState() {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
             const savedState = JSON.parse(saved);
-            // 현재 코드의 totalSteps 보존 (버전 업그레이드 시 캐시된 값 무시)
+            // Keep the code's totalSteps (ignore cached values after a version upgrade)
             const currentTotalSteps = state.totalSteps;
             Object.assign(state, savedState);
-            state.totalSteps = currentTotalSteps; // 항상 현재 코드 기준으로 설정
+            state.totalSteps = currentTotalSteps; // always set from the current code
 
-            // currentStep이 totalSteps를 초과하면 보정
+            // Correct currentStep if it exceeds totalSteps
             if (state.currentStep > state.totalSteps) {
                 state.currentStep = state.totalSteps;
             }
@@ -61,13 +61,13 @@ function loadState() {
             return true;
         }
     } catch (e) {
-        console.warn('localStorage 로드 실패:', e);
+        console.warn('[testflight state] localStorage load failed:', e);
     }
     return false;
 }
 
 function restoreUIFromState() {
-    // 입력 필드 복원
+    // Restore input fields
     const inputs = {
         'projectPath': state.projectPath,
         'repoRoot': state.repoRoot,
@@ -87,7 +87,7 @@ function restoreUIFromState() {
         if (el && value) el.value = value;
     });
 
-    // Step 5 display 요소 업데이트
+    // Update Step 5 display elements
     if (state.bundleId) {
         const displayBundleId = document.getElementById('display-bundle-id');
         if (displayBundleId) displayBundleId.textContent = state.bundleId;
@@ -97,19 +97,19 @@ function restoreUIFromState() {
         if (displayProfileName) displayProfileName.textContent = state.profileName;
     }
 
-    // 암호화 설정 복원
+    // Restore the encryption setting
     if (state.encryptionType) {
         const radio = document.querySelector(`input[name="encryptionType"][value="${state.encryptionType}"]`);
         if (radio) radio.checked = true;
     }
 
-    // 파일 업로드 상태 복원
+    // Restore file upload state
     if (state.p12Base64) {
         document.getElementById('p12-upload').classList.add('has-file');
         const info = document.getElementById('p12-info');
         if (info) {
             info.style.display = 'block';
-            info.textContent = '✅ 인증서 파일 로드됨';
+            info.textContent = translate('upload.certificateLoaded');
         }
     }
 
@@ -118,7 +118,7 @@ function restoreUIFromState() {
         const info = document.getElementById('provision-info');
         if (info) {
             info.style.display = 'block';
-            info.textContent = '✅ 프로비저닝 프로파일 로드됨';
+            info.textContent = translate('upload.profileLoaded');
         }
     }
 
@@ -127,11 +127,11 @@ function restoreUIFromState() {
         const info = document.getElementById('p8-info');
         if (info) {
             info.style.display = 'block';
-            info.textContent = '✅ API Key 파일 로드됨';
+            info.textContent = translate('upload.apiKeyLoaded');
         }
     }
 
-    // 커스텀 Secrets 복원
+    // Restore custom Secrets
     if (state.customSecrets && state.customSecrets.length > 0) {
         renderCustomSecrets();
     }
@@ -142,9 +142,9 @@ function restoreUIFromState() {
 // ============================================
 
 /**
- * Team ID 실시간 검증.
- * 복붙 중 마지막 글자가 누락된 9자리 입력이 잦은데, 그대로 Secret에 들어가면
- * 빌드 서명 단계에서야 팀 불일치로 실패해 원인 추적이 어렵다. 입력 시점에 잡는다.
+ * Live Team ID validation.
+ * A 9-character input missing its last character after copy-paste is common; stored in a Secret as is,
+ * it fails only at build signing with a team mismatch that is hard to trace. Catch it at input time.
  */
 function validateTeamId(input) {
     const warning = document.getElementById('teamId-warning');
@@ -153,20 +153,20 @@ function validateTeamId(input) {
     const value = (input.value || '').trim().toUpperCase();
     input.value = value;
 
-    // 미입력 상태에서는 경고를 띄우지 않는다 (입력 전부터 빨간 글씨는 노이즈)
+    // Do not warn while empty (red text before any input is noise)
     if (value.length === 0) {
         warning.className = 'text-xs mt-1 hidden';
         return;
     }
 
     if (value.length < 10) {
-        warning.textContent = `⚠️ ${value.length}자리 - Team ID는 10자리입니다. 마지막 글자가 빠지지 않았는지 확인하세요.`;
+        warning.textContent = translate('teamId.tooShort', { length: value.length });
         warning.className = 'text-xs mt-1 text-red-400';
     } else if (!/^[A-Z0-9]{10}$/.test(value)) {
-        warning.textContent = '⚠️ Team ID는 영문 대문자와 숫자 10자리입니다.';
+        warning.textContent = translate('teamId.invalid');
         warning.className = 'text-xs mt-1 text-red-400';
     } else {
-        warning.textContent = '✅ 형식이 올바릅니다';
+        warning.textContent = translate('teamId.valid');
         warning.className = 'text-xs mt-1 text-green-400';
     }
 }
@@ -175,7 +175,7 @@ function validateTeamId(input) {
 // File Upload & Base64 Conversion
 // ============================================
 
-// .p12 파일 업로드
+// .p12 file upload
 async function handleP12Upload(event) {
     const file = event.target.files[0];
     if (file) await handleP12File(file);
@@ -183,7 +183,7 @@ async function handleP12Upload(event) {
 
 async function handleP12File(file) {
     if (!file.name.endsWith('.p12')) {
-        showToast('⚠️ .p12 파일만 업로드 가능합니다');
+        showToast(translate('upload.p12Only'));
         return;
     }
 
@@ -194,13 +194,13 @@ async function handleP12File(file) {
         info.style.display = 'block';
         info.textContent = `✅ ${file.name} (${(file.size/1024).toFixed(1)}KB)`;
         saveState();
-        showToast('✅ 인증서 파일 업로드 완료');
+        showToast(translate('upload.certificateDone'));
     } catch (error) {
-        showToast('❌ 파일 읽기 실패: ' + error.message);
+        showToast(translate('upload.readFailed', { message: error.message }));
     }
 }
 
-// .mobileprovision 파일 업로드
+// .mobileprovision file upload
 async function handleProvisionUpload(event) {
     const file = event.target.files[0];
     if (file) await handleProvisionFile(file);
@@ -208,7 +208,7 @@ async function handleProvisionUpload(event) {
 
 async function handleProvisionFile(file) {
     if (!file.name.endsWith('.mobileprovision')) {
-        showToast('⚠️ .mobileprovision 파일만 업로드 가능합니다');
+        showToast(translate('upload.provisionOnly'));
         return;
     }
 
@@ -219,13 +219,13 @@ async function handleProvisionFile(file) {
         info.style.display = 'block';
         info.textContent = `✅ ${file.name} (${(file.size/1024).toFixed(1)}KB)`;
         saveState();
-        showToast('✅ 프로비저닝 프로파일 업로드 완료');
+        showToast(translate('upload.profileDone'));
     } catch (error) {
-        showToast('❌ 파일 읽기 실패: ' + error.message);
+        showToast(translate('upload.readFailed', { message: error.message }));
     }
 }
 
-// .p8 파일 업로드
+// .p8 file upload
 async function handleP8Upload(event) {
     const file = event.target.files[0];
     if (file) await handleP8File(file);
@@ -233,7 +233,7 @@ async function handleP8Upload(event) {
 
 async function handleP8File(file) {
     if (!file.name.endsWith('.p8')) {
-        showToast('⚠️ .p8 파일만 업로드 가능합니다');
+        showToast(translate('upload.p8Only'));
         return;
     }
 
@@ -244,7 +244,7 @@ async function handleP8File(file) {
         info.style.display = 'block';
         info.textContent = `✅ ${file.name}`;
 
-        // 파일명에서 Key ID 자동 추출
+        // Extract the Key ID from the file name automatically
         const match = file.name.match(/AuthKey_(\w+)\.p8/);
         if (match) {
             state.apiKeyId = match[1];
@@ -252,9 +252,9 @@ async function handleP8File(file) {
         }
 
         saveState();
-        showToast('✅ API Key 파일 업로드 완료');
+        showToast(translate('upload.apiKeyDone'));
     } catch (error) {
-        showToast('❌ 파일 읽기 실패: ' + error.message);
+        showToast(translate('upload.readFailed', { message: error.message }));
     }
 }
 
@@ -268,27 +268,27 @@ async function selectProjectFolder() {
             const dirHandle = await window.showDirectoryPicker();
             const folderName = dirHandle.name;
 
-            // 브라우저는 보안상 절대경로를 주지 않는다 (폴더명만 얻을 수 있음).
-            // 입력칸에 안내문을 써넣으면 실제 경로를 덮어써 폴백(/path/to/project)이 나가므로,
-            // 입력칸은 건드리지 않고 힌트 영역에만 폴더명을 표시한다.
+            // Browsers never give absolute paths for security (only the folder name is available).
+            // Writing a notice into the input would overwrite the real path and send the fallback (/path/to/project),
+            // so the input is left alone and only the hint area shows the folder name.
             const hint = document.getElementById('projectPath-hint');
             if (hint) {
-                hint.innerHTML = `선택한 폴더: <span class="text-yellow-400 font-mono">${folderName}</span> — 아래 칸에 이 폴더의 <span class="text-yellow-400">절대경로</span>를 입력하세요 (터미널에서 <code class="text-slate-300">pwd</code>)`;
+                hint.innerHTML = translate('folder.selectedHint', { folderName });
                 hint.classList.remove('hidden');
             }
 
             const input = document.getElementById('projectPath');
             if (input) input.focus();
 
-            showToast(`폴더 "${folderName}" 선택됨 - 절대경로를 입력해주세요`);
+            showToast(translate('folder.selectedToast', { folderName }));
         } catch (err) {
             if (err.name !== 'AbortError') {
-                console.error('폴더 선택 오류:', err);
-                showToast('폴더 선택에 실패했습니다. 경로를 직접 입력해주세요.');
+                console.error('[testflight folder] picker failed:', err);
+                showToast(translate('folder.pickFailed'));
             }
         }
     } else {
-        showToast('이 브라우저는 폴더 선택을 지원하지 않습니다.');
+        showToast(translate('folder.unsupported'));
         const input = document.getElementById('projectPath');
         if (input) input.focus();
     }
@@ -309,23 +309,23 @@ function updateProgress() {
         const label = indicator.querySelector('span');
 
         if (stepNum < state.currentStep) {
-            // 완료된 스텝
+            // Completed step
             circle.className = 'step-circle w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center font-bold text-sm z-10 shadow-lg';
             circle.innerHTML = '✓';
             if (label) label.className = 'text-xs mt-2 text-green-400 text-center hidden md:block';
         } else if (stepNum === state.currentStep) {
-            // 현재 스텝 - 파랑-보라 그라데이션
+            // Current step - blue-purple gradient
             circle.className = 'step-circle w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white flex items-center justify-center font-bold text-sm z-10 shadow-lg shadow-blue-500/30';
             circle.innerHTML = stepNum;
             if (label) label.className = 'text-xs mt-2 text-blue-400 text-center hidden md:block';
         } else {
-            // 아직 안 한 스텝
+            // Step not done yet
             circle.className = 'step-circle w-10 h-10 rounded-full bg-slate-700 text-slate-400 flex items-center justify-center font-bold text-sm z-10';
             circle.innerHTML = stepNum;
             if (label) label.className = 'text-xs mt-2 text-slate-500 text-center hidden md:block';
         }
 
-        // 클릭하여 해당 스텝으로 이동 가능
+        // Click to jump to that step
         indicator.style.cursor = 'pointer';
         indicator.onclick = () => goToStep(stepNum);
     });
@@ -334,23 +334,23 @@ function updateProgress() {
 function initializeStep(stepNumber) {
     switch (stepNumber) {
         case 2:
-            // Step 2: Distribution 인증서
+            // Step 2: Distribution certificate
             restoreInputValues();
             break;
         case 3:
-            // Step 3: App ID (Bundle ID) - bundleId 입력
+            // Step 3: App ID (Bundle ID) - bundleId input
             restoreInputValues();
             break;
         case 4:
-            // Step 4: Provisioning Profile - profileName 입력
+            // Step 4: Provisioning Profile - profileName input
             restoreInputValues();
             break;
         case 5:
-            // Step 5: App Store Connect 앱 등록 (신규!)
+            // Step 5: register the app in App Store Connect (new!)
             syncStep5ASCValues();
             break;
         case 6:
-            // Step 6: 앱 정보 확인 - 이전 단계에서 입력한 값 표시
+            // Step 6: check app info - show values entered in earlier steps
             syncStep6Values();
             restoreInputValues();
             break;
@@ -359,18 +359,18 @@ function initializeStep(stepNumber) {
             restoreInputValues();
             break;
         case 8:
-            // Step 8: Fastlane 설정
+            // Step 8: Fastlane setup
             generateInitCommand();
             break;
         case 9:
-            // Step 9: 완료
+            // Step 9: done
             generateResults();
             break;
     }
 }
 
 function syncStep5ASCValues() {
-    // Step 3에서 입력한 Bundle ID를 Step 5 App Store Connect 가이드에 표시
+    // Show the Bundle ID from Step 3 in the Step 5 App Store Connect guide
     const bundleIdValue = state.bundleId || getInputValue('bundleId');
     const displayBundleIdAsc = document.getElementById('display-bundle-id-asc');
     if (displayBundleIdAsc && bundleIdValue) {
@@ -379,21 +379,21 @@ function syncStep5ASCValues() {
 }
 
 function syncStep6Values() {
-    // Step 3에서 입력한 Bundle ID를 Step 6에 표시
+    // Show the Bundle ID from Step 3 in Step 6
     const bundleIdValue = state.bundleId || getInputValue('bundleId');
     const displayBundleId = document.getElementById('display-bundle-id');
     if (displayBundleId && bundleIdValue) {
         displayBundleId.textContent = bundleIdValue;
     }
 
-    // Step 4에서 입력한 Profile Name을 Step 6에 표시
+    // Show the Profile Name from Step 4 in Step 6
     const profileNameValue = state.profileName || getInputValue('profileName');
     const displayProfileName = document.getElementById('display-profile-name');
     if (displayProfileName && profileNameValue) {
         displayProfileName.textContent = profileNameValue;
     }
 
-    // 확인용 입력 필드에도 값 설정 (readonly)
+    // Set the value in the confirmation input field too (readonly)
     const bundleIdConfirm = document.getElementById('bundleId-confirm');
     if (bundleIdConfirm && bundleIdValue) {
         bundleIdConfirm.value = bundleIdValue;
@@ -456,12 +456,12 @@ function skipStep(stepNumber) {
         updateProgress();
         saveState();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast(`Step ${stepNumber} 건너뛰기`);
+        showToast(translate('nav.skipped', { stepNumber }));
     }
 }
 
 function resetWizard() {
-    if (confirm('모든 데이터를 초기화하시겠습니까?')) {
+    if (confirm(translate('nav.resetConfirm'))) {
         state.currentStep = 1;
         state.projectPath = '';
         state.repoRoot = '';
@@ -479,20 +479,20 @@ function resetWizard() {
 
         clearState();
 
-        // UI 초기화
+        // Reset the UI
         const inputs = ['projectPath', 'repoRoot', 'bundleId', 'bundleId-confirm', 'teamId', 'profileName', 'profileName-confirm', 'appName', 'p12-password', 'api-key-id', 'issuer-id'];
         inputs.forEach(id => {
             const input = document.getElementById(id);
             if (input) input.value = '';
         });
 
-        // Display 요소 초기화
+        // Reset display elements
         const displayBundleId = document.getElementById('display-bundle-id');
-        if (displayBundleId) displayBundleId.textContent = '(미입력)';
+        if (displayBundleId) displayBundleId.textContent = translate('value.notEntered');
         const displayProfileName = document.getElementById('display-profile-name');
-        if (displayProfileName) displayProfileName.textContent = '(미입력)';
+        if (displayProfileName) displayProfileName.textContent = translate('value.notEntered');
 
-        // 파일 업로드 상태 초기화
+        // Reset file upload state
         document.querySelectorAll('.file-upload').forEach(el => {
             el.classList.remove('has-file');
         });
@@ -502,7 +502,7 @@ function resetWizard() {
 
         showStep(1);
         updateProgress();
-        showToast('마법사가 초기화되었습니다.');
+        showToast(translate('nav.resetDone'));
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 }
@@ -514,41 +514,41 @@ function resetWizard() {
 function saveCurrentStepData() {
     switch (state.currentStep) {
         case 1:
-            // Step 1: 시작하기 - 프로젝트 경로
+            // Step 1: get started - project path
             state.projectPath = getInputValue('projectPath');
-            // 구버전이 입력칸에 써넣던 안내문이 남아 있으면 경로로 쓰지 않는다
+            // If a notice written into the input by an old version remains, do not use it as the path
             if (state.projectPath.startsWith('선택된 폴더:')) {
                 state.projectPath = '';
             }
-            // 상대경로는 Step 8 명령어에서 cd 실패로 이어지므로 미리 걸러낸다
+            // Relative paths lead to a failed cd in the Step 8 command, so filter them out early
             if (state.projectPath && !isAbsolutePath(state.projectPath)) {
-                showToast('절대경로를 입력해주세요 (예: /Users/이름/projects/myapp)');
+                showToast(translate('step1.absolutePathRequired'));
                 state.projectPath = '';
             }
-            // 모노레포에서만 채우는 선택 입력 — 비어 있으면 Flutter 루트를 그대로 쓴다
+            // Optional input filled only for monorepos — empty means the Flutter root is used as is
             state.repoRoot = getInputValue('repoRoot');
             if (state.repoRoot && !isAbsolutePath(state.repoRoot)) {
-                showToast('레포 루트도 절대경로로 입력해주세요');
+                showToast(translate('step1.repoRootAbsoluteRequired'));
                 state.repoRoot = '';
             }
             break;
         case 2:
-            // Step 2: Distribution 인증서 - .p12 파일 및 비밀번호
+            // Step 2: Distribution certificate - .p12 file and password
             state.p12Password = getInputValue('p12-password');
             break;
         case 3:
-            // Step 3: App ID (Bundle ID) - bundleId 입력
+            // Step 3: App ID (Bundle ID) - bundleId input
             state.bundleId = getInputValue('bundleId');
             break;
         case 4:
-            // Step 4: Provisioning Profile - profileName 입력
+            // Step 4: Provisioning Profile - profileName input
             state.profileName = getInputValue('profileName');
             break;
         case 5:
-            // Step 5: App Store Connect 앱 등록 - 별도 저장 없음 (확인 단계)
+            // Step 5: register the app in App Store Connect - nothing to save (confirmation step)
             break;
         case 6:
-            // Step 6: 앱 정보 확인 - Team ID, App Name, 암호화 설정
+            // Step 6: check app info - Team ID, App Name, encryption setting
             state.teamId = getInputValue('teamId').toUpperCase();
             state.appName = getInputValue('appName');
             const encryptionRadio = document.querySelector('input[name="encryptionType"]:checked');
@@ -560,10 +560,10 @@ function saveCurrentStepData() {
             state.issuerId = getInputValue('issuer-id');
             break;
         case 8:
-            // Step 8: Fastlane 설정 - 별도 저장 없음
+            // Step 8: Fastlane setup - nothing to save
             break;
         case 9:
-            // Step 9: 완료 - 별도 저장 없음
+            // Step 9: done - nothing to save
             break;
     }
 
@@ -575,10 +575,10 @@ function saveCurrentStepData() {
 // ============================================
 
 function generateInitCommand() {
-    // 경로 미입력 시 placeholder가 그대로 나가면 cd 실패로 이어진다.
-    // 명령어를 감추는 대신 배너로 무엇을 채워야 하는지 알린다.
+    // If the placeholder goes out without a path, cd fails.
+    // Instead of hiding the command, a banner says what to fill in.
     const pathMissing = !state.projectPath;
-    const projectPath = state.projectPath || '<<Step 1에서 프로젝트 절대경로를 입력하세요>>';
+    const projectPath = state.projectPath || translate('step8.projectPathPlaceholder');
     const bundleId = state.bundleId || 'com.example.app';
     const teamId = state.teamId || 'TEAM_ID';
     const profileName = state.profileName || 'Profile Name';
@@ -589,9 +589,9 @@ function generateInitCommand() {
         warning.classList.toggle('hidden', !pathMissing);
     }
 
-    // 스크립트(.github/...)는 레포 루트 기준인데 pubspec.yaml은 Flutter 루트 기준이다.
-    // 모노레포(예: repo/client/)에서는 두 위치가 달라, cd 지점을 레포 루트로 잡고
-    // Flutter 루트는 인자로 따로 넘겨야 양쪽 다 해결된다.
+    // Scripts (.github/...) are relative to the repo root, but pubspec.yaml is relative to the Flutter root.
+    // In a monorepo (e.g. repo/client/) the two differ, so cd goes to the repo root
+    // and the Flutter root is passed separately as an argument to satisfy both.
     const repoRoot = state.repoRoot || projectPath;
     const isMonorepo = !!state.repoRoot && state.repoRoot !== state.projectPath;
 
@@ -605,16 +605,18 @@ function generateInitCommand() {
         ? '.github\\util\\flutter\\testflight-wizard\\testflight-wizard.py'
         : '.github/util/flutter/testflight-wizard/testflight-wizard.py';
 
-    const cmd = `cd "${repoRoot}" && ${python} "${scriptPath}" setup "${projectPath}" "${bundleId}" "${teamId}" "${profileName}" "${usesNonExemptEncryption}"`;
+    // PowerShell 5.1, the default Windows terminal, cannot parse &&
+    const separator = isWindows ? ';' : ' &&';
+    const cmd = `cd "${repoRoot}"${separator} ${python} "${scriptPath}" setup "${projectPath}" "${bundleId}" "${teamId}" "${profileName}" "${usesNonExemptEncryption}"`;
     setElementText('initCmd', cmd);
 }
 
 function generateResults() {
     const secrets = [
-        { key: 'APPLE_CERTIFICATE_BASE64', value: state.p12Base64, desc: 'Distribution 인증서 (.p12)' },
-        { key: 'APPLE_CERTIFICATE_PASSWORD', value: state.p12Password, desc: '인증서 비밀번호' },
+        { key: 'APPLE_CERTIFICATE_BASE64', value: state.p12Base64, desc: translate('results.descCertificate') },
+        { key: 'APPLE_CERTIFICATE_PASSWORD', value: state.p12Password, desc: translate('results.descCertificatePassword') },
         { key: 'APPLE_PROVISIONING_PROFILE_BASE64', value: state.provisionBase64, desc: 'Provisioning Profile' },
-        { key: 'IOS_PROVISIONING_PROFILE_NAME', value: state.profileName, desc: '프로파일 이름' },
+        { key: 'IOS_PROVISIONING_PROFILE_NAME', value: state.profileName, desc: translate('results.descProfileName') },
         { key: 'APP_STORE_CONNECT_API_KEY_BASE64', value: state.p8Base64, desc: 'API Key (.p8)' },
         { key: 'APP_STORE_CONNECT_API_KEY_ID', value: state.apiKeyId, desc: 'API Key ID' },
         { key: 'APP_STORE_CONNECT_ISSUER_ID', value: state.issuerId, desc: 'Issuer ID' },
@@ -627,25 +629,25 @@ function generateResults() {
         <div class="result-item">
             <div class="key">
                 <span>${s.key} <small style="color:#71717a">(${s.desc})</small></span>
-                <button class="copy-btn-small" onclick="copyValue(this, '${s.key}')">복사</button>
+                <button class="copy-btn-small" onclick="copyValue(this, '${s.key}')">${translate('results.copy')}</button>
             </div>
-            <div class="value" id="value-${s.key}">${s.value || '(비어있음)'}</div>
+            <div class="value" id="value-${s.key}">${s.value || translate('results.empty')}</div>
         </div>
     `).join('');
 }
 
 function copyValue(btn, key) {
     const value = document.getElementById(`value-${key}`).textContent;
-    if (value === '(비어있음)') {
-        showToast('⚠️ 값이 비어있습니다');
+    if (value === translate('results.empty')) {
+        showToast(translate('results.valueEmpty'));
         return;
     }
 
     navigator.clipboard.writeText(value).then(() => {
-        btn.textContent = '복사됨!';
+        btn.textContent = translate('results.copied');
         btn.classList.add('copied');
         setTimeout(() => {
-            btn.textContent = '복사';
+            btn.textContent = translate('results.copy');
             btn.classList.remove('copied');
         }, 2000);
     });
@@ -664,7 +666,7 @@ function downloadAsJson() {
         IOS_BUNDLE_ID: state.bundleId
     };
 
-    // 커스텀 Secrets 추가
+    // Add custom Secrets
     if (state.customSecrets && state.customSecrets.length > 0) {
         state.customSecrets.forEach(cs => {
             if (cs.key && cs.value) {
@@ -683,52 +685,52 @@ function downloadAsJson() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('✅ JSON 파일 다운로드 완료! Secret 등록 후 이 파일은 반드시 삭제하세요.');
+    showToast(translate('export.jsonDone'));
 }
 
 function downloadAsTxt() {
     const lines = [
         '# GitHub Secrets for iOS TestFlight Deployment',
-        '# 생성일: ' + new Date().toLocaleString('ko-KR'),
+        translate('export.txtGeneratedAt', { date: new Date().toLocaleString(getExportDateLocale()) }),
         '',
         '===== GitHub Repository Secrets =====',
         '',
         'APPLE_CERTIFICATE_BASE64:',
-        state.p12Base64 || '(미입력)',
+        state.p12Base64 || translate('value.notEntered'),
         '',
         'APPLE_CERTIFICATE_PASSWORD:',
-        state.p12Password || '(미입력)',
+        state.p12Password || translate('value.notEntered'),
         '',
         'APPLE_PROVISIONING_PROFILE_BASE64:',
-        state.provisionBase64 || '(미입력)',
+        state.provisionBase64 || translate('value.notEntered'),
         '',
         'IOS_PROVISIONING_PROFILE_NAME:',
-        state.profileName || '(미입력)',
+        state.profileName || translate('value.notEntered'),
         '',
         'APP_STORE_CONNECT_API_KEY_BASE64:',
-        state.p8Base64 || '(미입력)',
+        state.p8Base64 || translate('value.notEntered'),
         '',
         'APP_STORE_CONNECT_API_KEY_ID:',
-        state.apiKeyId || '(미입력)',
+        state.apiKeyId || translate('value.notEntered'),
         '',
         'APP_STORE_CONNECT_ISSUER_ID:',
-        state.issuerId || '(미입력)',
+        state.issuerId || translate('value.notEntered'),
         '',
         'APPLE_TEAM_ID:',
-        state.teamId || '(미입력)',
+        state.teamId || translate('value.notEntered'),
         '',
         'IOS_BUNDLE_ID:',
-        state.bundleId || '(미입력)'
+        state.bundleId || translate('value.notEntered')
     ];
 
-    // 커스텀 Secrets 추가
+    // Add custom Secrets
     if (state.customSecrets && state.customSecrets.length > 0) {
         lines.push('');
-        lines.push('===== 사용자 추가 Secrets =====');
+        lines.push(translate('export.customSecretsHeader'));
         lines.push('');
         state.customSecrets.forEach(cs => {
             if (cs.key && cs.value) {
-                const typeLabel = cs.type === 'text' ? '[텍스트]' : '[Base64]';
+                const typeLabel = cs.type === 'text' ? translate('export.typeText') : '[Base64]';
                 lines.push(`${cs.key}: ${typeLabel}`);
                 lines.push(cs.value);
                 lines.push('');
@@ -748,64 +750,67 @@ function downloadAsTxt() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('✅ TXT 파일 다운로드 완료! Secret 등록 후 이 파일은 반드시 삭제하세요.');
+    showToast(translate('export.txtDone'));
 }
 
 // ============================================
 // Secret Guide Modal Functions
 // ============================================
 
-const secretGuides = {
-    certificate: {
-        title: '📜 배포 인증서 (.p12) 생성 가이드',
-        steps: [
-            '1. Mac에서 "키체인 접근" 앱을 엽니다.',
-            '2. "로그인" 키체인에서 "Apple Distribution" 인증서를 찾습니다.',
-            '3. 인증서를 우클릭 → "내보내기"를 선택합니다.',
-            '4. 파일 형식을 ".p12"로 선택합니다.',
-            '5. 안전한 비밀번호를 설정합니다.',
-            '6. 아래 명령어로 Base64 인코딩합니다:'
-        ],
-        commands: [
-            'base64 -i ~/Desktop/Certificates.p12 | pbcopy',
-            '# 클립보드에 복사됨'
-        ]
-    },
-    profile: {
-        title: '📋 프로비저닝 프로파일 생성 가이드',
-        steps: [
-            '1. Apple Developer Console 접속',
-            '2. Certificates, Identifiers & Profiles → Profiles',
-            '3. "App Store" Distribution 타입 선택',
-            '4. 앱의 Bundle ID 선택',
-            '5. Distribution Certificate 선택',
-            '6. 프로파일 다운로드',
-            '7. 아래 명령어로 Base64 인코딩:'
-        ],
-        commands: [
-            'base64 -i ~/Downloads/YourProfile.mobileprovision | pbcopy'
-        ]
-    },
-    apikey: {
-        title: '🔑 App Store Connect API Key 생성 가이드',
-        steps: [
-            '1. App Store Connect 접속',
-            '2. Users and Access → Keys 탭',
-            '3. "+" 버튼으로 새 API Key 생성',
-            '4. Access: "App Manager" 또는 "Admin" 선택',
-            '5. Key ID 복사',
-            '6. Issuer ID 복사 (상단에 표시됨)',
-            '7. API Key 다운로드 (.p8 파일)',
-            '8. 아래 명령어로 Base64 인코딩:'
-        ],
-        commands: [
-            'base64 -i ~/Downloads/AuthKey_XXXXXX.p8 | pbcopy'
-        ]
-    }
-};
+/** Guide text — assembled each time it opens to reflect language switches */
+function getSecretGuides() {
+    return {
+        certificate: {
+            title: translate('guide.certificateTitle'),
+            steps: [
+                translate('guide.certificateStep1'),
+                translate('guide.certificateStep2'),
+                translate('guide.certificateStep3'),
+                translate('guide.certificateStep4'),
+                translate('guide.certificateStep5'),
+                translate('guide.certificateStep6')
+            ],
+            commands: [
+                'base64 -i ~/Desktop/Certificates.p12 | pbcopy',
+                translate('guide.copiedComment')
+            ]
+        },
+        profile: {
+            title: translate('guide.profileTitle'),
+            steps: [
+                translate('guide.profileStep1'),
+                '2. Certificates, Identifiers & Profiles → Profiles',
+                translate('guide.profileStep3'),
+                translate('guide.profileStep4'),
+                translate('guide.profileStep5'),
+                translate('guide.profileStep6'),
+                translate('guide.profileStep7')
+            ],
+            commands: [
+                'base64 -i ~/Downloads/YourProfile.mobileprovision | pbcopy'
+            ]
+        },
+        apikey: {
+            title: translate('guide.apiKeyTitle'),
+            steps: [
+                translate('guide.apiKeyStep1'),
+                translate('guide.apiKeyStep2'),
+                translate('guide.apiKeyStep3'),
+                translate('guide.apiKeyStep4'),
+                translate('guide.apiKeyStep5'),
+                translate('guide.apiKeyStep6'),
+                translate('guide.apiKeyStep7'),
+                translate('guide.apiKeyStep8')
+            ],
+            commands: [
+                'base64 -i ~/Downloads/AuthKey_XXXXXX.p8 | pbcopy'
+            ]
+        }
+    };
+}
 
 function showSecretGuide(type) {
-    const guide = secretGuides[type];
+    const guide = getSecretGuides()[type];
     if (!guide) return;
 
     const modal = document.getElementById('guideModal');
@@ -829,7 +834,7 @@ function showSecretGuide(type) {
         guide.commands.forEach(cmd => {
             html += `
                 <div class="code-block">
-                    <button class="copy-btn absolute top-2 right-2 px-3 py-1 bg-slate-700 hover:bg-slate-600 rounded text-xs text-slate-300 transition" onclick="copyCode(this)">복사</button>
+                    <button class="copy-btn absolute top-2 right-2 px-3 py-1 bg-slate-700 hover:bg-slate-600 rounded text-xs text-slate-300 transition" onclick="copyCode(this)">${translate('results.copy')}</button>
                     <pre>${cmd}</pre>
                 </div>
             `;
@@ -857,7 +862,7 @@ function closeGuideModal(event) {
 // ============================================
 
 function setupInputHandlers() {
-    // Team ID 대문자 자동 변환
+    // Uppercase the Team ID automatically
     const teamIdInput = document.getElementById('teamId');
     if (teamIdInput) {
         teamIdInput.addEventListener('input', (e) => {
@@ -865,14 +870,14 @@ function setupInputHandlers() {
         });
     }
 
-    // ESC 키로 모달 닫기
+    // Close the modal with the ESC key
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeGuideModal();
         }
     });
 
-    // 입력 필드 변경 시 저장
+    // Save on input field change
     const inputIds = ['projectPath', 'bundleId', 'bundleId-confirm', 'teamId', 'profileName', 'profileName-confirm', 'appName', 'p12-password', 'api-key-id', 'issuer-id'];
     inputIds.forEach(id => {
         const input = document.getElementById(id);
@@ -882,27 +887,27 @@ function setupInputHandlers() {
         }
     });
 
-    // Bundle ID 입력 시 실시간 동기화
+    // Live sync on Bundle ID input
     const bundleIdInput = document.getElementById('bundleId');
     if (bundleIdInput) {
         bundleIdInput.addEventListener('input', (e) => {
             state.bundleId = e.target.value.trim();
             const displayEl = document.getElementById('display-bundle-id');
-            if (displayEl) displayEl.textContent = e.target.value.trim() || '(미입력)';
+            if (displayEl) displayEl.textContent = e.target.value.trim() || translate('value.notEntered');
         });
     }
 
-    // Profile Name 입력 시 실시간 동기화
+    // Live sync on Profile Name input
     const profileNameInput = document.getElementById('profileName');
     if (profileNameInput) {
         profileNameInput.addEventListener('input', (e) => {
             state.profileName = e.target.value.trim();
             const displayEl = document.getElementById('display-profile-name');
-            if (displayEl) displayEl.textContent = e.target.value.trim() || '(미입력)';
+            if (displayEl) displayEl.textContent = e.target.value.trim() || translate('value.notEntered');
         });
     }
 
-    // 암호화 설정 변경 시 저장
+    // Save on encryption setting change
     document.querySelectorAll('input[name="encryptionType"]').forEach(radio => {
         radio.addEventListener('change', saveState);
     });
@@ -913,13 +918,13 @@ function setupInputHandlers() {
 // ============================================
 
 function initialize() {
-    // 저장된 상태 로드
+    // Load saved state
     const hasState = loadState();
 
     if (hasState) {
         showStep(state.currentStep);
         updateProgress();
-        showToast('이전 진행 상태를 복원했습니다');
+        showToast(translate('nav.restored'));
     } else {
         showStep(1);
         updateProgress();
@@ -930,14 +935,39 @@ function initialize() {
     showSecurityWarning();
 }
 
-// DOM 로드 완료 시 초기화
+// Initialize when the DOM is loaded
 document.addEventListener('DOMContentLoaded', initialize);
 
-// 페이지 언로드 시 경고 (데이터 손실 방지)
+/** Export date format — ko keeps the existing ko-KR output */
+function getExportDateLocale() {
+    return getWizardLanguage() === 'ko' ? 'ko-KR' : 'en-US';
+}
+
+/** "Not entered" cells — switch only cells already showing the not-entered text (en/ko) to the current language (example values stay) */
+function refreshNotEnteredLabels() {
+    const notEnteredTexts = ['(not entered)', '(미입력)'];
+    ['display-bundle-id', 'display-profile-name'].forEach((id) => {
+        const element = document.getElementById(id);
+        if (element && notEnteredTexts.includes(element.textContent)) {
+            element.textContent = translate('value.notEntered');
+        }
+    });
+}
+
+// Language switch: redraw JS-drawn areas (current step, custom Secrets, Team ID warning)
+document.addEventListener('wizardlanguagechange', () => {
+    showStep(state.currentStep);
+    renderCustomSecrets();
+    refreshNotEnteredLabels();
+    const teamIdInput = document.getElementById('teamId');
+    if (teamIdInput) validateTeamId(teamIdInput);
+});
+
+// Warn on page unload (prevents data loss)
 window.addEventListener('beforeunload', (e) => {
     if (state.currentStep > 1 || state.bundleId || state.p12Base64) {
         e.preventDefault();
-        e.returnValue = '입력한 데이터가 사라질 수 있습니다. 정말 나가시겠습니까?';
+        e.returnValue = translate('nav.leaveWarning');
     }
 });
 
@@ -945,14 +975,14 @@ window.addEventListener('beforeunload', (e) => {
 // Changelog Modal Functions
 // ============================================
 
-// ESC 키로 changelog 모달도 닫기
+// Close the changelog modal with ESC too
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         closeChangelogModal();
     }
 });
 
-// 페이지 로드 시 버전 배지 업데이트
+// Update the version badge on page load
 document.addEventListener('DOMContentLoaded', () => {
     const data = getVersionData();
     if (data && data.version) {

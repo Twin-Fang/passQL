@@ -4,7 +4,7 @@ import '../../design/design.dart';
 import '../question/markdown_lite_text.dart';
 import 'concept_lesson_block.dart';
 
-/// 단계 흐름 (#848·#853): 번호 원 + 세로 연결선 + 단계 이름 + 설명, 스크롤로 들어오면 단계가 차례로 켜지고 연결선이 다음 단계로 차오름
+/// 단계 흐름 (#848·#853): 번호 원 + 세로 연결선 + 단계 이름 + 설명, 스크롤로 들어오면 연결선이 다음 단계로 차오름
 class ConceptStepTimeline extends StatelessWidget {
   const ConceptStepTimeline({super.key, required this.steps});
 
@@ -16,13 +16,10 @@ class ConceptStepTimeline extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (index, step) in steps.indexed)
-          PassqlScrollReveal(
-            index: index,
-            child: _StepRow(
-              order: index + 1,
-              step: step,
-              isLast: index == steps.length - 1,
-            ),
+          _StepRow(
+            order: index + 1,
+            step: step,
+            isLast: index == steps.length - 1,
           ),
       ],
     );

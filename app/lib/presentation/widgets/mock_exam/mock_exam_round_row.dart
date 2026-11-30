@@ -205,14 +205,16 @@ class MockExamRoundRow extends ConsumerWidget {
     if (attemptCount == 0) return ruleText;
     final countText = '$attemptCount회 응시';
     final lastAttempt = round.lastAttempt;
-    // 2회 이상: 마지막 결과 + 횟수
-    if (attemptCount > 1) {
-      final lastScore = lastAttempt?.totalScore;
-      final isLastPassed = lastAttempt?.isPassed;
-      if (lastScore == null || isLastPassed == null) return countText;
+    // 2회 이상 + 마지막 점수가 최고와 다름: 마지막 결과 + 횟수 (같으면 첫 줄과 겹쳐 생략)
+    final lastScore = lastAttempt?.totalScore;
+    final isLastPassed = lastAttempt?.isPassed;
+    if (attemptCount > 1 &&
+        lastScore != null &&
+        isLastPassed != null &&
+        lastScore != round.bestScore) {
       return '마지막 $lastScore점 ${isLastPassed ? '합격' : '불합격'} | $countText';
     }
-    // 1회: 횟수 + 응시 날짜
+    // 그 외: 횟수 + 마지막 응시 날짜
     final submittedAt = DateTime.tryParse(
       lastAttempt?.submittedAt ?? '',
     )?.toLocal();

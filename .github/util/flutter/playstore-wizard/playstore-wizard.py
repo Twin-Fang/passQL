@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # ===================================================================
-# Flutter Android Play Store 마법사 로컬 실행 스크립트 (Python 단일 파일)
+# Flutter Android Play Store wizard local runner script (single Python file)
 # ===================================================================
 #
-# 구 sh/ps1 스크립트 3쌍 + 패치 py 1개를 argparse 서브커맨드로 통합했다.
-#   setup         : Play Store 배포 초기 설정 (구 setup 스크립트, sh 829줄 canonical)
-#   apply         : 생성된 설정을 Flutter 프로젝트에 적용 (구 apply 스크립트)
-#   detect-app-id : 환경 검사 + applicationId 자동 감지 (구 감지 스크립트, JSON 출력)
+# Merges the old 3 sh/ps1 script pairs + 1 patch py into argparse subcommands.
+#   setup         : initial Play Store deploy setup (old setup script, sh 829 lines canonical)
+#   apply         : apply the generated settings to the Flutter project (old apply script)
+#   detect-app-id : environment check + applicationId auto-detection (old detect script, JSON output)
 #
-# ★ 로직 보존 원칙 ★
-# - 구 .sh가 canonical이다. 동일 입력 → 동일 산출물(파일 경로/내용), 동일 검증 순서,
-#   동일 에러 메시지(한국어 문구 그대로), 동일 종료 코드를 유지한다.
-# - .sh와 .ps1이 갈리던 지점은 .sh 기준으로 통일했고, 각 지점에 "sh/ps1 분기:" 주석으로
-#   기록했다. Windows에서만 의미 있는 동작(프로세스 종료, SDK 경로, 사용자 env 등록)은
-#   .ps1 동작을 Windows 분기로 채택했다.
-# - 구 gradle 패치 py의 로직은 patch_build_gradle() 내부 함수로 문자열/정규식
-#   한 글자도 바꾸지 않고 흡수했다 (단독 파일은 삭제됨).
+# ★ Logic preservation rule ★
+# - The old .sh is canonical. Same input → same output (file paths/contents), same validation order,
+#   same error messages (Korean text as it was), same exit codes.
+# - Where .sh and .ps1 differed, .sh wins, and each spot is recorded with a "sh/ps1 branch:" comment.
+#   Windows-only behavior (killing processes, SDK path, user env registration)
+#   adopts the .ps1 behavior as the Windows branch.
+# - The old gradle patch py logic was absorbed into patch_build_gradle() as inner functions without
+#   changing a single character of strings/regexes (the standalone file was deleted).
 #
-# 사용법:
+# Usage:
 #   python playstore-wizard.py setup PROJECT_PATH APPLICATION_ID KEY_ALIAS STORE_PASSWORD KEY_PASSWORD VALIDITY_DAYS CERT_CN CERT_O CERT_L CERT_C
 #   python playstore-wizard.py apply [config_json_file]
 #   python playstore-wizard.py detect-app-id PROJECT_PATH
 #
-# stdlib 전용 (외부 패키지 금지) — 내부망/양OS 동작 목표.
+# stdlib only (no external packages) — aims to work offline on both OSes.
 # ===================================================================
 
 import argparse
@@ -35,22 +35,22 @@ import subprocess
 import sys
 import time
 
-# 한국어 Windows cp949 콘솔 대응
+# Korean Windows cp949 console support
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 # ===================================================================
-# 색상 정의 (구 sh와 동일 팔레트)
-# Windows에서는 ctypes로 VT 모드 활성화 시도, 실패 시 색코드 없이 출력
+# Color definitions (same palette as the old sh)
+# On Windows try enabling VT mode via ctypes; on failure print without color codes
 # ===================================================================
 
 
 def _ansi_enabled():
     if os.name != "nt":
         return True
-    # 파이프/리다이렉트면 sh와 동일하게 코드를 그대로 내보낸다
+    # For pipes/redirects, emit codes as is, same as sh
     if not sys.stdout.isatty():
         return True
     try:
@@ -80,7 +80,7 @@ else:
     RED = GREEN = YELLOW = BLUE = CYAN = NC = ""
 
 
-# 출력 함수 (setup: 구 sh와 동일)
+# Output functions (setup: same as the old sh)
 def print_step(msg):
     print(f"{CYAN}▶{NC} {msg}")
 
@@ -102,41 +102,41 @@ def print_error(msg):
 
 
 # ===================================================================
-# build.gradle.kts 자동 패치 (구 단독 패치 py에서 그대로 흡수 — 로직/문구 무변경)
-# - key.properties 로드 코드 추가
-# - signingConfigs 블록 추가/업데이트
-# - buildTypes.release에 signingConfig 설정
+# build.gradle.kts auto patch (absorbed as is from the old standalone patch py — logic/text unchanged)
+# - add key.properties loading code
+# - add/update the signingConfigs block
+# - set signingConfig in buildTypes.release
 # ===================================================================
 
 
 def patch_build_gradle(gradle_file_path):
-    """build.gradle.kts 파일을 자동으로 패치합니다."""
+    """Patch build.gradle.kts automatically."""
 
-    # 1. 파일 읽기
+    # 1. Read the file
     try:
         with open(gradle_file_path, 'r', encoding='utf-8') as f:
             content = f.read()
     except FileNotFoundError:
-        print(f"❌ 파일을 찾을 수 없습니다: {gradle_file_path}")
+        print(f"❌ File not found: {gradle_file_path}")
         return False
     except Exception as e:
-        print(f"❌ 파일 읽기 오류: {e}")
+        print(f"❌ Could not read the file: {e}")
         return False
 
-    # 백업 생성 (게이트 경유 — dry-run/--no-backup 반영)
+    # Create a backup (through the gate — honors dry-run/--no-backup)
     backup_path = f"{gradle_file_path}.bak"
     if NO_BACKUP:
-        print("ℹ️  --no-backup: 백업을 건너뜁니다")
+        print("ℹ️  --no-backup: skipping the backup")
     else:
         try:
             write_text(backup_path, content)
-            print(f"✅ 백업 생성: {backup_path}")
+            print(f"✅ Backup created: {backup_path}")
         except Exception as e:
-            print(f"⚠️  백업 생성 실패 (계속 진행): {e}")
+            print(f"⚠️  Backup failed (continuing): {e}")
 
     original_content = content
 
-    # 2. key.properties 로드 코드 추가 (없는 경우)
+    # 2. Add key.properties loading code (if missing)
     if 'keystorePropertiesFile' not in content:
         key_properties_code = '''
 // Load key.properties file
@@ -148,17 +148,17 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 '''
-        # plugins { ... } 다음에 추가
+        # Add after plugins { ... }
         pattern = r'(plugins\s*\{[^}]*\})'
         replacement = r'\1\n' + key_properties_code
         content = re.sub(pattern, replacement, content, count=1, flags=re.DOTALL)
-        print("✅ key.properties 로드 코드 추가")
+        print("✅ Added the key.properties loading code")
     else:
-        print("ℹ️  key.properties 로드 코드 이미 존재")
+        print("ℹ️  key.properties loading code already present")
 
-    # 3. signingConfigs 블록 추가/업데이트
+    # 3. Add/update the signingConfigs block
     if 'signingConfigs {' not in content and 'signingConfigs{' not in content:
-        # signingConfigs 블록 추가
+        # Add the signingConfigs block
         signing_configs_code = '''
     // Signing Configurations
     signingConfigs {
@@ -170,49 +170,49 @@ if (keystorePropertiesFile.exists()) {
         }
     }
 '''
-        # android { 다음에 추가
+        # Add after android {
         pattern = r'(android\s*\{)'
         replacement = r'\1\n' + signing_configs_code
         content = re.sub(pattern, replacement, content, count=1)
-        print("✅ signingConfigs 블록 추가")
+        print("✅ Added the signingConfigs block")
     else:
-        print("ℹ️  signingConfigs 블록 이미 존재")
-        # 기존 storeFile 경로 수정 (file(it) → rootProject.file(it))
+        print("ℹ️  signingConfigs block already present")
+        # Fix the existing storeFile path (file(it) → rootProject.file(it))
         if 'storeFile = keystoreProperties["storeFile"]?.let { file(it) }' in content:
             content = content.replace(
                 'storeFile = keystoreProperties["storeFile"]?.let { file(it) }',
                 'storeFile = keystoreProperties["storeFile"]?.let { rootProject.file(it) }'
             )
-            print("✅ 기존 storeFile 경로 수정 (file(it) → rootProject.file(it))")
+            print("✅ Fixed the existing storeFile path (file(it) → rootProject.file(it))")
 
-    # 4. buildTypes.release에 signingConfig 설정
-    # 기존 debug signingConfig 제거
+    # 4. Set signingConfig in buildTypes.release
+    # Remove the existing debug signingConfig
     content = re.sub(
         r'\s*signingConfig\s*=\s*signingConfigs\.getByName\(["\']debug["\']\)',
         '',
         content
     )
 
-    # release { } 블록에 signingConfig 추가 (없는 경우)
+    # Add signingConfig to the release { } block (if missing)
     if 'signingConfig = signingConfigs.getByName("release")' not in content and \
        "signingConfig = signingConfigs.getByName('release')" not in content:
-        # release { 다음에 추가 (중복 방지)
-        # buildTypes 블록 내부의 release 블록 찾기
+        # Add after release { (avoid duplicates)
+        # Find the release block inside the buildTypes block
         pattern = r'(buildTypes\s*\{[^}]*release\s*\{)'
         if re.search(pattern, content, re.DOTALL):
             replacement = r'\1\n            signingConfig = signingConfigs.getByName("release")'
             content = re.sub(pattern, replacement, content, count=1, flags=re.DOTALL)
-            print("✅ release buildType에 signingConfig 추가")
+            print("✅ Added signingConfig to the release buildType")
         else:
-            print("⚠️  release buildType 블록을 찾을 수 없습니다")
+            print("⚠️  Could not find the release buildType block")
     else:
-        print("ℹ️  release buildType에 signingConfig 이미 존재")
+        print("ℹ️  The release buildType already has signingConfig")
 
-    # 5. flutter.source 설정 추가/수정
+    # 5. Add/fix the flutter.source setting
     if 'flutter {' in content or 'flutter{' in content:
-        # source = "../.." 확인
+        # Check source = "../.."
         if not re.search(r'flutter\s*\{[^}]*source\s*=\s*"\.\.\/\.\."', content, re.DOTALL):
-            # source = "." → "../.." 변경
+            # Change source = "." → "../.."
             if re.search(r'flutter\s*\{[^}]*source\s*=\s*"\."', content, re.DOTALL):
                 content = re.sub(
                     r'(flutter\s*\{[^}]*source\s*=\s*)"\."',
@@ -222,7 +222,7 @@ if (keystorePropertiesFile.exists()) {
                     flags=re.DOTALL
                 )
                 print("✅ flutter.source updated to '../..' (project root)")
-            # flutter 블록은 있지만 source가 없는 경우
+            # flutter block exists but has no source
             elif re.search(r'flutter\s*\{', content):
                 content = re.sub(
                     r'(flutter\s*\{)',
@@ -234,33 +234,33 @@ if (keystorePropertiesFile.exists()) {
         else:
             print("ℹ️  flutter.source already set to '../..'")
     else:
-        print("ℹ️  flutter 블록이 없습니다 (추가 필요 시 수동으로 추가하세요)")
+        print("ℹ️  No flutter block (add it by hand if you need it)")
 
-    # 6. 파일 저장 (변경사항이 있는 경우에만)
+    # 6. Save the file (only if changed)
     if content != original_content:
         try:
             write_text(gradle_file_path, content)
-            print("✅ build.gradle.kts 패치 완료!")
+            print("✅ build.gradle.kts patched!")
             return True
         except Exception as e:
-            print(f"❌ 파일 저장 오류: {e}")
-            # 백업에서 복원 시도
+            print(f"❌ Could not save the file: {e}")
+            # Try restoring from the backup
             if path_exists(backup_path):
                 try:
                     write_text(gradle_file_path, read_text(backup_path))
-                    print("✅ 백업에서 복원 완료")
-                except Exception:
-                    pass
+                    print("✅ Restored from the backup")
+                except Exception as restore_error:
+                    print(f"⚠️ Could not restore from the backup: {restore_error}")
             return False
     else:
-        print("ℹ️  변경사항 없음 (이미 설정되어 있습니다)")
+        print("ℹ️  No changes (already configured)")
         return True
 
 
 # ===================================================================
-# 공통: 파일을 사용 중인 프로세스 찾기 및 종료 (setup 전용 헬퍼)
-# sh/ps1 분기: sh는 lsof + pgrep, ps1은 Get-Process로 java/gradle 전체 종료.
-#   POSIX에서는 sh 로직 그대로, Windows에서는 ps1과 동등한 taskkill 방식을 쓴다.
+# Shared: find and kill processes using a file (setup-only helper)
+# sh/ps1 branch: sh used lsof + pgrep, ps1 killed all java/gradle via Get-Process.
+#   POSIX keeps the sh logic as is; Windows uses a taskkill approach equivalent to ps1.
 # ===================================================================
 
 
@@ -268,12 +268,12 @@ def stop_processes_using_file(file_path):
     if not os.path.isfile(file_path):
         return False
 
-    print_info(f"파일을 사용 중인 프로세스 찾는 중: {file_path}")
+    print_info(f"Looking for processes using the file: {file_path}")
 
     processes_killed = False
 
     if os.name != "nt":
-        # lsof 명령어 사용 (Linux/macOS)
+        # Use the lsof command (Linux/macOS)
         if shutil.which("lsof"):
             try:
                 out = subprocess.run(
@@ -288,7 +288,7 @@ def stop_processes_using_file(file_path):
                 except ValueError:
                     continue
                 try:
-                    os.kill(pid, 0)  # kill -0: 살아있는지 확인
+                    os.kill(pid, 0)  # kill -0: check it is alive
                 except OSError:
                     continue
                 try:
@@ -298,7 +298,7 @@ def stop_processes_using_file(file_path):
                     ).stdout.strip() or "unknown"
                 except OSError:
                     proc_name = "unknown"
-                print_warning(f"프로세스 종료 중: {proc_name} (PID: {pid})")
+                print_warning(f"Stopping process: {proc_name} (PID: {pid})")
                 try:
                     os.kill(pid, 9)
                     processes_killed = True
@@ -306,9 +306,9 @@ def stop_processes_using_file(file_path):
                     pass
                 time.sleep(0.5)
 
-        # 모든 Java/Gradle 프로세스 종료 (파일이 잠겨있을 때)
+        # Kill all Java/Gradle processes (when the file is locked)
         if not processes_killed:
-            print_warning("파일을 사용하는 프로세스를 찾지 못했습니다. 모든 Java/Gradle 프로세스 종료 시도 중...")
+            print_warning("No process using the file was found. Trying to stop all Java/Gradle processes...")
             for proc_name in ("java", "javaw", "gradle", "gradlew"):
                 try:
                     out = subprocess.run(
@@ -322,7 +322,7 @@ def stop_processes_using_file(file_path):
                         pid = int(pid_s)
                     except ValueError:
                         continue
-                    print_warning(f"프로세스 종료 중: {proc_name} (PID: {pid})")
+                    print_warning(f"Stopping process: {proc_name} (PID: {pid})")
                     try:
                         os.kill(pid, 9)
                         processes_killed = True
@@ -330,8 +330,8 @@ def stop_processes_using_file(file_path):
                         pass
                     time.sleep(0.5)
     else:
-        # Windows (ps1 방식): java/gradle 프로세스 강제 종료
-        print_warning("파일을 사용하는 프로세스를 찾지 못했습니다. 모든 Java/Gradle 프로세스 종료 시도 중...")
+        # Windows (ps1 style): force-kill java/gradle processes
+        print_warning("No process using the file was found. Trying to stop all Java/Gradle processes...")
         for proc_name in ("java", "javaw", "gradle", "gradlew"):
             try:
                 rc = subprocess.run(
@@ -341,12 +341,12 @@ def stop_processes_using_file(file_path):
             except OSError:
                 rc = 1
             if rc == 0:
-                print_warning(f"프로세스 종료 중: {proc_name}")
+                print_warning(f"Stopping process: {proc_name}")
                 processes_killed = True
                 time.sleep(0.5)
 
     if processes_killed:
-        print_info("프로세스 종료 완료. 파일 핸들이 해제될 때까지 5초 대기 중...")
+        print_info("Processes stopped. Waiting 5 seconds for file handles to be released...")
         time.sleep(5)
         return True
 
@@ -354,25 +354,25 @@ def stop_processes_using_file(file_path):
 
 
 # ===================================================================
-# setup 서브커맨드 (구 setup 스크립트 — sh canonical)
+# setup subcommand (old setup script — sh canonical)
 # ===================================================================
 
-# keystore 생성 스킵 여부 (sh와 동일 — sh에서도 1로 바뀌는 경로는 없다, 동작 보존용)
+# Whether to skip keystore creation (same as sh — sh had no path setting it to 1 either; kept for behavior)
 KEYSTORE_SKIPPED = False
 
 
 def show_help():
-    print(f"""{CYAN}Flutter Android Play Store 초기화 스크립트{NC}
+    print(f"""{CYAN}Flutter Android Play Store setup script{NC}
 
-{YELLOW}★ 마법사 우선 아키텍처 ★{NC}
-  모든 설정 파일은 이 마법사가 생성하고,
-  GitHub Actions 워크플로우는 생성된 파일을 그대로 사용합니다.
+{YELLOW}★ Wizard-first architecture ★{NC}
+  This wizard generates every config file,
+  and the GitHub Actions workflows use the generated files as they are.
 
-{BLUE}빌드 파이프라인:{NC}
-  1. flutter build appbundle (AAB 생성)
-  2. fastlane deploy_internal (Play Store 업로드)
+{BLUE}Build pipeline:{NC}
+  1. flutter build appbundle (create the AAB)
+  2. fastlane deploy_internal (upload to the Play Store)
 
-{BLUE}사용법 (권장 — 명명 플래그):{NC}
+{BLUE}Usage (recommended — named flags):{NC}
   python playstore-wizard.py setup \\
     --project-path /path/to/project \\
     --application-id com.example.app \\
@@ -381,47 +381,47 @@ def show_help():
     --validity-days 99999 \\
     --cert-cn "My Name" --cert-o "My Company" --cert-l "Seoul" --cert-c "KR"
 
-{BLUE}사용법 (구형 — 위치인자 10개, 계속 지원):{NC}
+{BLUE}Usage (legacy — 10 positional arguments, still supported):{NC}
   python playstore-wizard.py setup PROJECT_PATH APPLICATION_ID KEY_ALIAS STORE_PASSWORD KEY_PASSWORD VALIDITY_DAYS CERT_CN CERT_O CERT_L CERT_C
-  ⚠️ 순서가 하나만 어긋나도 비밀번호가 잘못 저장됩니다. 명명 플래그를 권장합니다.
+  ⚠️ If a single argument is out of order, a password is saved wrong. Named flags are recommended.
 
-{BLUE}매개변수:{NC}
-  --project-path      Flutter 프로젝트 루트 경로
-  --application-id    Android 앱 Application ID (예: com.example.app)
-  --key-alias         Keystore alias 이름
-  --store-password    Keystore 비밀번호
-  --key-password      Key 비밀번호
-  --validity-days     유효기간 (일 단위, 예: 99999)
-  --cert-cn           인증서 Common Name (예: "My Name")
-  --cert-o            인증서 Organization (예: "My Company")
-  --cert-l            인증서 Locality (예: "Seoul")
-  --cert-c            인증서 Country Code (예: "KR")
+{BLUE}Parameters:{NC}
+  --project-path      Flutter project root path
+  --application-id    Android Application ID (e.g. com.example.app)
+  --key-alias         Keystore alias name
+  --store-password    Keystore password
+  --key-password      Key password
+  --validity-days     Validity in days (e.g. 99999)
+  --cert-cn           Certificate Common Name (e.g. "My Name")
+  --cert-o            Certificate Organization (e.g. "My Company")
+  --cert-l            Certificate Locality (e.g. "Seoul")
+  --cert-c            Certificate Country Code (e.g. "KR")
 
-{BLUE}공통 옵션 (3종 마법사 동일):{NC}
-  --dry-run           무엇을 바꿀지만 출력하고 파일·keystore를 만들지 않음
-  --no-backup         기존 파일 백업(.bak)을 만들지 않음
-  --non-interactive   확인 프롬프트 없이 진행 (CI용)
+{BLUE}Common options (same in all three wizards):{NC}
+  --dry-run           Print what would change without creating files or the keystore
+  --no-backup         Do not create backups (.bak) of existing files
+  --non-interactive   Run without confirmation prompts (for CI)
 
-{BLUE}예시:{NC}
+{BLUE}Examples:{NC}
   python playstore-wizard.py setup --project-path . --application-id com.example.app \\
     --key-alias my-release-key --store-password MyPass123 --key-password MyPass123 \\
     --validity-days 99999 --cert-cn "My Name" --cert-o "My Company" --cert-l "Seoul" --cert-c "KR" --dry-run
 
-{BLUE}생성/수정되는 파일:{NC}
-  - android/.gitignore                    .gitignore 업데이트 ★ 먼저 실행
-  - android/app/keystore/key.jks         Keystore 생성 ★
-  - android/key.properties               서명 정보 ★
-  - android/app/build.gradle.kts         서명 설정 패치 ★
-  - android/fastlane/Fastfile.playstore  Play Store 업로드 설정 ★
-  - android/Gemfile                      Fastlane 의존성
+{BLUE}Files created or modified:{NC}
+  - android/.gitignore                    .gitignore update ★ runs first
+  - android/app/keystore/key.jks         Keystore ★
+  - android/key.properties               Signing info ★
+  - android/app/build.gradle.kts         Signing config patch ★
+  - android/fastlane/Fastfile.playstore  Play Store upload setup ★
+  - android/Gemfile                      Fastlane dependencies
 """)
 
 
 def validate_params(params):
-    # sh/ps1 분기: ps1은 param() 필수 바인딩 + Application ID 정규식 검증이었지만,
-    #   sh 기준(개수 검증 + '.' 포함 여부만)으로 통일.
+    # sh/ps1 branch: ps1 had mandatory param() binding + an Application ID regex check,
+    #   unified to the sh rule (count check + contains '.' only).
     if len(params) < 10:
-        print_error("매개변수가 부족합니다.")
+        print_error("Not enough parameters.")
         print("")
         show_help()
         sys.exit(1)
@@ -439,80 +439,80 @@ def validate_params(params):
         "CERT_C": params[9],
     }
 
-    # 프로젝트 경로 확인
+    # Check the project path
     if not os.path.isdir(ctx["PROJECT_PATH"]):
-        print_error(f"프로젝트 경로가 존재하지 않습니다: {ctx['PROJECT_PATH']}")
+        print_error(f"Project path does not exist: {ctx['PROJECT_PATH']}")
         sys.exit(1)
 
-    # pubspec.yaml 확인 (Flutter 프로젝트)
+    # Check pubspec.yaml (Flutter project)
     if not os.path.isfile(os.path.join(ctx["PROJECT_PATH"], "pubspec.yaml")):
-        print_error("Flutter 프로젝트가 아닙니다 (pubspec.yaml 없음)")
+        print_error("Not a Flutter project (no pubspec.yaml)")
         sys.exit(1)
 
-    # android 폴더 확인
+    # Check the android folder
     if not os.path.isdir(os.path.join(ctx["PROJECT_PATH"], "android")):
-        print_error("Android 폴더가 없습니다. 'flutter create .' 명령을 먼저 실행하세요.")
+        print_error("No android folder. Run 'flutter create .' first.")
         sys.exit(1)
 
-    # Application ID 형식 확인
+    # Check the Application ID format
     if "." not in ctx["APPLICATION_ID"]:
-        print_error(f"Application ID 형식이 올바르지 않습니다: {ctx['APPLICATION_ID']}")
-        print_error("예시: com.example.app")
+        print_error(f"Invalid Application ID format: {ctx['APPLICATION_ID']}")
+        print_error("Example: com.example.app")
         sys.exit(1)
 
-    # 비밀번호 확인
+    # Check the password
     if not ctx["STORE_PASSWORD"] or not ctx["KEY_PASSWORD"]:
-        print_error("Keystore 비밀번호와 Key 비밀번호는 필수입니다.")
+        print_error("The keystore password and key password are required.")
         sys.exit(1)
 
-    # 유효기간 확인
+    # Check the validity period
     if not re.match(r"^[0-9]+$", ctx["VALIDITY_DAYS"]):
-        print_error(f"유효기간은 숫자여야 합니다: {ctx['VALIDITY_DAYS']}")
+        print_error(f"Validity must be a number: {ctx['VALIDITY_DAYS']}")
         sys.exit(1)
 
-    # 인증서 정보 확인
+    # Check the certificate info
     if not ctx["CERT_CN"] or not ctx["CERT_O"] or not ctx["CERT_L"] or not ctx["CERT_C"]:
-        print_error("인증서 정보(CN, O, L, C)는 모두 필수입니다.")
+        print_error("All certificate fields (CN, O, L, C) are required.")
         sys.exit(1)
 
-    # Country Code 길이 확인
+    # Check the country code length
     if len(ctx["CERT_C"]) != 2:
-        print_error(f"Country Code는 2자리여야 합니다: {ctx['CERT_C']}")
+        print_error(f"Country Code must be 2 letters: {ctx['CERT_C']}")
         sys.exit(1)
 
     return ctx
 
 
 def find_template_dir():
-    # 스크립트 위치 기준
+    # Relative to the script location
     script_dir = os.path.dirname(os.path.abspath(__file__))
     template_dir = os.path.join(script_dir, "templates")
 
     if not os.path.isdir(template_dir):
-        print_error(f"템플릿 디렉토리를 찾을 수 없습니다: {template_dir}")
+        print_error(f"Template directory not found: {template_dir}")
         sys.exit(1)
 
-    print_info(f"템플릿 디렉토리: {template_dir}")
+    print_info(f"Template directory: {template_dir}")
     return template_dir
 
 
-# 파일 IO: 읽기는 깨진 바이트를 대체 문자로, 쓰기는 OS와 무관하게 LF 고정
+# File IO: reads replace broken bytes, writes always use LF regardless of OS
 _READ_KWARGS = dict(encoding="utf-8", errors="replace")
 _WRITE_KWARGS = dict(encoding="utf-8", newline="\n")
 
-# >>> 공통 블록: 쓰기 게이트 (testflight·playstore 동일 — _shared/check-consistency.py 가 비교)
-# 파일을 변경하는 원시 동작(쓰기·복사·이동·삭제·디렉터리 생성)은 전부 아래 게이트를 거친다.
-# DRY_RUN이면 디스크를 건드리지 않고 "무엇을 할지"만 출력한다.
+# >>> 공통 블록: 쓰기 게이트 (identical in testflight/playstore — compared by _shared/check-consistency.py)
+# Every primitive that changes files (write, copy, move, delete, mkdir) goes through the gates below.
+# With DRY_RUN the disk is untouched and only "what would happen" is printed.
 #
-# ⚠️ 오버레이가 필요한 이유
-#   "쓰고 → 다시 읽어 검증"하는 단계가 있어, 쓰기만 건너뛰면 뒷 단계가 낡은 내용을
-#   읽어 실제 실행과 다른 경로를 타고 거짓 실패를 낸다. 그래서 dry-run에서는
-#   쓰였을 내용을 메모리에 두고 read_text가 그것을 먼저 본다.
-# 인코딩·개행 처리는 마법사마다 다르므로 블록 밖의 _READ_KWARGS·_WRITE_KWARGS 를 쓴다.
+# ⚠️ Why the overlay is needed
+#   Some steps "write → read back to verify"; skipping only the write makes later steps read stale content,
+#   take a different path than a real run and fail falsely. So in dry-run the content that
+#   would have been written is kept in memory and read_text checks it first.
+# Encoding/newline handling differs per wizard, so _READ_KWARGS/_WRITE_KWARGS outside the block are used.
 DRY_RUN = False
 NO_BACKUP = False
-_DRY_FS = {}          # path -> content (dry-run 가상 파일 내용)
-_DRY_DELETED = set()  # dry-run에서 삭제된 것으로 간주하는 경로
+_DRY_FS = {}          # path -> content (virtual file content in dry-run)
+_DRY_DELETED = set()  # paths treated as deleted in dry-run
 
 
 def _dry(msg):
@@ -520,9 +520,9 @@ def _dry(msg):
 
 
 def copy_file(src, dst):
-    """shutil.copyfile 대체 — dry-run이면 계획만 출력하고 오버레이에 반영한다."""
+    """Replacement for shutil.copyfile — in dry-run, only prints the plan and updates the overlay."""
     if DRY_RUN:
-        _dry(f"복사: {src} → {dst}")
+        _dry(f"copy: {src} → {dst}")
         try:
             _DRY_FS[dst] = read_text(src)
             _DRY_DELETED.discard(dst)
@@ -533,16 +533,16 @@ def copy_file(src, dst):
 
 
 def backup_file(path, suffix=".bak"):
-    """백업 생성. --no-backup이면 건너뛴다."""
+    """Create a backup. Skipped with --no-backup."""
     if NO_BACKUP:
         return
     copy_file(path, f"{path}{suffix}")
 
 
 def remove_file(path):
-    """삭제 — dry-run이면 계획만. 없으면 조용히 통과."""
+    """Delete — plan only in dry-run. Passes quietly if missing."""
     if DRY_RUN:
-        _dry(f"삭제: {path}")
+        _dry(f"delete: {path}")
         _DRY_FS.pop(path, None)
         _DRY_DELETED.add(path)
         return
@@ -551,9 +551,9 @@ def remove_file(path):
 
 
 def move_file(src, dst):
-    """이동(주로 백업 복원) — dry-run이면 계획만."""
+    """Move (mainly backup restore) — plan only in dry-run."""
     if DRY_RUN:
-        _dry(f"이동: {src} → {dst}")
+        _dry(f"move: {src} → {dst}")
         try:
             _DRY_FS[dst] = read_text(src)
             _DRY_DELETED.discard(dst)
@@ -567,13 +567,13 @@ def move_file(src, dst):
 
 def make_dirs(path):
     if DRY_RUN:
-        _dry(f"디렉터리 생성: {path}")
+        _dry(f"create directory: {path}")
         return
     os.makedirs(path, exist_ok=True)
 
 
 def path_exists(path):
-    """존재 확인 — dry-run 오버레이를 반영한다."""
+    """Existence check — honors the dry-run overlay."""
     if DRY_RUN:
         if path in _DRY_FS:
             return True
@@ -594,7 +594,7 @@ def read_text(path):
 
 def write_text(path, content):
     if DRY_RUN:
-        _dry(f"쓰기: {path} ({len(content)} bytes)")
+        _dry(f"write: {path} ({len(content)} bytes)")
         _DRY_FS[path] = content
         _DRY_DELETED.discard(path)
         return
@@ -604,7 +604,7 @@ def write_text(path, content):
 
 def append_text(path, content):
     if DRY_RUN:
-        _dry(f"추가: {path}")
+        _dry(f"append: {path}")
         base = read_text(path) if (path in _DRY_FS or path_exists(path)) else ""
         _DRY_FS[path] = base + content
         _DRY_DELETED.discard(path)
@@ -614,15 +614,15 @@ def append_text(path, content):
 # <<< 공통 블록: 쓰기 게이트
 
 
-# 워크플로의 store_deploy_config.py 와 같은 값만 받는다. 오타를 조용히 넘기면
-# 설정이 먹었다고 믿은 채 다른 모드로 배포된다 — 이 설정은 프로덕션 심사 자동 등록까지 정한다.
+# Accept only the same values as the workflow's store_deploy_config.py. Silently passing a typo
+# would deploy in a different mode while believing the setting applied — this setting even decides automatic production review submission.
 DEPLOY_MODES = ("store_only", "store_prepare", "store_submit")
 
 
 def validate_deploy_config(ctx):
     mode, rollout = ctx.get("DEPLOY_MODE", ""), ctx.get("PRODUCTION_ROLLOUT", "")
     if mode and mode not in DEPLOY_MODES:
-        print_error(f"--deploy-mode 값 '{mode}' 이 올바르지 않습니다. {' | '.join(DEPLOY_MODES)} 중 하나여야 합니다.")
+        print_error(f"Invalid --deploy-mode value '{mode}'. It must be one of {' | '.join(DEPLOY_MODES)}.")
         sys.exit(1)
     if rollout:
         try:
@@ -630,20 +630,20 @@ def validate_deploy_config(ctx):
         except ValueError:
             ok = False
         if not ok:
-            print_error(f"--production-rollout 값 '{rollout}' 은 0 초과 1.0 이하의 숫자여야 합니다 (예: 1.0, 0.1).")
+            print_error(f"--production-rollout value '{rollout}' must be a number greater than 0 and at most 1.0 (e.g. 1.0, 0.1).")
             sys.exit(1)
 
 
 def create_store_deploy_config(ctx):
-    """.github/config/store-deploy.json 의 android 섹션에 배포 모드와 출시 비율을 기록한다 (#767).
+    """Record the deploy mode and rollout fraction in the android section of .github/config/store-deploy.json (#767).
 
-    플래그를 주지 않았으면 아무것도 하지 않는다. 이미 있는 파일은 지우지 않고 android 섹션만 합친다 —
-    ios 섹션이나 사용자가 적은 키를 날리면 안 된다. 이 파일은 템플릿이 싣지 않아 업데이트 때 덮어써지지 않는다.
+    Does nothing without the flags. An existing file is not deleted; only the android section is merged —
+    the ios section or keys the user wrote must not be lost. The template does not ship this file, so updates never overwrite it.
     """
     mode, rollout = ctx.get("DEPLOY_MODE", ""), ctx.get("PRODUCTION_ROLLOUT", "")
     if not mode and not rollout:
         return
-    print_step("store-deploy.json 기록 중...")
+    print_step("Writing store-deploy.json...")
     cfg_dir = os.path.join(ctx["PROJECT_PATH"], ".github", "config")
     cfg_path = os.path.join(cfg_dir, "store-deploy.json")
     data = {}
@@ -651,10 +651,10 @@ def create_store_deploy_config(ctx):
         try:
             data = json.loads(read_text(cfg_path))
         except ValueError:
-            print_error(f"{cfg_path} 가 올바른 JSON 이 아닙니다. 직접 고친 뒤 다시 실행하세요.")
+            print_error(f"{cfg_path} is not valid JSON. Fix it by hand and run again.")
             sys.exit(1)
         if not isinstance(data, dict):
-            print_error(f"{cfg_path} 의 최상위는 객체여야 합니다.")
+            print_error(f"The top level of {cfg_path} must be an object.")
             sys.exit(1)
         backup_file(cfg_path)
     android = data.get("android") if isinstance(data.get("android"), dict) else {}
@@ -665,25 +665,25 @@ def create_store_deploy_config(ctx):
     data["android"] = android
     make_dirs(cfg_dir)
     write_text(cfg_path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-    print_success(f"store-deploy.json 기록 완료 (android: {', '.join(f'{k}={v}' for k, v in android.items())})")
+    print_success(f"store-deploy.json written (android: {', '.join(f'{k}={v}' for k, v in android.items())})")
 
 
 def update_gitignore(ctx):
-    print_step(".gitignore 업데이트 중...")
+    print_step("Updating .gitignore...")
 
     project_path = ctx["PROJECT_PATH"]
 
-    # Git 저장소 확인
+    # Check for a Git repository
     if not os.path.isdir(os.path.join(project_path, ".git")):
-        print_info("Git 저장소가 아닙니다. .gitignore 업데이트를 건너뜁니다.")
+        print_info("Not a Git repository. Skipping the .gitignore update.")
         return
 
     gitignore_path = os.path.join(project_path, ".gitignore")
     android_gitignore_path = os.path.join(project_path, "android", ".gitignore")
     gitignore_updated = False
 
-    # 루트 .gitignore 처리 (파일이 존재할 때만)
-    # sh/ps1 분기: ps1은 4개 항목("# Android signing" 포함)이었지만 sh의 7개 항목을 채택.
+    # Handle the root .gitignore (only when the file exists)
+    # sh/ps1 branch: ps1 had 4 entries (including "# Android signing"), but sh's 7 entries were adopted.
     if path_exists(gitignore_path):
         gitignore_entries = [
             "android/key.properties",
@@ -697,26 +697,26 @@ def update_gitignore(ctx):
 
         content = read_text(gitignore_path)
         for entry in gitignore_entries:
-            if entry not in content:  # grep -qF 대응 (고정 문자열 부분 일치)
+            if entry not in content:  # equivalent of grep -qF (fixed-string partial match)
                 appended = f"\n# Play Store CI/CD - 민감한 파일 (자동 생성됨)\n{entry}\n"
                 append_text(gitignore_path, appended)
                 content += appended
-                print_info(f"루트 .gitignore에 추가: {entry}")
+                print_info(f"Added to the root .gitignore: {entry}")
                 gitignore_updated = True
-    # 루트 .gitignore가 없으면 생성하지 않음 (Git 미사용 프로젝트 가능성)
+    # Do not create a root .gitignore if missing (the project may not use Git)
 
-    # android/.gitignore 처리
+    # Handle android/.gitignore
     if path_exists(android_gitignore_path):
-        # 항목 확인 및 추가
+        # Check and add entries
         if "key.properties" not in read_text(android_gitignore_path):
             append_text(
                 android_gitignore_path,
                 "\n# Play Store Keystore (자동 생성됨)\nkey.properties\nkeystore/\n",
             )
-            print_info("android/.gitignore에 추가됨")
+            print_info("Added to android/.gitignore")
             gitignore_updated = True
     else:
-        # android/.gitignore가 없으면 생성
+        # Create android/.gitignore if missing
         make_dirs(os.path.join(project_path, "android"))
         write_text(android_gitignore_path, """# Play Store CI/CD - 민감한 파일 (자동 생성됨)
 key.properties
@@ -729,17 +729,17 @@ keystore/
 .env.local
 .env.*.local
 """)
-        print_info("android/.gitignore 생성됨")
+        print_info("Created android/.gitignore")
         gitignore_updated = True
 
     if gitignore_updated:
-        print_success(".gitignore 업데이트 완료")
+        print_success(".gitignore updated")
     else:
-        print_info(".gitignore에 이미 모든 항목이 포함되어 있습니다.")
+        print_info(".gitignore already has every entry.")
 
 
 def _git(project_path, args, quiet_stdout=False, quiet_stderr=True):
-    """git -C PROJECT_PATH ... 실행. sh와 동일하게 기본은 stderr만 숨긴다."""
+    """Run git -C PROJECT_PATH .... Like sh, hides only stderr by default."""
     kwargs = {}
     if quiet_stdout:
         kwargs["stdout"] = subprocess.DEVNULL
@@ -752,25 +752,25 @@ def _git(project_path, args, quiet_stdout=False, quiet_stderr=True):
 
 
 def commit_gitignore(ctx):
-    print_step(".gitignore 변경사항 커밋 중...")
+    print_step("Committing the .gitignore changes...")
 
     project_path = ctx["PROJECT_PATH"]
 
-    # Git 저장소 확인
+    # Check for a Git repository
     if not os.path.isdir(os.path.join(project_path, ".git")):
-        print_info("Git 저장소가 아닙니다. 커밋을 건너뜁니다.")
+        print_info("Not a Git repository. Skipping the commit.")
         return
 
-    # Git 명령어 사용 가능 여부 확인
+    # Check that the Git command is available
     if shutil.which("git") is None:
-        print_warning("Git이 설치되어 있지 않습니다. 커밋을 건너뜁니다.")
+        print_warning("Git is not installed. Skipping the commit.")
         return
 
     gitignore_path = os.path.join(project_path, ".gitignore")
     android_gitignore_path = os.path.join(project_path, "android", ".gitignore")
     has_changes = False
 
-    # .gitignore 변경사항 확인
+    # Check .gitignore changes
     if path_exists(gitignore_path):
         if _git(project_path, ["diff", "--quiet", gitignore_path]) != 0:
             has_changes = True
@@ -780,56 +780,56 @@ def commit_gitignore(ctx):
             has_changes = True
 
     if has_changes:
-        # 이미 추적 중인 파일 제거 (있는 경우)
+        # Remove already tracked files (if any)
         key_properties = os.path.join(project_path, "android", "key.properties")
         keystore_jks = os.path.join(project_path, "android", "app", "keystore", "key.jks")
 
         if _git(project_path, ["ls-files", "--error-unmatch", key_properties],
                 quiet_stdout=True) == 0:
-            print_warning("이미 추적 중인 key.properties를 Git에서 제거합니다...")
+            print_warning("Removing the already tracked key.properties from Git...")
             _git(project_path, ["rm", "--cached", key_properties])
 
         if _git(project_path, ["ls-files", "--error-unmatch", keystore_jks],
                 quiet_stdout=True) == 0:
-            print_warning("이미 추적 중인 keystore 파일을 Git에서 제거합니다...")
+            print_warning("Removing the already tracked keystore files from Git...")
             _git(project_path, ["rm", "--cached", keystore_jks])
 
-        # .gitignore 커밋
+        # Commit .gitignore
         if path_exists(gitignore_path):
             _git(project_path, ["add", gitignore_path])
         if path_exists(android_gitignore_path):
             _git(project_path, ["add", android_gitignore_path])
 
         if _git(project_path, ["diff", "--cached", "--quiet"]) == 0:
-            print_info(".gitignore에 변경사항이 없습니다 (이미 커밋됨).")
+            print_info("No .gitignore changes (already committed).")
         else:
-            # sh/ps1 분기: 커밋 메시지가 달랐다
-            #   (ps1: "chore: Update .gitignore for Android signing files") — sh 문구 채택.
+            # sh/ps1 branch: the commit messages differed
+            #   (ps1: "chore: Update .gitignore for Android signing files") — sh text adopted.
             if _git(project_path, ["commit", "-m", "chore: Add keystore files to .gitignore"]) == 0:
-                print_success(".gitignore 변경사항 커밋 완료")
+                print_success(".gitignore changes committed")
             else:
-                print_warning("커밋 실패 (이미 커밋되었거나 변경사항 없음)")
+                print_warning("Commit failed (already committed or nothing to commit)")
     else:
-        print_info(".gitignore에 변경사항이 없습니다.")
+        print_info("No .gitignore changes.")
 
 
 def create_keystore(ctx):
-    print_step("Keystore 생성 중...")
+    print_step("Creating the keystore...")
 
     project_path = ctx["PROJECT_PATH"]
     keystore_dir = os.path.join(project_path, "android", "app", "keystore")
     keystore_path = os.path.join(keystore_dir, "key.jks")
 
-    # 디렉토리 생성
+    # Create the directory
     make_dirs(keystore_dir)
 
-    # 기존 keystore 확인
+    # Check for an existing keystore
     if path_exists(keystore_path):
-        print_info(f"기존 keystore가 존재합니다: {keystore_path}")
-        print_info("기존 keystore 덮어쓰기 중...")
+        print_info(f"A keystore already exists: {keystore_path}")
+        print_info("Overwriting the existing keystore...")
 
-        # 기존 keystore에서 alias 삭제 시도 (파일 삭제 전에)
-        print_info("기존 keystore에서 alias 삭제 시도 중...")
+        # Try deleting the alias from the existing keystore (before deleting the file)
+        print_info("Trying to delete the alias from the existing keystore...")
         try:
             delete_rc = subprocess.run(
                 ["keytool", "-delete",
@@ -841,58 +841,58 @@ def create_keystore(ctx):
         except OSError:
             delete_rc = 1
         if delete_rc == 0:
-            print_info("기존 alias가 keystore에서 삭제되었습니다")
+            print_info("The existing alias was deleted from the keystore")
         else:
-            print_warning("keystore에서 alias 삭제 실패 (존재하지 않거나 비밀번호가 다를 수 있음)")
-            print_warning("파일 삭제/교체를 시도합니다...")
+            print_warning("Could not delete the alias from the keystore (it may not exist or the password may differ)")
+            print_warning("Trying to delete or replace the file...")
 
-        # 백업 파일이 있으면 삭제
+        # Delete the backup file if present
         backup_path = keystore_path + ".bak"
         if path_exists(backup_path):
             remove_file(backup_path)
 
-        # 파일 백업 시도
+        # Try backing up the file
         try:
             move_file(keystore_path, backup_path)
-            print_info(f"기존 keystore 백업: {backup_path}")
+            print_info(f"Backed up the existing keystore: {backup_path}")
         except OSError:
-            # 파일이 잠겨있으면 프로세스 종료 후 재시도
-            print_warning("keystore 파일 이동 실패. 파일을 사용 중인 프로세스 종료 시도 중...")
+            # If the file is locked, kill processes and retry
+            print_warning("Could not move the keystore file. Trying to stop processes using the file...")
 
             if stop_processes_using_file(keystore_path):
                 try:
                     remove_file(keystore_path)
-                    print_info("기존 keystore 삭제됨 (프로세스 종료 후)")
+                    print_info("Deleted the existing keystore (after stopping processes)")
                 except OSError:
-                    print_error(f"프로세스 종료 후에도 keystore 파일 삭제 실패: {keystore_path}")
-                    print_error("파일을 수동으로 삭제하거나 파일을 사용하는 프로그램을 닫으세요.")
+                    print_error(f"Still could not delete the keystore file after stopping processes: {keystore_path}")
+                    print_error("Delete the file by hand or close the program that is using it.")
                     sys.exit(1)
             else:
-                print_error(f"keystore 파일 삭제 실패: {keystore_path}")
-                print_error("파일을 수동으로 삭제하거나 파일을 사용하는 프로그램을 닫으세요.")
+                print_error(f"Could not delete the keystore file: {keystore_path}")
+                print_error("Delete the file by hand or close the program that is using it.")
                 sys.exit(1)
 
-    # keytool 명령어 생성
+    # Build the keytool command
     dname = f"CN={ctx['CERT_CN']}, O={ctx['CERT_O']}, L={ctx['CERT_L']}, C={ctx['CERT_C']}"
 
-    print_info("Keystore 정보:")
-    print_info(f"  • 경로: {keystore_path}")
+    print_info("Keystore details:")
+    print_info(f"  • Path: {keystore_path}")
     print_info(f"  • Alias: {ctx['KEY_ALIAS']}")
-    print_info(f"  • 유효기간: {ctx['VALIDITY_DAYS']} days")
-    print_info(f"  • 인증서: {dname}")
+    print_info(f"  • Validity: {ctx['VALIDITY_DAYS']} days")
+    print_info(f"  • Certificate: {dname}")
 
-    # keytool 실행 (비밀번호는 stdin으로 전달)
-    # sh/ps1 분기: ps1은 -genkeypair + stdin 미사용이었지만 sh의 -genkey + stdin 전달을 채택.
-    #   sh와 동일하게 출력에서 "Warning:" 포함 라인은 숨긴다.
+    # Run keytool (password passed via stdin)
+    # sh/ps1 branch: ps1 used -genkeypair without stdin, but sh's -genkey + stdin was adopted.
+    #   Like sh, lines containing "Warning:" in the output are hidden.
     stdin_text = (
         f"{ctx['STORE_PASSWORD']}\n{ctx['STORE_PASSWORD']}\n"
         f"{ctx['KEY_PASSWORD']}\n{ctx['KEY_PASSWORD']}\n{dname}\ny\n\n"
     )
     if DRY_RUN:
-        _dry(f"keystore 생성(keytool): {keystore_path} (alias={ctx['KEY_ALIAS']}, {ctx['VALIDITY_DAYS']}일)")
+        _dry(f"create keystore (keytool): {keystore_path} (alias={ctx['KEY_ALIAS']}, {ctx['VALIDITY_DAYS']} days)")
         _DRY_FS[keystore_path] = "<dry-run keystore>"
         _DRY_DELETED.discard(keystore_path)
-        print_success("keystore 생성 완료 (dry-run — 실제 파일 없음)")
+        print_success("Keystore created (dry-run — no real file)")
         return
 
     try:
@@ -909,69 +909,69 @@ def create_keystore(ctx):
             input=stdin_text,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            # sh는 keytool 출력 바이트를 그대로 흘려보냈다 — 로케일 인코딩(mac: UTF-8,
-            # 한국어 Windows: cp949)으로 디코딩하는 것이 가장 근접한 동작이다.
+            # sh streamed keytool's output bytes as is — decoding with the locale encoding (mac: UTF-8,
+            # Korean Windows: cp949) is the closest behavior.
             text=True, errors="replace",
         )
         for line in (proc.stdout or "").splitlines():
             if "Warning:" not in line:
                 print(line)
     except OSError as e:
-        # sh에서는 셸이 "command not found"를 출력하는 상황 — 오류 원문을 그대로 보여준다
+        # The case where sh's shell prints "command not found" — show the original error as is
         print(str(e))
 
     if path_exists(keystore_path):
-        print_success(f"Keystore 생성 완료: {keystore_path}")
+        print_success(f"Keystore created: {keystore_path}")
     else:
-        print_error("Keystore 생성 실패!")
+        print_error("Failed to create the keystore!")
         sys.exit(1)
 
 
 def create_key_properties(ctx):
-    print_step("key.properties 생성 중...")
+    print_step("Creating key.properties...")
 
-    # keystore 생성이 스킵되었으면 key.properties도 스킵
+    # If keystore creation was skipped, skip key.properties too
     if KEYSTORE_SKIPPED:
-        print_warning("key.properties 생성 스킵 (keystore가 덮어쓰기되지 않음)")
-        print_warning("⚠️ 기존 keystore를 사용하므로 key.properties의 비밀번호를 수동으로 확인하세요!")
-        print_warning("   기존 keystore의 비밀번호를 android/key.properties에 입력해야 합니다.")
-        print_warning("   또는 Step 2로 돌아가서 keystore를 덮어쓰기(y)로 다시 생성하세요.")
+        print_warning("Skipping key.properties (the keystore was not overwritten)")
+        print_warning("⚠️ The existing keystore is used, so check the passwords in key.properties by hand!")
+        print_warning("   Enter the existing keystore passwords in android/key.properties.")
+        print_warning("   Or go back to Step 2 and create the keystore again with overwrite (y).")
         return
 
     key_properties_path = os.path.join(ctx["PROJECT_PATH"], "android", "key.properties")
 
-    # 기존 파일 백업 및 삭제
+    # Back up and delete the existing file
     if path_exists(key_properties_path):
-        print_info("기존 key.properties 발견. 덮어쓰기 중...")
+        print_info("Found an existing key.properties. Overwriting...")
         backup_path = key_properties_path + ".bak"
 
-        # 백업 파일이 있으면 삭제
+        # Delete the backup file if present
         if path_exists(backup_path):
             remove_file(backup_path)
 
-        # 파일 백업 시도
+        # Try backing up the file
         try:
             copy_file(key_properties_path, backup_path)
             remove_file(key_properties_path)
-            print_info(f"기존 key.properties 백업: {backup_path}")
+            print_info(f"Backed up the existing key.properties: {backup_path}")
         except OSError:
-            # 파일이 잠겨있으면 프로세스 종료 후 재시도
-            print_warning("key.properties 파일 백업/삭제 실패. 파일을 사용 중인 프로세스 종료 시도 중...")
+            # If the file is locked, kill processes and retry
+            print_warning("Could not back up or delete key.properties. Trying to stop processes using the file...")
 
             if stop_processes_using_file(key_properties_path):
                 try:
                     remove_file(key_properties_path)
-                    print_info("기존 key.properties 삭제됨 (프로세스 종료 후)")
+                    print_info("Deleted the existing key.properties (after stopping processes)")
                 except OSError:
-                    print_error(f"프로세스 종료 후에도 key.properties 파일 삭제 실패: {key_properties_path}")
-                    print_error("파일을 수동으로 삭제하거나 파일을 사용하는 프로그램을 닫으세요.")
+                    print_error(f"Still could not delete key.properties after stopping processes: {key_properties_path}")
+                    print_error("Delete the file by hand or close the program that is using it.")
                     sys.exit(1)
             else:
-                print_error(f"key.properties 파일 삭제 실패: {key_properties_path}")
-                print_error("파일을 수동으로 삭제하거나 파일을 사용하는 프로그램을 닫으세요.")
+                print_error(f"Could not delete key.properties: {key_properties_path}")
+                print_error("Delete the file by hand or close the program that is using it.")
                 sys.exit(1)
 
-    # sh/ps1 분기: ps1은 주석 없이 storePassword부터 쓰는 다른 내용이었다 — sh 내용 채택.
+    # sh/ps1 branch: ps1 wrote different content starting at storePassword without comments — sh content adopted.
     key_properties_content = f"""# Release Keystore Configuration
 # WARNING: Do not commit this file to version control!
 # This file is automatically generated by Play Store Wizard
@@ -982,96 +982,96 @@ keyAlias={ctx['KEY_ALIAS']}
 keyPassword={ctx['KEY_PASSWORD']}
 """
 
-    # 파일 쓰기 시도
+    # Try writing the file
     try:
         write_text(key_properties_path, key_properties_content)
     except OSError:
-        # 파일이 잠겨있으면 프로세스 종료 후 재시도
-        print_warning("key.properties 파일 쓰기 실패. 파일을 사용 중인 프로세스 종료 시도 중...")
+        # If the file is locked, kill processes and retry
+        print_warning("Could not write key.properties. Trying to stop processes using the file...")
 
         if stop_processes_using_file(key_properties_path):
             try:
                 write_text(key_properties_path, key_properties_content)
-                print_info("프로세스 종료 후 key.properties 쓰기 성공")
+                print_info("Wrote key.properties after stopping processes")
             except OSError:
-                print_error("프로세스 종료 후에도 key.properties 파일 쓰기 실패")
-                print_error("파일이 여전히 잠겨있을 수 있습니다. 파일을 사용하는 프로그램을 수동으로 닫고 다시 시도하세요.")
+                print_error("Still could not write key.properties after stopping processes")
+                print_error("The file may still be locked. Close the program that is using it and try again.")
                 sys.exit(1)
         else:
-            print_error("key.properties 파일 쓰기 실패")
-            print_error("파일이 다른 프로세스에서 사용 중일 수 있습니다. 파일을 사용하는 프로그램을 닫고 다시 시도하세요.")
+            print_error("Could not write key.properties")
+            print_error("Another process may be using the file. Close the program that is using it and try again.")
             sys.exit(1)
 
-    # 파일이 제대로 생성되었는지 확인
+    # Check the file was created properly
     if not path_exists(key_properties_path):
-        print_error(f"key.properties 파일이 생성되지 않았습니다: {key_properties_path}")
+        print_error(f"key.properties was not created: {key_properties_path}")
         sys.exit(1)
 
-    # 파일 내용 확인
+    # Check the file content
     if "storePassword" not in read_text(key_properties_path):
-        print_error(f"key.properties 파일이 존재하지만 내용이 유효하지 않습니다: {key_properties_path}")
+        print_error(f"key.properties exists but its content is invalid: {key_properties_path}")
         sys.exit(1)
 
-    print_success(f"key.properties 생성 완료: {key_properties_path}")
+    print_success(f"key.properties created: {key_properties_path}")
     print_info(f"  • Store Password: {ctx['STORE_PASSWORD']}")
     print_info(f"  • Key Alias: {ctx['KEY_ALIAS']}")
     print_info(f"  • Key Password: {ctx['KEY_PASSWORD']}")
 
 
 def patch_build_gradle_step(ctx):
-    print_step("build.gradle.kts에 서명 설정 추가 중...")
+    print_step("Adding the signing config to build.gradle.kts...")
 
     gradle_file = os.path.join(ctx["PROJECT_PATH"], "android", "app", "build.gradle.kts")
 
     if not path_exists(gradle_file):
-        print_error(f"build.gradle.kts 파일을 찾을 수 없습니다: {gradle_file}")
+        print_error(f"build.gradle.kts not found: {gradle_file}")
         sys.exit(1)
 
-    # 구 sh의 패치 스크립트 존재 확인 + Python 실행 파일 탐지는 내부 함수 흡수로 불필요해짐.
-    # sh/ps1 분기: ps1은 자체 regex 패치(문구/패턴이 미묘하게 다름)였지만,
-    #   sh가 호출하던 패치 py 로직(위 patch_build_gradle)을 그대로 채택.
+    # The old sh's patch script existence check + Python executable detection became unnecessary after absorbing it as an inner function.
+    # sh/ps1 branch: ps1 had its own regex patch (subtly different text/patterns),
+    #   but the patch py logic sh called (patch_build_gradle above) was adopted as is.
     try:
         success = patch_build_gradle(gradle_file)
     except Exception as e:
-        print(f"❌ 오류 발생: {e}")
+        print(f"❌ Error: {e}")
         import traceback
         traceback.print_exc()
         success = False
 
     if not success:
-        # 구 sh는 set -e 때문에 패치 실패 시 추가 메시지 없이 종료 코드 1로 끝났다 — 동일하게 유지.
+        # Because of set -e, the old sh ended with exit code 1 and no extra message when the patch failed — kept the same.
         sys.exit(1)
 
-    print_success("build.gradle.kts 자동 설정 완료!")
+    print_success("build.gradle.kts configured!")
 
 
 def create_fastfile(ctx, template_dir):
-    print_step("Fastfile.playstore 생성 중...")
+    print_step("Creating Fastfile.playstore...")
 
     fastlane_dir = os.path.join(ctx["PROJECT_PATH"], "android", "fastlane")
     fastfile_path = os.path.join(fastlane_dir, "Fastfile.playstore")
     template_fastfile = os.path.join(template_dir, "Fastfile.playstore.template")
 
-    # fastlane 디렉토리 생성
+    # Create the fastlane directory
     make_dirs(fastlane_dir)
 
-    # 기존 파일 백업
+    # Back up the existing file
     if path_exists(fastfile_path):
-        print_warning(f"기존 Fastfile.playstore 백업: {fastfile_path}.bak")
+        print_warning(f"Backing up existing Fastfile.playstore: {fastfile_path}.bak")
         backup_file(fastfile_path)
 
-    # 템플릿 파일 존재 확인
+    # Check the template file exists
     if path_exists(template_fastfile):
-        # 템플릿에서 복사하고 플레이스홀더 치환
+        # Copy from the template and substitute placeholders
         write_text(
             fastfile_path,
             read_text(template_fastfile).replace("{{APPLICATION_ID}}", ctx["APPLICATION_ID"]),
         )
-        print_info("템플릿에서 생성됨")
+        print_info("Created from the template")
     else:
-        # 템플릿이 없으면 직접 생성
-        # 주의: 구 sh 헤레독은 \#{...}의 백슬래시를 그대로 출력했다 (bash 실측 확인) — 바이트 동일 유지.
-        # sh/ps1 분기: ps1 fallback은 package_name 없는 전혀 다른 내용이었다 — sh 내용 채택.
+        # No template: create it directly
+        # Note: the old sh heredoc printed the backslash in \#{...} as is (verified in bash) — kept byte-identical.
+        # sh/ps1 branch: the ps1 fallback was entirely different content without package_name — sh content adopted.
         write_text(fastfile_path, f"""# Fastfile for Play Store Internal Testing Deployment
 # Path: android/fastlane/Fastfile.playstore
 # Generated by Flutter Play Store CI/CD Helper
@@ -1126,21 +1126,21 @@ platform :android do
 end
 """)
 
-    print_success(f"Fastfile.playstore 생성 완료: {fastfile_path}")
-    print_info("  → GitHub Actions 워크플로우에서 이 파일을 직접 사용합니다")
+    print_success(f"Fastfile.playstore created: {fastfile_path}")
+    print_info("  → The GitHub Actions workflow uses this file directly")
 
 
 def create_gemfile(ctx):
-    print_step("Gemfile 생성 중...")
+    print_step("Creating Gemfile...")
 
     gemfile_path = os.path.join(ctx["PROJECT_PATH"], "android", "Gemfile")
 
-    # 기존 파일 백업
+    # Back up the existing file
     if path_exists(gemfile_path):
-        print_warning(f"기존 Gemfile 백업: {gemfile_path}.bak")
+        print_warning(f"Backing up existing Gemfile: {gemfile_path}.bak")
         backup_file(gemfile_path)
 
-    # sh/ps1 분기: ps1에는 "# frozen_string_literal: true" 줄이 없었다 — sh 내용 채택.
+    # sh/ps1 branch: ps1 lacked the "# frozen_string_literal: true" line — sh content adopted.
     write_text(gemfile_path, """# frozen_string_literal: true
 
 source "https://rubygems.org"
@@ -1152,95 +1152,95 @@ gem "fastlane", "~> 2.225"
 gem "multi_json"
 """)
 
-    print_success(f"Gemfile 생성 완료: {gemfile_path}")
+    print_success(f"Gemfile created: {gemfile_path}")
 
 
 def print_completion(ctx):
-    # sh/ps1 분기: ps1은 영어 요약 + base64 안내 등 다른 내용이었다 — sh 문구 채택.
+    # sh/ps1 branch: ps1 had different content (English summary + base64 notes, etc.) — sh text adopted.
     print("")
     print(f"{GREEN}╔════════════════════════════════════════════════════════════════╗{NC}")
-    print(f"{GREEN}║          🎉 Android Play Store 배포 설정 완료! 🎉             ║{NC}")
+    print(f"{GREEN}║          🎉 Android Play Store deployment setup complete! 🎉  ║{NC}")
     print(f"{GREEN}╚════════════════════════════════════════════════════════════════╝{NC}")
     print("")
-    print(f"{YELLOW}★ 마법사 우선 아키텍처 ★{NC}")
-    print("  모든 설정이 완료되었습니다. 워크플로우는 이 파일들을 그대로 사용합니다.")
+    print(f"{YELLOW}★ Wizard-first architecture ★{NC}")
+    print("  Setup is complete. The workflows use these files as they are.")
     print("")
-    print(f"{CYAN}생성/수정된 파일:{NC}")
-    print("  ✅ android/.gitignore                    (.gitignore 업데이트)")
-    print("  ✅ android/app/keystore/key.jks         (Keystore 생성) ★")
-    print("  ✅ android/key.properties               (서명 정보) ★")
-    print("  ✅ android/app/build.gradle.kts         (서명 설정 패치) ★")
-    print("  ✅ android/fastlane/Fastfile.playstore  (Play Store 업로드) ★")
-    print("  ✅ android/Gemfile                      (Fastlane 의존성)")
+    print(f"{CYAN}Files created or modified:{NC}")
+    print("  ✅ android/.gitignore                    (.gitignore update)")
+    print("  ✅ android/app/keystore/key.jks         (keystore) ★")
+    print("  ✅ android/key.properties               (signing info) ★")
+    print("  ✅ android/app/build.gradle.kts         (signing config patch) ★")
+    print("  ✅ android/fastlane/Fastfile.playstore  (Play Store upload) ★")
+    print("  ✅ android/Gemfile                      (Fastlane dependencies)")
     print("")
-    print(f"{CYAN}설정된 정보:{NC}")
+    print(f"{CYAN}Configured values:{NC}")
     print(f"  • Application ID: {ctx['APPLICATION_ID']}")
     print(f"  • Key Alias: {ctx['KEY_ALIAS']}")
-    print(f"  • Keystore 유효기간: {ctx['VALIDITY_DAYS']} days")
+    print(f"  • Keystore validity: {ctx['VALIDITY_DAYS']} days")
     print("")
-    print(f"{CYAN}빌드 파이프라인:{NC}")
-    print("  1. flutter build appbundle (AAB 생성)")
-    print("  2. fastlane deploy_internal (Fastfile.playstore 사용)")
+    print(f"{CYAN}Build pipeline:{NC}")
+    print("  1. flutter build appbundle (create the AAB)")
+    print("  2. fastlane deploy_internal (uses Fastfile.playstore)")
     print("")
-    print(f"{YELLOW}다음 단계:{NC}")
-    print("  1. GitHub Secrets 설정:")
-    print("     • RELEASE_KEYSTORE_BASE64 (keystore 파일을 base64 인코딩)")
+    print(f"{YELLOW}Next steps:{NC}")
+    print("  1. Set up GitHub Secrets:")
+    print("     • RELEASE_KEYSTORE_BASE64 (the keystore file, base64-encoded)")
     print("     • RELEASE_KEYSTORE_PASSWORD")
     print("     • RELEASE_KEY_ALIAS")
     print("     • RELEASE_KEY_PASSWORD")
     print("     • GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64")
     print("")
-    print("  2. 추가 변경사항 커밋 (필요시):")
+    print("  2. Commit the other changes (if needed):")
     print("     git add android/")
-    print("     git commit -m \"chore: Android Play Store 배포 설정\"")
-    print("     (참고: .gitignore는 이미 자동으로 커밋되었습니다)")
+    print("     git commit -m \"chore: set up Android Play Store deployment\"")
+    print("     (Note: .gitignore was already committed automatically)")
     print("")
-    print("  3. deploy 브랜치로 푸시하여 빌드 테스트")
+    print("  3. Push to the deploy branch to test the build")
     print("")
-    print("🎛️  배포 모드 설정 (선택):")
-    print("   GitHub repo Variables에 ANDROID_DEPLOY_MODE 를 설정하면 기본 배포 범위를 정할 수 있습니다.")
-    print("     store_only    : 내부 테스트(internal) 업로드까지만 (기본)")
-    print("     store_prepare : production draft 승급 (콘솔에서 '출시 시작' 대기)")
-    print("     store_submit  : production 심사 자동 등록 (정식 출시 1회 수동 이후부터 가능)")
-    print("   워크플로우 수동 실행 시 deploy_mode 입력이 이 변수보다 우선합니다.")
+    print("🎛️  Deploy mode (optional):")
+    print("   Set ANDROID_DEPLOY_MODE in the GitHub repo Variables to choose the default deploy scope.")
+    print("     store_only    : upload to internal testing only (default)")
+    print("     store_prepare : promote to a production draft (waits for 'Start rollout' in the console)")
+    print("     store_submit  : send to production review automatically (available after the first release is done by hand)")
+    print("   When you run the workflow manually, the deploy_mode input overrides this variable.")
     print("")
-    print("🛤️  테스트 트랙 승급 (선택 · 배포 모드와 독립):")
-    print("     ANDROID_PROMOTE_TO_CLOSED_TESTING=true  비공개 테스트 트랙에도 올립니다")
-    print("     ANDROID_PROMOTE_TO_OPEN_TESTING=true    공개 테스트 트랙에도 올립니다")
-    print("     ANDROID_CLOSED_TESTING_TRACK            비공개 트랙 이름 (기본 alpha)")
-    print("     ANDROID_OPEN_TESTING_TRACK              공개 트랙 이름 (기본 beta)")
+    print("🛤️  Testing track promotion (optional · independent of the deploy mode):")
+    print("     ANDROID_PROMOTE_TO_CLOSED_TESTING=true  also release to the closed testing track")
+    print("     ANDROID_PROMOTE_TO_OPEN_TESTING=true    also release to the open testing track")
+    print("     ANDROID_CLOSED_TESTING_TRACK            closed track name (default alpha)")
+    print("     ANDROID_OPEN_TESTING_TRACK              open track name (default beta)")
     print("")
-    print("   ⚠️  2023-11-13 이후에 만든 개인 개발자 계정이라면 비공개 테스트가 사실상 필수입니다.")
-    print("      테스터 12명 이상이 14일 이상 참여한 비공개 테스트를 마쳐야 프로덕션 액세스를 받는데,")
-    print("      기본 배포가 닿는 내부 테스트 트랙은 그 조건에 잡히지 않습니다.")
-    print("      (그 이전에 만든 계정과 조직 계정은 해당하지 않습니다.)")
+    print("   ⚠️  For personal developer accounts created after 2023-11-13, closed testing is effectively required.")
+    print("      You get production access only after a closed test with at least 12 testers for at least 14 days,")
+    print("      and the internal testing track that the default deploy reaches does not count toward it.")
+    print("      (Accounts created before that date and organization accounts are not affected.)")
 
 
-# >>> 공통 블록: 인자 계약 (testflight·playstore 동일 — _shared/check-consistency.py 가 비교)
+# >>> 공통 블록: 인자 계약 (identical in testflight/playstore — compared by _shared/check-consistency.py)
 # ===================================================================
-# 공통 인자 계약 (명명 플래그 정본 + 구 위치인자 호환)
+# Shared argument contract (named flags canonical + old positional compatibility)
 # ===================================================================
-# 정본은 **명명 플래그**다. 위치인자가 10개까지 늘어나면서 순서 실수가
-# 잦았고(특히 비밀번호 자리), 무엇을 넘기는지 명령어만 보고 알 수 없었다.
+# **Named flags** are canonical. As positional arguments grew to 10, order mistakes
+# became common (especially the password slot), and the command alone did not show what was passed.
 #
-# 다만 구 위치인자 호출도 계속 받는다 — 마법사 HTML이 이미 생성해 사용자가
-# 복사해 둔 명령어가 위치인자 형식이기 때문이다. 둘 다 동작한다.
+# Old positional calls are still accepted — commands the wizard HTML already generated and users
+# copied are in positional form. Both work.
 #
-#   신형:  setup --project-path /p --bundle-id com.x.y --team-id ABC123 ...
-#   구형:  setup /p com.x.y ABC123 "Profile Name"
+#   new:  setup --project-path /p --bundle-id com.x.y --team-id ABC123 ...
+#   old:  setup /p com.x.y ABC123 "Profile Name"
 #
-# firebase 는 위치인자 호출 이력이 없어 argparse 로 같은 플래그만 받는다.
+# firebase has no history of positional calls, so it takes the same flags via argparse.
 # ===================================================================
 
 COMMON_FLAGS = ("--dry-run", "--non-interactive", "--no-backup")
 
 
 def normalize_params(params, order):
-    """명명 플래그와 위치인자를 함께 받아 (위치인자 리스트, 옵션 dict)로 정규화한다.
+    """Accept named flags and positional arguments together and normalize to (positional list, options dict).
 
-    order: 위치인자 순서에 대응하는 플래그 이름 튜플
-           예) ("project-path", "bundle-id", "team-id", "profile-name")
-    지원 형식: --key value / --key=value / 부울 플래그(COMMON_FLAGS)
+    order: tuple of flag names matching the positional order
+           e.g. ("project-path", "bundle-id", "team-id", "profile-name")
+    Supported forms: --key value / --key=value / boolean flags (COMMON_FLAGS)
     """
     named, positional = {}, []
     opts = {"dry_run": False, "non_interactive": False, "backup": True}
@@ -1263,23 +1263,23 @@ def normalize_params(params, order):
                 i += 1
             else:
                 if i + 1 >= len(params):
-                    print_error(f"--{key} 값이 없습니다.")
+                    print_error(f"--{key} needs a value.")
                     sys.exit(1)
                 named[key] = params[i + 1]
                 i += 2
             if key not in order:
-                print_error(f"알 수 없는 옵션입니다: --{key}")
-                print(f"사용 가능: {', '.join('--' + k for k in order)}")
+                print_error(f"Unknown option: --{key}")
+                print(f"Available: {', '.join('--' + k for k in order)}")
                 sys.exit(1)
             continue
         positional.append(tok)
         i += 1
 
     if named:
-        # 명명 플래그가 하나라도 있으면 명명 방식으로 간주하고 order대로 재배열한다.
-        # 값이 빠진 자리는 빈 문자열로 채워 기존 검증 로직이 그대로 잡아내게 한다.
+        # If any named flag is present, treat it as named style and reorder by order.
+        # Missing slots are filled with empty strings so the existing validation catches them.
         merged = [named.get(k, "") for k in order]
-        # 위치인자를 섞어 쓴 경우(부분 마이그레이션) 앞에서부터 빈 자리를 메운다
+        # With mixed positional arguments (partial migration), fill empty slots from the front
         for value in positional:
             for idx in range(len(merged)):
                 if not merged[idx]:
@@ -1294,68 +1294,68 @@ def normalize_params(params, order):
 def cmd_setup(params):
     print("")
     print(f"{CYAN}╔════════════════════════════════════════════════════════════════╗{NC}")
-    print(f"{CYAN}║       Flutter Android Play Store 초기화 스크립트               ║{NC}")
+    print(f"{CYAN}║       Flutter Android Play Store setup script                  ║{NC}")
     print(f"{CYAN}╚════════════════════════════════════════════════════════════════╝{NC}")
     print("")
 
-    # 도움말 옵션 확인
+    # Check help options
     if params and params[0] in ("-h", "--help"):
         show_help()
         sys.exit(0)
 
-    # 명명 플래그 → 위치인자 정규화 (구/신 호출 형식 모두 지원)
+    # Normalize named flags → positional (both old and new call forms supported)
     global DRY_RUN, NO_BACKUP
     params, cli_opts = normalize_params(params, ("project-path", "application-id", "key-alias", "store-password", "key-password", "validity-days", "cert-cn", "cert-o", "cert-l", "cert-c", "deploy-mode", "production-rollout"))
     DRY_RUN = cli_opts["dry_run"]
     NO_BACKUP = not cli_opts["backup"]
     if DRY_RUN:
-        print(f"{YELLOW}⚠️  dry-run 모드 — 실제 파일은 만들거나 고치지 않습니다.{NC}")
+        print(f"{YELLOW}⚠️  dry-run mode — no files are created or changed.{NC}")
         print("")
 
-    # 매개변수 검증
+    # Validate parameters
     ctx = validate_params(params)
-    # 선택 플래그(#767): 배포 모드와 출시 비율을 코드 설정(store-deploy.json)에 기록한다.
-    # 구 위치인자 호출은 10개뿐이라 없으면 빈 값이고, 그러면 아무것도 쓰지 않는다.
+    # Optional flags (#767): record the deploy mode and rollout fraction in the code config (store-deploy.json).
+    # Old positional calls have only 10, so these are empty then, and nothing is written.
     ctx["DEPLOY_MODE"] = (params[10] if len(params) > 10 else "").strip()
     ctx["PRODUCTION_ROLLOUT"] = (params[11] if len(params) > 11 else "").strip()
-    validate_deploy_config(ctx)   # 부수효과(키스토어 생성 등)보다 먼저 — 오타는 여기서 멈춘다
+    validate_deploy_config(ctx)   # before side effects (keystore creation, etc.) — typos stop here
 
-    print(f"{BLUE}프로젝트 경로:{NC} {ctx['PROJECT_PATH']}")
+    print(f"{BLUE}Project path:{NC} {ctx['PROJECT_PATH']}")
     print(f"{BLUE}Application ID:{NC} {ctx['APPLICATION_ID']}")
     print(f"{BLUE}Key Alias:{NC} {ctx['KEY_ALIAS']}")
-    print(f"{BLUE}유효기간:{NC} {ctx['VALIDITY_DAYS']} days")
+    print(f"{BLUE}Validity:{NC} {ctx['VALIDITY_DAYS']} days")
     print("")
 
-    # 템플릿 디렉토리 찾기
+    # Find the template directory
     template_dir = find_template_dir()
 
-    # 파일 생성 (순서 중요!)
-    update_gitignore(ctx)       # 1. 먼저 .gitignore 업데이트
-    commit_gitignore(ctx)       # 2. .gitignore 커밋 (Keystore 생성 전!)
-    create_keystore(ctx)        # 3. 이제 Keystore 생성 (안전)
+    # Create files (order matters!)
+    update_gitignore(ctx)       # 1. update .gitignore first
+    commit_gitignore(ctx)       # 2. commit .gitignore (before creating the keystore!)
+    create_keystore(ctx)        # 3. now create the keystore (safe)
     create_key_properties(ctx)
     patch_build_gradle_step(ctx)
     create_fastfile(ctx, template_dir)
     create_gemfile(ctx)
     create_store_deploy_config(ctx)
 
-    # 완료
+    # Done
     print_completion(ctx)
 
 
 # ===================================================================
-# apply 서브커맨드 (구 apply 스크립트 — sh canonical)
-# 프로젝트 루트(cwd)에서 실행한다. config_json_file 인자는 구 sh와 동일하게 받되 사용하지 않는다.
+# apply subcommand (old apply script — sh canonical)
+# Runs at the project root (cwd). The config_json_file argument is accepted like the old sh but unused.
 # ===================================================================
 
 
 def _sed_double_quoted_greedy(line):
-    """sed 's/.*"\\(.*\\)".*/\\1/' 대응 — 매치 없으면 원본 라인 그대로 반환."""
+    """Equivalent of sed 's/.*"\\(.*\\)".*/\\1/' — returns the original line unchanged when there is no match."""
     return re.sub(r'.*"(.*)".*', r'\1', line, count=1)
 
 
 def cmd_apply(params):
-    # params: [config_json_file] — 구 sh도 인자를 읽지 않았다 (usage에만 존재).
+    # params: [config_json_file] — the old sh did not read the argument either (only in usage).
     print(f"{BLUE}========================================={NC}")
     print(f"{BLUE} Flutter Play Store CI/CD Auto Apply{NC}")
     print(f"{BLUE}========================================={NC}")
@@ -1368,7 +1368,7 @@ def cmd_apply(params):
         sys.exit(1)
 
     # Create necessary directories
-    # sh/ps1 분기: ps1은 존재 시 "Exists:"를 출력했지만 sh는 항상 Created를 출력 — sh 채택.
+    # sh/ps1 branch: ps1 printed "Exists:" when present, but sh always printed Created — sh adopted.
     print(f"{YELLOW}[1/5] Creating directories...{NC}")
     make_dirs("android/app/keystore")
     make_dirs("android/fastlane")
@@ -1546,27 +1546,27 @@ keyPassword=YOUR_KEY_PASSWORD
 
 
 # ===================================================================
-# detect-app-id 서브커맨드 (구 감지 스크립트 — sh canonical, JSON 출력)
+# detect-app-id subcommand (old detect script — sh canonical, JSON output)
 # ===================================================================
 
 
 def _detect_android_env_posix():
-    """구 sh 로직: mac/linux SDK 탐색 + 쉘 rc 자동 추가."""
+    """Old sh logic: mac/linux SDK search + automatic shell rc addition."""
     env_status = "ok"
     env_message = ""
 
     home = os.path.expanduser("~")
     android_home = os.environ.get("ANDROID_HOME", "")
 
-    # ANDROID_HOME 확인
+    # Check ANDROID_HOME
     if not android_home:
-        # 기본 경로에서 Android SDK 찾기
+        # Find the Android SDK in default paths
         if os.path.isdir(os.path.join(home, "Library", "Android", "sdk")):
             android_home = os.path.join(home, "Library", "Android", "sdk")
         elif os.path.isdir(os.path.join(home, "Android", "Sdk")):
             android_home = os.path.join(home, "Android", "Sdk")
 
-    # ANDROID_HOME이 여전히 없으면 자동 설정 시도
+    # If ANDROID_HOME is still missing, try setting it automatically
     if not android_home or not os.path.isdir(android_home):
         possible_paths = [
             os.path.join(home, "Library", "Android", "sdk"),
@@ -1578,7 +1578,7 @@ def _detect_android_env_posix():
                 android_home = path
                 break
 
-    # ~/.zshrc에 ANDROID_HOME 추가 (없으면)
+    # Add ANDROID_HOME to ~/.zshrc (if missing)
     if android_home and os.path.isdir(android_home):
         shell_rc = ""
         if path_exists(os.path.join(home, ".zshrc")):
@@ -1589,7 +1589,7 @@ def _detect_android_env_posix():
             shell_rc = os.path.join(home, ".bash_profile")
 
         if shell_rc:
-            # ANDROID_HOME이 설정되어 있는지 확인
+            # Check that ANDROID_HOME is set
             if "export ANDROID_HOME" not in read_text(shell_rc):
                 append_text(
                     shell_rc,
@@ -1598,9 +1598,9 @@ def _detect_android_env_posix():
                     "export PATH=\"$PATH:$ANDROID_HOME/platform-tools\"\n"
                     "export PATH=\"$PATH:$ANDROID_HOME/cmdline-tools/latest/bin\"\n",
                 )
-                env_message = f"ANDROID_HOME을 {shell_rc}에 자동 추가했습니다. 터미널을 다시 열거나 source {shell_rc} 실행"
+                env_message = f"Added ANDROID_HOME to {shell_rc}. Reopen the terminal or run source {shell_rc}"
 
-        # 현재 세션에도 적용
+        # Apply to the current session too
         os.environ["ANDROID_HOME"] = android_home
         os.environ["PATH"] = (
             os.environ.get("PATH", "")
@@ -1609,14 +1609,14 @@ def _detect_android_env_posix():
         )
     else:
         env_status = "warning"
-        env_message = "Android SDK를 찾을 수 없습니다. Android Studio에서 SDK Manager를 열어 설치하세요."
+        env_message = "Android SDK not found. Open SDK Manager in Android Studio and install it."
 
     return env_status, env_message
 
 
 def _detect_android_env_windows():
-    """sh/ps1 분기: sh의 SDK 경로는 mac/linux 전용이라 Windows에서는 ps1 로직을 채택
-    (LOCALAPPDATA 경로 탐색 + 사용자 환경 변수 영구 등록)."""
+    """sh/ps1 branch: the sh SDK path is mac/linux only, so Windows adopts the ps1 logic
+    (LOCALAPPDATA path search + permanent user env var registration)."""
     env_status = "ok"
     env_message = ""
 
@@ -1636,10 +1636,10 @@ def _detect_android_env_windows():
                 break
 
     if android_home and os.path.isdir(android_home):
-        # 환경 변수 설정 (현재 세션)
+        # Set env vars (current session)
         os.environ["ANDROID_HOME"] = android_home
 
-        # 사용자 환경 변수에 추가 (영구적) - 없는 경우만 (ps1의 SetEnvironmentVariable 대응)
+        # Add to user env vars (permanent) - only if missing (equivalent of ps1's SetEnvironmentVariable)
         try:
             import winreg
 
@@ -1652,48 +1652,48 @@ def _detect_android_env_windows():
                     has_user_var = False
                 if not has_user_var:
                     winreg.SetValueEx(key, "ANDROID_HOME", 0, winreg.REG_SZ, android_home)
-                    env_message = "ANDROID_HOME을 사용자 환경 변수에 추가했습니다. 터미널을 다시 열어주세요."
-        except OSError:
-            pass
+                    env_message = "Added ANDROID_HOME to your user environment variables. Reopen the terminal."
+        except OSError as registry_error:
+            env_message = f"Could not save ANDROID_HOME: {registry_error}. Set it manually."
     else:
         env_status = "warning"
-        env_message = "Android SDK를 찾을 수 없습니다. Android Studio에서 SDK Manager를 열어 설치하세요."
+        env_message = "Android SDK not found. Open SDK Manager in Android Studio and install it."
 
     return env_status, env_message
 
 
 def cmd_detect_app_id(project_path):
-    # 프로젝트 경로 확인
+    # Check the project path
     if not project_path:
-        print('{"error": "프로젝트 경로를 입력하세요", "env": "error"}')
+        print('{"error": "Enter the project path", "env": "error"}')
         sys.exit(1)
 
     if not os.path.isdir(project_path):
-        print('{"error": "프로젝트 경로가 존재하지 않습니다", "env": "error"}')
+        print('{"error": "The project path does not exist", "env": "error"}')
         sys.exit(1)
 
-    # 1. Android SDK 환경 검사 및 자동 설정
+    # 1. Android SDK environment check and auto-setup
     if os.name == "nt":
         env_status, env_message = _detect_android_env_windows()
     else:
         env_status, env_message = _detect_android_env_posix()
 
-    # 2. keytool 명령어 확인
+    # 2. Check the keytool command
     keytool_status = "ok"
     if shutil.which("keytool") is None:
-        # Java가 설치되어 있는지 확인
+        # Check that Java is installed
         if shutil.which("java") is None:
             keytool_status = "error"
             env_status = "error"
             if os.name == "nt":
-                # sh/ps1 분기: sh 메시지의 brew 안내는 mac 전용이라 Windows는 ps1 문구 채택
-                env_message = "Java가 설치되어 있지 않습니다. JDK를 설치하세요."
+                # sh/ps1 branch: sh's brew hint is mac-only, so Windows adopts the ps1 text
+                env_message = "Java is not installed. Install a JDK."
             else:
-                env_message = "Java가 설치되어 있지 않습니다. JDK를 설치하세요: brew install openjdk"
+                env_message = "Java is not installed. Install a JDK: brew install openjdk"
         else:
             keytool_status = "warning"
 
-    # 3. Application ID 추출
+    # 3. Extract the Application ID
     if path_exists(os.path.join(project_path, "android", "app", "build.gradle.kts")):
         gradle_file = os.path.join(project_path, "android", "app", "build.gradle.kts")
         gradle_type = "kts"
@@ -1701,7 +1701,7 @@ def cmd_detect_app_id(project_path):
         gradle_file = os.path.join(project_path, "android", "app", "build.gradle")
         gradle_type = "groovy"
     else:
-        print('{"error": "build.gradle 파일을 찾을 수 없습니다", "env": "error"}')
+        print('{"error": "build.gradle not found", "env": "error"}')
         sys.exit(1)
 
     gradle_lines = read_text(gradle_file).splitlines()
@@ -1711,7 +1711,7 @@ def cmd_detect_app_id(project_path):
     if gradle_type == "kts":
         matched = [l for l in gradle_lines if re.search(r'applicationId\s*=', l)]
         if matched:
-            # sed 's/.*"\([^"]*\)".*/\1/' 대응 (매치 없으면 라인 그대로 — sh 동작 보존)
+            # Equivalent of sed 's/.*"\([^"]*\)".*/\1/' (line unchanged without a match — preserves sh behavior)
             application_id = re.sub(r'.*"([^"]*)".*', r'\1', matched[0], count=1)
 
     # Groovy (build.gradle)
@@ -1723,17 +1723,17 @@ def cmd_detect_app_id(project_path):
             line = re.sub(r".*'([^']*)'.*", r'\1', line, count=1)
             application_id = line
 
-    # namespace에서 추출 시도
+    # Try extracting from namespace
     if not application_id:
         matched = [l for l in gradle_lines if re.search(r'namespace\s*=', l)]
         if matched:
             application_id = re.sub(r'.*"([^"]*)".*', r'\1', matched[0], count=1)
 
     if not application_id:
-        print('{"error": "applicationId를 찾을 수 없습니다", "env": "error"}')
+        print('{"error": "applicationId not found", "env": "error"}')
         sys.exit(1)
 
-    # 4. 결과 출력 (JSON) — 구 sh와 동일한 수동 포맷 유지
+    # 4. Print the result (JSON) — same manual format as the old sh
     if env_message:
         print(f'{{"applicationId": "{application_id}", "env": "{env_status}", "keytool": "{keytool_status}", "message": "{env_message}", "gradleType": "{gradle_type}"}}')
     else:
@@ -1741,33 +1741,33 @@ def cmd_detect_app_id(project_path):
 
 
 # ===================================================================
-# 엔트리포인트
+# Entry point
 # ===================================================================
 
 
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="playstore-wizard.py",
-        description="Flutter Android Play Store 마법사 로컬 실행 스크립트",
+        description="Flutter Android Play Store wizard local script",
     )
     sub = parser.add_subparsers(dest="command")
 
-    # setup은 구 sh처럼 -h/--help와 위치 인자를 자체 처리한다 (argparse 개입 차단)
+    # setup handles -h/--help and positional arguments itself like the old sh (blocks argparse)
     p_setup = sub.add_parser(
         "setup", add_help=False,
-        help="Play Store 배포 초기 설정 (keystore, key.properties, build.gradle.kts, Fastfile, Gemfile)",
+        help="Initial Play Store deployment setup (keystore, key.properties, build.gradle.kts, Fastfile, Gemfile)",
     )
     p_setup.add_argument("params", nargs=argparse.REMAINDER)
 
     p_apply = sub.add_parser(
         "apply", add_help=False,
-        help="생성된 설정을 Flutter 프로젝트에 적용 (프로젝트 루트에서 실행)",
+        help="Apply the generated setup to the Flutter project (run from the project root)",
     )
     p_apply.add_argument("params", nargs=argparse.REMAINDER)
 
     p_detect = sub.add_parser(
         "detect-app-id", add_help=False,
-        help="환경 검사 + applicationId 자동 감지 (JSON 출력)",
+        help="Check the environment and detect applicationId (JSON output)",
     )
     p_detect.add_argument("params", nargs=argparse.REMAINDER)
 
@@ -1775,8 +1775,8 @@ def build_parser():
 
 
 def main():
-    # 서브커맨드 뒤의 인자는 구 sh처럼 원문 그대로 각 커맨드가 처리한다.
-    # (argparse REMAINDER는 "-h" 선행 인자를 삼키지 못해 수동 디스패치를 쓴다)
+    # Arguments after the subcommand are handled as is by each command, like the old sh.
+    # (argparse REMAINDER cannot swallow a leading "-h", so dispatch is manual)
     parser = build_parser()
     argv = sys.argv[1:]
 

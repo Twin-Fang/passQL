@@ -82,7 +82,8 @@ class _MockExamGuidePageState extends ConsumerState<MockExamGuidePage> {
   @override
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
-    final roundList = ref.watch(mockExamRoundsProvider).valueOrNull;
+    final roundsAsync = ref.watch(mockExamRoundsProvider);
+    final roundList = roundsAsync.valueOrNull;
     final round = roundList?.rounds
         .where((round) => round.roundUuid == widget.roundUuid)
         .firstOrNull;
@@ -102,8 +103,17 @@ class _MockExamGuidePageState extends ConsumerState<MockExamGuidePage> {
         leading: PassqlNavLeading.back,
       ),
       body: SafeArea(
+        // 목록 없음: 실패면 오류 + 다시 시도, 그 외 로딩 (#1221)
         child: roundList == null
-            ? const PassqlStatusView.loading()
+            ? roundsAsync.hasError
+                  ? PassqlStatusView.error(
+                      message: loadFailureMessageOf(
+                        roundsAsync.error!,
+                        '시험 정보를',
+                      ),
+                      onRetry: () => ref.invalidate(mockExamRoundsProvider),
+                    )
+                  : const PassqlStatusView.loading()
             : Column(
                 children: [
                   Expanded(

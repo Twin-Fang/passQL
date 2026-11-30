@@ -30,10 +30,6 @@ public interface QuestionChoiceSetRepository extends JpaRepository<QuestionChoic
             UUID questionUuid, UUID generatedForMemberUuid,
             ChoiceSetSource source, ChoiceSetStatus status);
 
-    boolean existsByQuestionUuidAndGeneratedForMemberUuidAndSourceAndStatusAndConsumedAtIsNull(
-            UUID questionUuid, UUID generatedForMemberUuid,
-            ChoiceSetSource source, ChoiceSetStatus status);
-
     List<QuestionChoiceSet> findByQuestionUuidAndSourceOrderByCreatedAtDesc(UUID questionUuid, ChoiceSetSource source);
 
     List<QuestionChoiceSet> findByQuestionUuidOrderByCreatedAtDesc(UUID questionUuid);

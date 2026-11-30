@@ -198,6 +198,10 @@ class _ChapterPageState extends ConsumerState<ChapterPage>
       questionInteractionProvider(currentUuid).notifier,
     );
 
+    // 보기가 보이면 풀이 시간 측정 시작 (문제마다 첫 준비 1회)
+    if (interaction.activeChoices.isNotEmpty) {
+      ref.read(chapterProvider(flowId).notifier).markQuestionReady(currentUuid);
+    }
     prefetchNextQuestionDetail(ref, chapter);
     _proAccessNotice.showOnceForChoiceGeneration(
       context,

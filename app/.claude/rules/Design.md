@@ -81,7 +81,6 @@ lib/presentation/design/
 | `PassqlBadge` (+`PassqlBadgeKind`) / `PassqlProgressBar` | 의미별 캡슐 태그(주제·보조·완료·주황·중요·AI·최신 경향·외울 것·정보): 옅은 바탕 + 글자색만(테두리 없음). 기본 아이콘은 AI(반짝임)·최신 경향(`latestTrend`, 불꽃)만 (#1181). 진행 막대(`height` 두께, `isFillAnimated: false` 면 쓰는 쪽이 차오름을 직접 맞춤) |
 | `PassqlSegmentedProgress` (+`PassqlProgressSegmentState`) / `showPassqlRewardCelebration` | 풀이 상단 칸 N개 진행 바(맞힘 correct·틀림 wrong·지금 칸 accent 숨쉬기, 채점 칸 한 번 튐, #999). 크레딧 보상 창: 동전 팝·빛·불꽃 > +N > 이유 > `UPDATE` 한 줄·실행 결과 > 오늘 크레딧 이전 > 이후 + 기본(accent)·보너스(correct) 게이지. 동작 줄이기면 마지막 모습만 |
 | `PassqlReveal` / `passqlRevealInOrder` | 처음 그려질 때 페이드 + 위로 8px, 순번별 지연(상한 8) (#495) |
-| `PassqlScrollReveal` | 스크롤로 화면에 들어올 때 한 번 페이드 + 위로, 순번별 지연 (개념 레슨 블록, #848). 스크롤 영역 밖이면 바로 등장, 동작 줄이기면 정지 |
 | `PassqlScrollProgress` | 스크롤로 들어오면 0 > 1 로 한 번 진행하는 그림 틀 (선 긋기·칠하기·빠지기, 개념 그림 블록 #853). 동작 줄이기면 처음부터 1 |
 | `PassqlFadeSwitcher` | 로딩 > 내용 같은 상태 교체 페이드 (상태마다 다른 key) |
 | `PassqlPageDots` | 넘김 페이지 점: 현재 페이지만 강조색 알약으로 늘어남 (온보딩) |

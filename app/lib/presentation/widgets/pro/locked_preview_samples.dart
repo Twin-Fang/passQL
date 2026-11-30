@@ -14,7 +14,7 @@ abstract final class LockedPreviewCaptions {
   static const String mockExamReview = '문항별 정답과 보기 해설을 봐요';
   static const String mockExamResult = '과목별 약점과 문항별 보기 해설을 봐요';
   static const String mockExamTrend = '회차별 점수 변화를 봐요';
-  static const String proAnalysis = 'AI 분석과 영역, 난이도별 약점, 오답 정리를 봐요';
+  static const String proAnalysis = 'AI 분석과 약점, 오답 정리, 모의고사 추이를 봐요';
 }
 
 /// 잠긴 상세 해설 자리 글: 뜻 없는 한국어 음절 묶음, 길이만 서버 구성에 맞춤 (#999)

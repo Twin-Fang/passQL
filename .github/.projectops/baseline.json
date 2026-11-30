@@ -1,30 +1,30 @@
 {
-  "templateVersion": "4.62.0",
-  "installedAt": "2026-10-18 14:35:52",
+  "templateVersion": "4.123.0",
+  "installedAt": "2026-11-30 01:35:49",
   "files": {
     "PROJECT-COMMON-PROJECTS-SYNC-MANAGER.yaml": {
-      "installed": "sha256:2c73e8737700f4ddfc9942580783e03360197d7c6333dd85129831d22bcc56e9",
-      "rendered": "sha256:2c73e8737700f4ddfc9942580783e03360197d7c6333dd85129831d22bcc56e9"
+      "installed": "sha256:ee8614f603ebe5f026b05ab465d17c59b7b8d7f977a4b8d80d4894969eeb26b1",
+      "rendered": "sha256:ee8614f603ebe5f026b05ab465d17c59b7b8d7f977a4b8d80d4894969eeb26b1"
     },
     "PROJECT-COMMON-QA-ISSUE-CREATION-BOT.yaml": {
       "installed": "sha256:f389db9772ea2ea4f8cea17f085dfbcb7875de95f6430249bf393f4599c97549",
       "rendered": "sha256:f389db9772ea2ea4f8cea17f085dfbcb7875de95f6430249bf393f4599c97549"
     },
     "PROJECT-COMMON-README-VERSION-UPDATE.yaml": {
-      "installed": "sha256:63a3cb5daa7943226552c84b4c1fbe60c35f0942e8e85a3556bf474802e65de9",
-      "rendered": "sha256:63a3cb5daa7943226552c84b4c1fbe60c35f0942e8e85a3556bf474802e65de9"
+      "installed": "sha256:8c3351946fc7600d87172015731f5a844534547a6f433fe4d9a3e5e901e31080",
+      "rendered": "sha256:8c3351946fc7600d87172015731f5a844534547a6f433fe4d9a3e5e901e31080"
     },
     "PROJECT-COMMON-RELEASE-CHANGELOG.yaml": {
       "installed": "sha256:b50ae7343bd1d20b139f36b705d2aa254ac2a7b0c625ca4f09c0128661ec7081",
       "rendered": "sha256:b50ae7343bd1d20b139f36b705d2aa254ac2a7b0c625ca4f09c0128661ec7081"
     },
     "PROJECT-COMMON-SUH-ISSUE-HELPER.yaml": {
-      "installed": "sha256:bc1de988342d128378c093b6ae8be872dbd6da6921cc4b6fb47bf910f514e7a5",
-      "rendered": "sha256:bc1de988342d128378c093b6ae8be872dbd6da6921cc4b6fb47bf910f514e7a5"
+      "installed": "sha256:a865b364b384f4b1bb4c4448072fcebd08352fe5d0e2cb0fd56b30aef010c95f",
+      "rendered": "sha256:a865b364b384f4b1bb4c4448072fcebd08352fe5d0e2cb0fd56b30aef010c95f"
     },
     "PROJECT-COMMON-SYNC-ISSUE-LABELS.yaml": {
-      "installed": "sha256:5cc522f2ece77939ea9fe65e8897bb0e008e7fb08afb424cf442d0398a80aeb0",
-      "rendered": "sha256:5cc522f2ece77939ea9fe65e8897bb0e008e7fb08afb424cf442d0398a80aeb0"
+      "installed": "sha256:814d8b1b225a59990d4f3fdf0294dd6dbbf7bd64d2dcf9dab7bb16cd49f15e5c",
+      "rendered": "sha256:814d8b1b225a59990d4f3fdf0294dd6dbbf7bd64d2dcf9dab7bb16cd49f15e5c"
     },
     "PROJECT-COMMON-VERSION-CONTROL.yaml": {
       "installed": "sha256:22f1631b1564910f78ba845c2d1674645bf5e1e111e47a5f76f569e4bef16c20",
@@ -35,24 +35,24 @@
       "rendered": "sha256:6b224aac9b4a23b8c95d9b14ff5049ae1e75f674a20686cb4d9a22ef4ad78e3e"
     },
     "PROJECT-FLUTTER-IOS-ASC-STATUS.yaml": {
-      "installed": "sha256:029ddcdd189ebc048d31ff0d1e155ea1ec4f9d7e76ac2068d05d66e6a36c28f1",
-      "rendered": "sha256:029ddcdd189ebc048d31ff0d1e155ea1ec4f9d7e76ac2068d05d66e6a36c28f1"
+      "installed": "sha256:69879a5094dba70bbd1a6b9f099bac6cb32a707b8dd7876855bdb865f0897752",
+      "rendered": "sha256:69879a5094dba70bbd1a6b9f099bac6cb32a707b8dd7876855bdb865f0897752"
     },
     "PROJECT-FLUTTER-PROJECTOPS-APP-BUILD-TRIGGER.yaml": {
-      "installed": "sha256:395adbb14d865932b75e949546bb69abd35f496af74e487799e92bd9da2a83d0",
-      "rendered": "sha256:395adbb14d865932b75e949546bb69abd35f496af74e487799e92bd9da2a83d0"
+      "installed": "sha256:73820d99fcd8299f3babb0528e9728fad07b01b5dabb33147778b306c988c950",
+      "rendered": "sha256:73820d99fcd8299f3babb0528e9728fad07b01b5dabb33147778b306c988c950"
     },
     "PROJECT-COMMON-AI-PR-SUMMARY.yaml": {
-      "installed": "sha256:91dd107404375575f269e2ea3e9eec9d7acc6d109ff3b4e7edd7269ebc631371",
-      "rendered": "sha256:91dd107404375575f269e2ea3e9eec9d7acc6d109ff3b4e7edd7269ebc631371"
+      "installed": "sha256:d191554ac6e4720e9b4bc0574dbefdece007294664dcb3d730d455794e348f50",
+      "rendered": "sha256:d191554ac6e4720e9b4bc0574dbefdece007294664dcb3d730d455794e348f50"
     },
     "PROJECT-COMMON-SECRET-FILE-UPLOAD.yaml": {
       "installed": "sha256:23ce49e13e0be4d52a816be316001e9c1f7694ebaf0c7185395323e2cbc8537c",
       "rendered": "sha256:23ce49e13e0be4d52a816be316001e9c1f7694ebaf0c7185395323e2cbc8537c"
     },
     "PROJECT-COMMON-CLOSE-ISSUES-ON-RELEASE.yaml": {
-      "installed": "sha256:46a27c3172768bdc1014f8ac015c9e803381c0f422214081128f295ec4ce50ce",
-      "rendered": "sha256:46a27c3172768bdc1014f8ac015c9e803381c0f422214081128f295ec4ce50ce"
+      "installed": "sha256:413c297fdbfaf23128aced5215166a4a96c35aa98b5d841a16d6aa90a5d5e3c3",
+      "rendered": "sha256:413c297fdbfaf23128aced5215166a4a96c35aa98b5d841a16d6aa90a5d5e3c3"
     },
     "PROJECT-SPRING-NONSTOP-NGINX-CICD.yaml": {
       "installed": "sha256:d391fa403c0ca49566a9564340c7b5325483270ecda03e31658f853f44acfc15",

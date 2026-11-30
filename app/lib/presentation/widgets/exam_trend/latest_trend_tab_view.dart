@@ -39,16 +39,15 @@ class LatestTrendTabView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 구간이 위에서부터 차례로 떠오른다
         for (final (index, section) in sectionsBeforeAd.indexed) ...[
           if (index > 0) const PassqlSectionGap(),
-          PassqlReveal(index: index, child: section),
+          section,
         ],
         // 광고 자리: 앞 띠는 광고가 직접 그림 (광고가 안 뜨면 띠도 없어 띠가 겹치지 않음)
         ?adSlot,
-        for (final (offset, section) in sectionsAfterAd.indexed) ...[
+        for (final section in sectionsAfterAd) ...[
           const PassqlSectionGap(),
-          PassqlReveal(index: sectionsBeforeAd.length + offset, child: section),
+          section,
         ],
       ],
     );

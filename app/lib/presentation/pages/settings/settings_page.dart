@@ -120,7 +120,7 @@ class SettingsPage extends ConsumerWidget {
               0,
             ),
             sliver: SliverList.list(
-              children: passqlRevealInOrder([
+              children: [
                 // 학습: 보기 방식 + 잠금화면 문제 (Android + 서버 스위치, #990)
                 SettingsGroup(
                   title: '학습',
@@ -215,7 +215,7 @@ class SettingsPage extends ConsumerWidget {
                   memberCode: data?.memberCode,
                   memberUuid: data?.memberUuid,
                 ),
-              ]),
+              ],
             ),
           ),
         ],
