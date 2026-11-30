@@ -41,6 +41,8 @@ public class ChoiceExplanationService {
 
     // 생성 재시도 상한 (FAILED 세트를 다시 맡는 최대 시도 횟수)
     static final int MAX_GENERATION_ATTEMPT_COUNT = 3;
+    // 상한 도달한 FAILED 도 실패 뒤 이 시간이 지나면 조회(다시 시도) 1회에 다시 맡음 (세트당 분당 최대 3회, 백필은 상한 미만만)
+    static final long FAILED_RETRY_COOLDOWN_SECONDS = 20;
     // GENERATING 이 이 시간보다 오래되면 멈춘 것으로 보고 다시 맡음 (호출 2회 x 최대 50초 + 여유)
     static final long STALE_GENERATING_SECONDS = 180;
     // 생성 중 응답의 다시 조회 간격 (밀리초)
@@ -75,7 +77,7 @@ public class ChoiceExplanationService {
     /**
      * 해설 조회 (기다리지 않음): 구조화 저장본(낡았으면 백그라운드 재생성) > 생성 요청 후 GENERATING
      * 생성 전 표시 글: 고정 세트는 검증 근거 메모, AI 세트는 옛 해설 글 (#511, #699)
-     * 재시도 상한까지 실패: 고정 세트 > 검증 근거 메모 READY, AI 세트 > FAILED
+     * 재시도 상한까지 실패: 고정 세트 > 검증 근거 메모 READY, AI 세트 > FAILED (실패 뒤 대기가 지나면 다시 맡음)
      */
     public ChoiceExplanationResponse getChoiceExplanation(Question question, UUID choiceSetUuid, String selectedChoiceKey) {
         QuestionChoiceSet choiceSet = getChoiceSet(choiceSetUuid);
@@ -94,7 +96,8 @@ public class ChoiceExplanationService {
         boolean isGenerating = isClaimed || choiceSet.getExplanationStatus() == null
                 || choiceSet.getExplanationStatus() == ChoiceExplanationStatus.GENERATING;
         if (!isGenerating) {
-            log.info("[choice explanation] attempts exhausted : choiceSet={}", choiceSetUuid);
+            log.info("[choice explanation] attempts exhausted : choiceSet={}, retry after {}s cooldown", choiceSetUuid,
+                    FAILED_RETRY_COOLDOWN_SECONDS);
             // 고정 세트는 검증 근거 메모가 해설 자체라 실패로 보이지 않게 READY
             if (isCuratedSet) {
                 return readyTextResponse(choiceSetUuid, selectedChoiceKey, fallbackText, CURATED_EXPLANATION_PROMPT_VERSION);
@@ -176,7 +179,8 @@ public class ChoiceExplanationService {
     private boolean claimGeneration(UUID choiceSetUuid) {
         LocalDateTime now = LocalDateTime.now();
         return choiceSetRepository.claimExplanationGeneration(choiceSetUuid, ChoiceSetExplanationPrompt.PROMPT_VERSION,
-                MAX_GENERATION_ATTEMPT_COUNT, now.minusSeconds(STALE_GENERATING_SECONDS), now) == 1;
+                MAX_GENERATION_ATTEMPT_COUNT, now.minusSeconds(STALE_GENERATING_SECONDS),
+                now.minusSeconds(FAILED_RETRY_COOLDOWN_SECONDS), now) == 1;
     }
 
     /** 백그라운드 작업용: 예외를 삼키고 실패로 기록 (작업 스레드 종료 방지) */
