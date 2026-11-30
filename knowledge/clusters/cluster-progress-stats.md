@@ -2,7 +2,7 @@
 type: cluster
 topic: progress-stats
 created: 2026-10-29
-members: 70
+members: 71
 status: active
 related: []
 ---
@@ -45,6 +45,7 @@ related: []
 - [[DEC-0206-topic-accuracy-list-with-octagon-chart]] → DEC-0274
 
 ## 관련 이슈
+- [[ISS-0562-leaderboard-rank-three-digit-wrap]] (resolved, #1210, PR #1212): 오늘의 세트 순위 100위 이상 숫자 줄바꿈 > 순위 칸 최소 폭. 완료 리포트 [[ISS-0562-leaderboard-rank-three-digit-wrap-report]]
 - [[ISS-0559-ranking-total-daily-counter-recommendation]] (resolved, #1200, PR #1207): 순위 응답 `totalParticipants`, `RedisWindowCounter` 공통화, 추천 조회 N+1 > IN 조회. 완료 리포트 [[ISS-0559-ranking-total-daily-counter-recommendation-report]]
 - [[ISS-0556-mock-exam-wrong-review-action]] (resolved, #1197, PR #1204): 모의고사 처방 오답 버튼이 모의고사 답안을 안 읽는 오답 노트로 감 > `REVIEW_MOCK_EXAM_WRONG`. 완료 리포트 [[ISS-0556-mock-exam-wrong-review-action-report]]
 - [[ISS-0555-server-performance-reliability-cost]] (resolved, #1187, PR #1194): 벡터 검색 5초 + 서킷, 운영 응답 본문 로그 끔, 알림 팬아웃 묶음, 오류 해설 하루 50회. 완료 리포트 [[ISS-0555-server-performance-reliability-cost-report]]

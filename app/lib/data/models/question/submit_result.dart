@@ -9,7 +9,7 @@ import 'execute_result.dart';
 part 'submit_result.freezed.dart';
 part 'submit_result.g.dart';
 
-/// 제출 결과. ResultPage로 navigate state에 담아 전달.
+/// 문제 제출 응답: 정오답·실행 결과·해설
 @freezed
 class SubmitResult with _$SubmitResult {
   const factory SubmitResult({

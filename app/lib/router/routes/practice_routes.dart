@@ -14,7 +14,6 @@ import '../../presentation/pages/questions/hardest_questions_page.dart';
 import '../../presentation/pages/ox_quiz/ox_quiz_page.dart';
 import '../../presentation/pages/questions/random_practice_summary_page.dart';
 import '../../presentation/pages/questions/question_detail_page.dart';
-import '../../presentation/pages/result/result_page.dart';
 import '../../presentation/pages/questions/wrong_notes_page.dart';
 import '../app_routes.dart';
 import '../push_link_routes.dart';
@@ -114,15 +113,6 @@ List<RouteBase> buildPracticeRoutes(
           state.uri.queryParameters[AppRoutes.questionEntryQuery] ==
           AppRoutes.wrongNoteEntryQueryValue,
     ),
-    routes: [
-      GoRoute(
-        path: AppRoutes.resultSubPath,
-        parentNavigatorKey: rootNavigatorKey,
-        builder: (_, state) => ResultPage(
-          arguments: ResultRouteArguments.questionResultOf(state.extra),
-        ),
-      ),
-    ],
   ),
 
   // 풀스크린: 챕터 결과 (챕터 화면을 대신해 열림)

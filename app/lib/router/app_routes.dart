@@ -249,13 +249,6 @@ abstract final class AppRoutes {
   static String wrongNoteRetry(String uuid) =>
       '${questionDetail(uuid)}?$questionEntryQuery=$wrongNoteEntryQueryValue';
 
-  /// 상세 화면 아래 결과 하위 경로
-  static const String resultSubPath = 'result';
-
-  /// 결과 화면. [uuid]는 questionUuid.
-  static String questionResult(String uuid) =>
-      '${questionDetail(uuid)}/$resultSubPath';
-
   /// 챕터 결과. 챕터 화면을 대신해 열려 뒤로 가면 챕터 진입 전 화면(문제 목록)으로 돌아간다.
   static const String chapterResult = '/chapter-result';
 
