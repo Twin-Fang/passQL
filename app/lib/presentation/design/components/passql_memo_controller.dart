@@ -53,6 +53,24 @@ class PassqlMemoStroke {
   }
 }
 
+/// 문항 안 따로 그리는 층 키 (예: 펼친 지문 위). 메모 있음 표시·되돌리기는 [pageKey] 문항에 묶임
+@immutable
+class PassqlMemoLayerKey {
+  const PassqlMemoLayerKey(this.pageKey, this.layerName);
+
+  final Object pageKey;
+  final String layerName;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PassqlMemoLayerKey &&
+      other.pageKey == pageKey &&
+      other.layerName == layerName;
+
+  @override
+  int get hashCode => Object.hash(pageKey, layerName);
+}
+
 /// 풀이 화면 메모 상태: 켬·끔, 도구·색, 문항별 획, 문항별 되돌리기 기록
 /// 기기 메모리에만 (서버 저장 없음). 화면 State 가 만들고 dispose 하면 응시 메모도 사라짐
 class PassqlMemoController extends ChangeNotifier {
@@ -60,7 +78,9 @@ class PassqlMemoController extends ChangeNotifier {
   PassqlMemoTool _selectedTool = PassqlMemoTool.pen;
   PassqlMemoInk _selectedInk = PassqlMemoInk.red;
   final Map<Object, List<PassqlMemoStroke>> _strokesByPageKey = {};
-  final Map<Object, List<List<PassqlMemoStroke>>> _undoSnapshotsByPageKey = {};
+  // 문항별 되돌리기 기록: (바뀐 층 키, 바뀌기 전 획) — 층(PassqlMemoLayerKey)도 문항 기록에 함께 쌓음
+  final Map<Object, List<(Object, List<PassqlMemoStroke>)>>
+  _undoSnapshotsByPageKey = {};
 
   /// 이번 지우개 동작에서 되돌리기 기록을 남겼는지 (한 번 문지르기 = 되돌리기 1번)
   bool _hasRecordedCurrentErase = false;
@@ -73,10 +93,17 @@ class PassqlMemoController extends ChangeNotifier {
   List<PassqlMemoStroke> strokesOf(Object pageKey) =>
       _strokesByPageKey[pageKey] ?? const [];
 
-  bool hasStrokesOn(Object pageKey) => strokesOf(pageKey).isNotEmpty;
+  /// 문항(딸린 층 포함)에 획이 있는지
+  bool hasStrokesOn(Object pageKey) => _strokesByPageKey.entries.any(
+    (entry) => _ownerPageKeyOf(entry.key) == pageKey && entry.value.isNotEmpty,
+  );
 
   bool canUndoOn(Object pageKey) =>
-      _undoSnapshotsByPageKey[pageKey]?.isNotEmpty ?? false;
+      _undoSnapshotsByPageKey[_ownerPageKeyOf(pageKey)]?.isNotEmpty ?? false;
+
+  /// 층 키 > 그 층이 속한 문항 키 (일반 키는 그대로)
+  static Object _ownerPageKeyOf(Object pageKey) =>
+      pageKey is PassqlMemoLayerKey ? pageKey.pageKey : pageKey;
 
   void toggleMemoMode() {
     _isMemoMode = !_isMemoMode;
@@ -135,17 +162,18 @@ class PassqlMemoController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 마지막 동작(그리기·지우기) 하나 되돌림
+  /// 문항의 마지막 동작(그리기·지우기, 딸린 층 포함) 하나 되돌림
   void undo(Object pageKey) {
-    final snapshots = _undoSnapshotsByPageKey[pageKey];
+    final snapshots = _undoSnapshotsByPageKey[_ownerPageKeyOf(pageKey)];
     if (snapshots == null || snapshots.isEmpty) return;
-    _strokesByPageKey[pageKey] = snapshots.removeLast();
+    final (changedKey, previousStrokes) = snapshots.removeLast();
+    _strokesByPageKey[changedKey] = previousStrokes;
     notifyListeners();
   }
 
   void _recordUndoSnapshot(Object pageKey) {
-    _undoSnapshotsByPageKey
-        .putIfAbsent(pageKey, () => [])
-        .add(strokesOf(pageKey));
+    _undoSnapshotsByPageKey.putIfAbsent(_ownerPageKeyOf(pageKey), () => []).add(
+      (pageKey, strokesOf(pageKey)),
+    );
   }
 }

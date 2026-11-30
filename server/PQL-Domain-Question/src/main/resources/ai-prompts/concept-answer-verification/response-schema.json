@@ -1,0 +1,9 @@
+{
+  "type": "OBJECT",
+  "properties": {
+    "answerChoiceKey": {"type": "STRING", "description": "정답 보기 키 (정답이 하나로 정해지지 않으면 빈 문자열)"},
+    "reason": {"type": "STRING", "description": "정답 판단 근거 한 문장"}
+  },
+  "required": ["answerChoiceKey", "reason"],
+  "propertyOrdering": ["answerChoiceKey", "reason"]
+}
