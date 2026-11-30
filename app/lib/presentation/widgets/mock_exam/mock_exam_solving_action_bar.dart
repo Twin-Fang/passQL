@@ -4,6 +4,7 @@ import '../../design/design.dart';
 
 /// 모의고사 풀이 하단 줄: 도구 3개(이전·표시·문항 목록, 아이콘 + 짧은 글자) + 넓은 다음·제출 버튼
 /// 좁은 폭(320)·큰 글자(1.4배)에서도 버튼 글자가 두 줄로 깨지지 않게 도구는 아이콘 위주 (#995)
+/// 시간 끝 자동 제출 실패: 위 안내 한 줄 + 어느 문항에서든 주 버튼이 제출 (#1221)
 class MockExamSolvingActionBar extends StatelessWidget {
   const MockExamSolvingActionBar({
     super.key,
@@ -16,6 +17,7 @@ class MockExamSolvingActionBar extends StatelessWidget {
     required this.onToggleFlag,
     required this.onOpenQuestionList,
     required this.onSubmit,
+    this.hasAutoSubmitFailed = false,
   });
 
   final bool isFirstQuestion;
@@ -27,13 +29,24 @@ class MockExamSolvingActionBar extends StatelessWidget {
   final VoidCallback onToggleFlag;
   final VoidCallback onOpenQuestionList;
   final VoidCallback onSubmit;
+  final bool hasAutoSubmitFailed;
 
   // 다음·제출 버튼 폭 = 도구 버튼 폭의 2배
   static const int _primaryFlex = 2;
 
   @override
   Widget build(BuildContext context) {
+    final isSubmitButtonShown = isLastQuestion || hasAutoSubmitFailed;
     return PassqlBottomActionBar(
+      top: hasAutoSubmitFailed
+          ? Text(
+              '시간이 끝났지만 제출하지 못했어요. 제출을 눌러 다시 내 주세요',
+              textAlign: TextAlign.center,
+              style: PassqlTypography.footnote.copyWith(
+                color: context.passqlColors.warningText,
+              ),
+            )
+          : null,
       actions: [
         // 도구·주 버튼 높이 맞춤 (큰 글자에서 도구 버튼이 높아지면 함께)
         IntrinsicHeight(
@@ -69,10 +82,10 @@ class MockExamSolvingActionBar extends StatelessWidget {
               Expanded(
                 flex: _primaryFlex,
                 child: PassqlButton(
-                  label: isLastQuestion ? '제출' : '다음',
+                  label: isSubmitButtonShown ? '제출' : '다음',
                   size: PassqlButtonSize.regular,
                   isLoading: isSubmitting,
-                  onPressed: isLastQuestion ? onSubmit : onNext,
+                  onPressed: isSubmitButtonShown ? onSubmit : onNext,
                 ),
               ),
             ],
