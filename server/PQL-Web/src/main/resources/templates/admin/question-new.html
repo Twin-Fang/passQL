@@ -97,7 +97,8 @@
                     <input type="hidden" name="schemaDdl" id="schemaDdlHidden" />
                     <input type="hidden" name="schemaSampleData" id="schemaSampleDataHidden" />
                     <input type="hidden" name="schemaIntent" id="schemaIntentHidden" />
-                    <input type="hidden" name="choiceSetPolicy" id="choiceSetPolicyHidden" value="AI_ONLY" />
+                    <!-- 검수한 보기 4개를 고정 출제 (개념 문제 AI 보기는 정답 검증 없음, #1236) -->
+                    <input type="hidden" name="choiceSetPolicy" id="choiceSetPolicyHidden" value="CURATED_ONLY" />
 
                     <!-- 문제 -->
                     <div class="form-control">

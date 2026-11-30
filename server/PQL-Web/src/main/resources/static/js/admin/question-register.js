@@ -28,7 +28,7 @@ stem에는 질문 문장만 작성한다. 선택지(①②③④, 1. 2. 3. 4., A
 AI가 stem을 읽고 선택지를 동적으로 생성하므로, 선택지가 stem에 있으면 중복 문제가 발생한다.
 
 나쁜 예: "다음 설명 중 맞는 것은?\\n1. 테이블은 하나만 존재한다.\\n2. 데이터는 파일에 저장된다."
-좋은 예 (CONCEPT_ONLY): "엔터티(Entity)의 특성에 대한 설명 중 옳지 않은 것은?"
+개념 문제(CONCEPT_ONLY)는 단건 등록이 안 된다: 대량 가져오기 JSON 에 choiceSetPolicy "CURATED_ONLY" + choices 4개로 등록한다
 좋은 예 (EXECUTABLE AI_ONLY): "다음 SQL의 실행 결과로 올바른 것은?\\n\\nSELECT * FROM TAB WHERE COL IS NULL;"
 좋은 예 (EXECUTABLE ODD_ONE_OUT): "다음 중 SQL 실행 결과가 나머지와 다른 것은?\\n\\n테이블: PLAYER (TEAM VARCHAR, WEIGHT INT)"
 
@@ -70,6 +70,7 @@ difficulty: 1=개념 암기, 2=단순 SQL, 3=실행 추적, 4=복합 JOIN/서브
 executionMode:
   "EXECUTABLE"   → SQL 실행 결과를 묻는 문제
   "CONCEPT_ONLY" → 개념·이론·용어 문제. 데이터가 없으면 스키마 필드 null, 데이터를 보여 줄 때는 schemaDdl·schemaSampleData 로.
+                   단건 등록 화면은 받지 않음 (대량 가져오기에 CURATED_ONLY + choices 4개로)
 
 hint: 핵심 개념 또는 함정 포인트 한 줄. 없으면 null.
 schemaDisplay: "테이블명 (컬럼명, ...)" 형태. CONCEPT_ONLY면 null.
@@ -88,6 +89,7 @@ schemaIntent: 스키마가 테스트하는 개념 한 줄. CONCEPT_ONLY면 null.
 9. difficulty 는 1~5 (결합 개념 수와 추적 단계 수로 정한다).
 10. hint 에 정답이나 정답 결과를 적지 않는다. 함정이 어디 있는지만 가리킨다.
 11. 형식 (서버 가져오기·저장 검증이 거부): 줄표(— – ―)와 가운뎃점(· ・) 금지(짝은 "용어: 설명", 나열과 문장은 쉼표), SQL 키워드 대문자, SELECT 목록이 40자를 넘으면 항목마다 줄바꿈, SQL 안 한글 주석 금지(맨 앞 "-- SQL 1" 같은 라벨 줄만), 지문에 "?" 로 끝나는 질문 문장 정확히 1개, 조건·속성 나열은 "- 용어: 설명" 줄.
+12. 보기 (서버 가져오기, 생성 검증이 거부): 결과 표 보기를 그림 한 장에 몰고 보기 본문을 "① 결과 표" 같은 이름표로 두지 않는다(표는 body 에 결과 행 JSON 배열 [{"열": 값}]). body 앞에 "A." 나 지문, 그림에 없는 "①" 번호를 붙이지 않는다. body, rationale 에 "(수정: ...)" 같은 작성 중간 글을 남기지 않는다. 결과가 2행 이상인 SQL 은 ORDER BY 로 행 순서를 고정한다. 지문이 "아래 그림", "다음 ERD" 처럼 그림을 가리키면 figureSvg 를 함께 넣는다.
 
 === 변환할 문제 ===
 

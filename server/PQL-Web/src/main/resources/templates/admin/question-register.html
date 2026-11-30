@@ -82,7 +82,8 @@
                             </label>
                             <label class="flex items-center gap-2 cursor-pointer">
                                 <input type="radio" name="executionMode" value="CONCEPT_ONLY" class="radio radio-primary radio-sm"/>
-                                <span class="text-sm">개념형 (텍스트)</span>
+                                <!-- 개념형은 CURATED_ONLY 만 저장 (#1236), 여기서는 서버가 거부 -->
+                                <span class="text-sm">개념형 (텍스트, 보기 4개와 함께 대량 가져오기로 등록)</span>
                             </label>
                         </div>
                     </div>

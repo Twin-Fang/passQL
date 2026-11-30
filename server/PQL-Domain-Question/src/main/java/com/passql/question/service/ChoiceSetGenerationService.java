@@ -79,7 +79,7 @@ public class ChoiceSetGenerationService {
 
     /**
      * CONCEPT_ONLY 전용: Sandbox 없이 AI가 텍스트 선택지를 생성한다.
-     * AI의 is_correct를 그대로 신뢰하여 저장 (별도 검증 없음).
+     * AI의 is_correct를 그대로 신뢰하여 저장 (정답 검증 없음, 보기 내용 검사만 #1236). 새 개념 문제는 CURATED_ONLY 만 등록 가능
      * 최대 3회 재시도 — AI가 정확히 is_correct=true인 선택지를 1개 내려줄 때 성공.
      */
     public QuestionChoiceSet generateConcept(UUID questionUuid, UUID memberUuid, ChoiceSetSource source) {
@@ -184,6 +184,15 @@ public class ChoiceSetGenerationService {
         log.debug("[choice-gen-concept] is_correct 집계: correctCount={}, attempt={}, questionUuid={}",
                 correctCount, attempt, questionUuid);
 
+        // 보기 내용 검사 (빈 본문·중복·이름표만·작성 중간 글·앞 번호 중복, #1236) > 실패 시 재생성
+        String contentRejectReason = GeneratedChoiceContentRule.findRejectReason(run.question(), aiResult.choices(), false);
+        if (contentRejectReason != null) {
+            run.recordErrorCode(ErrorCode.CHOICE_SET_GENERATION_FAILED);
+            log.info("[choice-gen-concept] content rejected : reason={}, attempt={}/{}, questionUuid={}",
+                    contentRejectReason, attempt, MAX_ATTEMPTS, questionUuid);
+            return null;
+        }
+
         if (correctCount == 1) {
             log.debug("[choice-gen-concept] 검증 통과, 저장 시작: attempt={}, questionUuid={}", attempt, questionUuid);
             return choiceSetSaveService.saveConceptSuccess(
@@ -223,6 +232,15 @@ public class ChoiceSetGenerationService {
         run.recordAiResult(aiResult);
         log.debug("[choice-gen] AI 응답 수신: attempt={}, choiceCount={}, questionUuid={}",
                 attempt, aiResult.choices().size(), questionUuid);
+
+        // 보기 내용 검사 (샌드박스 실행 전, #1236) > 실패 시 재생성
+        String contentRejectReason = GeneratedChoiceContentRule.findRejectReason(question, aiResult.choices(), true);
+        if (contentRejectReason != null) {
+            run.recordErrorCode(ErrorCode.CHOICE_SET_GENERATION_FAILED);
+            log.info("[choice-gen] content rejected : reason={}, attempt={}/{}, questionUuid={}",
+                    contentRejectReason, attempt, MAX_ATTEMPTS, questionUuid);
+            return null;
+        }
 
         log.debug("[choice-gen] Sandbox 검증 시작: attempt={}, questionUuid={}", attempt, questionUuid);
         // policy를 validator에 전달 — ODD_ONE_OUT 유형은 다른 검증 로직 적용

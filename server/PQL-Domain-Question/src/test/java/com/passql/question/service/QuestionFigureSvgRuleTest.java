@@ -26,4 +26,12 @@ class QuestionFigureSvgRuleTest {
         assertThat(QuestionFigureSvgRule.findRejectReason("<svg><foreignObject/></svg>")).isNotNull();
         assertThat(QuestionFigureSvgRule.findRejectReason("<div></div>")).isNotNull();
     }
+
+    @Test
+    void 지문이_그림을_가리키는데_그림이_없으면_거부() {
+        assertThat(QuestionFigureSvgRule.findMissingFigureReason("아래 ERD 에서 관계로 옳은 것은?", false)).isNotNull();
+        assertThat(QuestionFigureSvgRule.findMissingFigureReason("그림의 결과 표 가운데 옳은 것은?", false)).isNotNull();
+        assertThat(QuestionFigureSvgRule.findMissingFigureReason("아래 ERD 에서 관계로 옳은 것은?", true)).isNull();
+        assertThat(QuestionFigureSvgRule.findMissingFigureReason("ERD 표기법 설명으로 옳은 것은?", false)).isNull();
+    }
 }

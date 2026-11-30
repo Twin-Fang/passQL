@@ -23,7 +23,23 @@ public final class QuestionFigureSvgRule {
         Pattern.compile("href\\s*=\\s*[\"']\\s*(?!#)"),
         Pattern.compile("@import|url\\s*\\(\\s*[\"']?\\s*(?!#)"));
 
+    // 지문이 그림을 가리키는 말: "아래 그림", "다음 ERD", "그림의", "그림 ①" (2026-11-30 활성 문항 52건 일치, 그림 없는 문항 0건)
+    private static final Pattern FIGURE_REFERENCE_IN_STEM = Pattern.compile(
+        "(?:아래|다음|위|보기)\\s*(?:의\\s*)?(?:그림|ERD)|그림\\s*(?:의|에서|에|과|와|처럼|속|[①-⑳])");
+
     private QuestionFigureSvgRule() {
+    }
+
+    /** 지문이 그림을 가리키는데 그림 없음 > 거부 사유 (통과 null, #1236) */
+    public static String findMissingFigureReason(String stem, boolean hasFigure) {
+        if (hasFigure || stem == null) {
+            return null;
+        }
+        var figureReference = FIGURE_REFERENCE_IN_STEM.matcher(stem);
+        if (!figureReference.find()) {
+            return null;
+        }
+        return "지문이 그림을 가리키는데(\"" + figureReference.group() + "\") 그림(figureSvg) 없음";
     }
 
     /** 거부 사유 (통과면 null, 빈 값은 그림 없음으로 통과) */
