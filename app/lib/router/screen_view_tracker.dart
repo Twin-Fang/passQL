@@ -23,8 +23,6 @@ const Map<String, String> screenNameByRoutePattern = {
   AppRoutes.leaderboard: 'leaderboard',
   AppRoutes.questionChapter: 'chapter',
   AppRoutes.questionDetailPattern: 'question_detail',
-  '${AppRoutes.questionDetailPattern}/${AppRoutes.resultSubPath}':
-      'question_result',
   AppRoutes.chapterResult: 'chapter_result',
   AppRoutes.randomPracticeSummary: 'random_practice_summary',
 };

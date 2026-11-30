@@ -57,8 +57,6 @@ import 'package:passql_app/presentation/widgets/settings/settings_group.dart';
 import 'package:passql_app/router/app_launch_gate_routing.dart';
 import 'package:passql_app/router/app_router.dart';
 import 'package:passql_app/router/app_routes.dart';
-import 'package:passql_app/router/result_route_arguments.dart';
-import 'package:passql_app/data/models/question/submit_result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'shot_exam_answer_responses.dart';
@@ -1154,22 +1152,6 @@ Future<void> _openRoute(String route, ProviderContainer container) async {
           isErrorExplain: false,
         ));
       }
-    case 'result':
-      // 오답 제출 결과 (무료면 실행 결과·해설 잠금), 실습 칸 실행은 성공 (#727)
-      _isExecuteSuccessScene = true;
-      AppRouter.router.go(AppRoutes.questionDetail(_executableQuestionUuid));
-      await Future<void>.delayed(settleDelay);
-      AppRouter.router.push(
-        AppRoutes.questionResult(_executableQuestionUuid),
-        extra: QuestionResultArguments(
-          // JSON 왕복: 실제 응답처럼 중첩 맵 타입을 맞춤
-          result: SubmitResult.fromJson(jsonDecode(jsonEncode(submitShotResponse(correctSql: _executableChoiceSql))) as Map<String, dynamic>)
-              .copyWith(choiceSetUuid: '33333333-0000-4000-8000-000000000001'),
-          correctDisplayLabel: 'A',
-          selectedChoiceKey: 'B',
-          displayLabelByChoiceKey: const {'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D'},
-        ),
-      );
     case 'onboarding-celebration':
       // 온보딩 첫 문제 뒤 축하 화면 (이어서 풀기)
       AppRouter.router.push(AppRoutes.onboardingCelebration, extra: false);
