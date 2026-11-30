@@ -24,6 +24,7 @@ class ChapterQuestionBody extends StatelessWidget {
     required this.memoController,
     required this.choiceLimitFailure,
     required this.shouldShowFirstQuestionBadge,
+    required this.shouldShowFeatureTips,
     required this.onDetailError,
     required this.onDetailLoaded,
     required this.onRetryDetail,
@@ -44,6 +45,9 @@ class ChapterQuestionBody extends StatelessWidget {
   /// 온보딩 첫 문제 배지 표시 여부
   final bool shouldShowFirstQuestionBadge;
 
+  /// 기능 첫 만남 말풍선을 띄울지 (온보딩 흐름은 끔)
+  final bool shouldShowFeatureTips;
+
   /// 상세 받기 오류 (프로 접근 1회 안내)
   final ValueChanged<Object> onDetailError;
 
@@ -57,7 +61,7 @@ class ChapterQuestionBody extends StatelessWidget {
     // 문제 교체: 옆으로 미끄러지며 바뀜 (문제마다 key), 같은 문제 안 로딩 > 내용은 페이드
     // 해설 시트는 본문 위에 떠서 하단 바를 가리지 않음 (다음 문제로 넘어가면 닫히고 해설함에서 다시 열 수 있음)
     return AiExplanationDock(
-      // 메모: 펜 버튼으로 켜고 끔, 끄면 터치는 전부 문제로 (#904). 해설 시트는 메모 위에 뜸
+      // 메모: 상단 바 펜으로 켜고 끔, 끄면 터치는 전부 문제로 (#904). 해설 시트는 메모 위에 뜸
       child: PassqlMemoScope(
         controller: memoController,
         activePageKey: questionUuid,
@@ -102,6 +106,7 @@ class ChapterQuestionBody extends StatelessWidget {
                       gradedSelectedKey: chapter.lastSelectedKey,
                       // 재시도가 소용없는 오류여도 다시 눌러 볼 수 있게 두어 막다른 길을 만들지 않는다.
                       shouldAlwaysAllowRetry: true,
+                      shouldShowFeatureTips: shouldShowFeatureTips,
                       topBadge: shouldShowFirstQuestionBadge
                           ? const PassqlBadge(text: '첫 문제')
                           : null,

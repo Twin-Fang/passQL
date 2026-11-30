@@ -27,6 +27,7 @@ import '../../widgets/question/question_sections.dart';
 import '../../widgets/question/question_load_error_view.dart';
 import '../../widgets/question/question_pro_access_notice.dart';
 import '../../widgets/question/question_bookmark_button.dart';
+import '../../widgets/question/solving_feature_tip.dart';
 import '../../widgets/result/result_actions.dart';
 
 /// 문제 풀이 플로우 메인 페이지 (풀스크린).
@@ -233,10 +234,18 @@ class _ChapterPageState extends ConsumerState<ChapterPage>
           for (final result in chapter.results) result.isCorrect,
         ],
         shouldConfirmExit: hasStarted,
-        // 즐겨찾기 별 (#1082) + 해설함
+        // 메모 펜 (#1233) + 즐겨찾기 별 (#1082) + 해설함
         accessory: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // 첫 만남 말풍선: 문제를 받은 뒤 한 번 (온보딩 흐름 제외)
+            SolvingFeatureTip.memo(
+              isEnabled: !widget.flow.isOnboarding && detailAsync.hasValue,
+              child: PassqlMemoToggleButton(
+                controller: _memoController,
+                activePageKey: currentUuid,
+              ),
+            ),
             QuestionBookmarkButton(questionUuid: currentUuid),
             const AiExplanationHistoryButton(),
           ],
@@ -256,6 +265,7 @@ class _ChapterPageState extends ConsumerState<ChapterPage>
         choiceLimitFailure: choiceLimitFailure,
         shouldShowFirstQuestionBadge:
             widget.flow.isOnboarding && !hasShownOnboardingCelebration,
+        shouldShowFeatureTips: !widget.flow.isOnboarding,
         onDetailError: (error) => _proAccessNotice.showOnce(
           context,
           ref,
