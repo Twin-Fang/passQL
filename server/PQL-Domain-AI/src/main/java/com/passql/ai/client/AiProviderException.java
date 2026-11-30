@@ -16,17 +16,32 @@ public class AiProviderException extends RuntimeException {
     private final AiProvider provider;
     private final Integer statusCode;
     private final String responseBodySnippet;
+    // 200 이지만 쓸 수 없는 응답의 종류 (예: REFUSAL_CYBER, MAX_TOKENS, EMPTY), HTTP 실패면 null
+    private final String unusableResponseKind;
 
     public AiProviderException(AiProvider provider, Integer statusCode, String responseBody, Throwable cause) {
-        super(provider + " call failed" + (statusCode == null ? "" : " (" + statusCode + ")"), cause);
+        this(provider, statusCode, responseBody, cause, null);
+    }
+
+    private AiProviderException(AiProvider provider, Integer statusCode, String responseBody, Throwable cause,
+                                String unusableResponseKind) {
+        super(provider + " call failed" + (statusCode == null ? "" : " (" + statusCode + ")")
+                + (unusableResponseKind == null ? "" : " : " + unusableResponseKind), cause);
         this.provider = provider;
         this.statusCode = statusCode;
         this.responseBodySnippet = responseBody == null ? ""
                 : responseBody.substring(0, Math.min(responseBody.length(), RESPONSE_BODY_SNIPPET_MAXIMUM_LENGTH));
+        this.unusableResponseKind = unusableResponseKind;
     }
 
-    /** 호출 기록 errorType: {제공자}_{상태 코드} 또는 {제공자}_NO_RESPONSE */
+    /** 200 응답이지만 본문을 쓸 수 없음 (거절·토큰 상한·빈 응답) > 상태 코드 없음 = 다음 연결 시도 대상 (#1232) */
+    public static AiProviderException unusableResponse(AiProvider provider, String unusableResponseKind) {
+        return new AiProviderException(provider, null, null, null, unusableResponseKind);
+    }
+
+    /** 호출 기록 errorType: {제공자}_{상태 코드}, {제공자}_{쓸 수 없는 응답 종류}, {제공자}_NO_RESPONSE */
     public String toErrorType() {
-        return provider + "_" + (statusCode == null ? "NO_RESPONSE" : statusCode);
+        if (statusCode != null) return provider + "_" + statusCode;
+        return provider + "_" + (unusableResponseKind == null ? "NO_RESPONSE" : unusableResponseKind);
     }
 }
