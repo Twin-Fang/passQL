@@ -97,7 +97,7 @@ class ConceptResultHeadDelegate extends SliverPersistentHeaderDelegate {
         : switch (wrongCount) {
             0 => '이 개념은 확실히 잡았어요',
             1 => '한 문제만 다시 보면 돼요',
-            _ when wrongCount == total => '다시 읽고 풀어 봐요',
+            _ when wrongCount == total => '개념부터 다시 보면 돼요',
             _ => '$wrongCount문제만 다시 보면 돼요',
           };
     final subtitle = isUnitHeadline && unit != null

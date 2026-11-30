@@ -78,7 +78,7 @@ class OnboardingCelebrationPage extends StatelessWidget {
               const SizedBox(height: PassqlSpacing.md),
               PassqlKeepAllText(
                 remainingCount > 0
-                    ? '남은 $remainingCount문제도 이어서 풀어 봐요'
+                    ? '오늘의 세트가 $remainingCount문제 남았어요'
                     : '오늘의 세트를 다 풀었어요',
                 textAlign: TextAlign.center,
                 style: PassqlTypography.callout.copyWith(
