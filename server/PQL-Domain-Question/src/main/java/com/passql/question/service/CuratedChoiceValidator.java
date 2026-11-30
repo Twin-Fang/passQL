@@ -12,6 +12,7 @@ import java.util.Set;
  * 고정 보기 검증 (#511): 통과 > null, 거부 > 사유 문자열 (가져오기 항목 FAIL 사유로 노출)
  * 규칙 7개: 보기 4개, 정답 1개, 키 비어 있지 않고 중복 없음, 본문 필수, 검증 근거 필수, 본문 중복 없음(#555), 실행형은 SQL 보기만
  * CURATED_ONLY 는 보기 필수, 그 외 정책은 보기 금지 (고정되지 않는 세트가 생기는 것 방지)
+ * 개념 문제(CONCEPT_ONLY)는 CURATED_ONLY 만 (AI 개념 보기는 정답 검증 경로 없음, DEC-0228, #1236)
  */
 public final class CuratedChoiceValidator {
 
@@ -23,6 +24,10 @@ public final class CuratedChoiceValidator {
 
     /** 정책·보기 목록 > 거부 사유 (통과 시 null) */
     public static String findRejectReason(ChoiceSetPolicy policy, ExecutionMode executionMode, List<CuratedChoiceDto> choices) {
+        String conceptPolicyRejectReason = findConceptPolicyRejectReason(executionMode, policy);
+        if (conceptPolicyRejectReason != null) {
+            return conceptPolicyRejectReason;
+        }
         boolean isCuratedPolicy = policy == ChoiceSetPolicy.CURATED_ONLY;
         if (choices == null || choices.isEmpty()) {
             return isCuratedPolicy ? "CURATED_ONLY 문제는 보기(choices) 필수" : null;
@@ -50,6 +55,17 @@ public final class CuratedChoiceValidator {
         boolean hasTextChoice = choices.stream().anyMatch(choice -> !"SQL".equalsIgnoreCase(choice.kind()));
         if (executionMode == ExecutionMode.EXECUTABLE && hasTextChoice) {
             return "EXECUTABLE 문제는 SQL 보기(kind=SQL)만 허용";
+        }
+        return null;
+    }
+
+    /**
+     * 개념 문제 보기 정책 > 거부 사유 (통과 시 null)
+     * 개념 AI 보기는 실행 검증 없이 AI 정답 표시를 그대로 저장해 정답 키 오류가 노출됨 (CROSS JOIN 사례, #1236)
+     */
+    public static String findConceptPolicyRejectReason(ExecutionMode executionMode, ChoiceSetPolicy policy) {
+        if (executionMode == ExecutionMode.CONCEPT_ONLY && policy != ChoiceSetPolicy.CURATED_ONLY) {
+            return "개념 문제(CONCEPT_ONLY)는 검증한 고정 보기(CURATED_ONLY, choices 4개)로만 등록 (AI 개념 보기는 정답 검증 없음)";
         }
         return null;
     }

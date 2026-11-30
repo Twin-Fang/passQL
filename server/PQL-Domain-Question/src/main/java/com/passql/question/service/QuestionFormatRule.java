@@ -1,5 +1,6 @@
 package com.passql.question.service;
 
+import com.passql.common.util.TextPreview;
 import com.passql.question.constant.QuestionFormatViolationReason;
 import com.passql.question.dto.QuestionFormatCheckResult;
 import com.passql.question.dto.QuestionFormatChoice;
@@ -20,7 +21,8 @@ import java.util.regex.Pattern;
 
 /**
  * 문항 형식 규칙 단일 원본 (#905): 가져오기·관리자 저장·모의고사 공개 검사·생성 저장·일괄 점검 공통
- * 규칙 7개: 줄표·가운뎃점, 데이터 표는 스키마 한 곳, PK·FK 글, 자료형 반복, SQL 서식(QuestionSqlFormatRule), 질문 1개, "- " 목록
+ * 규칙 8개: 줄표·가운뎃점, 데이터 표는 스키마 한 곳, PK·FK 글, 자료형 반복, SQL 서식(QuestionSqlFormatRule), 질문 1개, "- " 목록,
+ * 보기 내용(이름표만, 앞 번호 중복, 작성 중간 글, #1236)
  */
 public final class QuestionFormatRule {
 
@@ -48,6 +50,14 @@ public final class QuestionFormatRule {
             Pattern.CASE_INSENSITIVE);
     // "- " 아닌 목록 기호 9종: * • ◦ ▪ ○ ● ■ □ + (줄 맨 앞 가운뎃점은 규칙 1 이 잡음)
     static final Pattern NON_DASH_LIST_MARKER = Pattern.compile("^(\\s*)([*•◦▪○●■□+])\\s+");
+    // 8 이름표만 있는 결과 표 보기: "① 결과 표", "② 의 표", "보기 ③ 표" (표는 보기 본문에 결과 행 JSON 으로, #1234)
+    private static final Pattern CHOICE_TABLE_LABEL_ONLY = Pattern.compile(
+            "^\\s*(?:보기\\s*)?[①-⑳]\\s*(?:번\\s*)?(?:의\\s*)?(?:결과\\s*)?표\\s*$");
+    // 8 보기 앞 동그라미 번호 (지문·그림에 같은 번호 없으면 카드 키 A~D 와 이중 번호)
+    private static final Pattern CHOICE_LEADING_CIRCLED_NUMBER = Pattern.compile("^\\s*([①-⑳])");
+    // 8 생성·검토 중간 글: "(수정: ...)", "(정정: ...)", 줄 맨 앞 "수정:"
+    private static final Pattern DRAFT_NOTE = Pattern.compile(
+            "\\(\\s*(?:수정|정정|재검토)\\s*:|^\\s*(?:수정|정정)\\s*:", Pattern.MULTILINE);
     private static final Pattern FORBIDDEN_PUNCTUATION = Pattern.compile(
             "[" + ForbiddenPunctuationCleaner.DASH_CHARACTERS + ForbiddenPunctuationCleaner.MIDDLE_DOT_CHARACTERS + "]");
 
@@ -75,19 +85,55 @@ public final class QuestionFormatRule {
                 violations.addAll(QuestionSqlFormatRule.check(codeBlock.content(), LOCATION_STEM + " SQL " + codeBlock.ordinal()));
             }
         }
+        // 8 보기 내용 (이름표만·중간 글은 findChoiceViolations, 앞 번호는 지문·그림 기준)
         for (QuestionFormatChoice choice : input.choices()) {
             violations.addAll(findChoiceViolations(choice));
+            violations.addAll(findChoiceNumberPrefixViolations(choice, input.stem(), Boolean.TRUE.equals(input.hasFigure())));
         }
         return QuestionFormatCheckResult.of(violations);
     }
 
-    /** 보기 1개: 본문·근거 줄표·가운뎃점 + SQL 보기 서식 */
+    /** 보기 1개: 본문·근거 줄표·가운뎃점 + SQL 보기 서식 + 이름표만 보기 + 작성 중간 글 */
     public static List<QuestionFormatViolation> findChoiceViolations(QuestionFormatChoice choice) {
         String location = "보기 " + choice.choiceKey();
         List<QuestionFormatViolation> violations = new ArrayList<>(findForbiddenPunctuationViolations(choice.body(), location));
         violations.addAll(findForbiddenPunctuationViolations(choice.rationale(), location + " 근거"));
         if (Boolean.TRUE.equals(choice.isSqlBody())) violations.addAll(QuestionSqlFormatRule.check(choice.body(), location));
+        if (choice.body() != null && CHOICE_TABLE_LABEL_ONLY.matcher(choice.body()).matches()) {
+            violations.add(new QuestionFormatViolation(QuestionFormatViolationReason.CHOICE_LABEL_ONLY, location,
+                    "\"" + choice.body().trim() + "\" > 표를 그림에 몰지 말고 보기 본문에 결과 행 JSON 배열 [{\"열\": 값}] 로", false));
+        }
+        if (hasDraftNote(choice.body()) || hasDraftNote(choice.rationale())) {
+            violations.add(new QuestionFormatViolation(QuestionFormatViolationReason.CHOICE_DRAFT_NOTE, location,
+                    "\"(수정: ...)\" 같은 작성 중간 글 > 최종 문장만 남기기", false));
+        }
         return violations;
+    }
+
+    /**
+     * 보기 앞 번호 중복: 자기 키("A." "A)") 로 시작, 또는 지문·그림에 없는 ①~⑳ 로 시작 (카드가 A~D 를 이미 붙임)
+     * 지문·그림 번호(①~④ 단계, 그림 보기)를 가리키는 보기는 통과
+     */
+    public static List<QuestionFormatViolation> findChoiceNumberPrefixViolations(QuestionFormatChoice choice, String stem,
+                                                                                boolean hasFigure) {
+        String body = choice.body();
+        // 이름표만 보기는 CHOICE_LABEL_ONLY 한 건으로
+        if (body == null || CHOICE_TABLE_LABEL_ONLY.matcher(body).matches()) return List.of();
+        String trimmedBody = body.stripLeading();
+        boolean startsWithOwnKey = choice.choiceKey() != null && !choice.choiceKey().isBlank()
+                && trimmedBody.matches("^" + Pattern.quote(choice.choiceKey()) + "\\s*[.)]\\s(?s).*");
+        Matcher circledNumber = CHOICE_LEADING_CIRCLED_NUMBER.matcher(body);
+        boolean startsWithUnreferencedNumber = circledNumber.find() && !hasFigure
+                && (stem == null || !stem.contains(circledNumber.group(1)));
+        if (!startsWithOwnKey && !startsWithUnreferencedNumber) return List.of();
+        String bodyPreview = TextPreview.truncateWithEllipsis(trimmedBody, TextPreview.ERROR_MESSAGE_CHOICE_BODY_LENGTH);
+        return List.of(new QuestionFormatViolation(QuestionFormatViolationReason.CHOICE_NUMBER_PREFIX_DUPLICATED,
+                "보기 " + choice.choiceKey(), "\"" + bodyPreview + "\" > 앞 번호 삭제 (카드가 A~D 를 붙임)", false));
+    }
+
+    /** 생성·검토 중간 글 포함 여부 ("(수정: ...)" 등, AI 보기 생성 거부·형식 검사 공통) */
+    public static boolean hasDraftNote(String text) {
+        return text != null && DRAFT_NOTE.matcher(text).find();
     }
 
     /** 글 1개 줄표·가운뎃점 검사 (1건으로 묶음, 자동 정리 가능) */

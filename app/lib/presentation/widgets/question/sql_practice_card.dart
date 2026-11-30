@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/sql_display_format.dart';
 import '../../../data/models/question/question_schema_table.dart';
 import '../../design/design.dart';
 import '../../providers/question_feature_lock_providers.dart';
@@ -154,8 +155,9 @@ class _PracticeSqlPreview extends StatelessWidget {
                   color: colors.secondaryLabel,
                 ),
               )
+            // 한 줄로 저장된 정답 SQL 도 절 단위로 읽히게 (표시만, 실행은 원본)
             : PassqlCodeBlock(
-                code: sql,
+                code: breakSqlIntoClauseLines(sql),
                 isSelectable: false,
                 hasBackground: false,
               ),

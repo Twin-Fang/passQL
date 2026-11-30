@@ -136,6 +136,9 @@
     "schemaSampleData": "INSERT INTO ...",      // 선택
     "schemaIntent":   "테이블 의도 한 줄",         // 선택
     "answerSql":      "SELECT ...",             // EXECUTABLE 필수, CONCEPT_ONLY면 null
+    "choiceSetPolicy": "CURATED_ONLY",          // 생략 시 AI_ONLY, CONCEPT_ONLY면 CURATED_ONLY 필수
+    "choices":        [{"choiceKey": "A", "kind": "TEXT", "body": "...", "isCorrect": true, "rationale": "..."}, ...], // CURATED_ONLY 필수, 4개, 정답 1개
+    "figureSvg":      "&lt;svg ...&gt;...&lt;/svg&gt;",   // 선택, 지문이 "아래 그림"처럼 그림을 가리키면 필수
     "internalTags":   ["source:63-17", "trend:t41"] // 선택, 관리자 전용 태그 (없으면 갱신 시 기존 태그 유지, []면 전부 제거)
   },
   { ... }
@@ -154,6 +157,10 @@
                     <li><code>questionUuid</code>를 제거하면 <strong>복제/이관</strong> 용도로 활용 가능</li>
                     <li><code>EXECUTABLE</code> 문제는 가져오기 시 <strong>Sandbox 자동 검증</strong> (DDL + 샘플데이터 적용 후 answerSql 실행 테스트)</li>
                     <li><code>CONCEPT_ONLY</code> 문제는 Sandbox 검증을 건너뜁니다 (SKIP)</li>
+                    <!-- 등록 차단 규칙 (#1236): 개념 문제 고정 보기, 그림 누락, 보기 내용, 행 순서 경고 -->
+                    <li><code>CONCEPT_ONLY</code> 문제는 <code>CURATED_ONLY</code> + 보기 4개(<code>choices</code>)만 통과합니다 (AI 개념 보기는 정답 검증 없음)</li>
+                    <li>지문이 그림을 가리키는데 <code>figureSvg</code> 가 없으면 실패, 이름표만 있는 결과 표 보기(<code>① 결과 표</code>)·보기 앞 번호 중복·<code>(수정: ...)</code> 같은 중간 글은 형식 위반입니다</li>
+                    <li>결과 2행 이상인데 answerSql 에 <code>ORDER BY</code> 가 없으면 통과하되 경고 줄이 표시됩니다</li>
                     <li>검증 후 <strong>"전체 등록"</strong> 또는 <strong>"성공한 것만 등록"</strong>을 선택할 수 있습니다</li>
                 </ul>
             </div>

@@ -38,24 +38,73 @@ public final class SchemaPreviewParser {
     // 따옴표 문자열 리터럴 (접두 3종: DATE·TIMESTAMP·TIME, N 문자열)
     private static final Pattern STRING_LITERAL = Pattern.compile(
             "^(?:(?:DATE|TIMESTAMP|TIME)\\s+|N)?'(.*)'$", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    // 날짜 변환 함수 2종 (TO_DATE, TO_TIMESTAMP): TO_DATE('2026-01-01', 'YYYY-MM-DD') > 첫 인자 문자열 (#1236)
+    private static final Pattern DATE_CONVERSION_CALL = Pattern.compile(
+            "^TO_(?:DATE|TIMESTAMP)\\s*\\(\\s*'([^']*)'\\s*(?:,\\s*'[^']*'\\s*)?\\)$", Pattern.CASE_INSENSITIVE);
     private static final String SQL_NULL = "NULL";
     // 컬럼이 아닌 테이블 제약 정의 시작어
     private static final Set<String> NON_COLUMN_LEADING_WORDS = Set.of(
             "UNIQUE", "KEY", "INDEX", "CHECK", "FULLTEXT", "SPATIAL");
+    // 데이터 변경 문장 시작어 4종 (지문 실행 순서 문장 판별용)
+    private static final Pattern DML_HEAD = Pattern.compile(
+            "^(?:INSERT|UPDATE|DELETE|MERGE)\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern WHITESPACE_RUN = Pattern.compile("\\s+");
 
     private SchemaPreviewParser() {
     }
 
     /** DDL + 샘플 INSERT > 테이블 목록 (DDL 순서, 둘 다 없으면 빈 목록) */
     public static List<QuestionSchemaTable> parse(String schemaDdl, String schemaSampleData) {
+        return parse(schemaDdl, schemaSampleData, null);
+    }
+
+    /**
+     * 화면용 미리보기: 샘플 끝에 덧붙인 지문 DML 은 제외 (#1236)
+     * 지문이 "아래 DML 실행 뒤 SELECT 결과" 를 물을 때 시작 상태만 보여 주기 위함 (실행용 샘플은 그대로)
+     */
+    public static List<QuestionSchemaTable> parse(String schemaDdl, String schemaSampleData, String stem) {
         Map<String, TableDraft> tableByUpperName = new LinkedHashMap<>();
         for (String statement : SqlTextScanner.splitStatements(schemaDdl)) {
             parseCreateTableSafely(statement, tableByUpperName);
         }
-        for (String statement : SqlTextScanner.splitStatements(schemaSampleData)) {
+        for (String statement : toStartStateStatements(SqlTextScanner.splitStatements(schemaSampleData), stem)) {
             parseInsertSafely(statement, tableByUpperName);
         }
         return tableByUpperName.values().stream().map(TableDraft::toTable).toList();
+    }
+
+    // ---- 지문 DML ----
+
+    /**
+     * 샘플 문장 > 시작 상태 문장 (끝에서부터 지문 DML 과 같은 문장 연속 구간 제거)
+     * 샘플 전체가 지문에 있으면 제거 안 함 (지문이 시작 데이터를 보여 주는 문항)
+     */
+    private static List<String> toStartStateStatements(List<String> sampleStatements, String stem) {
+        Set<String> stemDmlKeys = collectStemDmlKeys(stem);
+        int startStateEndIndex = sampleStatements.size();
+        while (startStateEndIndex > 0
+                && stemDmlKeys.contains(toStatementKey(sampleStatements.get(startStateEndIndex - 1)))) {
+            startStateEndIndex--;
+        }
+        return startStateEndIndex == 0 ? sampleStatements : sampleStatements.subList(0, startStateEndIndex);
+    }
+
+    /** 지문 코드 블록 전체 > DML 문장 비교 키 집합 (지문 없으면 빈 집합) */
+    private static Set<String> collectStemDmlKeys(String stem) {
+        Set<String> stemDmlKeys = new HashSet<>();
+        if (stem == null || stem.isBlank()) return stemDmlKeys;
+        for (StemMarkdownLayout.CodeBlock codeBlock : StemMarkdownLayout.parse(stem).codeBlocks()) {
+            for (String statement : SqlTextScanner.splitStatements(codeBlock.content())) {
+                if (DML_HEAD.matcher(statement).find()) stemDmlKeys.add(toStatementKey(statement));
+            }
+        }
+        return stemDmlKeys;
+    }
+
+    /** 문장 비교 키 (공백 1칸, 대문자, 끝 세미콜론 제거) */
+    private static String toStatementKey(String statement) {
+        String collapsed = WHITESPACE_RUN.matcher(statement.trim()).replaceAll(" ");
+        return upper(collapsed.replaceAll(";+$", "").trim());
     }
 
     // ---- CREATE TABLE ----
@@ -195,10 +244,12 @@ public final class SchemaPreviewParser {
         return rowTexts;
     }
 
-    /** 값 원문 > 표시 값 (NULL > null, 'a''b' > a'b, DATE '2024-01-01' > 2024-01-01, 그 외 원문) */
+    /** 값 원문 > 표시 값 (NULL > null, 'a''b' > a'b, DATE '2024-01-01'·TO_DATE('2024-01-01', 'YYYY-MM-DD') > 2024-01-01, 그 외 원문) */
     private static String toCellValue(String valueText) {
         String trimmed = valueText.trim();
         if (trimmed.equalsIgnoreCase(SQL_NULL)) return null;
+        Matcher dateConversion = DATE_CONVERSION_CALL.matcher(trimmed);
+        if (dateConversion.matches()) return dateConversion.group(1);
         Matcher literal = STRING_LITERAL.matcher(trimmed);
         if (literal.matches() && !literal.group(1).replace("''", "").contains("'")) {
             return literal.group(1).replace("''", "'");

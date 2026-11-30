@@ -402,6 +402,9 @@ function renderValidationModal(result) {
         // 실패 시 에러 메시지 표시
         if (item.sandboxStatus === 'FAIL' && item.sandboxError) {
             html += '<tr class="bg-error/5"><td></td><td colspan="5" class="text-xs text-error">' + escapeHtml(item.sandboxError) + '</td></tr>';
+        } else if (item.sandboxError) {
+            // 통과·SKIP 사유 (행 순서 미정 경고, Oracle 개념형 전환, #1236)
+            html += '<tr><td></td><td colspan="5" class="text-xs text-warning">' + escapeHtml(item.sandboxError) + '</td></tr>';
         }
         // 형식 위반 사유별 줄 (#905): [사유] 위치: 설명
         if (item.formatViolations && item.formatViolations.length > 0) {

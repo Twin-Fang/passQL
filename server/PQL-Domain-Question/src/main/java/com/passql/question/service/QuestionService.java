@@ -210,6 +210,14 @@ public class QuestionService {
                                UUID topicUuid, UUID subtopicUuid) {
         Question q = questionRepository.findById(questionUuid)
                 .orElseThrow(() -> new CustomException(ErrorCode.QUESTION_NOT_FOUND));
+        // 개념형 전환은 고정 보기 문제만 (#1236, 이미 개념형인 문제 편집은 허용)
+        if (q.getExecutionMode() != ExecutionMode.CONCEPT_ONLY) {
+            String conceptPolicyRejectReason = CuratedChoiceValidator.findConceptPolicyRejectReason(
+                    executionMode, q.getChoiceSetPolicy());
+            if (conceptPolicyRejectReason != null) {
+                throw new CustomException(ErrorCode.INVALID_INPUT_VALUE, conceptPolicyRejectReason);
+            }
+        }
         // 관리자 편집 폼(textarea)은 줄바꿈을 CRLF 로 보냄 > 가져오기 원본과 같은 LF 로 저장
         stem = toLineFeedOnly(stem);
         hint = toLineFeedOnly(hint);
