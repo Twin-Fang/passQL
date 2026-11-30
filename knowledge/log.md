@@ -340,3 +340,7 @@ LLM이 볼트에 수행한 모든 쓰기 작업의 누적 기록. 절대 수정/
 - 2026-11-29 23:20 | W6 | #1210·#1211 이슈·완료 리포트 노트 생성 | ISS-0562, ISS-0563
 - 2026-11-29 23:20 | W2 | cluster-design-system·cluster-progress-stats 관련 이슈에 ISS-0562·0563 추가, members 갱신 | cluster-design-system, cluster-progress-stats
 - 2026-11-29 23:22 | W2 | members 실제 수로 정정(완료 리포트 제외) | cluster-design-system, cluster-progress-stats
+- 2026-11-30 18:25 | W6 | #1221·#1222·#1224·#1225 이슈·완료 리포트 노트 생성 | ISS-0564, ISS-0565, ISS-0566, ISS-0567
+- 2026-11-30 18:25 | W4 | DEC-0359(자동 제출 실패 시 수동 제출만)·DEC-0360(코드 블록 앞 칸 1/3 상한) 신설, 충돌 결정 없음(#1035 줄바꿈은 DEC 없음, ISS-0510·DEC-0172 related) | DEC-0359, DEC-0360
+- 2026-11-30 18:25 | W2 | 클러스터 7개에 ISS-0564~0567·DEC-0359·0360 추가, 현재 상태 요약 2026-11-30 갱신 | cluster-design-system, cluster-practice, cluster-progress-stats, cluster-concept-learning, cluster-billing, cluster-ai, cluster-question-bank
+- 2026-11-30 18:27 | W2 | members 실제 수로 갱신(완료 리포트 제외) | cluster-ai, cluster-billing, cluster-concept-learning, cluster-design-system, cluster-practice, cluster-progress-stats, cluster-question-bank

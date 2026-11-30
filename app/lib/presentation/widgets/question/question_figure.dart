@@ -109,43 +109,52 @@ class _QuestionFigureViewerPage extends StatelessWidget {
       value: SystemUiOverlayStyle.dark,
       child: CupertinoPageScaffold(
         backgroundColor: colors.figurePaper,
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: InteractiveViewer(
-                  minScale: 1,
-                  maxScale: _maximumScale,
-                  child: Padding(
-                    padding: const EdgeInsets.all(PassqlSpacing.md),
-                    child: Center(child: _FigureSvg(figureSvg: figureSvg)),
-                  ),
+        // 스캐폴드가 느슨한 제약을 주므로 화면 전체로 펼침 (안 펼치면 닫기 버튼 크기로 줄어듦)
+        child: SizedBox.expand(
+          child: SafeArea(
+            // 닫기 줄 > 그림 영역 (확대 전 그림과 닫기 버튼 겹침 없음)
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(PassqlSpacing.xs),
+                  child: _buildCloseButton(context, colors),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(PassqlSpacing.xs),
-                child: PassqlSemanticButton(
-                  label: '닫기',
-                  onTap: () => Navigator.of(context).pop(),
-                  child: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(
-                      PassqlSize.minTouchTarget,
-                      PassqlSize.minTouchTarget,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Icon(
-                      CupertinoIcons.xmark,
-                      size: PassqlIconSize.lg,
-                      color: colors.figureInk,
+                Expanded(
+                  child: InteractiveViewer(
+                    minScale: 1,
+                    maxScale: _maximumScale,
+                    child: Padding(
+                      padding: const EdgeInsets.all(PassqlSpacing.md),
+                      // 그림 영역 안 최대 크기로 비율 유지 (폭 맞춤)
+                      child: Center(child: _FigureSvg(figureSvg: figureSvg)),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  Widget _buildCloseButton(BuildContext context, PassqlColors colors) =>
+      PassqlSemanticButton(
+        label: '닫기',
+        onTap: () => Navigator.of(context).pop(),
+        child: CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(
+            PassqlSize.minTouchTarget,
+            PassqlSize.minTouchTarget,
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Icon(
+            CupertinoIcons.xmark,
+            size: PassqlIconSize.lg,
+            color: colors.figureInk,
+          ),
+        ),
+      );
 }

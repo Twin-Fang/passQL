@@ -2,7 +2,7 @@
 type: cluster
 topic: progress-stats
 created: 2026-10-29
-members: 71
+members: 72
 status: active
 related: []
 ---
@@ -13,7 +13,7 @@ related: []
 통계·합격 준비도·학습 현황·순위
 
 ## 현재 상태 요약
-(2026-11-29) 모의고사 처방 틀린 문항 버튼은 `REVIEW_MOCK_EXAM_WRONG`, 통계 AI 분석 `REVIEW_WRONG`(오답 노트)은 그대로 — [[DEC-0357-mock-exam-wrong-review-action-separate]]; 순위 응답에 전체 인원 `totalParticipants` — [[ISS-0559-ranking-total-daily-counter-recommendation]]; 프로필은 기록 먼저, 학습 현황은 홈에서 프로필로 — [[ISS-0553-profile-pass-community-polish]], [[DEC-0355-home-three-always-visible-sections]]. 활성 결정 12개, 열린 이슈 1개. 영역별 정답률은 레이더 그래프 위, 목록 아래(토글 없음)이고 학습 패턴(최근 4주 학습, 공부하는 시간)은 무료, 정답률 상세(난이도별, 오답 정리)는 프로, 판정은 서버 계산기: [[DEC-0274-stats-radar-above-list-study-pattern-free]] (#909, DEC-0206 대체, main 머지, 배포 전). 통계 AI 분석은 서버 판정 + LLM 한 문장 — [[DEC-0259-ai-analysis-server-decides-llm-explains]], 과목별 예상 점수·과락 판정 — [[DEC-0260-exam-forecast-score-thresholds]] (#862, 릴리스 #888). 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-13) 모의고사 결과 순위(상위 N%)는 [[DEC-0301-mock-exam-ranking-first-attempt-top-percent]]. (2026-11-16) SQLD 시험 소개·연도별 응시자·합격률 통계는 서버 JSON 단일 원본 공개 API — [[DEC-0318-exam-guide-single-source-public-api]], 회차별 합격률은 확인된 전언만 비공식 표시 — [[DEC-0319-round-pass-rate-unofficial-only]] (#1077, 서버·소개 사이트 배포, 앱 대기). (2026-11-16) 예상 점수 설명을 과락·합격선 여유 문항 수로 — [[DEC-0323-pass-fail-margin-count-single-source]], 점수 올리기 좋은 영역 +N점 — [[DEC-0322-score-gain-topics-exam-weighted]] (#1111, 릴리스 #1115). (2026-11-16) 가답안 공유 이미지는 다크 모드여도 흰 바탕 — [[DEC-0332-exam-answer-share-image-always-light]](DEC-0321 대체); 모의고사 순위는 빈 답안 제외 — [[DEC-0333-mock-exam-ranking-excludes-empty-attempts]] (#1126, 릴리스 #1130). (2026-11-16) AI 분석 한 줄 요약의 과락 판정은 예상 점수와 같은 원본 — [[DEC-0334-ai-analysis-fail-risk-single-source]], 분석 캐시 키에 형식 버전 v3 — [[DEC-0335-stats-analysis-cache-key-schema-version]] (#1136, 릴리스 #1138).
+(2026-11-30) 챕터 풀이 시간은 보기가 처음 채워진 시각부터 측정(로딩·AI 보기 생성 대기 제외) — [[ISS-0564-submit-double-tap-solve-time-guide-error-auto-submit]]; 모의고사 처방 틀린 문항 버튼은 `REVIEW_MOCK_EXAM_WRONG`, 통계 AI 분석 `REVIEW_WRONG`(오답 노트)은 그대로 — [[DEC-0357-mock-exam-wrong-review-action-separate]]; 순위 응답에 전체 인원 `totalParticipants` — [[ISS-0559-ranking-total-daily-counter-recommendation]]; 프로필은 기록 먼저, 학습 현황은 홈에서 프로필로 — [[ISS-0553-profile-pass-community-polish]], [[DEC-0355-home-three-always-visible-sections]]. 활성 결정 12개, 열린 이슈 1개. 영역별 정답률은 레이더 그래프 위, 목록 아래(토글 없음)이고 학습 패턴(최근 4주 학습, 공부하는 시간)은 무료, 정답률 상세(난이도별, 오답 정리)는 프로, 판정은 서버 계산기: [[DEC-0274-stats-radar-above-list-study-pattern-free]] (#909, DEC-0206 대체, main 머지, 배포 전). 통계 AI 분석은 서버 판정 + LLM 한 문장 — [[DEC-0259-ai-analysis-server-decides-llm-explains]], 과목별 예상 점수·과락 판정 — [[DEC-0260-exam-forecast-score-thresholds]] (#862, 릴리스 #888). 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-13) 모의고사 결과 순위(상위 N%)는 [[DEC-0301-mock-exam-ranking-first-attempt-top-percent]]. (2026-11-16) SQLD 시험 소개·연도별 응시자·합격률 통계는 서버 JSON 단일 원본 공개 API — [[DEC-0318-exam-guide-single-source-public-api]], 회차별 합격률은 확인된 전언만 비공식 표시 — [[DEC-0319-round-pass-rate-unofficial-only]] (#1077, 서버·소개 사이트 배포, 앱 대기). (2026-11-16) 예상 점수 설명을 과락·합격선 여유 문항 수로 — [[DEC-0323-pass-fail-margin-count-single-source]], 점수 올리기 좋은 영역 +N점 — [[DEC-0322-score-gain-topics-exam-weighted]] (#1111, 릴리스 #1115). (2026-11-16) 가답안 공유 이미지는 다크 모드여도 흰 바탕 — [[DEC-0332-exam-answer-share-image-always-light]](DEC-0321 대체); 모의고사 순위는 빈 답안 제외 — [[DEC-0333-mock-exam-ranking-excludes-empty-attempts]] (#1126, 릴리스 #1130). (2026-11-16) AI 분석 한 줄 요약의 과락 판정은 예상 점수와 같은 원본 — [[DEC-0334-ai-analysis-fail-risk-single-source]], 분석 캐시 키에 형식 버전 v3 — [[DEC-0335-stats-analysis-cache-key-schema-version]] (#1136, 릴리스 #1138).
 
 ## 활성 결정
 - [[DEC-0357-mock-exam-wrong-review-action-separate]] — 모의고사 처방 틀린 문항 버튼은 `REVIEW_MOCK_EXAM_WRONG`(해설 화면 틀린 문항 필터), 통계 `REVIEW_WRONG`과 분리 (#1197)
@@ -45,6 +45,7 @@ related: []
 - [[DEC-0206-topic-accuracy-list-with-octagon-chart]] → DEC-0274
 
 ## 관련 이슈
+- [[ISS-0564-submit-double-tap-solve-time-guide-error-auto-submit]] (resolved, #1221, PR #1226): 챕터 문제당 평균 시간이 로딩·보기 생성 대기로 부풀려짐 > `markQuestionReady()` 기준점. 완료 리포트 [[ISS-0564-submit-double-tap-solve-time-guide-error-auto-submit-report]]
 - [[ISS-0562-leaderboard-rank-three-digit-wrap]] (resolved, #1210, PR #1212): 오늘의 세트 순위 100위 이상 숫자 줄바꿈 > 순위 칸 최소 폭. 완료 리포트 [[ISS-0562-leaderboard-rank-three-digit-wrap-report]]
 - [[ISS-0559-ranking-total-daily-counter-recommendation]] (resolved, #1200, PR #1207): 순위 응답 `totalParticipants`, `RedisWindowCounter` 공통화, 추천 조회 N+1 > IN 조회. 완료 리포트 [[ISS-0559-ranking-total-daily-counter-recommendation-report]]
 - [[ISS-0556-mock-exam-wrong-review-action]] (resolved, #1197, PR #1204): 모의고사 처방 오답 버튼이 모의고사 답안을 안 읽는 오답 노트로 감 > `REVIEW_MOCK_EXAM_WRONG`. 완료 리포트 [[ISS-0556-mock-exam-wrong-review-action-report]]

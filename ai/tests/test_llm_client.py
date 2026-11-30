@@ -1,4 +1,4 @@
-"""AI 연결 목록·시도 순서·fallback 판정·Gemini 스키마 변환 (#688, #695)"""
+"""AI 연결 목록·시도 순서·fallback 판정·Gemini 스키마 변환 (#688, #695, #1232)"""
 import asyncio
 import json
 
@@ -7,7 +7,8 @@ import pytest
 
 from src.clients import ai_connection_store, llm_client
 from src.clients.ai_connection_store import AiConnection
-from src.clients.llm_schema import to_json_schema
+from src.clients.claude_client import ClaudeClient, ClaudeUnusableResponseError
+from src.clients.llm_schema import to_json_schema, to_strict_json_schema
 from src.core.config import settings
 from src.core.exceptions import CustomError
 
@@ -67,6 +68,7 @@ def test_plan_without_matching_provider_uses_default_models_in_priority_order():
     (_http_error(400, '{"error":{"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}'), True),
     (_http_error(400, '{"error":{"message":"messages.0: content empty"}}'), False),
     (CustomError("Claude returned empty response"), False),
+    (ClaudeUnusableResponseError("refusal (category=reasoning_extraction)"), True),
 ])
 def test_fallback_error_classification(error, expected):
     assert llm_client.is_fallback_error(error) is expected
@@ -201,3 +203,30 @@ def test_gemini_schema_converts_to_json_schema():
         },
         "required": ["stem"],
     }
+
+
+def test_strict_schema_closes_objects_and_drops_unsupported_constraints():
+    spring_schema = {
+        "type": "object",
+        "properties": {"choices": {"type": "array", "minItems": 4, "maxItems": 4, "items": {
+            "type": "object", "properties": {"key": {"type": "string"}}, "required": ["key"]}}},
+        "required": ["choices"],
+    }
+    assert to_strict_json_schema(spring_schema) == {
+        "type": "object",
+        "properties": {"choices": {"type": "array", "minItems": 1, "items": {
+            "type": "object", "properties": {"key": {"type": "string"}}, "required": ["key"],
+            "additionalProperties": False}}},
+        "required": ["choices"],
+        "additionalProperties": False,
+    }
+
+
+@pytest.mark.parametrize("response_body", [
+    {"stop_reason": "refusal", "stop_details": {"category": "reasoning_extraction"}, "content": []},
+    {"stop_reason": "max_tokens", "content": [{"type": "text", "text": '{"choices": ['}]},
+    {"stop_reason": "end_turn", "content": [{"type": "thinking", "thinking": "", "signature": "s"}]},
+])
+def test_claude_unusable_response_raises_fallback_error(response_body):
+    with pytest.raises(ClaudeUnusableResponseError):
+        ClaudeClient.read_usable_text(response_body, "claude-haiku-5-5")

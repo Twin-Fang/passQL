@@ -100,7 +100,8 @@ public interface QuestionChoiceSetRepository extends JpaRepository<QuestionChoic
 
     /**
      * 해설 생성 맡기 (#521): 조건부 UPDATE 1건 성공한 요청만 생성 (서버 여러 대·동시 요청 중복 호출 방지)
-     * 맡을 수 있는 상태 4가지: 없음, 낡은 READY(시도 횟수 1부터), 상한 미만 FAILED, 멈춘 GENERATING(staleBefore 이전)
+     * 맡을 수 있는 상태 5가지: 없음, 낡은 READY(시도 횟수 1부터), 상한 미만 FAILED,
+     * 상한 도달했어도 실패 뒤 대기 지난 FAILED(failedRetryBefore 이전, 사용자 다시 시도용 #1232), 멈춘 GENERATING(staleBefore 이전)
      * @return 1 맡음, 0 다른 요청이 생성 중이거나 맡을 필요 없음
      */
     @Modifying
@@ -117,7 +118,8 @@ public interface QuestionChoiceSetRepository extends JpaRepository<QuestionChoic
                     or (s.explanationStatus = com.passql.question.constant.ChoiceExplanationStatus.READY
                         and (s.explanationPromptVersion is null or s.explanationPromptVersion <> :promptVersion))
                     or (s.explanationStatus = com.passql.question.constant.ChoiceExplanationStatus.FAILED
-                        and coalesce(s.explanationAttemptCount, 0) < :maxAttemptCount)
+                        and (coalesce(s.explanationAttemptCount, 0) < :maxAttemptCount
+                             or s.explanationStatusChangedAt < :failedRetryBefore))
                     or (s.explanationStatus = com.passql.question.constant.ChoiceExplanationStatus.GENERATING
                         and s.explanationStatusChangedAt < :staleBefore))
             """)
@@ -125,6 +127,7 @@ public interface QuestionChoiceSetRepository extends JpaRepository<QuestionChoic
                                    @Param("promptVersion") int promptVersion,
                                    @Param("maxAttemptCount") int maxAttemptCount,
                                    @Param("staleBefore") LocalDateTime staleBefore,
+                                   @Param("failedRetryBefore") LocalDateTime failedRetryBefore,
                                    @Param("now") LocalDateTime now);
 
     /** 해설 저장 > READY (해설 컬럼만 갱신, 소비 시각 등 다른 컬럼 덮어쓰기 방지) */
