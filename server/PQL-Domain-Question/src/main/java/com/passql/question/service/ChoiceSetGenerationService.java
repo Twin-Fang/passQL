@@ -26,7 +26,7 @@ import java.util.UUID;
 /**
  * AI 선택지 세트 생성 + 샌드박스 검증 재시도 루프.
  * 요청 조립은 ChoiceSetGenerationRequestFactory, RESULT_MATCH 보기 실행·판정은 ResultTableChoiceBuilder
- * 저장은 샌드박스 검증 통과 세트만 (SQL·결과형), 개념 문제만 AI 정답 표시 사용
+ * 저장은 샌드박스 검증 통과 세트만 (SQL·결과형), 개념 문제는 AI 정답 표시 + 별도 AI 풀이 교차 검증 (#1251)
  * <p>
  * 비트랜잭션 — AI·샌드박스 호출이 수 초 걸리므로 긴 트랜잭션 금지.
  * save는 ChoiceSetSaveService(별도 빈)에 위임하여 self-invocation 문제 방지.
@@ -76,11 +76,12 @@ public class ChoiceSetGenerationService {
     private final ChoiceSetSaveService choiceSetSaveService;
     private final ChoiceSetGenerationRequestFactory requestFactory;
     private final ChoiceSetAttemptRunner attemptRunner;
+    private final ConceptAnswerVerifier conceptAnswerVerifier;
 
     /**
      * CONCEPT_ONLY 전용: Sandbox 없이 AI가 텍스트 선택지를 생성한다.
-     * AI의 is_correct를 그대로 신뢰하여 저장 (정답 검증 없음, 보기 내용 검사만 #1236). 새 개념 문제는 CURATED_ONLY 만 등록 가능
-     * 최대 3회 재시도 — AI가 정확히 is_correct=true인 선택지를 1개 내려줄 때 성공.
+     * 보기 내용 검사(#1236) > 정답 1개 확인 > 정답 교차 검증(#1251) 통과 세트만 저장. 새 개념 문제는 CURATED_ONLY 만 등록 가능
+     * 최대 3회 시도 (교차 검증 불일치·판정 불가·호출 실패도 같은 횟수 안에서 재생성)
      */
     public QuestionChoiceSet generateConcept(UUID questionUuid, UUID memberUuid, ChoiceSetSource source) {
         Question question = questionService.getQuestionEntity(questionUuid);
@@ -168,7 +169,7 @@ public class ChoiceSetGenerationService {
         return policy == ChoiceSetPolicy.ODD_ONE_OUT ? PromptKey.GENERATE_CHOICE_SET_ODD_ONE_OUT : PromptKey.GENERATE_CHOICE_SET;
     }
 
-    /** 개념 문제 1회 시도: AI 호출 > is_correct 1개 확인 > 저장 (실패 시 null) */
+    /** 개념 문제 1회 시도: AI 생성 > 내용 검사 > is_correct 1개 확인 > 정답 교차 검증 > 저장 (실패 시 null) */
     private QuestionChoiceSet attemptConcept(ChoiceSetGenerationRun run, GenerateChoiceSetRequest request, int attempt) {
         UUID questionUuid = run.questionUuid();
         log.debug("[choice-gen-concept] AI 호출 시작: attempt={}/{}, questionUuid={}", attempt, MAX_ATTEMPTS, questionUuid);
@@ -194,6 +195,11 @@ public class ChoiceSetGenerationService {
         }
 
         if (correctCount == 1) {
+            // 정답 교차 검증 (AI 풀이 키 <-> 생성 정답 키) > 불일치·판정 불가·호출 실패면 재생성
+            if (!isConceptAnswerCrossVerified(run, aiResult, attempt)) {
+                run.recordErrorCode(ErrorCode.CHOICE_SET_GENERATION_FAILED);
+                return null;
+            }
             log.debug("[choice-gen-concept] 검증 통과, 저장 시작: attempt={}, questionUuid={}", attempt, questionUuid);
             return choiceSetSaveService.saveConceptSuccess(
                     run.question(), run.source(), run.memberUuid(), run.prompt(), aiResult, attempt);
@@ -203,6 +209,27 @@ public class ChoiceSetGenerationService {
         log.info("[choice-gen-concept] validation failed: code={}, attempt={}/{}, questionUuid={}",
                 errorCode, attempt, MAX_ATTEMPTS, questionUuid);
         return null;
+    }
+
+    /** 생성 정답 키 <-> 문제·보기만 받은 별도 AI 풀이 키 일치 여부 (#1251) */
+    private boolean isConceptAnswerCrossVerified(ChoiceSetGenerationRun run, GenerateChoiceSetResult aiResult, int attempt) {
+        String generatedChoiceKey = aiResult.choices().stream()
+                .filter(GeneratedChoiceDto::isCorrect)
+                .map(GeneratedChoiceDto::key)
+                .findFirst()
+                .orElseThrow();
+        ConceptAnswerVerifier.SolvedAnswer solvedAnswer =
+                conceptAnswerVerifier.solve(run.question(), aiResult.choices(), run.prompt());
+        boolean isMatched = solvedAnswer.isSolved() && solvedAnswer.choiceKey().equalsIgnoreCase(generatedChoiceKey);
+        if (isMatched) {
+            log.info("[concept choice verify] passed : question={} key={} attempt={}/{}",
+                    run.questionUuid(), generatedChoiceKey, attempt, MAX_ATTEMPTS);
+            return true;
+        }
+        log.warn("[concept choice verify] rejected : question={} generated={} verified={} reason={} attempt={}/{}",
+                run.questionUuid(), generatedChoiceKey, solvedAnswer.isSolved() ? solvedAnswer.choiceKey() : "none",
+                solvedAnswer.isSolved() ? "key mismatch" : solvedAnswer.failureReason(), attempt, MAX_ATTEMPTS);
+        return false;
     }
 
     /** SQL 문제 실행 준비: 문제 조회 > 정책별 프롬프트 키 > 활성 프롬프트 */
