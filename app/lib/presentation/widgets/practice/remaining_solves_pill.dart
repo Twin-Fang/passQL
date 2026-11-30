@@ -30,18 +30,32 @@ class _RemainingSolvesPillState extends ConsumerState<RemainingSolvesPill>
   // 튀는 최대 배율
   static const double _peakScale = 1.12;
 
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: PassqlMotion.emphasized,
-  );
-  late final Animation<double> _scale =
-      TweenSequence<double>([
-        TweenSequenceItem(tween: Tween(begin: 1.0, end: _peakScale), weight: 1),
-        TweenSequenceItem(tween: Tween(begin: _peakScale, end: 1.0), weight: 1),
-      ]).animate(
-        // 곡선은 시퀀스 바깥 입력(0..1)에 적용하면 오버슈트가 assert 에 걸리므로 컨트롤러 쪽에 둠
-        CurvedAnimation(parent: _controller, curve: PassqlMotion.curve),
-      );
+  // initState 에서 생성 (지연 생성이면 값이 null 인 채 닫힐 때 dispose 안에서 처음 만들어져 오류, #1246)
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: PassqlMotion.emphasized,
+    );
+    _scale =
+        TweenSequence<double>([
+          TweenSequenceItem(
+            tween: Tween(begin: 1.0, end: _peakScale),
+            weight: 1,
+          ),
+          TweenSequenceItem(
+            tween: Tween(begin: _peakScale, end: 1.0),
+            weight: 1,
+          ),
+        ]).animate(
+          // 곡선은 시퀀스 바깥 입력(0..1)에 적용하면 오버슈트가 assert 에 걸리므로 컨트롤러 쪽에 둠
+          CurvedAnimation(parent: _controller, curve: PassqlMotion.curve),
+        );
+  }
 
   @override
   void dispose() {
