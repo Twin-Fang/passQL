@@ -8,7 +8,7 @@ bootJar { enabled = false }
 
 allprojects {
     group = 'com.passql'
-    version = '1.153.8'
+    version = '1.153.9'
     repositories {
         mavenCentral()
         maven {
