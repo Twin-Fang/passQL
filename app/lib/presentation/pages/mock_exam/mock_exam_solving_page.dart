@@ -40,6 +40,9 @@ class _MockExamSolvingPageState extends ConsumerState<MockExamSolvingPage>
   Timer? _resyncTimer;
   int? _lastAnnouncedMinute;
   bool _isAutoSubmitStarted = false;
+
+  /// 시간 끝 자동 제출 실패: 자동 재시도 대신 화면 안내 + 제출 버튼으로 다시 내기 (#1221)
+  bool _hasAutoSubmitFailed = false;
   bool _isLeavingToResult = false;
 
   /// 문항별 메모 (#904): 이 응시 화면 동안만 메모리에, 나가거나 제출하면 사라짐
@@ -82,10 +85,18 @@ class _MockExamSolvingPageState extends ConsumerState<MockExamSolvingPage>
     _remainingSeconds.value = countdown.remainingSeconds;
     _announceRemainingMinutes(countdown.remainingSeconds);
     if (!_isAutoSubmitStarted &&
+        !_hasAutoSubmitFailed &&
         countdown.secondsPastDeadline >= mockExamAutoSubmitDelaySeconds) {
-      _isAutoSubmitStarted = true;
-      _submit();
+      _autoSubmit();
     }
+  }
+
+  /// 마감 뒤 자동 제출 1회: 실패면 진행 표시 해제 > 안내 표시 (반복 자동 제출 없음)
+  Future<void> _autoSubmit() async {
+    _isAutoSubmitStarted = true;
+    final isSubmitted = await _submit();
+    _isAutoSubmitStarted = false;
+    if (!isSubmitted && mounted) setState(() => _hasAutoSubmitFailed = true);
   }
 
   void _announceRemainingMinutes(int remainingSeconds) {
@@ -104,9 +115,11 @@ class _MockExamSolvingPageState extends ConsumerState<MockExamSolvingPage>
     }
   }
 
-  Future<void> _submit() async {
+  /// 제출 > 성공 여부 (실패는 토스트 + 다시 제출 버튼)
+  Future<bool> _submit() async {
     try {
       await _session.submit();
+      return true;
     } catch (error) {
       if (mounted) {
         showAppToast(
@@ -116,6 +129,7 @@ class _MockExamSolvingPageState extends ConsumerState<MockExamSolvingPage>
           onAction: _submit,
         );
       }
+      return false;
     }
   }
 
@@ -215,7 +229,11 @@ class _MockExamSolvingPageState extends ConsumerState<MockExamSolvingPage>
                       onQuestionSelected: _session.goTo,
                       onSubmitRequested: () => _confirmSubmit(session),
                     ),
-                    onSubmit: () => _confirmSubmit(session),
+                    // 자동 제출 실패 뒤엔 시간이 끝나 확인 없이 바로 제출
+                    onSubmit: _hasAutoSubmitFailed
+                        ? _submit
+                        : () => _confirmSubmit(session),
+                    hasAutoSubmitFailed: _hasAutoSubmitFailed,
                   ),
           ),
         ),
@@ -272,6 +290,7 @@ class _SolvingBody extends StatelessWidget {
     required this.onToggleFlag,
     required this.onOpenPalette,
     required this.onSubmit,
+    required this.hasAutoSubmitFailed,
   });
 
   final MockExamSessionState session;
@@ -282,6 +301,7 @@ class _SolvingBody extends StatelessWidget {
   final VoidCallback onToggleFlag;
   final VoidCallback onOpenPalette;
   final VoidCallback onSubmit;
+  final bool hasAutoSubmitFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -330,6 +350,7 @@ class _SolvingBody extends StatelessWidget {
           onToggleFlag: onToggleFlag,
           onOpenQuestionList: onOpenPalette,
           onSubmit: onSubmit,
+          hasAutoSubmitFailed: hasAutoSubmitFailed,
         ),
       ],
     );

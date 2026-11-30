@@ -281,12 +281,15 @@ class QuestionInteractionNotifier
     }
   }
 
-  /// 답안 제출. 성공 시 SubmitResult, 선택 전이면 null, API 실패 시 [AppException] 던짐.
+  /// 답안 제출. 성공 시 SubmitResult, 선택 전·이미 제출 중이면 null, API 실패 시 [AppException] 던짐.
   /// [sessionUuid]는 연습/챕터 세션 단위 AI 코멘트 집계용이며 단건 풀이는 생략한다.
   Future<SubmitResult?> submit({String? sessionUuid}) async {
     final choiceSetId = state.activeChoiceSetId;
     final selectedKey = state.selectedChoiceKey;
-    if (choiceSetId == null || selectedKey == null) return null;
+    // 연타 중복 제출 차단 (제출마다 하루 한도 1회 차감, #1221)
+    if (choiceSetId == null || selectedKey == null || state.isSubmitting) {
+      return null;
+    }
 
     state = state.copyWith(isSubmitting: true);
     final SubmitResult submitResult;

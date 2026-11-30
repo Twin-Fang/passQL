@@ -145,13 +145,21 @@ class ChapterState {
 
 /// 문제 묶음 풀이 진행: 목록 불러오기 > 제출 기록(소요 시간 포함) > 다음 문제 > 완료 요약
 class ChapterNotifier extends AutoDisposeFamilyNotifier<ChapterState, String> {
-  /// 현재 문제를 보기 시작한 시각. 제출 소요 시간 계산 기준(화면에 그리지 않아 상태 밖에 둔다)
-  DateTime _questionStartedAt = DateTime.now();
+  /// 현재 문제를 풀 수 있게 된 시각 (보기 준비 완료 기준, 상세 로딩·보기 생성 대기 제외 #1221)
+  /// 화면에 그리지 않아 상태 밖에 둠. 준비 전이면 null
+  DateTime? _questionReadyAt;
+
+  /// [_questionReadyAt] 을 잰 문제 (같은 문제 보기 교체 때 다시 재지 않음)
+  String? _readyQuestionUuid;
 
   @override
-  ChapterState build(String flowId) {
-    _questionStartedAt = DateTime.now();
-    return const ChapterState();
+  ChapterState build(String flowId) => const ChapterState();
+
+  /// 현재 문제 보기 준비 완료 표시: 문제마다 첫 준비 시각만 기록 (여러 번 불러도 같음)
+  void markQuestionReady(String questionUuid) {
+    if (_readyQuestionUuid == questionUuid) return;
+    _readyQuestionUuid = questionUuid;
+    _questionReadyAt = DateTime.now();
   }
 
   /// 풀 문제 목록과 이어 풀 위치를 불러온다. 어디서 가져오는지는 흐름(`QuestionFlow`)이 정한다.
@@ -162,7 +170,6 @@ class ChapterNotifier extends AutoDisposeFamilyNotifier<ChapterState, String> {
     state = state.copyWith(isLoadingList: true, shouldClearError: true);
     try {
       final start = await loader();
-      _questionStartedAt = DateTime.now();
       state = state.copyWith(
         questionUuids: start.questionUuids,
         results: [
@@ -192,9 +199,11 @@ class ChapterNotifier extends AutoDisposeFamilyNotifier<ChapterState, String> {
 
   /// 현재 문제 제출 기록: 소요 시간 계산 > results 추가 > 피드백 상태
   void recordSubmission(SubmitResult result, String selectedKey) {
-    final durationMs = DateTime.now()
-        .difference(_questionStartedAt)
-        .inMilliseconds;
+    // 준비 시각 없음(준비 표시 전 제출)이면 0
+    final readyAt = _questionReadyAt;
+    final durationMs = readyAt == null
+        ? 0
+        : DateTime.now().difference(readyAt).inMilliseconds;
     final currentQuestionUuid = state.questionUuids[state.currentIndex];
     state = state.copyWith(
       results: [
@@ -211,9 +220,10 @@ class ChapterNotifier extends AutoDisposeFamilyNotifier<ChapterState, String> {
     );
   }
 
-  /// 다음 문제로 이동 — currentIndex 증가, 피드백 초기화, 소요 시간 기준 재설정.
+  /// 다음 문제로 이동 — currentIndex 증가, 피드백 초기화 (소요 시간은 다음 문제 보기 준비부터)
   void nextQuestion() {
-    _questionStartedAt = DateTime.now();
+    _questionReadyAt = null;
+    _readyQuestionUuid = null;
     state = state.copyWith(
       currentIndex: state.currentIndex + 1,
       shouldClearSubmitResult: true,
