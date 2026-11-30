@@ -76,6 +76,8 @@ public class ChoiceSetExplanationGenerator {
             if (lastValidation.isValid()) break;
             log.warn("[choice explanation] rejected attempt {} : question={} violations={}",
                     attempt, question.getQuestionUuid(), lastValidation.violations());
+            // 호출 실패는 이미 모든 연결을 돌고 난 결과 > 같은 호출 반복 없이 종료 (실패 확정 지연 방지, #1232)
+            if (lastRawResponse == null) break;
         }
         return new ChoiceSetExplanationGenerationResult(lastValidation.isValid() ? lastExplanation : null,
                 lastRawResponse, lastValidation, attempt, System.currentTimeMillis() - startedAt);
