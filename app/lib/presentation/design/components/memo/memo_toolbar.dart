@@ -1,8 +1,8 @@
 part of '../passql_memo_scope.dart';
 
-/// 메모 켬 상태의 도구 막대: 펜·형광펜·지우개·되돌리기 | 색 3개 | 완료(메모 끄기)
-/// 좁은 화면이면 막대 전체를 비율대로 줄임 (넘침 없음)
-class _PassqlMemoToolbar extends StatelessWidget {
+/// 메모 켬 상태의 도구 막대 (내용 폭만큼 작은 알약, 끌어서 옮김)
+/// 접힘: 끌기 손잡이 | 지금 도구 | 되돌리기 | 완료 / 펼침(지금 도구 누름): 펜·형광펜·지우개 | 색 3개 > 고르면 다시 접힘
+class _PassqlMemoToolbar extends StatefulWidget {
   const _PassqlMemoToolbar({
     super.key,
     required this.controller,
@@ -14,19 +14,16 @@ class _PassqlMemoToolbar extends StatelessWidget {
   final Object activePageKey;
   final VoidCallback onDone;
 
-  // 막대 안 여백 (시안 위아래 4 · 좌우 8)
-  static const EdgeInsets _padding = EdgeInsets.symmetric(
-    horizontal: PassqlSpacing.xs,
-    vertical: PassqlSpacing.xxs,
-  );
-  // 완료 버튼 자리 (작은 버튼 좌우 여백 + 두 글자)
-  static const double _doneButtonReservedWidth = 72;
-  // 내용 최소 폭: 도구 4칸 + 색 3칸 + 완료 버튼 + 사이 틈 (이보다 좁으면 줄임)
-  static const double _contentMinimumWidth =
-      PassqlSize.minTouchTarget * 4 +
-      _inkTouchWidth * 3 +
-      _doneButtonReservedWidth +
-      PassqlSpacing.xs * 2;
+  @override
+  State<_PassqlMemoToolbar> createState() => _PassqlMemoToolbarState();
+}
+
+class _PassqlMemoToolbarState extends State<_PassqlMemoToolbar> {
+  /// 도구·색 고르기 칸을 펼쳤는지
+  bool _isToolPickerExpanded = false;
+
+  // 막대 안 여백 (위아래 4 · 좌우 4)
+  static const EdgeInsets _padding = EdgeInsets.all(PassqlSpacing.xxs);
 
   static const List<(PassqlMemoTool, _PassqlMemoGlyph, String)> _toolItems = [
     (PassqlMemoTool.pen, _PassqlMemoGlyph.pen, '펜'),
@@ -34,57 +31,131 @@ class _PassqlMemoToolbar extends StatelessWidget {
     (PassqlMemoTool.eraser, _PassqlMemoGlyph.eraser, '지우개'),
   ];
 
+  PassqlMemoController get controller => widget.controller;
+
+  /// 고르고 접기 (도구·색 공통)
+  void _pickAndCollapse(VoidCallback pick) {
+    pick();
+    setState(() => _isToolPickerExpanded = false);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final canUndo = controller.canUndoOn(activePageKey);
+    final canUndo = controller.canUndoOn(widget.activePageKey);
+    final (_, selectedGlyph, selectedLabel) = _toolItems.firstWhere(
+      (item) => item.$1 == controller.selectedTool,
+    );
     return _PassqlMemoFloatingSurface(
       child: Padding(
         padding: _padding,
-        child: LayoutBuilder(
-          builder: (context, constraints) => FittedBox(
-            fit: BoxFit.scaleDown,
-            child: SizedBox(
-              width: math.max(constraints.maxWidth, _contentMinimumWidth),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
+        // 좁은 화면이면 막대 전체를 비율대로 줄임 (넘침 없음)
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: AnimatedSize(
+            duration: PassqlMotion.durationOf(context, PassqlMotion.fast),
+            curve: PassqlMotion.curve,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const _PassqlMemoDragHandle(),
+                if (_isToolPickerExpanded) ...[
                   for (final (tool, glyph, label) in _toolItems)
                     _PassqlMemoIconButton(
                       glyph: glyph,
                       label: label,
                       isSelected: controller.selectedTool == tool,
-                      onTap: () => controller.selectTool(tool),
+                      onTap: () =>
+                          _pickAndCollapse(() => controller.selectTool(tool)),
                     ),
+                  for (final ink in PassqlMemoInk.values)
+                    _PassqlMemoInkButton(
+                      ink: ink,
+                      isSelected:
+                          controller.selectedTool == PassqlMemoTool.pen &&
+                          controller.selectedInk == ink,
+                      onTap: () =>
+                          _pickAndCollapse(() => controller.selectInk(ink)),
+                    ),
+                ] else
+                  // 지금 도구: 펜이면 고른 색으로 그림 > 누르면 도구·색 펼침
                   _PassqlMemoIconButton(
-                    glyph: _PassqlMemoGlyph.undo,
-                    label: '되돌리기',
-                    onTap: canUndo
-                        ? () => controller.undo(activePageKey)
+                    glyph: selectedGlyph,
+                    label: '$selectedLabel, 도구 바꾸기',
+                    isSelected: true,
+                    iconColorOverride:
+                        controller.selectedTool == PassqlMemoTool.pen
+                        ? passqlMemoInkColor(
+                            controller.selectedInk,
+                            context.passqlColors,
+                          )
                         : null,
+                    onTap: () => setState(() => _isToolPickerExpanded = true),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final ink in PassqlMemoInk.values)
-                        _PassqlMemoInkButton(
-                          ink: ink,
-                          isSelected:
-                              controller.selectedTool == PassqlMemoTool.pen &&
-                              controller.selectedInk == ink,
-                          onTap: () => controller.selectInk(ink),
-                        ),
-                    ],
-                  ),
-                  PassqlButton(
-                    label: '완료',
-                    size: PassqlButtonSize.small,
-                    isFullWidth: false,
-                    onPressed: onDone,
-                  ),
-                ],
+                _PassqlMemoIconButton(
+                  glyph: _PassqlMemoGlyph.undo,
+                  label: '되돌리기',
+                  onTap: canUndo
+                      ? () => controller.undo(widget.activePageKey)
+                      : null,
+                ),
+                const SizedBox(width: PassqlSpacing.xxs),
+                PassqlButton(
+                  label: '완료',
+                  size: PassqlButtonSize.small,
+                  isFullWidth: false,
+                  onPressed: widget.onDone,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 끌기 손잡이: 세로 점 2줄 (막대를 끌어 옮길 수 있다는 표시, 터치는 막대 전체가 받음)
+class _PassqlMemoDragHandle extends StatelessWidget {
+  const _PassqlMemoDragHandle();
+
+  // 점 지름·줄 수, 손잡이 칸 폭
+  static const double _dotSize = 3;
+  static const int _dotRowCount = 3;
+  static const double _handleWidth = 20;
+
+  @override
+  Widget build(BuildContext context) {
+    final dotColor = context.passqlColors.tertiaryLabel;
+    Widget dotColumn() => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var row = 0; row < _dotRowCount; row++)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: PassqlSpacing.hairlineGap / 2,
+            ),
+            child: Container(
+              width: _dotSize,
+              height: _dotSize,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
               ),
             ),
           ),
+      ],
+    );
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: _handleWidth,
+        height: PassqlSize.minTouchTarget,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            dotColumn(),
+            const SizedBox(width: PassqlSpacing.hairlineGap),
+            dotColumn(),
+          ],
         ),
       ),
     );
@@ -98,6 +169,7 @@ class _PassqlMemoIconButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.isSelected,
+    this.iconColorOverride,
   });
 
   final _PassqlMemoGlyph glyph;
@@ -107,12 +179,17 @@ class _PassqlMemoIconButton extends StatelessWidget {
   /// 도구만 지정 (되돌리기는 선택 개념 없음)
   final bool? isSelected;
 
+  /// 아이콘 색 지정 (접힌 막대의 펜: 고른 펜 색)
+  final Color? iconColorOverride;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
     final isChosen = isSelected ?? false;
     final iconColor = onTap == null
         ? colors.tertiaryLabel
+        : iconColorOverride != null
+        ? iconColorOverride!
         : isChosen
         ? colors.accentText
         : colors.iconSecondary;

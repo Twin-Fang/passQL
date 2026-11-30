@@ -14,14 +14,14 @@ import 'passql_pressable.dart';
 import 'passql_semantic_button.dart';
 import 'passql_svg_path.dart';
 
-// 메모 틀 조각 3개: 펜 버튼(끔), 도구 막대(켬), 직접 그린 도구 아이콘
+// 메모 틀 조각 3개: 상단 바 펜 버튼, 도구 막대(켬), 직접 그린 도구 아이콘
 part 'memo/memo_toggle_button.dart';
 part 'memo/memo_toolbar.dart';
 part 'memo/memo_tool_icon.dart';
 
-/// 풀이 화면 메모 틀: 끔이면 오른쪽 아래 펜 버튼, 켬이면 아래 도구 막대 + 위 안내를 문항 영역 위에 띄움
+/// 풀이 화면 메모 틀: 켬이면 끌어서 옮기는 작은 도구 막대를 문항 영역 위에 띄움
+/// 켜고 끄는 펜은 상단 바의 [PassqlMemoToggleButton] (어디까지 스크롤해도 바로 닿고 보기 카드를 가리지 않음, #1233)
 /// 안쪽 [PassqlMemoCanvas] 가 이 상태로 그림. 화면은 컨트롤러를 State 에 두고(응시 동안 유지) 문항 영역을 감싸기만 함
-/// 펜 버튼은 내용 끝(펜 자리 여백이 보일 때)이나 내용이 한 화면에 들어갈 때만 보임 > 보기 카드를 가리지 않음 (#995, #1136)
 class PassqlMemoScope extends StatefulWidget {
   const PassqlMemoScope({
     super.key,
@@ -32,15 +32,12 @@ class PassqlMemoScope extends StatefulWidget {
 
   final PassqlMemoController controller;
 
-  /// 지금 보이는 문항 (펜 버튼의 메모 있음 점·되돌리기 대상)
+  /// 지금 보이는 문항 (되돌리기 대상)
   final Object activePageKey;
   final Widget child;
 
-  /// 메모 층 아래 여백: 펜 버튼(+위아래 틈)이 마지막 내용을 가리지 않게
-  static const double floatingControlsReservedHeight =
-      _toggleButtonSize + PassqlSpacing.sm;
-
-  static const String memoModeHint = '메모 중이에요. 보기를 고르려면 메모를 끄세요';
+  /// 메모 켬 스크린리더 안내 (화면 글자로는 띄우지 않음)
+  static const String memoModeHint = '메모 중이에요. 보기를 고르려면 완료를 누르세요';
 
   /// 가장 가까운 메모 틀의 컨트롤러 (없으면 null, 상태가 바뀌면 다시 그림)
   static PassqlMemoController? maybeControllerOf(BuildContext context) =>
@@ -48,61 +45,34 @@ class PassqlMemoScope extends StatefulWidget {
           .dependOnInheritedWidgetOfExactType<_PassqlMemoInheritedController>()
           ?.notifier;
 
-  @override
-  State<PassqlMemoScope> createState() => _PassqlMemoScopeState();
-}
-
-class _PassqlMemoScopeState extends State<PassqlMemoScope> {
-  /// 펜 자리 여백이 화면 밖이라 펜 버튼을 숨겼는지
-  bool _isToggleButtonHidden = false;
-
-  // 내용 끝 판정 허용 오차 (논리 픽셀, 반올림 오차로 끝에서 깜빡이지 않게)
-  static const double _scrollEndTolerance = 1;
-
-  PassqlMemoController get controller => widget.controller;
-
-  @override
-  void didUpdateWidget(PassqlMemoScope oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // 다음 문항: 일단 보임 > 새 문항 스크롤 배치 알림으로 다시 판정
-    if (oldWidget.activePageKey != widget.activePageKey) {
-      _isToggleButtonHidden = false;
-    }
-  }
-
-  /// 세로 스크롤 > 펜 버튼 숨김·보임 (가로 스크롤 표는 무시, 끝을 알리지 않음)
-  bool _onScrollNotification(ScrollNotification notification) {
-    _updateToggleButtonVisibility(notification.metrics);
-    return false;
-  }
-
-  /// 첫 배치·내용 크기 변경 (스크롤 없이도 펜 자리 판정)
-  bool _onScrollMetricsNotification(ScrollMetricsNotification notification) {
-    _updateToggleButtonVisibility(notification.metrics);
-    return false;
-  }
-
-  /// 내용 끝이면 보임: 메모 층이 끝에 펜 높이만큼 비워 둬 가리지 않음 (한 화면에 들어가면 늘 끝)
-  void _updateToggleButtonVisibility(ScrollMetrics metrics) {
-    if (metrics.axis != Axis.vertical) return;
-    final shouldHide = metrics.extentAfter > _scrollEndTolerance;
-    if (shouldHide != _isToggleButtonHidden) {
-      setState(() => _isToggleButtonHidden = shouldHide);
-    }
-  }
-
-  /// 켬·끔 전환 + 햅틱, 켤 때 스크린리더에 안내 문구
-  void _toggleMemoMode(BuildContext context) {
+  /// 켬·끔 전환 + 햅틱, 켤 때 스크린리더에 안내 문구 (펜 버튼·완료 공통)
+  static void toggleMemoMode(
+    BuildContext context,
+    PassqlMemoController controller,
+  ) {
     PassqlHaptics.playSelection();
     controller.toggleMemoMode();
     if (controller.isMemoMode) {
       SemanticsService.sendAnnouncement(
         View.of(context),
-        PassqlMemoScope.memoModeHint,
+        memoModeHint,
         TextDirection.ltr,
       );
     }
   }
+
+  @override
+  State<PassqlMemoScope> createState() => _PassqlMemoScopeState();
+}
+
+class _PassqlMemoScopeState extends State<PassqlMemoScope> {
+  /// 끌어 옮긴 도구 막대 왼쪽 위 (null: 아래 가운데 기본 자리)
+  Offset? _toolbarTopLeft;
+
+  /// 도구 막대 크기 (끌 때 틀 안으로 가두는 데 씀)
+  final GlobalKey _toolbarKey = GlobalKey();
+
+  PassqlMemoController get controller => widget.controller;
 
   @override
   Widget build(BuildContext context) {
@@ -114,18 +84,17 @@ class _PassqlMemoScopeState extends State<PassqlMemoScope> {
       child: Stack(
         fit: StackFit.passthrough,
         children: [
-          NotificationListener<ScrollMetricsNotification>(
-            onNotification: _onScrollMetricsNotification,
-            child: NotificationListener<ScrollNotification>(
-              onNotification: _onScrollNotification,
-              child: widget.child,
-            ),
-          ),
+          widget.child,
           Positioned.fill(
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) =>
-                  _buildFloatingControls(context, bottomInset),
+            child: LayoutBuilder(
+              builder: (context, constraints) => ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) => _buildToolbarLayer(
+                  context,
+                  constraints.biggest,
+                  bottomInset,
+                ),
+              ),
             ),
           ),
         ],
@@ -133,75 +102,72 @@ class _PassqlMemoScopeState extends State<PassqlMemoScope> {
     );
   }
 
-  /// 켬: 위 안내(터치 없음) + 아래 도구 막대 / 끔: 오른쪽 아래 펜 버튼
-  Widget _buildFloatingControls(BuildContext context, double bottomInset) {
-    final isMemoMode = controller.isMemoMode;
-    // 빈 곳은 터치를 받지 않음 (아래 문항으로 그대로)
+  /// 켬: 도구 막대 (기본 아래 가운데, 끌면 그 자리) / 끔: 없음. 빈 곳은 터치를 받지 않음
+  Widget _buildToolbarLayer(
+    BuildContext context,
+    Size areaSize,
+    double bottomInset,
+  ) {
+    final toolbar = controller.isMemoMode
+        ? GestureDetector(
+            key: const ValueKey('memoToolbar'),
+            onPanUpdate: (details) => _moveToolbar(details.delta, areaSize),
+            child: _PassqlMemoToolbar(
+              key: _toolbarKey,
+              controller: controller,
+              activePageKey: widget.activePageKey,
+              onDone: () => PassqlMemoScope.toggleMemoMode(context, controller),
+            ),
+          )
+        : const SizedBox.shrink(key: ValueKey('memoToolbarHidden'));
+    final topLeft = _toolbarTopLeft;
     return Stack(
       children: [
-        Positioned(
-          left: PassqlSpacing.md,
-          right: PassqlSpacing.md,
-          bottom: bottomInset + PassqlSpacing.sm,
-          // 켬 안내는 도구 막대 바로 위 (위쪽에 두면 문항 머리를 가림)
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (isMemoMode) ...[
-                const IgnorePointer(child: Center(child: _PassqlMemoHint())),
-                const SizedBox(height: PassqlSpacing.xs),
-              ],
-              PassqlFadeSwitcher(
-                alignment: Alignment.bottomRight,
-                child: isMemoMode
-                    ? _PassqlMemoToolbar(
-                        key: const ValueKey('memoToolbar'),
-                        controller: controller,
-                        activePageKey: widget.activePageKey,
-                        onDone: () => _toggleMemoMode(context),
-                      )
-                    : Align(
-                        key: const ValueKey('memoToggleButton'),
-                        alignment: Alignment.bottomRight,
-                        // 숨김: 아래로 밀려 사라짐 + 터치 없음 (스크린리더에서도 빠짐)
-                        child: IgnorePointer(
-                          ignoring: _isToggleButtonHidden,
-                          child: ExcludeSemantics(
-                            excluding: _isToggleButtonHidden,
-                            child: AnimatedSlide(
-                              offset: _isToggleButtonHidden
-                                  ? _hiddenToggleButtonOffset
-                                  : Offset.zero,
-                              duration: PassqlMotion.durationOf(
-                                context,
-                                PassqlMotion.fast,
-                              ),
-                              curve: PassqlMotion.curve,
-                              child: AnimatedOpacity(
-                                opacity: _isToggleButtonHidden ? 0 : 1,
-                                duration: PassqlMotion.durationOf(
-                                  context,
-                                  PassqlMotion.fast,
-                                ),
-                                child: _PassqlMemoToggleButton(
-                                  hasMemo: controller.hasStrokesOn(
-                                    widget.activePageKey,
-                                  ),
-                                  onTap: () => _toggleMemoMode(context),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
-            ],
+        if (topLeft == null)
+          Positioned(
+            left: PassqlSpacing.md,
+            right: PassqlSpacing.md,
+            bottom: bottomInset + PassqlSpacing.sm,
+            child: Center(child: PassqlFadeSwitcher(child: toolbar)),
+          )
+        else
+          Positioned(
+            left: topLeft.dx,
+            top: topLeft.dy,
+            child: PassqlFadeSwitcher(child: toolbar),
           ),
-        ),
       ],
     );
   }
+
+  /// 끈 만큼 옮김, 틀 가장자리 [_toolbarEdgeInset] 안으로 가둠 (첫 끌기는 지금 그려진 자리에서 출발)
+  void _moveToolbar(Offset delta, Size areaSize) {
+    final toolbarBox =
+        _toolbarKey.currentContext?.findRenderObject() as RenderBox?;
+    final areaBox = context.findRenderObject() as RenderBox?;
+    if (toolbarBox == null || areaBox == null || !toolbarBox.hasSize) return;
+    final currentTopLeft =
+        _toolbarTopLeft ??
+        areaBox.globalToLocal(toolbarBox.localToGlobal(Offset.zero));
+    final maximumLeft = math.max(
+      _toolbarEdgeInset,
+      areaSize.width - toolbarBox.size.width - _toolbarEdgeInset,
+    );
+    final maximumTop = math.max(
+      _toolbarEdgeInset,
+      areaSize.height - toolbarBox.size.height - _toolbarEdgeInset,
+    );
+    final movedTopLeft = currentTopLeft + delta;
+    setState(() {
+      _toolbarTopLeft = Offset(
+        movedTopLeft.dx.clamp(_toolbarEdgeInset, maximumLeft),
+        movedTopLeft.dy.clamp(_toolbarEdgeInset, maximumTop),
+      );
+    });
+  }
+
+  // 끌어 옮긴 도구 막대와 틀 가장자리 사이 최소 틈
+  static const double _toolbarEdgeInset = PassqlSpacing.xs;
 }
 
 class _PassqlMemoInheritedController
@@ -212,39 +178,7 @@ class _PassqlMemoInheritedController
   });
 }
 
-/// 켬 안내 한 줄: 토스트와 같은 반전 알약 (label 바탕 + background 글자)
-class _PassqlMemoHint extends StatelessWidget {
-  const _PassqlMemoHint();
-
-  // 알약 바탕 불투명도 (뒤 내용이 살짝 비치게, 시안 0.82)
-  static const double _backgroundOpacity = 0.82;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.passqlColors;
-    return ExcludeSemantics(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.label.withValues(alpha: _backgroundOpacity),
-          borderRadius: BorderRadius.circular(PassqlRadius.capsule),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: PassqlSpacing.sm,
-            vertical: PassqlSpacing.xs,
-          ),
-          child: Text(
-            PassqlMemoScope.memoModeHint,
-            textAlign: TextAlign.center,
-            style: PassqlTypography.footnote.copyWith(color: colors.background),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 펜 버튼·도구 막대 공통 바탕: 떠 있는 카드색 + 헤어라인 + 옅은 그림자, 알약 모양
+/// 도구 막대 바탕: 떠 있는 카드색 + 헤어라인 + 옅은 그림자, 알약 모양
 /// 반투명 유리는 그림자가 비쳐 아래쪽이 탁해져 불투명 cardElevated 를 씀
 class _PassqlMemoFloatingSurface extends StatelessWidget {
   const _PassqlMemoFloatingSurface({required this.child});
@@ -278,8 +212,3 @@ class _PassqlMemoFloatingSurface extends StatelessWidget {
     );
   }
 }
-
-// 펜 버튼 지름 (시안 48: 최소 터치 44 보다 조금 크게)
-const double _toggleButtonSize = 48;
-// 숨긴 펜 버튼 위치: 자기 높이 1.5배 아래로 (아래 여백 밖으로 빠짐)
-const Offset _hiddenToggleButtonOffset = Offset(0, 1.5);

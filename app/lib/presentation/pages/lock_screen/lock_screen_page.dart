@@ -83,7 +83,15 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            LockScreenTopBar(onClose: _close),
+            LockScreenTopBar(
+              onClose: _close,
+              memoToggle: state.phase == LockScreenPhase.question
+                  ? PassqlMemoToggleButton(
+                      controller: _memoController,
+                      activePageKey: state.question?.questionUuid ?? '',
+                    )
+                  : null,
+            ),
             Expanded(
               child: PassqlFadeSwitcher(
                 child: KeyedSubtree(
@@ -101,7 +109,7 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
                       title: state.loadFailureMessage ?? '',
                     ),
                     LockScreenPhase.oxCard => _buildOxCardBody(),
-                    // 메모: 펜 버튼으로 켜고 끔 (앱 풀이 화면과 같은 틀)
+                    // 메모: 상단 바 펜으로 켜고 끔 (앱 풀이 화면과 같은 틀)
                     LockScreenPhase.question => PassqlMemoScope(
                       controller: _memoController,
                       activePageKey: state.question?.questionUuid ?? '',

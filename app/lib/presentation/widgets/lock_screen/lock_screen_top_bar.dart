@@ -12,9 +12,12 @@ import '../practice/remaining_solves_pill.dart';
 /// 잠금화면 상단 줄: 작은 시계·날짜 > 크레딧 알약(무료, 값 바뀌면 튐) 또는 PRO 마크(프로) > 닫기
 /// [onClose] 없으면 닫기 버튼 없음 (미리보기)
 class LockScreenTopBar extends ConsumerStatefulWidget {
-  const LockScreenTopBar({super.key, this.onClose});
+  const LockScreenTopBar({super.key, this.onClose, this.memoToggle});
 
   final VoidCallback? onClose;
+
+  /// 문제 단계의 메모 펜 (그 외 단계는 null)
+  final Widget? memoToggle;
 
   @override
   ConsumerState<LockScreenTopBar> createState() => _LockScreenTopBarState();
@@ -69,6 +72,7 @@ class _LockScreenTopBarState extends ConsumerState<LockScreenTopBar> {
               ),
             ),
           ),
+          ?widget.memoToggle,
           if (isPro)
             const _ProMarkPill()
           else
