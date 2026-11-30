@@ -1,7 +1,7 @@
 {
   "name": "client",
   "private": true,
-  "version": "1.153.11",
+  "version": "1.153.12",
   "type": "module",
   "scripts": {
     "dev": "vite",
