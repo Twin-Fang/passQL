@@ -344,3 +344,6 @@ LLM이 볼트에 수행한 모든 쓰기 작업의 누적 기록. 절대 수정/
 - 2026-11-30 18:25 | W4 | DEC-0359(자동 제출 실패 시 수동 제출만)·DEC-0360(코드 블록 앞 칸 1/3 상한) 신설, 충돌 결정 없음(#1035 줄바꿈은 DEC 없음, ISS-0510·DEC-0172 related) | DEC-0359, DEC-0360
 - 2026-11-30 18:25 | W2 | 클러스터 7개에 ISS-0564~0567·DEC-0359·0360 추가, 현재 상태 요약 2026-11-30 갱신 | cluster-design-system, cluster-practice, cluster-progress-stats, cluster-concept-learning, cluster-billing, cluster-ai, cluster-question-bank
 - 2026-11-30 18:27 | W2 | members 실제 수로 갱신(완료 리포트 제외) | cluster-ai, cluster-billing, cluster-concept-learning, cluster-design-system, cluster-practice, cluster-progress-stats, cluster-question-bank
+- 2026-11-30 22:10 | W6 | #1232·#1233·#1234·#1236 이슈·완료 리포트 노트 생성 | ISS-0568, ISS-0569, ISS-0570, ISS-0571
+- 2026-11-30 22:10 | W4 | DEC-0361~0372 신설, DEC-0194 > DEC-0361 대체(workingNotes 제거, 근거 우선순위 이어받음), DEC-0360 > DEC-0367 대체(앞 칸 자르기·첫 단어 매달기 > +2칸·비례 축소), DEC-0228·DEC-0158은 대체 아님(related, DEC-0228 등록 차단 미결은 DEC-0369로 해소) | DEC-0361, DEC-0362, DEC-0363, DEC-0364, DEC-0365, DEC-0366, DEC-0367, DEC-0368, DEC-0369, DEC-0370, DEC-0371, DEC-0372, DEC-0194, DEC-0360
+- 2026-11-30 22:10 | W2 | 클러스터 5개에 ISS-0568~0571·DEC-0361~0372 추가, DEC-0194·DEC-0360 역사로 이동, 현재 상태 요약 2026-11-30 갱신, members 실제 수로 갱신(admin 기존 차이 포함), ai 활성 결정 수 46으로 정정 | cluster-ai, cluster-practice, cluster-design-system, cluster-question-bank, cluster-admin

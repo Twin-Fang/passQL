@@ -4,10 +4,10 @@ id: DEC-0360
 created: 2026-11-30
 reviewed: null
 topics: [design-system]
-status: active
+status: superseded
 supersedes: null
-superseded_by: null
-related: ["[[ISS-0567-narrow-code-block-indent-reported-question-cleanup]]", "[[ISS-0567-narrow-code-block-indent-reported-question-cleanup-report]]", "[[ISS-0510-daily-set-retry-wrong-and-qa-fixes-report]]", "[[DEC-0172-flexible-layout-no-fixed-sizes]]", "[[DEC-0292-stem-table-match-by-name-short-code-caption]]"]
+superseded_by: DEC-0367
+related: ["[[ISS-0567-narrow-code-block-indent-reported-question-cleanup]]", "[[ISS-0567-narrow-code-block-indent-reported-question-cleanup-report]]", "[[ISS-0510-daily-set-retry-wrong-and-qa-fixes-report]]", "[[DEC-0172-flexible-layout-no-fixed-sizes]]", "[[DEC-0292-stem-table-match-by-name-short-code-caption]]", "[[DEC-0367-code-block-continuation-plus-two-proportional-indent]]"]
 ---
 
 # DEC-0360: 코드 블록 줄바꿈의 앞 칸(줄 앞 공백 + 매단 첫 단어) 폭은 한 줄 고정폭 글자 수의 1/3로 제한하고, 코드 글자 크기는 줄이지 않는다
