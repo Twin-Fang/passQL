@@ -4,10 +4,10 @@ id: DEC-0194
 created: 2026-10-28
 reviewed: null
 topics: [ai, practice]
-status: active
+status: superseded
 supersedes: null
-superseded_by: null
-related: ["[[ISS-0417-sequential-execution-explanation-errors]]", "[[ISS-0417-sequential-execution-explanation-errors-report]]"]
+superseded_by: DEC-0361
+related: ["[[ISS-0417-sequential-execution-explanation-errors]]", "[[ISS-0417-sequential-execution-explanation-errors-report]]", "[[DEC-0361-explanation-no-hidden-notes-claude-structured-output]]"]
 ---
 
 # DEC-0194: 선택지 세트 해설은 보이지 않는 풀이 메모(`workingNotes`)를 먼저 쓰게 하고, 근거 우선순위는 실행 결과 > 고정 세트 검증된 풀이 > 생성 근거 > 자체 계산
