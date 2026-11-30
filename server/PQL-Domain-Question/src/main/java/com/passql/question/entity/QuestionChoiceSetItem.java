@@ -1,6 +1,7 @@
 package com.passql.question.entity;
 
 import com.passql.common.entity.BaseEntity;
+import com.passql.common.util.TextLineNormalizer;
 import com.passql.question.constant.ChoiceKind;
 import jakarta.persistence.*;
 import lombok.*;
@@ -72,4 +73,13 @@ public class QuestionChoiceSetItem extends BaseEntity {
     @JdbcTypeCode(SqlTypes.JSON)  // Hibernate 6 + PostgreSQL jsonb 컬럼 호환
     @Column(columnDefinition = "JSONB")
     private String sandboxExecutionJson;
+
+    /** 저장 전 글 정리 (#1236): 줄바꿈 LF 통일, 앞 빈 줄·끝 공백 제거 (SQL 보기 끝 빈 줄 방지, 모든 세트 출처 공통) */
+    @PrePersist
+    @PreUpdate
+    void normalizeTextLines() {
+        this.body = TextLineNormalizer.toLfTrimmedBlankEdges(body);
+        this.rationale = TextLineNormalizer.toLfTrimmedBlankEdges(rationale);
+        this.explanation = TextLineNormalizer.toLfTrimmedBlankEdges(explanation);
+    }
 }

@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 문항 형식 위반 사유 (#905): 규칙 번호(이슈 본문 1~7) + 관리자 화면 표시 이름
+ * 문항 형식 위반 사유 (#905): 규칙 번호(이슈 본문 1~7, 보기 내용 8 #1236) + 관리자 화면 표시 이름
  * 자동 정리 가능 여부는 위반 1건마다 따로 판정 (QuestionFormatViolation.isAutoFixable)
  */
 @Getter
@@ -20,9 +20,12 @@ public enum QuestionFormatViolationReason {
     SQL_SELECT_LIST_TOO_LONG(5, "SELECT 목록 한 줄 초과"),
     SQL_KOREAN_COMMENT(5, "SQL 안 한글 주석"),
     QUESTION_SENTENCE_COUNT(6, "질문 문장 개수"),
-    LIST_MARKER_NOT_DASH(7, "목록 기호");
+    LIST_MARKER_NOT_DASH(7, "목록 기호"),
+    CHOICE_LABEL_ONLY(8, "이름표만 있는 보기"),
+    CHOICE_NUMBER_PREFIX_DUPLICATED(8, "보기 앞 번호 중복"),
+    CHOICE_DRAFT_NOTE(8, "보기에 작성 중간 글");
 
-    // 이슈 #905 규칙 번호 (1~7)
+    // 규칙 번호 (#905 1~7, #1236 8)
     private final int ruleNumber;
     private final String displayName;
 }

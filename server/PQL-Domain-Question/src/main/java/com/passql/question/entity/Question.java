@@ -1,6 +1,7 @@
 package com.passql.question.entity;
 
 import com.passql.common.entity.BaseEntity;
+import com.passql.common.util.TextLineNormalizer;
 import com.passql.question.constant.ChoiceSetPolicy;
 import com.passql.question.constant.Dialect;
 import com.passql.question.constant.ExecutionMode;
@@ -105,5 +106,17 @@ public class Question extends BaseEntity {
     /** 비활성(삭제 처리) 문제 복구 */
     public void restore() {
         this.isActive = true;
+    }
+
+    /** 저장 전 글 정리 (#1236): 줄바꿈 LF 통일, 지문은 앞뒤 빈 줄·끝 공백 제거 (등록·가져오기·AI·자동 정리 공통) */
+    @PrePersist
+    @PreUpdate
+    void normalizeTextLines() {
+        this.stem = TextLineNormalizer.toLfTrimmedBlankEdges(stem);
+        this.hint = TextLineNormalizer.toLf(hint);
+        this.schemaDdl = TextLineNormalizer.toLf(schemaDdl);
+        this.schemaSampleData = TextLineNormalizer.toLf(schemaSampleData);
+        this.schemaIntent = TextLineNormalizer.toLf(schemaIntent);
+        this.answerSql = TextLineNormalizer.toLf(answerSql);
     }
 }

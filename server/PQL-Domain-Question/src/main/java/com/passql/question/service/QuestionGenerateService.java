@@ -16,6 +16,7 @@ import com.passql.question.constant.ChoiceSetSource;
 import com.passql.question.constant.ChoiceSetStatus;
 import com.passql.question.constant.Dialect;
 import com.passql.question.constant.ExecutionMode;
+import com.passql.question.dto.CuratedChoiceDto;
 import com.passql.question.dto.PostgresCompatibleSql;
 import com.passql.question.dto.QuestionFormatChoice;
 import com.passql.question.dto.QuestionFormatInput;
@@ -147,6 +148,12 @@ public class QuestionGenerateService {
             }
         }
 
+        // 개념 문제 보기 정책 (CURATED_ONLY 만, #1236, Oracle 전용 문법 개념형 전환 포함)
+        String conceptPolicyRejectReason = CuratedChoiceValidator.findConceptPolicyRejectReason(mode, choiceSetPolicy);
+        if (conceptPolicyRejectReason != null) {
+            throw new CustomException(ErrorCode.INVALID_INPUT_VALUE, conceptPolicyRejectReason);
+        }
+
         // 문항 형식 규칙 (#905, 직접 등록·가져오기 새 문항 공통)
         QuestionFormatGate.requirePassed(QuestionFormatInput.withoutChoices(stem, hint, schemaDdl, schemaSampleData, mode));
 
@@ -193,6 +200,17 @@ public class QuestionGenerateService {
             ChoiceSetPolicy choiceSetPolicy,
             List<GeneratedChoiceDto> seedChoices
     ) {
+        // 보기 세트 규칙 (정책 CURATED_ONLY, 보기 4개, 정답 1개, 키·본문·근거, 본문 중복, #1236)
+        List<CuratedChoiceDto> curatedChoices = seedChoices.stream()
+                .map(choice -> new CuratedChoiceDto(choice.key(), ChoiceKind.SQL.name(), choice.body(), choice.isCorrect(),
+                        choice.rationale()))
+                .toList();
+        String choiceRejectReason = CuratedChoiceValidator.findRejectReason(choiceSetPolicy, ExecutionMode.CONCEPT_ONLY,
+                curatedChoices);
+        if (choiceRejectReason != null) {
+            throw new CustomException(ErrorCode.QUESTION_GENERATE_INPUT_INVALID, choiceRejectReason);
+        }
+
         // 문항 형식 규칙 (#905, AI 생성 초안을 관리자가 검수한 보기 포함)
         List<QuestionFormatChoice> formatChoices = seedChoices.stream()
                 .map(choice -> new QuestionFormatChoice(choice.key(), true, choice.body(), choice.rationale()))

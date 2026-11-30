@@ -11,12 +11,16 @@ import com.passql.question.dto.QuestionFormatCheckResult;
 import com.passql.question.dto.QuestionFormatInput;
 import com.passql.question.dto.QuestionExportDto;
 import com.passql.question.dto.QuestionInternalTagNormalizeResult;
+import com.passql.question.entity.Question;
+import com.passql.question.repository.QuestionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.regex.Pattern;
+
 /**
- * 가져오기 항목 1건 검증: 필수 필드·내부 태그·고정 보기·형식 규칙·토픽·실행 모드 확인, Oracle 문법 치환·감지, 정답 SQL 샌드박스 실행
- * 결과 상태 3개: OK(실행 성공), SKIP(개념 문제·Oracle 전용 문법), FAIL(사유 기록)
+ * 가져오기 항목 1건 검증: 필수 필드·내부 태그·그림·고정 보기·형식 규칙·토픽·실행 모드 확인, Oracle 문법 치환·감지, 정답 SQL 샌드박스 실행
+ * 결과 상태 3개: OK(실행 성공, 행 순서 미정이면 경고 사유), SKIP(개념 문제·Oracle 전용 문법), FAIL(사유 기록)
  */
 @Component
 @RequiredArgsConstructor
@@ -25,6 +29,13 @@ public class QuestionImportItemValidator {
     private final TopicRepository topicRepository;
     private final SandboxExecutor sandboxExecutor;
     private final OracleSqlCompatibilityConverter oracleSqlCompatibilityConverter;
+    private final QuestionRepository questionRepository;
+
+    // 괄호 안(서브쿼리·OVER 절) 한 겹, 바깥 ORDER BY 판별 전에 지움
+    private static final Pattern INNERMOST_PARENTHESES = Pattern.compile("\\([^()]*\\)");
+    private static final Pattern ORDER_BY = Pattern.compile("\\bORDER\\s+BY\\b", Pattern.CASE_INSENSITIVE);
+    // 결과 여러 행부터 행 순서가 화면·채점 비교에 드러남
+    private static final int MIN_ORDER_SENSITIVE_ROW_COUNT = 2;
 
     /** 가져오기 항목 1건 검증: 필수 필드 > 내부 태그 > 고정 보기 > 형식 규칙 > 토픽 > 실행 모드 > Oracle 문법 > 샌드박스 실행 */
     public ImportItemResult validate(int index, QuestionExportDto item, String stemPreview, String importAction) {
@@ -52,7 +63,14 @@ public class QuestionImportItemValidator {
                     item.executionMode(), "FAIL", null, null, "그림 규칙 위반: " + figureRejectReason, importAction);
         }
 
-        // 고정 보기 검증 (CURATED_ONLY 필수, #511)
+        // 지문이 가리키는 그림 확인 (#1236)
+        String missingFigureReason = findMissingFigureReason(item);
+        if (missingFigureReason != null) {
+            return new ImportItemResult(index, stemPreview, item.topicCode(), item.difficulty(),
+                    item.executionMode(), "FAIL", null, null, "그림 규칙 위반: " + missingFigureReason, importAction);
+        }
+
+        // 고정 보기 검증 (CURATED_ONLY 필수, #511, 개념 문제는 CURATED_ONLY 만 #1236)
         ChoiceSetPolicy policy = RequestEnumParser.parseOrNull(ChoiceSetPolicy.class, item.choiceSetPolicy());
         ExecutionMode requestedMode = RequestEnumParser.parseOrNull(ExecutionMode.class, item.executionMode());
         String choiceRejectReason = CuratedChoiceValidator.findRejectReason(policy, requestedMode, item.choices());
@@ -95,6 +113,14 @@ public class QuestionImportItemValidator {
         PostgresCompatibleSql compatibleSql = oracleSqlCompatibilityConverter.toPostgresCompatible(
                 item.schemaDdl(), item.schemaSampleData(), item.answerSql(), item.stem());
         if (compatibleSql.hasOracleOnlySyntax()) {
+            // 개념형으로 바뀌면 고정 보기 필수 (#1236)
+            String conceptPolicyRejectReason = CuratedChoiceValidator.findConceptPolicyRejectReason(ExecutionMode.CONCEPT_ONLY, policy);
+            if (conceptPolicyRejectReason != null) {
+                return new ImportItemResult(index, stemPreview, item.topicCode(), item.difficulty(),
+                        "CONCEPT_ONLY", "FAIL", null, null,
+                        "[Oracle 전용 문법 " + compatibleSql.oracleOnlyKeyword() + " > CONCEPT_ONLY 전환] " + conceptPolicyRejectReason,
+                        importAction);
+            }
             return new ImportItemResult(index, stemPreview, item.topicCode(), item.difficulty(),
                     "CONCEPT_ONLY", "SKIP", null, null,
                     "[Oracle 전용 문법 감지 → CONCEPT_ONLY 자동 전환] 키워드: " + compatibleSql.oracleOnlyKeyword(), importAction);
@@ -126,7 +152,7 @@ public class QuestionImportItemValidator {
             if ("OK".equals(execResult.status())) {
                 return new ImportItemResult(index, stemPreview, item.topicCode(), item.difficulty(),
                         item.executionMode(), "OK", execResult.rowCount(), execResult.elapsedMs(),
-                        null, importAction);
+                        findRowOrderWarning(answerSql, execResult.rowCount()), importAction);
             } else {
                 return new ImportItemResult(index, stemPreview, item.topicCode(), item.difficulty(),
                         item.executionMode(), "FAIL", null, execResult.elapsedMs(),
@@ -138,5 +164,42 @@ public class QuestionImportItemValidator {
                     item.executionMode(), "FAIL", null, null,
                     "Sandbox 오류: " + SandboxExecutor.toAdminFailureReason(e), importAction);
         }
+    }
+
+    /**
+     * 지문이 그림을 가리키는데 가져온 뒤 그림이 없음 > 거부 사유 (통과 null, #1236)
+     * 그림 칸 없음(null)인 갱신은 저장된 그림 유지 > 저장본 기준 (전체 등록 재확인 공통)
+     */
+    public String findMissingFigureReason(QuestionExportDto item) {
+        boolean hasFigure;
+        if (item.figureSvg() != null) {
+            hasFigure = !item.figureSvg().isBlank();
+        } else {
+            hasFigure = item.questionUuid() != null && questionRepository.findById(item.questionUuid())
+                    .map(Question::getFigureSvg)
+                    .filter(savedFigure -> !savedFigure.isBlank())
+                    .isPresent();
+        }
+        return QuestionFigureSvgRule.findMissingFigureReason(item.stem(), hasFigure);
+    }
+
+    /**
+     * 결과 2행 이상인데 정답 SQL 바깥에 ORDER BY 없음 > 경고 사유 (등록은 막지 않음, #1236)
+     * 행 순서가 실행마다 달라 결과 표 보기·실행 비교 화면 순서가 어긋남 (f16c23ee 사례)
+     */
+    static String findRowOrderWarning(String answerSql, Integer rowCount) {
+        if (answerSql == null || rowCount == null || rowCount < MIN_ORDER_SENSITIVE_ROW_COUNT) {
+            return null;
+        }
+        String outerSql = answerSql;
+        String previousSql;
+        do {
+            previousSql = outerSql;
+            outerSql = INNERMOST_PARENTHESES.matcher(outerSql).replaceAll(" ");
+        } while (!outerSql.equals(previousSql));
+        if (ORDER_BY.matcher(outerSql).find()) {
+            return null;
+        }
+        return "경고: 결과 " + rowCount + "행인데 정답 SQL 에 ORDER BY 없음 (행 순서 미정 > 결과 표 순서가 실행마다 다를 수 있음)";
     }
 }

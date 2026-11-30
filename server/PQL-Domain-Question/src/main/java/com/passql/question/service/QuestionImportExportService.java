@@ -185,7 +185,7 @@ public class QuestionImportExportService {
 
             ChoiceSetPolicy policy = toChoiceSetPolicyOrAiOnly(item.choiceSetPolicy());
 
-            // 고정 보기 규칙 재확인 (전체 등록 모드도 적용, 검증 결과 목록에 의존하지 않음)
+            // 고정 보기 규칙 재확인 (전체 등록 모드도 적용, 검증 결과 목록에 의존하지 않음, Oracle 전환 뒤 개념 정책 #1236)
             String choiceRejectReason = CuratedChoiceValidator.findRejectReason(policy, mode, item.choices());
             if (choiceRejectReason != null) {
                 log.warn("[import-batch] skipped curated item : index={}, reason={}", i, choiceRejectReason);
@@ -209,7 +209,13 @@ public class QuestionImportExportService {
                 continue;
             }
 
-            // 그림 규칙 재확인 (#1132)
+            // 그림 규칙 재확인 (#1132, 지문이 가리키는 그림 #1236)
+            String missingFigureReason = importItemValidator.findMissingFigureReason(item);
+            if (missingFigureReason != null) {
+                log.warn("[import-batch] skipped missing figure : index={}", i);
+                skipped++;
+                continue;
+            }
             String figureRejectReason = QuestionFigureSvgRule.findRejectReason(item.figureSvg());
             if (figureRejectReason != null) {
                 log.warn("[import-batch] skipped figure violation : index={}, reason={}", i, figureRejectReason);

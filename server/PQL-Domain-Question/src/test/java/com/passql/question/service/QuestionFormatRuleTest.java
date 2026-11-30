@@ -165,4 +165,35 @@ class QuestionFormatRuleTest {
         assertThat(violations.get(0).isAutoFixable()).isTrue();
         assertThat(reasonsOf(stemOnly("조건\n- 부서: 10\n옳은 것은?"))).isEmpty();
     }
+
+    @Test
+    @DisplayName("8 보기 내용: 이름표만 결과 표, 작성 중간 글, 지문·그림에 없는 앞 번호·자기 키 거부 (#1236)")
+    void rejectsChoiceContent() {
+        var labelOnly = new QuestionFormatChoice("A", false, "① 결과 표", "근거");
+        var draftNote = new QuestionFormatChoice("B", false, "NULL 은 세지 않는다", "COUNT 는 2 (수정: 3 이다)");
+        var circledPrefix = new QuestionFormatChoice("C", false, "① LAST_NM 이 같다", "근거");
+        var keyPrefix = new QuestionFormatChoice("D", false, "D. 행이 남는다", "근거");
+        var input = new QuestionFormatInput(CLEAN_STEM, null, EMP_DDL, EMP_SAMPLE, false,
+                List.of(labelOnly, draftNote, circledPrefix, keyPrefix));
+        assertThat(QuestionFormatRule.check(input).violations()).extracting(QuestionFormatViolation::reason).containsExactly(
+                QuestionFormatViolationReason.CHOICE_LABEL_ONLY,
+                QuestionFormatViolationReason.CHOICE_DRAFT_NOTE,
+                QuestionFormatViolationReason.CHOICE_NUMBER_PREFIX_DUPLICATED,
+                QuestionFormatViolationReason.CHOICE_NUMBER_PREFIX_DUPLICATED);
+    }
+
+    @Test
+    @DisplayName("8 보기 내용 통과: 지문·그림 번호를 가리키는 ① 보기, 결과 행 JSON 보기, \"다시 계산\" 같은 평범한 근거")
+    void passesReferencedChoiceNumbers() {
+        var stepChoice = new QuestionFormatChoice("A", false, "① 에서 잠금이 걸린다", "LEVEL 은 다시 계산되지 않는다");
+        var stemWithSteps = "단계 ① 과 ② 를 실행했다.\n\n결과로 옳은 것은?";
+        assertThat(QuestionFormatRule.check(new QuestionFormatInput(stemWithSteps, null, null, null, false,
+                List.of(stepChoice))).isPassed()).isTrue();
+        var figureChoice = new QuestionFormatChoice("A", false, "① 관계선 그림", "근거");
+        assertThat(QuestionFormatRule.check(new QuestionFormatInput(CLEAN_STEM, null, EMP_DDL, EMP_SAMPLE, false,
+                List.of(figureChoice), true)).isPassed()).isTrue();
+        var tableChoice = new QuestionFormatChoice("A", false, "[{\"ENAME\": \"KIM\"}]", "근거");
+        assertThat(QuestionFormatRule.check(new QuestionFormatInput(CLEAN_STEM, null, EMP_DDL, EMP_SAMPLE, false,
+                List.of(tableChoice))).isPassed()).isTrue();
+    }
 }

@@ -34,10 +34,10 @@
 | `AI_ONLY` | 기본값. **"주어진 SQL과 동일한 실행 결과를 내는 SQL은?"** 유형. AI가 answerSql과 동일한 결과를 내는 SQL 1개(정답)와 다른 결과를 내는 SQL 3개(오답)를 생성 |
 | `ODD_ONE_OUT` | "결과가 다른 것은?" 유형. AI가 4개 생성, 실행 결과 3:1로 나뉘는 소수(1개)가 정답 |
 | `RESULT_MATCH` | **"다음 SQL의 실행 결과로 올바른 것은?"** 유형. 사용자가 SQL을 머릿속으로 실행해 올바른 결과 테이블을 고르는 유형. AI가 answerSql 실행 결과 기준으로 정답 1개 + 오답 3개 자동 생성 |
-| `CURATED_ONLY` | 직접 작성한 선택지만 사용 (AI 생성 없음) |
+| `CURATED_ONLY` | 검증한 보기 4개(`choices`)를 함께 등록해 그대로 출제 (AI 생성 없음). **`CONCEPT_ONLY` 는 이 정책만 허용** (AI 개념 보기는 정답 검증이 없어 정답 키 오류가 났음, #1236) |
 | `HYBRID` | AI 생성 + 직접 작성 혼합 |
 
-> CONCEPT_ONLY 문제는 choiceSetPolicy를 null로 설정한다.
+> CONCEPT_ONLY 문제는 `CURATED_ONLY` + 보기 4개(`choices`)로만 등록한다. 단건 등록 화면은 보기 입력이 없어 개념 문제를 받지 않는다 > 대량 가져오기(JSON, `choices` 포함)로 등록 (#1236).
 
 ---
 
@@ -150,6 +150,9 @@ stem에 SQL이 포함되는 경우(EXECUTABLE 문제) 반드시 ` ```sql ``` ` �
 | 5 | SQL 서식 | 키워드 대문자, SELECT 목록이 40자를 넘으면 항목마다 줄바꿈, 코드 안 한글 주석 금지 (맨 앞 `-- SQL 1` 같은 12자 이하 라벨 줄, 순서 실행 문제의 `-- DBA 가 수행` 같은 24자 이하 수행 주체 라벨 줄만) |
 | 6 | 질문 문장 | 지문(코드·표 밖)에 `?` 로 끝나는 문장이 정확히 1개 |
 | 7 | 목록 | 조건·속성 나열은 `- 용어: 설명` 줄 (`*` `•` 기호 금지) |
+| 8 | 보기 내용 (#1236) | 결과 표 보기를 그림에 몰고 보기 본문을 `① 결과 표` 같은 이름표로 두지 않는다 (표는 보기 본문에 결과 행 JSON `[{"열": 값}]`). 보기 앞에 `A.` 나 지문·그림에 없는 `①` 번호를 붙이지 않는다 (카드가 A~D 를 붙임). 보기·근거에 `(수정: ...)` 같은 작성 중간 글을 남기지 않는다 |
+
+저장할 때 서버가 줄바꿈을 LF 로 통일하고 지문·보기·근거의 앞뒤 빈 줄과 끝 공백을 지운다 (#1236).
 
 ---
 
@@ -281,6 +284,7 @@ CREATE TABLE T1 (COL1 INT, COL2 VARCHAR(1));
 - **한 줄**로 작성한다 (줄바꿈 없이)
 - AI_ONLY이면 stem의 SQL을 그대로 한 줄로 복사한다
 - ODD_ONE_OUT이면 나머지 3개와 **다른 결과**를 내는 SQL을 넣는다
+- 결과가 2행 이상이면 `ORDER BY` 로 행 순서를 고정한다 (지문 SQL 도 같이). 없으면 가져오기 검증에 경고가 뜬다 (#1236)
 
 ---
 
@@ -317,7 +321,7 @@ CREATE TABLE T1 (COL1 INT, COL2 VARCHAR(1));
 | `topicCode` | 필수 | 위 목록에서 정확히 선택 |
 | `difficulty` | 필수 | 1~5 정수. 개념 암기=1, 단순 SQL=2, 실행 추적=3, 복합 JOIN/서브쿼리=4, 윈도우/계층=5 |
 | `executionMode` | 필수 | `EXECUTABLE` 또는 `CONCEPT_ONLY` |
-| `choiceSetPolicy` | 선택 | EXECUTABLE만 의미 있음. 생략 시 `AI_ONLY`. CONCEPT_ONLY면 null |
+| `choiceSetPolicy` | 선택 | 생략 시 `AI_ONLY`. CONCEPT_ONLY면 `CURATED_ONLY` + `choices` 필수 (#1236) |
 | `stem` | 필수 | **질문 문장만. 선택지 절대 금지.** EXECUTABLE+AI_ONLY면 SQL 포함. `\n` 줄바꿈 |
 | `schemaDisplay` | **EXECUTABLE 필수** | 화면에 표시되는 테이블 구조 요약. `테이블명 (컬럼명 타입, ...)` 형태로 줄바꿈(`\n`)으로 구분. CONCEPT_ONLY면 null |
 | `hint` | 선택 | 핵심 개념 또는 함정 포인트 한 줄. 없으면 null |
@@ -339,7 +343,7 @@ stem에는 질문 문장만 작성한다. 선택지(①②③④, 1. 2. 3. 4., A
 AI가 stem을 읽고 선택지를 동적으로 생성하므로, 선택지가 stem에 있으면 중복 문제가 발생한다.
 
 나쁜 예: "다음 설명 중 맞는 것은?\n1. 테이블은 하나만 존재한다.\n2. 데이터는 파일에 저장된다."
-좋은 예 (CONCEPT_ONLY): "엔터티(Entity)의 특성에 대한 설명 중 옳지 않은 것은?"
+개념 문제(CONCEPT_ONLY)는 단건 등록이 안 된다: 대량 가져오기 JSON 에 choiceSetPolicy "CURATED_ONLY" + choices 4개로 등록한다
 좋은 예 (EXECUTABLE AI_ONLY): "다음 SQL과 동일한 실행 결과를 내는 SQL은?\n\nSELECT * FROM TAB WHERE COL IS NULL;"
 좋은 예 (EXECUTABLE RESULT_MATCH): "다음 SQL의 실행 결과로 올바른 것은?\n\nSELECT * FROM TAB WHERE COL IS NULL;"
 좋은 예 (EXECUTABLE ODD_ONE_OUT): "다음 중 SQL 실행 결과가 나머지와 다른 것은?\n\n테이블: PLAYER (TEAM VARCHAR, WEIGHT INT)"
@@ -384,6 +388,7 @@ difficulty: 1=개념 암기, 2=단순 SQL, 3=실행 추적, 4=복합 JOIN/서브
 executionMode:
   "EXECUTABLE"   → SQL 실행 결과를 묻는 문제
   "CONCEPT_ONLY" → 개념·이론·용어 문제. 데이터가 없으면 스키마 필드 null, 데이터를 보여 줄 때는 schemaDdl·schemaSampleData 로.
+                   단건 등록 화면은 받지 않음 (대량 가져오기에 CURATED_ONLY + choices 4개로)
 
 hint: 핵심 개념 또는 함정 포인트 한 줄. 없으면 null.
 schemaDisplay: EXECUTABLE 필수. "테이블명 (컬럼명 타입, ...)\n테이블명2 (컬럼명 타입, ...)" 형태.
@@ -417,6 +422,7 @@ hint 작성 시:
 9. difficulty 는 1~5 (결합 개념 수와 추적 단계 수로 정한다).
 10. hint 에 정답이나 정답 결과를 적지 않는다. 함정이 어디 있는지만 가리킨다.
 11. 형식 (서버 가져오기·저장 검증이 거부): 줄표(— – ―)와 가운뎃점(· ・) 금지(짝은 "용어: 설명", 나열과 문장은 쉼표), SQL 키워드 대문자, SELECT 목록이 40자를 넘으면 항목마다 줄바꿈, SQL 안 한글 주석 금지(맨 앞 "-- SQL 1" 같은 라벨 줄만), 지문에 "?" 로 끝나는 질문 문장 정확히 1개, 조건·속성 나열은 "- 용어: 설명" 줄.
+12. 보기 (서버 가져오기, 생성 검증이 거부): 결과 표 보기를 그림 한 장에 몰고 보기 본문을 "① 결과 표" 같은 이름표로 두지 않는다(표는 body 에 결과 행 JSON 배열 [{"열": 값}]). body 앞에 "A." 나 지문, 그림에 없는 "①" 번호를 붙이지 않는다. body, rationale 에 "(수정: ...)" 같은 작성 중간 글을 남기지 않는다. 결과가 2행 이상인 SQL 은 ORDER BY 로 행 순서를 고정한다. 지문이 "아래 그림", "다음 ERD" 처럼 그림을 가리키면 figureSvg 를 함께 넣는다.
 
 === 변환할 문제 ===
 
