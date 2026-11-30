@@ -1,29 +1,5 @@
 import '../data/models/daily_set/daily_set_models.dart';
-import '../data/models/question/submit_result.dart';
 import '../presentation/providers/chapter_providers.dart';
-
-/// 문제 결과 화면 이동 인자: 채점 결과 + 정답 표시 라벨 + 해설용 고른 보기·보기 표시 라벨
-class QuestionResultArguments {
-  final SubmitResult result;
-  final String? correctDisplayLabel;
-
-  /// 정답 보기 본문 (개념 보기는 SQL 이 없어 라벨만으로는 내용을 알 수 없음, #995)
-  final String? correctChoiceBody;
-
-  /// 고른 보기 키 (없으면 서버가 마지막 제출로 찾음)
-  final String? selectedChoiceKey;
-
-  /// choiceKey > 화면 표시 라벨, 화면 순서 (#512)
-  final Map<String, String> displayLabelByChoiceKey;
-
-  const QuestionResultArguments({
-    required this.result,
-    this.correctDisplayLabel,
-    this.correctChoiceBody,
-    this.selectedChoiceKey,
-    this.displayLabelByChoiceKey = const {},
-  });
-}
 
 /// 오늘의 세트 결과 화면 이동 인자 (풀이를 막 끝낸 진입에만)
 class DailySetOutcome {
@@ -54,14 +30,6 @@ class MockExamSubmittedArguments {
 
 /// 결과 화면 이동 인자(GoRouterState.extra) 해석 공통 지점: 타입이 다르면 null (결과 없음·서버 기록 화면)
 abstract final class ResultRouteArguments {
-  /// 문제 결과: QuestionResultArguments 또는 옛 형식 SubmitResult(정답 라벨 없음)
-  static QuestionResultArguments? questionResultOf(Object? extra) =>
-      switch (extra) {
-        QuestionResultArguments arguments => arguments,
-        SubmitResult result => QuestionResultArguments(result: result),
-        _ => null,
-      };
-
   /// 오늘의 세트 결과: 없으면 홈 '이미 완료' 진입
   static DailySetOutcome? dailySetOutcomeOf(Object? extra) =>
       extra is DailySetOutcome ? extra : null;
