@@ -129,7 +129,7 @@ Future<ProOfferSheetOutcome> showSqlExecuteProOffer(
   context,
   ref,
   focusedBenefitIndex: _sqlExecutionBenefitIndex,
-  reasonMessage: 'SQL을 직접 실행해 보기마다 결과를 비교해 봐요',
+  reasonMessage: 'SQL을 직접 실행해 보기마다 결과를 비교해요',
   source: ProOfferSources.sqlExecute,
 );
 

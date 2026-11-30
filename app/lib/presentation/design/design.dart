@@ -65,7 +65,6 @@ export 'components/passql_segmented_progress.dart';
 export 'components/passql_result_scaffold.dart';
 export 'components/passql_reveal.dart';
 export 'components/passql_scroll_progress.dart';
-export 'components/passql_scroll_reveal.dart';
 export 'components/passql_score_header.dart';
 export 'components/passql_section.dart';
 export 'components/passql_section_header.dart';

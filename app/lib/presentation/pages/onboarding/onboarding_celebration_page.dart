@@ -45,61 +45,44 @@ class OnboardingCelebrationPage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PassqlReveal(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    '첫 문제 완료!',
-                    textAlign: TextAlign.center,
-                    style: PassqlTypography.title1.copyWith(
-                      color: colors.label,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: PassqlSpacing.lg),
-              // 실행 > 한 박자 뒤 결과 줄
-              PassqlReveal(
-                index: 1,
-                child: PassqlCard(
-                  isCardTapExposedToScreenReader: false,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      PassqlCodeBlock(
-                        code: _firstSolveQuery,
-                        isSelectable: false,
-                        highlightedKeywords: PassqlCodeBlock.sqlKeywords,
-                      ),
-                      const SizedBox(height: PassqlSpacing.sm),
-                      const PassqlReveal(
-                        delay: PassqlMotion.onboardingSceneStep,
-                        child: PassqlQueryStatusLine(
-                          text: _firstSolveStatusText,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: PassqlSpacing.lg),
-              PassqlReveal(
-                index: 2,
-                delay: PassqlMotion.onboardingSceneStep,
-                child: _TodaySetProgress(questionCount: questionCount),
-              ),
-              const SizedBox(height: PassqlSpacing.md),
-              PassqlReveal(
-                index: 4,
-                delay: PassqlMotion.onboardingSceneStep,
-                child: PassqlKeepAllText(
-                  remainingCount > 0
-                      ? '남은 $remainingCount문제도 이어서 풀어 봐요'
-                      : '오늘의 세트를 다 풀었어요',
+              Semantics(
+                header: true,
+                child: Text(
+                  '첫 문제 완료!',
                   textAlign: TextAlign.center,
-                  style: PassqlTypography.callout.copyWith(
-                    color: colors.secondaryLabel,
-                  ),
+                  style: PassqlTypography.title1.copyWith(color: colors.label),
+                ),
+              ),
+              const SizedBox(height: PassqlSpacing.lg),
+              // 실행 > 한 박자 뒤 결과 줄 (화면의 등장 연출은 이 결과 줄 하나)
+              PassqlCard(
+                isCardTapExposedToScreenReader: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PassqlCodeBlock(
+                      code: _firstSolveQuery,
+                      isSelectable: false,
+                      highlightedKeywords: PassqlCodeBlock.sqlKeywords,
+                    ),
+                    const SizedBox(height: PassqlSpacing.sm),
+                    const PassqlReveal(
+                      delay: PassqlMotion.onboardingSceneStep,
+                      child: PassqlQueryStatusLine(text: _firstSolveStatusText),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: PassqlSpacing.lg),
+              _TodaySetProgress(questionCount: questionCount),
+              const SizedBox(height: PassqlSpacing.md),
+              PassqlKeepAllText(
+                remainingCount > 0
+                    ? '오늘의 세트가 $remainingCount문제 남았어요'
+                    : '오늘의 세트를 다 풀었어요',
+                textAlign: TextAlign.center,
+                style: PassqlTypography.callout.copyWith(
+                  color: colors.secondaryLabel,
                 ),
               ),
             ],
@@ -143,7 +126,7 @@ class _TodaySetProgressState extends State<_TodaySetProgress> {
       _isFilled = true;
       return;
     }
-    // 진행 묶음이 보인 다음 차오름
+    // 결과 줄이 뜬 다음 차오름
     _fillTimer = Timer(PassqlMotion.onboardingSceneStep * 2, () {
       if (mounted) setState(() => _isFilled = true);
     });

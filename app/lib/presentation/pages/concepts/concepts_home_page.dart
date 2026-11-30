@@ -46,7 +46,7 @@ class ConceptsHomePage extends ConsumerWidget {
   }
 }
 
-/// 구간 두 개: 진도 > 단원. 다른 탭처럼 제목 아래·구간 사이는 회색 띠, 하나씩 등장
+/// 구간 두 개: 진도 > 단원. 다른 탭처럼 제목 아래·구간 사이는 회색 띠, 바로 그림
 class _ConceptTopicSections extends StatelessWidget {
   const _ConceptTopicSections({required this.topicList});
 
@@ -70,7 +70,7 @@ class _ConceptTopicSections extends StatelessWidget {
         const PassqlSectionGap(),
         for (var index = 0; index < sections.length; index++) ...[
           if (index > 0) const PassqlSectionGap(),
-          PassqlReveal(index: index, child: sections[index]),
+          sections[index],
         ],
         const SizedBox(height: PassqlSpacing.xxl),
       ],

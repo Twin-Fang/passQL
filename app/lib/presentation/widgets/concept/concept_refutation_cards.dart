@@ -4,7 +4,7 @@ import '../../design/design.dart';
 import '../question/markdown_lite_text.dart';
 import 'concept_lesson_block.dart';
 
-/// 헷갈리는 말 카드 묶음 (#848): 카드마다 오해(X, 흐린 글) > 실제(체크, 굵은 글), 차례로 등장
+/// 헷갈리는 말 카드 묶음 (#848): 카드마다 오해(X, 흐린 글) > 실제(체크, 굵은 글)
 /// 색만으로 구분하지 않게 아이콘·라벨을 함께 씀
 class ConceptRefutationCards extends StatelessWidget {
   const ConceptRefutationCards({super.key, required this.refutations});
@@ -18,10 +18,7 @@ class ConceptRefutationCards extends StatelessWidget {
       children: [
         for (final (index, refutation) in refutations.indexed) ...[
           if (index > 0) const SizedBox(height: PassqlSpacing.sm),
-          PassqlScrollReveal(
-            index: index,
-            child: _RefutationCard(refutation: refutation),
-          ),
+          _RefutationCard(refutation: refutation),
         ],
       ],
     );
