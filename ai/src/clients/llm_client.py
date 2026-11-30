@@ -17,7 +17,7 @@ from src.clients.ai_connection_store import (
     AiConnection,
     load_ai_connections,
 )
-from src.clients.claude_client import claude_client
+from src.clients.claude_client import ClaudeUnusableResponseError, claude_client
 from src.clients.gemini_client import gemini_client
 from src.clients.openai_client import openai_client
 from src.clients.token_usage import start_token_usage
@@ -90,9 +90,10 @@ def _read_status_and_body(error: BaseException) -> tuple[int | None, str]:
 
 
 def is_fallback_error(error: BaseException) -> bool:
-    """다음 연결로 넘길 오류: 전송 오류, 401·402·403·404·429·5xx, 크레딧·한도·무효 키 표식 있는 400"""
+    """다음 연결로 넘길 오류: 전송 오류, Claude 쓸 수 없는 응답, 401·402·403·404·429·5xx, 크레딧·한도·무효 키 표식 있는 400"""
     root_error = error.__cause__ if isinstance(error, CustomError) and error.__cause__ else error
-    if isinstance(root_error, httpx.TransportError):
+    # 거절·토큰 상한·빈 본문 (200 응답) > 다른 제공자는 답할 수 있음 (#1232)
+    if isinstance(root_error, (httpx.TransportError, ClaudeUnusableResponseError)):
         return True
     status_code, body = _read_status_and_body(error)
     if status_code is None:
