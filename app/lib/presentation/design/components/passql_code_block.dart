@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
 
-/// SQL 표시 공통 블록. 기본은 줄바꿈해 전체가 보이게 하고(넘친 뒷부분은 들여 씀), 정렬이 중요한 곳만
+/// SQL 표시 공통 블록. 기본은 줄바꿈해 전체가 보이게 하고(넘친 뒷부분은 그 줄 들여쓰기 + 2칸), 정렬이 중요한 곳만
 /// `shouldWrap: false`로 가로 스크롤한다. 길게 눌러 복사할 수 있다.
 /// 상자는 채움 대신 얇은 테두리 (입력 칸과 구분), 코드 속 한글은 본문 글꼴 (#903)
 class PassqlCodeBlock extends StatelessWidget {
@@ -87,24 +87,35 @@ class PassqlCodeBlock extends StatelessWidget {
     );
   }
 
-  /// 줄바꿈 모드: 원래 줄마다 [앞 칸 | 나머지], 넘친 뒷부분은 앞 칸 오른쪽에서 이어짐 (#1035)
-  /// 앞 칸 = 줄 앞 공백 + 짧은 첫 단어와 뒤 공백 (`SELECT `, `-- `), 긴 첫 단어면 줄 앞 공백만
-  /// 앞 칸 폭 상한 = 한 줄 글자 수의 [_maximumHangingWidthRatio] (좁은 폭 깊은 들여쓰기에서 본문이 밀려 넘침 방지, #1225)
+  /// 줄바꿈 모드: 원래 줄은 제 들여쓰기 그대로, 넘친 뒷부분은 그 들여쓰기 + [_continuationIndentColumns]칸 (#1233)
+  /// 이어지는 줄이 새 줄과 같은 칸에서 시작하면 구분되지 않아서 2칸 더 들임, 정렬용 들여쓰기(ELSE·END)는 원래 칸 유지
+  /// 들여쓰기 상한 = 한 줄 글자 수의 [_maximumIndentWidthRatio] (좁은 폭 깊은 들여쓰기에서 본문이 밀려 넘침 방지, #1225)
   Widget _wrappedLines(BuildContext context, TextStyle style) {
     final colors = context.passqlColors;
     final textScaler = MediaQuery.textScalerOf(context);
+    // 측정도 그릴 때와 같게: 바깥 기본 글자 스타일(자간 등)이 섞인 값
+    final measuredStyle = DefaultTextStyle.of(context).style.merge(style);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final maximumHangingColumns = _maximumHangingColumnsFor(
+        final characterWidth = _characterWidthOf(measuredStyle, textScaler);
+        final maximumIndentColumns = _maximumIndentColumnsFor(
           constraints.maxWidth,
-          style,
-          textScaler,
+          characterWidth,
         );
         final lines = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final line in code.split('\n'))
-              _wrappedLine(line, style, colors, maximumHangingColumns),
+              ..._wrappedLine(
+                line,
+                style,
+                measuredStyle,
+                colors,
+                textScaler,
+                maximumIndentColumns: maximumIndentColumns,
+                lineWidth: constraints.maxWidth,
+                characterWidth: characterWidth,
+              ),
           ],
         );
         return isSelectable ? SelectionArea(child: lines) : lines;
@@ -112,78 +123,77 @@ class PassqlCodeBlock extends StatelessWidget {
     );
   }
 
-  Widget _wrappedLine(
+  /// 원래 줄 1개 > [첫 줄] 또는 [첫 줄, 이어지는 부분(들여쓰기 + 2칸에서 줄바꿈)]
+  List<Widget> _wrappedLine(
     String line,
     TextStyle style,
+    TextStyle measuredStyle,
     PassqlColors colors,
-    int maximumHangingColumns,
-  ) {
+    TextScaler textScaler, {
+    required int maximumIndentColumns,
+    required double lineWidth,
+    required double characterWidth,
+  }) {
+    // 빈 줄도 한 줄 높이 유지
+    if (line.trim().isEmpty) return [Text(' ', style: style)];
     final isCommentLine =
         shouldColorCommentLines && line.trimLeft().startsWith('--');
-    final (:leadingColumns, :hangingWord, :body) = _hangingPrefixOf(
-      line,
-      maximumHangingColumns,
+    List<TextSpan> spansOf(String piece) => _toCodeSpans(
+      piece,
+      style,
+      colors.accentText,
+      colors.correctText,
+      colors.secondaryLabel,
+      isCommentLine: isCommentLine,
     );
-    Text pieceText(String piece) => Text.rich(
-      TextSpan(
-        style: style,
-        children: _toCodeSpans(
-          piece,
-          style,
-          colors.accentText,
-          colors.correctText,
-          colors.secondaryLabel,
-          isCommentLine: isCommentLine,
-        ),
-      ),
+    Widget indented(int columns, String piece) => Padding(
+      padding: EdgeInsets.only(left: columns * characterWidth),
+      child: Text.rich(TextSpan(style: style, children: spansOf(piece))),
     );
-    // 빈 줄도 한 줄 높이 유지
-    if (line.isEmpty) return Text(' ', style: style);
-    if (leadingColumns == 0 && hangingWord.isEmpty) return pieceText(body);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // 앞 칸 공백은 줄 끝 공백으로 잘리지 않게 줄바꿈 없는 공백으로
-        pieceText(
-          (_noBreakSpace * leadingColumns) +
-              hangingWord.replaceAll(_blankRe, _noBreakSpace),
-        ),
-        Expanded(child: pieceText(body)),
-      ],
-    );
-  }
-
-  /// 줄 > 앞 칸(줄 앞 공백 칸 수, 매달 첫 단어와 뒤 공백) + 나머지 본문
-  /// 줄 앞 공백은 상한까지만, 첫 단어는 [_maximumHangingWordLength] 이하·합이 상한 안·뒤에 본문이 남을 때만
-  static ({int leadingColumns, String hangingWord, String body})
-  _hangingPrefixOf(String line, int maximumHangingColumns) {
-    final match = _hangingPrefixRe.firstMatch(line);
-    if (match == null) return (leadingColumns: 0, hangingWord: '', body: line);
-    final leadingLength = match.group(1)!.length;
-    final leadingColumns = leadingLength < maximumHangingColumns
+    final body = line.trimLeft();
+    final leadingLength = line.length - body.length;
+    final indentColumns = leadingLength < maximumIndentColumns
         ? leadingLength
-        : maximumHangingColumns;
-    final word = match.group(2) ?? '';
-    final wordWithBlank = line.substring(leadingLength, match.end);
-    final canHangWord =
-        word.isNotEmpty &&
-        word.length <= _maximumHangingWordLength &&
-        match.end < line.length &&
-        leadingColumns + wordWithBlank.length <= maximumHangingColumns;
-    return (
-      leadingColumns: leadingColumns,
-      hangingWord: canHangWord ? wordWithBlank : '',
-      body: line.substring(canHangWord ? match.end : leadingLength),
+        : maximumIndentColumns;
+    final firstLineEnd = _firstLineEndOf(
+      TextSpan(style: measuredStyle, children: spansOf(body)),
+      lineWidth - indentColumns * characterWidth,
+      textScaler,
     );
+    final rest = body.substring(firstLineEnd).trimLeft();
+    if (rest.isEmpty) return [indented(indentColumns, body)];
+    return [
+      indented(indentColumns, body.substring(0, firstLineEnd).trimRight()),
+      indented(indentColumns + _continuationIndentColumns, rest),
+    ];
   }
 
-  /// 앞 칸 최대 글자 수 = 줄 폭에 들어가는 고정폭 글자 수 x 비율 (글자 확대 반영)
-  static int _maximumHangingColumnsFor(
+  /// 글 > 주어진 폭에서 첫 줄이 끝나는 글자 위치 (한 줄에 들어가면 글 길이)
+  static int _firstLineEndOf(
+    TextSpan span,
     double maximumWidth,
-    TextStyle style,
     TextScaler textScaler,
   ) {
-    if (!maximumWidth.isFinite) return 1 << 20;
+    final text = span.toPlainText();
+    if (!maximumWidth.isFinite || maximumWidth <= 0) return text.length;
+    final painter = TextPainter(
+      text: span,
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    )..layout(maxWidth: maximumWidth - _lineBreakSlackPixels);
+    final firstLineEnd = painter
+        .getLineBoundary(const TextPosition(offset: 0))
+        .end;
+    painter.dispose();
+    // 한 글자도 못 넣는 폭이면 나누지 않음 (무한 분할 방지)
+    return firstLineEnd <= 0 ? text.length : firstLineEnd;
+  }
+
+  /// 줄바꿈 측정 여유 (측정 폭과 실제 그린 폭의 소수점 차로 첫 줄 끝 글자가 한 번 더 넘어가지 않게)
+  static const double _lineBreakSlackPixels = 1;
+
+  /// 고정폭 글자 1칸 폭 (글자 확대 반영)
+  static double _characterWidthOf(TextStyle style, TextScaler textScaler) {
     final painter = TextPainter(
       text: TextSpan(text: 'M', style: style),
       textDirection: TextDirection.ltr,
@@ -191,24 +201,24 @@ class PassqlCodeBlock extends StatelessWidget {
     )..layout();
     final characterWidth = painter.width;
     painter.dispose();
-    if (characterWidth <= 0) return 0;
-    return (maximumWidth / characterWidth * _maximumHangingWidthRatio).floor();
+    return characterWidth;
   }
 
-  /// 앞 칸이 차지할 수 있는 줄 폭 비율 (넓은 폰 약 15칸, 좁은 폰·큰 글자 약 9칸)
-  static const double _maximumHangingWidthRatio = 1 / 3;
+  /// 들여쓰기 최대 글자 수 = 줄 폭에 들어가는 고정폭 글자 수 x 비율
+  static int _maximumIndentColumnsFor(
+    double maximumWidth,
+    double characterWidth,
+  ) {
+    if (!maximumWidth.isFinite) return 1 << 20;
+    if (characterWidth <= 0) return 0;
+    return (maximumWidth / characterWidth * _maximumIndentWidthRatio).floor();
+  }
 
-  /// 앞 칸 공백 (스페이스·탭)
-  static final RegExp _blankRe = RegExp(r'[ \t]');
+  /// 들여쓰기가 차지할 수 있는 줄 폭 비율 (넓은 폰 약 15칸, 좁은 폰·큰 글자 약 9칸)
+  static const double _maximumIndentWidthRatio = 1 / 3;
 
-  /// 줄바꿈 없는 공백 (고정폭 글꼴에서 스페이스와 같은 폭)
-  static const String _noBreakSpace = '\u00A0';
-
-  /// 줄 앞 공백(1) + 첫 단어(2) + 뒤 공백
-  static final RegExp _hangingPrefixRe = RegExp(r'^([ \t]*)(\S+)?[ \t]*');
-
-  /// 앞 칸에 넣을 첫 단어 최대 글자 수 (SELECT·HAVING·(SELECT 정도, 긴 식은 앞 공백만)
-  static const int _maximumHangingWordLength = 8;
+  /// 넘친 뒷부분 추가 들여쓰기 칸 수 (새 줄과 구분)
+  static const int _continuationIndentColumns = 2;
 
   /// 코드 > 글 조각 (한글 덩어리만 본문 글꼴, 크기·줄 높이는 코드와 같게, 키워드는 강조색, 문자열은 정답색)
   /// [isCommentLine]: 주석 줄을 쪼갠 조각 (`--` 가 없는 뒷부분도 보조 글자색)
