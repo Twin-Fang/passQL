@@ -2,7 +2,7 @@
 type: cluster
 topic: question-bank
 created: 2026-10-29
-members: 108
+members: 110
 status: active
 related: []
 ---
@@ -13,7 +13,7 @@ related: []
 문제 등록·품질·검증·신고·토픽·난이도
 
 ## 현재 상태 요약
-(2026-11-07, 자동 생성) 활성 결정 23개, 열린 이슈 1개. 문항 형식 규칙 단일 원본 `QuestionFormatRule`(사유별 결과, 규칙 7개)을 가져오기, 관리자 저장과 편집, 모의고사 공개 검사가 거치고, 문항과 생성 글에는 줄표와 가운뎃점을 쓰지 않으며 데이터 표는 스키마 표 한 곳: [[DEC-0277-no-dash-middle-dot-server-cleaner]] (#905, 운영 데이터와 프롬프트 정리 완료, 코드 배포 전). 지문 화면 규칙: [[DEC-0278-stem-blocks-single-table-shape]] (#903). 운영 문항의 지문 표 자동 정리는 옛 앱 보호를 위해 #903 앱 보급과 최소 버전 상향 뒤 적용: [[DEC-0279-stem-table-data-cleanup-after-min-version]] (#923 열림). 실제 SQLD 형식(결과 행 수, 오류 나는 SQL)과 함정 문제 92개 추가: [[ISS-0479-sqld-real-format-trap-questions]] (#834). 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 운영 활성 499건 구조 전수조사: 데이터 누락 0, 표 소실 17건은 앱 배치 원인 — [[ISS-0504-question-structure-audit-harness]]. 표 대체는 이름 기준(서버 `QuestionFormatRule`·하네스 lint 포함) — [[DEC-0292-stem-table-match-by-name-short-code-caption]](DEC-0278 대체). (2026-11-16) 문제 그림 필드 `figureSvg` 와 생성기 `tools/question-figure` 로 ERD 그림 문항 46개 운영 반영, 그림은 AI 이미지가 아니라 코드로 — [[DEC-0337-question-figure-code-generator-not-ai-image]] (#1132). 단답형은 만들지 않음 — [[DEC-0340-no-short-answer-convert-to-four-choice]].
+(2026-11-30) 문제 오류 신고 15건 관리자 API로 처리(신고자 알림, 정답 표시 오류 1건 오답 보정), 미처리 0건; 보기 번호 이중 표시·보기 끝 빈 줄·CRLF 문항 3개 정리, 본문-보기 중복 유형은 전수 0건 — [[ISS-0567-narrow-code-block-indent-reported-question-cleanup]]; (2026-11-07, 자동 생성) 활성 결정 23개, 열린 이슈 1개. 문항 형식 규칙 단일 원본 `QuestionFormatRule`(사유별 결과, 규칙 7개)을 가져오기, 관리자 저장과 편집, 모의고사 공개 검사가 거치고, 문항과 생성 글에는 줄표와 가운뎃점을 쓰지 않으며 데이터 표는 스키마 표 한 곳: [[DEC-0277-no-dash-middle-dot-server-cleaner]] (#905, 운영 데이터와 프롬프트 정리 완료, 코드 배포 전). 지문 화면 규칙: [[DEC-0278-stem-blocks-single-table-shape]] (#903). 운영 문항의 지문 표 자동 정리는 옛 앱 보호를 위해 #903 앱 보급과 최소 버전 상향 뒤 적용: [[DEC-0279-stem-table-data-cleanup-after-min-version]] (#923 열림). 실제 SQLD 형식(결과 행 수, 오류 나는 SQL)과 함정 문제 92개 추가: [[ISS-0479-sqld-real-format-trap-questions]] (#834). 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 운영 활성 499건 구조 전수조사: 데이터 누락 0, 표 소실 17건은 앱 배치 원인 — [[ISS-0504-question-structure-audit-harness]]. 표 대체는 이름 기준(서버 `QuestionFormatRule`·하네스 lint 포함) — [[DEC-0292-stem-table-match-by-name-short-code-caption]](DEC-0278 대체). (2026-11-16) 문제 그림 필드 `figureSvg` 와 생성기 `tools/question-figure` 로 ERD 그림 문항 46개 운영 반영, 그림은 AI 이미지가 아니라 코드로 — [[DEC-0337-question-figure-code-generator-not-ai-image]] (#1132). 단답형은 만들지 않음 — [[DEC-0340-no-short-answer-convert-to-four-choice]].
 
 ## 활성 결정
 - [[DEC-0337-question-figure-code-generator-not-ai-image]] — 문제 그림은 AI 이미지가 아니라 생성기 `tools/question-figure`(머메이드 또는 명세 > SVG), 지문이 그림을 가리키거나 기호를 읽어야 풀리는 문항에만. DEC-0328 「관계를 지문에 글로」와의 관계는 사용자 확인 필요 (#1132)
@@ -61,6 +61,7 @@ related: []
 - [[DOC-0007-question-bank-implementation-code-trace]] (internal, 2026-11-13 코드 기준) — 문제 은행 지도: 등록 3경로와 형식 관문, 선택지 세트 관리, 비활성화 삭제, 신고 처리(비활성화·소급 보정·신고자 알림)
 
 ## 관련 이슈
+- [[ISS-0567-narrow-code-block-indent-reported-question-cleanup]] (resolved, #1225): 신고 15건 처리(해결 5·기각 10), 문항 31cb0b65·381f724c·8f5ee36b 데이터 정리. AI 일회성 보기 품질과 f16c23ee·1e0d1c2e는 남음. 완료 리포트 [[ISS-0567-narrow-code-block-indent-reported-question-cleanup-report]]
 - [[ISS-0540-past-exam-figure-erd-generator]] (resolved, #1132): 기출 복원 그림 문항에 그림 없음 > 문제 그림 필드 `figureSvg`·시험지 모양 ERD 생성기·그림 문항 46개 운영 반영, 지문 8문항 수정, 관리자 편집 CRLF > LF, PR #1134·#1139. 완료 리포트 [[ISS-0540-past-exam-figure-erd-generator-report]]
 - [[ISS-0535-past-exam-restored-rounds]] (open, #1079): 기출 복원 회차 — 52~62회 11회차 550문항(다시 쓴 문항) 공개, PR #1124·릴리스 #1125. 남은 일 45~51회·학습 모드(#1084)·단답형(#1085)·그림 머메이드 — 단답형은 4지선다 변환으로 취소(DEC-0340), 그림은 생성기 SVG 로 반영(ISS-0540)
 - [[ISS-0534-intro-site-past-exam-preview-study-guides]] (resolved, #1088): 소개 사이트 `sqld/past/` 회차마다 5문항 공개·공부 글 3편·가채점 강조 시험일 + 7일. 완료 리포트 [[ISS-0534-intro-site-past-exam-preview-study-guides-report]]
