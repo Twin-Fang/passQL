@@ -160,17 +160,25 @@ class PassqlCodeBlock extends StatelessWidget {
       padding: EdgeInsets.only(left: columns * characterWidth),
       child: Text.rich(TextSpan(style: style, children: spansOf(piece))),
     );
-    final body = line.trimLeft();
+    var body = line.trimLeft();
     final leadingLength = _leadingSpaceCountOf(line);
     // 깊은 블록: 가장 깊은 줄이 상한에 오도록 비례 축소 (줄 사이 깊이 순서 유지)
     final indentColumns = deepestIndentColumns <= maximumIndentColumns
         ? leadingLength
         : (leadingLength * maximumIndentColumns / deepestIndentColumns).round();
-    final firstLineEnd = _firstLineEndOf(
-      TextSpan(style: measuredStyle, children: spansOf(body)),
-      lineWidth - indentColumns * characterWidth,
+    final availableWidth = lineWidth - indentColumns * characterWidth;
+    int firstLineEndOf(String text) => _firstLineEndOf(
+      TextSpan(style: measuredStyle, children: spansOf(text)),
+      availableWidth,
       textScaler,
     );
+    var firstLineEnd = firstLineEndOf(body);
+    // 넘치는 줄: 정렬용 연속 공백을 한 칸으로 (AS 만 줄 끝에 남고 별칭이 혼자 떨어지지 않게, #1253)
+    // 한 줄에 들어가는 줄은 원래 정렬 유지
+    if (firstLineEnd < body.length) {
+      body = _collapseAlignmentSpaces(body);
+      firstLineEnd = firstLineEndOf(body);
+    }
     final rest = body.substring(firstLineEnd).trimLeft();
     if (rest.isEmpty) return [indented(indentColumns, body)];
     return [
@@ -178,6 +186,18 @@ class PassqlCodeBlock extends StatelessWidget {
       indented(indentColumns + _continuationIndentColumns, rest),
     ];
   }
+
+  /// 연속 공백(2칸 이상) > 한 칸 (작은따옴표 문자열 안은 그대로)
+  static String _collapseAlignmentSpaces(String text) {
+    final pieces = text.split("'");
+    for (var index = 0; index < pieces.length; index += 2) {
+      pieces[index] = pieces[index].replaceAll(_alignmentSpacesRe, ' ');
+    }
+    return pieces.join("'");
+  }
+
+  /// 정렬용 연속 공백
+  static final RegExp _alignmentSpacesRe = RegExp(' {2,}');
 
   /// 줄 앞 공백 글자 수
   static int _leadingSpaceCountOf(String line) =>

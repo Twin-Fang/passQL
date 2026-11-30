@@ -55,6 +55,7 @@ class _StemTextState extends State<StemText> {
   Widget build(BuildContext context) {
     final blocks = _blocks;
     if (blocks.isEmpty) return const SizedBox.shrink();
+    final questionSentenceIndex = findQuestionSentenceBlockIndex(blocks);
     return SizedBox(
       width: double.infinity,
       child: Column(
@@ -63,12 +64,27 @@ class _StemTextState extends State<StemText> {
           for (var index = 0; index < blocks.length; index++) ...[
             if (index > 0)
               SizedBox(height: StemText._gapBefore(blocks[index])),
-            _StemBlockView(block: blocks[index]),
+            if (index == questionSentenceIndex)
+              StemQuestionSentenceMarker(
+                child: _StemBlockView(block: blocks[index]),
+              )
+            else
+              _StemBlockView(block: blocks[index]),
           ],
         ],
       ),
     );
   }
+}
+
+/// 묻는 문장 블록 표시: 「문제」 줄(QuestionStemRecallOverlay)이 이 위치로 가려짐 여부를 잼
+class StemQuestionSentenceMarker extends StatelessWidget {
+  const StemQuestionSentenceMarker({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 /// 블록 1개 > 위젯

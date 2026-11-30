@@ -102,6 +102,8 @@ class QuestionSolvingBody extends StatelessWidget {
       schemaTables: question.schemaTables,
       figureSvg: question.figureSvg,
       shouldShowTip: shouldShowFeatureTips,
+      memoPageKey: questionUuid,
+      hasSubmissionStarted: interaction.isSubmitting || interaction.hasSubmitted,
       builder: (context, stemKey) => _buildScrollBody(context, stemKey),
     );
   }

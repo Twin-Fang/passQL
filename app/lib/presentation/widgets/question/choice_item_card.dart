@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/utils/sql_display_format.dart';
 import '../../../data/models/question/choice_item.dart';
 import '../../../data/models/question/submit_result.dart';
 import '../../design/design.dart';
@@ -48,7 +49,8 @@ class ChoiceItemCard extends StatelessWidget {
         ? _CopyOnLongPress(
             text: item.body,
             child: PassqlCodeBlock(
-              code: item.body,
+              // 한 줄 SQL 은 절 단위로 나눠 표시 (생성마다 서식이 달라도 같은 모양, 복사·실행은 원문)
+              code: breakSqlIntoClauseLines(item.body),
               isSelectable: false,
               // 선택지 카드가 이미 상자라 코드 상자를 한 번 더 두지 않는다
               hasBackground: false,

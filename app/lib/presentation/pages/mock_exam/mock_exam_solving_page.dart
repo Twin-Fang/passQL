@@ -337,6 +337,7 @@ class _SolvingBody extends StatelessWidget {
                 stem: question.stem,
                 schemaTables: question.schemaTables,
                 figureSvg: question.figureSvg,
+                memoPageKey: question.questionNumber,
                 builder: (context, stemKey) => SingleChildScrollView(
                   padding: const EdgeInsets.only(bottom: PassqlSpacing.xl),
                   child: PassqlMemoCanvas(

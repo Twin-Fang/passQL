@@ -25,6 +25,14 @@ class StemQuestion extends StemBlock {
   final String text;
 }
 
+/// 묻는 문장 블록 위치: 첫 질문, 없으면 첫 단락, 둘 다 없으면 null (「문제」 줄 표시 기준·미리보기 한 줄 공통)
+int? findQuestionSentenceBlockIndex(List<StemBlock> blocks) {
+  final questionIndex = blocks.indexWhere((block) => block is StemQuestion);
+  if (questionIndex >= 0) return questionIndex;
+  final paragraphIndex = blocks.indexWhere((block) => block is StemParagraph);
+  return paragraphIndex >= 0 ? paragraphIndex : null;
+}
+
 /// 목록 항목: `용어: 설명` 이면 term 있음, 번호 목록이면 ordinal ("1.") 유지 (보기가 번호를 가리킴)
 class StemListItem {
   const StemListItem({this.ordinal, this.term, required this.text});
