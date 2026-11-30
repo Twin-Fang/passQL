@@ -79,6 +79,10 @@ abstract final class PassqlSize {
   static const double lockedPreviewMinHeight =
       132; // 잠금 미리보기: 가운데 문구 + 알약 버튼이 들어갈 최소 높이
   static const double hairline = 0.5;
+  static const double floatingPanelEdge =
+      1; // 내용 위에 떠 있는 판 아래 경계 (다크 검정 바탕에서도 끝이 보이게, 펼친 지문)
+  static const double floatingPanelFadeHeight =
+      32; // 떠 있는 판 안 스크롤 내용 아래 끝 페이드 (더 있음 표시)
   static const double notificationBadge =
       18; // 안 읽은 개수 배지 높이·한 자리 지름 (PassqlCountBadge)
   static const double unreadDot = 8; // 알림 항목 앞 안 읽음 점
