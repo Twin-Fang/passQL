@@ -64,29 +64,45 @@ class AuthInterceptor extends Interceptor {
     }
 
     // 이 요청이 나간 뒤 다른 요청·다른 엔진이 이미 토큰을 갱신했다면(보낸 토큰 != 저장소 토큰),
-    // 재발급을 또 하지 않고 저장소 토큰으로 바로 재시도한다. 옛 refreshToken 재사용(서버가 전체 세션 폐기)을 막는다.
+    // 재발급을 또 하지 않고 저장소 토큰으로 먼저 재시도한다. 옛 refreshToken 재사용(서버가 전체 세션 폐기)을 막는다.
     final current = await tokenStore.reload();
     final sent = options.headers['Authorization'];
-    final newAccessToken =
-        (current != null && sent != null && sent != 'Bearer ${current.accessToken}')
-        ? current.accessToken
-        : await _refreshOnce();
+    final hasNewerStoredToken =
+        current != null && sent != null && sent != 'Bearer ${current.accessToken}';
+    if (hasNewerStoredToken) {
+      try {
+        return handler.resolve(await _retryWith(options, current.accessToken));
+      } on DioException catch (exception) {
+        if (exception.response?.statusCode != 401) {
+          return handler.next(exception);
+        }
+        // 저장소 토큰도 만료 (다른 엔진이 회전한 뒤 시간이 지남, #1262) > 재발급으로 이어감
+      }
+    }
+
+    final newAccessToken = await _refreshOnce();
     if (newAccessToken == null) {
       return handler.next(err);
     }
-
     try {
-      options.extra[_retriedExtraKey] = true;
-      options.headers['Authorization'] = 'Bearer $newAccessToken';
-      // FormData 는 한 번 전송하면 재사용 불가 > 복제본으로 재전송
-      if (options.data is FormData) {
-        options.data = (options.data as FormData).clone();
-      }
-      final response = await retryDio.fetch<dynamic>(options);
-      handler.resolve(response);
+      handler.resolve(await _retryWith(options, newAccessToken));
     } on DioException catch (exception) {
       handler.next(exception);
     }
+  }
+
+  /// [accessToken] 으로 원본 요청 재전송 (재시도 표시 > 재시도 요청의 401 은 다시 재발급하지 않음)
+  Future<Response<dynamic>> _retryWith(
+    RequestOptions options,
+    String accessToken,
+  ) {
+    options.extra[_retriedExtraKey] = true;
+    options.headers['Authorization'] = 'Bearer $accessToken';
+    // FormData 는 한 번 전송하면 재사용 불가 > 복제본으로 재전송
+    if (options.data is FormData) {
+      options.data = (options.data as FormData).clone();
+    }
+    return retryDio.fetch<dynamic>(options);
   }
 
   /// 재발급을 한 번만 수행하고, 동시에 대기 중인 요청들이 같은 결과를 받게 한다.

@@ -2,7 +2,6 @@ package com.coldredrice.passql.lockscreen
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -32,13 +31,9 @@ class LockScreenChannel(
                 openSettings(notificationSettingsIntent())
                 result.success(null)
             }
-            // Play 정책: 직접 요청 다이얼로그(REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) 대신 목록 화면
+            // Play 정책: 직접 요청 다이얼로그(REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)는 학습 앱 허용 대상 아님 > 설정 화면만 엶
             "openBatteryOptimizationSettings" -> {
-                openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                result.success(null)
-            }
-            "openSamsungPowerSettings" -> {
-                openSamsungPowerSettings()
+                openBatterySettings()
                 result.success(null)
             }
             "enable" -> result.success(enable(call))
@@ -143,22 +138,15 @@ class LockScreenChannel(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())
         }
 
-    /** 삼성 배터리 화면 시도 (기기 관리 앱 이름이 버전마다 다름) > 모두 실패면 앱 상세 설정 */
-    private fun openSamsungPowerSettings() {
-        // 절전 예외 앱(activity_type 2) 체크 목록 직접 열기 시도 (기기 미확인, 안 열리면 아래 배터리 화면으로) (#1068)
-        val neverSleepingListIntent = Intent(SAMSUNG_ACTION_OPEN_CHECKABLE_LIST)
-            .setPackage(SAMSUNG_DEVICE_CARE_PACKAGE)
-            .putExtra(SAMSUNG_EXTRA_ACTIVITY_TYPE, SAMSUNG_ACTIVITY_TYPE_NEVER_SLEEPING)
-        if (tryStart(neverSleepingListIntent)) return
-        val candidates = listOf(
-            ComponentName("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"),
-            ComponentName("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
-            ComponentName("com.samsung.android.sm", "com.samsung.android.sm.ui.battery.BatteryActivity"),
-        )
-        for (component in candidates) {
-            if (tryStart(Intent().setComponent(component))) return
-        }
-        openSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri()))
+    /**
+     * 배터리 설정 열기: passQL 배터리 화면(제한 없음·최적화·제한) > 앱 정보 > 전체 최적화 목록 순 시도 (#1260)
+     * 앱 배터리 화면이면 목록에서 passQL 을 찾을 필요 없음
+     */
+    private fun openBatterySettings() {
+        val appBatteryIntent = Intent(ACTION_VIEW_APP_BATTERY_USAGE_DETAIL, packageUri())
+        if (tryStart(appBatteryIntent)) return
+        if (tryStart(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri()))) return
+        tryStart(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     }
 
     private fun openSettings(intent: Intent) {
@@ -188,11 +176,8 @@ class LockScreenChannel(
         const val METHOD_ON_SHOWN = "onShown"
         const val METHOD_OPEN_ROUTE = "openRoute"
 
-        // 삼성 디바이스 케어: 앱 체크 목록 화면 액션·패키지, 목록 종류 extra (2 절전 예외 앱)
-        private const val SAMSUNG_ACTION_OPEN_CHECKABLE_LIST =
-            "com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY"
-        private const val SAMSUNG_DEVICE_CARE_PACKAGE = "com.samsung.android.lool"
-        private const val SAMSUNG_EXTRA_ACTIVITY_TYPE = "activity_type"
-        private const val SAMSUNG_ACTIVITY_TYPE_NEVER_SLEEPING = 2
+        // 설정 앱: 앱별 배터리 사용 화면 (AOSP·One UI 공통 액션, data = package:{패키지})
+        private const val ACTION_VIEW_APP_BATTERY_USAGE_DETAIL =
+            "android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL"
     }
 }
