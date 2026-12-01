@@ -39,6 +39,37 @@ void main() {
     expect(isSessionExpired, isFalse);
   });
 
+  test('다른 엔진이 갱신한 저장소 토큰도 만료됐으면 재발급 후 재시도 (#1262)', () async {
+    final appEngineStore = TokenStore();
+    final lockEngineStore = TokenStore();
+    await appEngineStore.save(_session(accessToken: 'a1', refreshToken: 'r1'));
+    await lockEngineStore.read();
+    // 잠금 엔진이 회전한 a2 도 그 사이 만료 > 서버는 a3 만 허용
+    await lockEngineStore.updateTokens(accessToken: 'a2', refreshToken: 'r2');
+
+    final reissueClient = _IssuingReissueClient(
+      accessToken: 'a3',
+      refreshToken: 'r3',
+    );
+    final dio = _dioAcceptingOnly('Bearer a3');
+    var isSessionExpired = false;
+    dio.interceptors.add(
+      AuthInterceptor(
+        tokenStore: appEngineStore,
+        tokenReissueClient: reissueClient,
+        retryDio: dio,
+        onSessionExpired: () => isSessionExpired = true,
+      ),
+    );
+
+    final response = await dio.get<dynamic>('/community/questions/q/posts');
+
+    expect(response.statusCode, 200);
+    expect(reissueClient.usedRefreshTokens, ['r2']);
+    expect(isSessionExpired, isFalse);
+    expect((await TokenStore().read())?.refreshToken, 'r3');
+  });
+
   test('재발급이 거절돼도 그 사이 저장소 토큰이 바뀌었으면 세션 유지', () async {
     final lockEngineStore = TokenStore();
     await lockEngineStore.save(_session(accessToken: 'a1', refreshToken: 'r1'));
@@ -118,6 +149,24 @@ class _CountingReissueClient implements TokenReissueClient {
   Future<ReissueResult> reissue(String refreshToken) async {
     callCount++;
     throw StateError('reissue must not be called');
+  }
+}
+
+/// 받은 refreshToken 기록 > 정해진 새 토큰 발급
+class _IssuingReissueClient implements TokenReissueClient {
+  _IssuingReissueClient({required this.accessToken, required this.refreshToken});
+
+  final String accessToken;
+  final String refreshToken;
+  final List<String> usedRefreshTokens = [];
+
+  @override
+  Future<ReissueResult> reissue(String refreshToken) async {
+    usedRefreshTokens.add(refreshToken);
+    return ReissueResult(
+      accessToken: accessToken,
+      refreshToken: this.refreshToken,
+    );
   }
 }
 
