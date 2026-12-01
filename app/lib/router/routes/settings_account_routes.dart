@@ -12,6 +12,7 @@ import '../../presentation/pages/settings/settings_page.dart';
 import '../../presentation/pages/account/account_page.dart';
 import '../../presentation/pages/account/credit_history_page.dart';
 import '../app_routes.dart';
+import '../path_parameter_screen_key.dart';
 
 /// 설정·계정 라우트: 설정, 건의, 알림함, 공지, 앱 정보, 계정·크레딧 내역, 잠금화면 문제
 List<RouteBase> buildSettingsAccountRoutes(
@@ -44,6 +45,7 @@ List<RouteBase> buildSettingsAccountRoutes(
     path: AppRoutes.noticeDetailPattern,
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, state) => NoticeDetailPage(
+      key: pathParameterScreenKey(state),
       noticeUuid: state.pathParameters[AppRoutes.noticeUuidParameter]!,
     ),
   ),

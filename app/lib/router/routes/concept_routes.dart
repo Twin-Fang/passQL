@@ -6,6 +6,7 @@ import '../../presentation/pages/concepts/concept_page.dart';
 import '../../presentation/pages/concepts/concept_topic_page.dart';
 import '../../presentation/pages/questions/chapter_page.dart';
 import '../app_routes.dart';
+import '../path_parameter_screen_key.dart';
 
 /// 개념 학습 라우트 3개: 단원 상세, 개념 읽기·풀기, 관련 문제 풀기 (#577)
 List<RouteBase> buildConceptRoutes(
@@ -16,6 +17,7 @@ List<RouteBase> buildConceptRoutes(
     path: AppRoutes.conceptTopicPattern,
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, state) => ConceptTopicPage(
+      key: pathParameterScreenKey(state),
       topicUuid: state.pathParameters[AppRoutes.topicUuidParameter]!,
     ),
   ),
@@ -23,6 +25,7 @@ List<RouteBase> buildConceptRoutes(
     path: AppRoutes.conceptStudyPattern,
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, state) => ConceptPage(
+      key: pathParameterScreenKey(state),
       conceptUuid: state.pathParameters[AppRoutes.conceptUuidParameter]!,
     ),
   ),
@@ -30,6 +33,7 @@ List<RouteBase> buildConceptRoutes(
     path: AppRoutes.conceptRelatedPattern,
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, state) => ChapterPage(
+      key: pathParameterScreenKey(state),
       flow: ConceptRelatedFlow(
         conceptUuid: state.pathParameters[AppRoutes.conceptUuidParameter]!,
         conceptTitle:

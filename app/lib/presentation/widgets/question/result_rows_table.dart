@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/utils/word_wrap.dart';
 import '../../design/design.dart';
+import 'horizontal_fading_scroll.dart';
 import 'table_column_fit.dart';
 
 /// SQL NULL 셀 표시 문구 (스키마 표, 실행 결과, 결과형 보기 공통)
@@ -145,24 +146,40 @@ class ResultRowsTable extends StatelessWidget {
         // 열이 적어 표가 카드보다 좁으면 오른쪽이 비어 보이므로, 최소 폭을 카드 폭에 맞춰 남는 폭을 열에 나눠 준다.
         child: LayoutBuilder(
           builder: (context, constraints) {
+            final cellsByRow = [headerCells, ...valueCellsByRow];
             final fittedWidths = shouldWrapCellsToFit
-                ? _fittedColumnWidthsOf(context, [
-                    headerCells,
-                    ...valueCellsByRow,
-                  ], constraints.maxWidth)
+                ? _fittedColumnWidthsOf(
+                    context,
+                    cellsByRow,
+                    constraints.maxWidth,
+                  )
                 : null;
-            final table = _buildTable(
-              colors,
-              headerCells,
-              valueCellsByRow,
-              fittedWidths: fittedWidths,
+            if (fittedWidths != null) {
+              return _buildTable(
+                colors,
+                headerCells,
+                valueCellsByRow,
+                fittedWidths: fittedWidths,
+                cellHorizontalPadding: _cellHorizontalPadding,
+              );
+            }
+            // 넘치면 칸 좌우 여백부터 줄여 카드 폭 안에 맞춤 > 그래도 넘치면 가로 스크롤 + 가장자리 페이드
+            final cellHorizontalPadding = _cellHorizontalPaddingToFit(
+              context,
+              cellsByRow,
+              constraints.maxWidth,
             );
-            if (fittedWidths != null) return table;
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            return HorizontalFadingScroll(
+              fadeColor: colors.card,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                child: table,
+                child: _buildTable(
+                  colors,
+                  headerCells,
+                  valueCellsByRow,
+                  fittedWidths: null,
+                  cellHorizontalPadding: cellHorizontalPadding,
+                ),
               ),
             );
           },
@@ -173,6 +190,8 @@ class ResultRowsTable extends StatelessWidget {
 
   // 칸 안 좌우 여백 (열 폭 계산에도 더함)
   static const double _cellHorizontalPadding = PassqlSpacing.sm;
+  // 폭이 모자랄 때 줄일 수 있는 칸 좌우 여백 하한 (열 사이 16pt)
+  static const double _compactCellHorizontalPadding = PassqlSpacing.xs;
   // 잰 폭과 그릴 폭이 딱 같으면 소수 오차로 낱말이 쪼개짐 (예: NUL/L) > 1pt 여유
   static const double _measureSlackPixels = 1;
 
@@ -190,6 +209,48 @@ class ResultRowsTable extends StatelessWidget {
     List<List<(String, TextStyle)>> cellsByRow,
     double availableWidth,
   ) {
+    const padding = _cellHorizontalPadding * 2 + _measureSlackPixels;
+    final (singleLineWidths, longestWordWidths) = _measureColumnTextWidths(
+      context,
+      cellsByRow,
+      shouldKeepWordsTogether: true,
+    );
+    return fitColumnWidths(
+      singleLineWidths: [for (final width in singleLineWidths) width + padding],
+      longestWordWidths: [
+        for (final width in longestWordWidths) width + padding,
+      ],
+      availableWidth: availableWidth,
+    );
+  }
+
+  /// 한 줄 표의 칸 좌우 여백: 기본 여백으로 들어가면 기본, 모자라면 하한까지 줄인 여백
+  static double _cellHorizontalPaddingToFit(
+    BuildContext context,
+    List<List<(String, TextStyle)>> cellsByRow,
+    double availableWidth,
+  ) {
+    final (singleLineWidths, _) = _measureColumnTextWidths(
+      context,
+      cellsByRow,
+      shouldKeepWordsTogether: false,
+    );
+    final totalTextWidth = singleLineWidths.fold<double>(0, (a, b) => a + b);
+    final paddingCount = singleLineWidths.length * 2;
+    final paddingToFit = ((availableWidth - totalTextWidth) / paddingCount)
+        .floorToDouble();
+    return paddingToFit.clamp(
+      _compactCellHorizontalPadding,
+      _cellHorizontalPadding,
+    );
+  }
+
+  /// 열마다 글자 폭 측정 (한 줄 폭, 가장 긴 낱말 폭, 여백 제외·소수 올림)
+  static (List<double>, List<double>) _measureColumnTextWidths(
+    BuildContext context,
+    List<List<(String, TextStyle)>> cellsByRow, {
+    required bool shouldKeepWordsTogether,
+  }) {
     final textScaler = MediaQuery.textScalerOf(context);
     final columnCount = cellsByRow.first.length;
     final singleLineWidths = List<double>.filled(columnCount, 0);
@@ -198,27 +259,25 @@ class ResultRowsTable extends StatelessWidget {
       for (var column = 0; column < columnCount; column++) {
         final (text, style) = row[column];
         final painter = TextPainter(
-          text: TextSpan(text: keepWordsTogether(text), style: style),
+          text: TextSpan(
+            text: shouldKeepWordsTogether ? keepWordsTogether(text) : text,
+            style: style,
+          ),
           textDirection: TextDirection.ltr,
           textScaler: textScaler,
         )..layout();
-        const padding = _cellHorizontalPadding * 2 + _measureSlackPixels;
         singleLineWidths[column] = math.max(
           singleLineWidths[column],
-          painter.maxIntrinsicWidth.ceilToDouble() + padding,
+          painter.maxIntrinsicWidth.ceilToDouble(),
         );
         longestWordWidths[column] = math.max(
           longestWordWidths[column],
-          painter.minIntrinsicWidth.ceilToDouble() + padding,
+          painter.minIntrinsicWidth.ceilToDouble(),
         );
         painter.dispose();
       }
     }
-    return fitColumnWidths(
-      singleLineWidths: singleLineWidths,
-      longestWordWidths: longestWordWidths,
-      availableWidth: availableWidth,
-    );
+    return (singleLineWidths, longestWordWidths);
   }
 
   /// 표: 머리 줄(회색 바탕) + 값 줄 (지정 행 배경). 맞춘 열 폭이 있으면 그 폭에서 칸 안 줄바꿈
@@ -227,11 +286,12 @@ class ResultRowsTable extends StatelessWidget {
     List<(String, TextStyle)> headerCells,
     List<List<(String, TextStyle)>> valueCellsByRow, {
     required List<double>? fittedWidths,
+    required double cellHorizontalPadding,
   }) {
     final isWrapping = fittedWidths != null;
     Widget buildCell((String, TextStyle) cell) => Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: _cellHorizontalPadding,
+      padding: EdgeInsets.symmetric(
+        horizontal: cellHorizontalPadding,
         vertical: PassqlSpacing.xs,
       ),
       // 줄바꿈할 때는 한글 낱말 중간에서 끊기지 않게
