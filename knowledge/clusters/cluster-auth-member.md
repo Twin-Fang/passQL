@@ -2,7 +2,7 @@
 type: cluster
 topic: auth-member
 created: 2026-10-29
-members: 71
+members: 72
 status: active
 related: []
 ---
@@ -41,6 +41,7 @@ related: []
 - [[DOC-0002-auth-member-implementation-code-trace]] (internal, 2026-11-13 코드 기준) — 로그인·가입·탈퇴 구현 지도: 제공자 토큰·인가 코드 로그인, 기기별 리프레시 회전, 탈퇴 익명화·연결 해제. 열린 질문: 탈퇴 뒤 액세스 토큰 잔여 유효, Google·Apple 전략 중복
 
 ## 관련 이슈
+- [[ISS-0578-lock-screen-discussion-login-required-storage-token-retry]] (resolved, #1262, PR #1263): 잠금화면 의견 「로그인이 필요합니다」 > 저장소 토큰 재시도 401 이면 단일 재발급 후 재시도. 완료 리포트 [[ISS-0578-lock-screen-discussion-login-required-storage-token-retry-report]]
 - [[ISS-0551-first-run-home-notification-polish]] (resolved, #1183, PR #1191): 공지 상세 열면 읽음, 알림 종류 「시험 일정」, 준비도 안내 행. 완료 리포트 [[ISS-0551-first-run-home-notification-polish-report]]
 - [[ISS-0498-second-audit-ui-state-35]] (resolved, #995): 세션 만료 안내·탈퇴 시 이용권 소멸 안내
 - [[ISS-0491-first-run-guide-home-next-step]] (resolved, GitHub #975): 첫 화면·홈에 차별점과 지금 할 일이 없음, 무료 회원 안내 구간 없음
