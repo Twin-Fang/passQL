@@ -4,9 +4,9 @@ id: DEC-0364
 created: 2026-11-30
 reviewed: null
 topics: [practice, design-system]
-status: active
+status: superseded
 supersedes: null
-superseded_by: null
+superseded_by: DEC-0374
 related: ["[[ISS-0569-solving-stem-recall-memo-pill-tips-code-wrap]]", "[[ISS-0569-solving-stem-recall-memo-pill-tips-code-wrap-report]]"]
 ---
 
