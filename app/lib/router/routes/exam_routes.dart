@@ -13,6 +13,7 @@ import '../../presentation/pages/study_guide/study_guide_page.dart';
 import '../../presentation/pages/mock_exam/mock_exam_solving_page.dart';
 import '../../presentation/pages/questions/chapter_page.dart';
 import '../app_routes.dart';
+import '../path_parameter_screen_key.dart';
 import '../result_route_arguments.dart';
 
 /// 시험 준비 라우트: SQLD 시험 일정·알아보기, 가답안 가채점, 모의고사, 학습 가이드
@@ -36,6 +37,7 @@ List<RouteBase> buildExamRoutes(GlobalKey<NavigatorState> rootNavigatorKey) => [
     path: AppRoutes.examAnswerPattern,
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, state) => ExamAnswerPage(
+      key: pathParameterScreenKey(state),
       certType: state.pathParameters[AppRoutes.examAnswerCertTypeParameter]!
           .toUpperCase(),
       roundNumber:
@@ -66,6 +68,7 @@ List<RouteBase> buildExamRoutes(GlobalKey<NavigatorState> rootNavigatorKey) => [
     path: AppRoutes.mockExamGuidePattern,
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, state) => MockExamGuidePage(
+      key: pathParameterScreenKey(state),
       roundUuid: state.pathParameters[AppRoutes.mockExamRoundUuidParameter]!,
     ),
   ),
@@ -74,6 +77,7 @@ List<RouteBase> buildExamRoutes(GlobalKey<NavigatorState> rootNavigatorKey) => [
     path: AppRoutes.mockExamStudyPattern,
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, state) => ChapterPage(
+      key: pathParameterScreenKey(state),
       flow: MockExamStudyFlow(
         roundUuid: state.pathParameters[AppRoutes.mockExamRoundUuidParameter]!,
         roundTitle: state.extra is String ? state.extra! as String : '모의고사',
@@ -84,6 +88,7 @@ List<RouteBase> buildExamRoutes(GlobalKey<NavigatorState> rootNavigatorKey) => [
     path: AppRoutes.mockExamAttemptPattern,
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, state) => MockExamSolvingPage(
+      key: pathParameterScreenKey(state),
       attemptUuid:
           state.pathParameters[AppRoutes.mockExamAttemptUuidParameter]!,
     ),
@@ -92,6 +97,7 @@ List<RouteBase> buildExamRoutes(GlobalKey<NavigatorState> rootNavigatorKey) => [
     path: AppRoutes.mockExamResultPattern,
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, state) => MockExamResultPage(
+      key: pathParameterScreenKey(state),
       attemptUuid:
           state.pathParameters[AppRoutes.mockExamAttemptUuidParameter]!,
       isJustSubmitted: ResultRouteArguments.isMockExamJustSubmitted(
@@ -103,6 +109,7 @@ List<RouteBase> buildExamRoutes(GlobalKey<NavigatorState> rootNavigatorKey) => [
     path: AppRoutes.mockExamReviewPattern,
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, state) => MockExamReviewPage(
+      key: pathParameterScreenKey(state),
       attemptUuid:
           state.pathParameters[AppRoutes.mockExamAttemptUuidParameter]!,
       initialQuestionNumber:
@@ -112,8 +119,7 @@ List<RouteBase> buildExamRoutes(GlobalKey<NavigatorState> rootNavigatorKey) => [
           ) ??
           1,
       isInitiallyWrongOnly:
-          state.uri.queryParameters[AppRoutes.mockExamWrongOnlyQuery] ==
-          'true',
+          state.uri.queryParameters[AppRoutes.mockExamWrongOnlyQuery] == 'true',
     ),
   ),
 ];
