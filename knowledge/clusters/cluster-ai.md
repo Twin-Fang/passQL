@@ -2,7 +2,7 @@
 type: cluster
 topic: ai
 created: 2026-10-29
-members: 131
+members: 134
 status: active
 related: []
 ---
@@ -13,9 +13,10 @@ related: []
 AI 서버·LLM 호출·선택지 생성·해설·프롬프트·임베딩
 
 ## 현재 상태 요약
-(2026-11-30) AI 해설은 비노출 메모 칸 없이 Claude 구조화 출력(strict 스키마, 기본 thinking) — [[DEC-0361-explanation-no-hidden-notes-claude-structured-output]](DEC-0194 대체); Claude 거절·상한·빈 응답은 실패로 Gemini에 넘김 — [[DEC-0362-claude-unusable-response-is-failure-next-connection]]; 실패 세트 20초 뒤 사용자 조회로 재생성 — [[DEC-0363-failed-explanation-user-retry-after-cooldown]]; AI 보기는 내용 검사 실패 시 재생성 — [[DEC-0372-ai-choice-content-rule-regenerate-not-save]]; 다음 문제 보기 미리 생성(`PrefetchService`)은 호출 0건 죽은 코드라 삭제, `ChoiceSetSource.AI_PREFETCH`는 계약·DB 값이라 유지 — [[ISS-0566-dead-quiz-session-prefetch-removed]]; 벡터 검색 5초 제한 + 서킷, 오류 해설 하루 50회 제한 — [[ISS-0555-server-performance-reliability-cost]]. 활성 결정 46개, 열린 이슈 1개. AI 생성 글(보기 근거와 본문, 해설, 통계 분석, 세션 코멘트)은 저장, 응답 전에 서버 `ForbiddenPunctuationCleaner` 하나로 줄표와 가운뎃점을 정리하고, 생성 프롬프트 12개는 맨 앞에 문체 규칙: [[DEC-0277-no-dash-middle-dot-server-cleaner]] (#905). AI 새 보기 칩은 제출 전 지금 문제부터 적용, 같은 화면 생성 겹침 없음, 웹도 회원 방식을 지킴: [[DEC-0275-choice-mode-chip-applies-before-submit]] (#907, #913, DEC-0261 대체). 이상 main 머지, 배포 전. 통계 AI 분석은 서버 판정 + LLM 한 문장 — [[DEC-0259-ai-analysis-server-decides-llm-explains]], 예상 점수 — [[DEC-0260-exam-forecast-score-thresholds]]. 프롬프트 키 원본은 `PromptKey` — [[DEC-0265-prompt-key-enum-single-source]]. LLM 재시도·대체 호출은 `error_kind` 기준 — [[DEC-0267-ai-retry-fallback-by-error-kind]]. AI 코멘트는 없는·남의 세션이면 LLM 없이 고정 응답, 회원별 요청 제한, 재색인은 트랜잭션 밖 — [[ISS-0467-server-audit-llm-limit-osiv-choice-set-cache]]. 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다.
+(2026-12-01) AI 개념 보기는 생성 직후 별도 AI 풀이로 정답 키 교차 검증, 일치할 때만 저장(운영 대상 0개, 안전망) — [[DEC-0373-concept-ai-choice-independent-second-solve]]; 해설 백필 1회 24세트 — [[ISS-0573-explanation-backfill-sets-per-run-24]]; AI 해설은 비노출 메모 칸 없이 Claude 구조화 출력(strict 스키마, 기본 thinking) — [[DEC-0361-explanation-no-hidden-notes-claude-structured-output]](DEC-0194 대체); Claude 거절·상한·빈 응답은 실패로 Gemini에 넘김 — [[DEC-0362-claude-unusable-response-is-failure-next-connection]]; 실패 세트 20초 뒤 사용자 조회로 재생성 — [[DEC-0363-failed-explanation-user-retry-after-cooldown]]; AI 보기는 내용 검사 실패 시 재생성 — [[DEC-0372-ai-choice-content-rule-regenerate-not-save]]; 다음 문제 보기 미리 생성(`PrefetchService`)은 호출 0건 죽은 코드라 삭제, `ChoiceSetSource.AI_PREFETCH`는 계약·DB 값이라 유지 — [[ISS-0566-dead-quiz-session-prefetch-removed]]; 벡터 검색 5초 제한 + 서킷, 오류 해설 하루 50회 제한 — [[ISS-0555-server-performance-reliability-cost]]. 활성 결정 47개, 열린 이슈 1개. AI 생성 글(보기 근거와 본문, 해설, 통계 분석, 세션 코멘트)은 저장, 응답 전에 서버 `ForbiddenPunctuationCleaner` 하나로 줄표와 가운뎃점을 정리하고, 생성 프롬프트 12개는 맨 앞에 문체 규칙: [[DEC-0277-no-dash-middle-dot-server-cleaner]] (#905). AI 새 보기 칩은 제출 전 지금 문제부터 적용, 같은 화면 생성 겹침 없음, 웹도 회원 방식을 지킴: [[DEC-0275-choice-mode-chip-applies-before-submit]] (#907, #913, DEC-0261 대체). 이상 main 머지, 배포 전. 통계 AI 분석은 서버 판정 + LLM 한 문장 — [[DEC-0259-ai-analysis-server-decides-llm-explains]], 예상 점수 — [[DEC-0260-exam-forecast-score-thresholds]]. 프롬프트 키 원본은 `PromptKey` — [[DEC-0265-prompt-key-enum-single-source]]. LLM 재시도·대체 호출은 `error_kind` 기준 — [[DEC-0267-ai-retry-fallback-by-error-kind]]. AI 코멘트는 없는·남의 세션이면 LLM 없이 고정 응답, 회원별 요청 제한, 재색인은 트랜잭션 밖 — [[ISS-0467-server-audit-llm-limit-osiv-choice-set-cache]]. 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다.
 
 ## 활성 결정
+- [[DEC-0373-concept-ai-choice-independent-second-solve]] — AI 개념 보기 경로 유지, 생성 직후 정답 표시·근거 숨긴 별도 AI 풀이로 정답 키 일치 시에만 저장, 불일치는 3회 한도 재생성 (#1251, 사용자 결정 "유지하고 검증만 추가")
 - [[DEC-0372-ai-choice-content-rule-regenerate-not-save]] — AI 보기 세트가 내용 검사(빈 본문·중복·규칙 8)에 걸리면 저장 안 하고 재생성 (#1236)
 - [[DEC-0363-failed-explanation-user-retry-after-cooldown]] — 실패 3회 다 쓴 해설 세트도 실패 20초 뒤 사용자 조회 1회로 재생성(세트당 분당 3회), 백필은 3회 미만만 (#1232)
 - [[DEC-0362-claude-unusable-response-is-failure-next-connection]] — Claude 거절·토큰 상한·빈 본문은 HTTP 200이어도 실패 > 다음 연결(Gemini), 해설은 같은 연결 순서 재시도 없음 (#1232)
@@ -81,6 +82,8 @@ AI 서버·LLM 호출·선택지 생성·해설·프롬프트·임베딩
 - [[DOC-0004-ai-implementation-code-trace]] (internal, 2026-11-13 코드 기준) — AI 호출 지도: AI 서버 경로(생성·색인·추천)와 Spring 직접 LLM 경로(해설·분석), 연결 우선순위 대체. 열린 질문: 루트 문서의 통신 구조와 실제 경로 차이
 
 ## 관련 이슈
+- [[ISS-0574-concept-ai-choice-answer-cross-verification]] (resolved, #1251, PR #1252): AI 개념 보기 정답 교차 검증 추가, 운영 대상 문항 0개라 현재 안전망. 완료 리포트 [[ISS-0574-concept-ai-choice-answer-cross-verification-report]]
+- [[ISS-0573-explanation-backfill-sets-per-run-24]] (resolved, #1248, PR #1249): 해설 재생성 대기 약 1,830세트 > 백필 1회 6 > 24세트(10분 간격 유지), 배포 후 created=24. 완료 리포트 [[ISS-0573-explanation-backfill-sets-per-run-24-report]]
 - [[ISS-0571-question-data-audit-registration-checks]] (resolved, #1236, PR #1242·#1243): 경로별 검사 부재 > 저장 시 정리·규칙 8·개념 고정 보기만·미리보기 DML 제외, 1,545문항 전수 점검 861건 수정(정답 키 0). 338cad52 Oracle 실측·AI 개념 보기 경로 결정 남음. 완료 리포트 [[ISS-0571-question-data-audit-registration-checks-report]]
 - [[ISS-0568-claude-explanation-refusal-empty-structured-output]] (resolved, #1232, PR #1237): AI 해설 11-23 이후 0건 > `workingNotes` 거절·`stop_reason` 미확인·재생성 조건, 배포 후 실패 세트 891개 재생성. 완료 리포트 [[ISS-0568-claude-explanation-refusal-empty-structured-output-report]]
 - [[ISS-0566-dead-quiz-session-prefetch-removed]] (resolved, #1224, PR #1228): `QuizSessionService`·`PrefetchService` 삭제(동작 변화 없음). 완료 리포트 [[ISS-0566-dead-quiz-session-prefetch-removed-report]]

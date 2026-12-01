@@ -2,7 +2,7 @@
 type: cluster
 topic: question-bank
 created: 2026-10-29
-members: 117
+members: 119
 status: active
 related: []
 ---
@@ -13,9 +13,10 @@ related: []
 문제 등록·품질·검증·신고·토픽·난이도
 
 ## 현재 상태 요약
-(2026-11-30) 문항 글 정리는 엔티티 저장 훅 한 곳 — [[DEC-0370-save-time-text-line-normalization]]; 형식 규칙 8(이름표만 결과 표 보기, 앞 번호 중복, 작성 중간 글); 개념 문제는 고정 보기로만 등록 — [[DEC-0369-concept-questions-curated-only-enforced]]; 결과 표 보기는 결과 행 JSON — [[DEC-0368-result-table-choices-json-rows-not-figure]]; 활성 1,545문항 전수 점검 861건 수정, 정답 키 오류 0 — [[ISS-0571-question-data-audit-registration-checks]]; 문제 오류 신고 15건 관리자 API로 처리(신고자 알림, 정답 표시 오류 1건 오답 보정), 미처리 0건; 보기 번호 이중 표시·보기 끝 빈 줄·CRLF 문항 3개 정리, 본문-보기 중복 유형은 전수 0건 — [[ISS-0567-narrow-code-block-indent-reported-question-cleanup]]; (2026-11-07, 자동 생성) 활성 결정 23개, 열린 이슈 1개. 문항 형식 규칙 단일 원본 `QuestionFormatRule`(사유별 결과, 규칙 7개)을 가져오기, 관리자 저장과 편집, 모의고사 공개 검사가 거치고, 문항과 생성 글에는 줄표와 가운뎃점을 쓰지 않으며 데이터 표는 스키마 표 한 곳: [[DEC-0277-no-dash-middle-dot-server-cleaner]] (#905, 운영 데이터와 프롬프트 정리 완료, 코드 배포 전). 지문 화면 규칙: [[DEC-0278-stem-blocks-single-table-shape]] (#903). 운영 문항의 지문 표 자동 정리는 옛 앱 보호를 위해 #903 앱 보급과 최소 버전 상향 뒤 적용: [[DEC-0279-stem-table-data-cleanup-after-min-version]] (#923 열림). 실제 SQLD 형식(결과 행 수, 오류 나는 SQL)과 함정 문제 92개 추가: [[ISS-0479-sqld-real-format-trap-questions]] (#834). 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 운영 활성 499건 구조 전수조사: 데이터 누락 0, 표 소실 17건은 앱 배치 원인 — [[ISS-0504-question-structure-audit-harness]]. 표 대체는 이름 기준(서버 `QuestionFormatRule`·하네스 lint 포함) — [[DEC-0292-stem-table-match-by-name-short-code-caption]](DEC-0278 대체). (2026-11-16) 문제 그림 필드 `figureSvg` 와 생성기 `tools/question-figure` 로 ERD 그림 문항 46개 운영 반영, 그림은 AI 이미지가 아니라 코드로 — [[DEC-0337-question-figure-code-generator-not-ai-image]] (#1132). 단답형은 만들지 않음 — [[DEC-0340-no-short-answer-convert-to-four-choice]].
+(2026-12-01) 기존 AI 개념 보기 경로는 유지하되 정답 교차 검증 뒤 저장 — [[DEC-0373-concept-ai-choice-independent-second-solve]]; 문항 글 정리는 엔티티 저장 훅 한 곳 — [[DEC-0370-save-time-text-line-normalization]]; 형식 규칙 8(이름표만 결과 표 보기, 앞 번호 중복, 작성 중간 글); 개념 문제는 고정 보기로만 등록 — [[DEC-0369-concept-questions-curated-only-enforced]]; 결과 표 보기는 결과 행 JSON — [[DEC-0368-result-table-choices-json-rows-not-figure]]; 활성 1,545문항 전수 점검 861건 수정, 정답 키 오류 0 — [[ISS-0571-question-data-audit-registration-checks]]; 문제 오류 신고 15건 관리자 API로 처리(신고자 알림, 정답 표시 오류 1건 오답 보정), 미처리 0건; 보기 번호 이중 표시·보기 끝 빈 줄·CRLF 문항 3개 정리, 본문-보기 중복 유형은 전수 0건 — [[ISS-0567-narrow-code-block-indent-reported-question-cleanup]]; (2026-11-07, 자동 생성) 활성 결정 23개, 열린 이슈 1개. 문항 형식 규칙 단일 원본 `QuestionFormatRule`(사유별 결과, 규칙 7개)을 가져오기, 관리자 저장과 편집, 모의고사 공개 검사가 거치고, 문항과 생성 글에는 줄표와 가운뎃점을 쓰지 않으며 데이터 표는 스키마 표 한 곳: [[DEC-0277-no-dash-middle-dot-server-cleaner]] (#905, 운영 데이터와 프롬프트 정리 완료, 코드 배포 전). 지문 화면 규칙: [[DEC-0278-stem-blocks-single-table-shape]] (#903). 운영 문항의 지문 표 자동 정리는 옛 앱 보호를 위해 #903 앱 보급과 최소 버전 상향 뒤 적용: [[DEC-0279-stem-table-data-cleanup-after-min-version]] (#923 열림). 실제 SQLD 형식(결과 행 수, 오류 나는 SQL)과 함정 문제 92개 추가: [[ISS-0479-sqld-real-format-trap-questions]] (#834). 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 운영 활성 499건 구조 전수조사: 데이터 누락 0, 표 소실 17건은 앱 배치 원인 — [[ISS-0504-question-structure-audit-harness]]. 표 대체는 이름 기준(서버 `QuestionFormatRule`·하네스 lint 포함) — [[DEC-0292-stem-table-match-by-name-short-code-caption]](DEC-0278 대체). (2026-11-16) 문제 그림 필드 `figureSvg` 와 생성기 `tools/question-figure` 로 ERD 그림 문항 46개 운영 반영, 그림은 AI 이미지가 아니라 코드로 — [[DEC-0337-question-figure-code-generator-not-ai-image]] (#1132). 단답형은 만들지 않음 — [[DEC-0340-no-short-answer-convert-to-four-choice]].
 
 ## 활성 결정
+- [[DEC-0373-concept-ai-choice-independent-second-solve]] — AI 개념 보기 경로 유지, 생성 직후 정답 표시·근거 숨긴 별도 AI 풀이로 정답 키 일치 시에만 저장, 불일치는 3회 한도 재생성 (#1251, 사용자 결정 "유지하고 검증만 추가")
 - [[DEC-0372-ai-choice-content-rule-regenerate-not-save]] — AI 보기 세트가 내용 검사(빈 본문·중복·규칙 8)에 걸리면 저장 안 하고 재생성 (#1236)
 - [[DEC-0371-preview-excludes-trailing-stem-dml]] — 데이터 미리보기 표는 샘플 끝 지문 DML 구간 제외(샘플 전체가 같으면 제외 안 함), 실행 데이터 불변 (#1236)
 - [[DEC-0370-save-time-text-line-normalization]] — 문항 글 정리(CRLF > LF, 앞 빈 줄·끝 공백)는 엔티티 저장 훅 `TextLineNormalizer` 한 곳 (#1236)
@@ -66,6 +67,7 @@ related: []
 - [[DOC-0007-question-bank-implementation-code-trace]] (internal, 2026-11-13 코드 기준) — 문제 은행 지도: 등록 3경로와 형식 관문, 선택지 세트 관리, 비활성화 삭제, 신고 처리(비활성화·소급 보정·신고자 알림)
 
 ## 관련 이슈
+- [[ISS-0574-concept-ai-choice-answer-cross-verification]] (resolved, #1251, PR #1252): AI 개념 보기 정답 교차 검증 추가, 운영 대상 문항 0개라 현재 안전망. 완료 리포트 [[ISS-0574-concept-ai-choice-answer-cross-verification-report]]
 - [[ISS-0571-question-data-audit-registration-checks]] (resolved, #1236, PR #1242·#1243): 경로별 검사 부재 > 저장 시 정리·규칙 8·개념 고정 보기만·미리보기 DML 제외, 1,545문항 전수 점검 861건 수정(정답 키 0). 338cad52 Oracle 실측·AI 개념 보기 경로 결정 남음. 완료 리포트 [[ISS-0571-question-data-audit-registration-checks-report]]
 - [[ISS-0570-result-table-choices-in-figure-viewer-broken]] (resolved, #1234, PR #1235): 결과 표 그림 + 이름표 보기 13문항 > 결과 행 JSON, 그림 크게 보기 `SizedBox.expand`. 완료 리포트 [[ISS-0570-result-table-choices-in-figure-viewer-broken-report]]
 - [[ISS-0567-narrow-code-block-indent-reported-question-cleanup]] (resolved, #1225): 신고 15건 처리(해결 5·기각 10), 문항 31cb0b65·381f724c·8f5ee36b 데이터 정리. AI 일회성 보기 품질과 f16c23ee·1e0d1c2e는 남음. 완료 리포트 [[ISS-0567-narrow-code-block-indent-reported-question-cleanup-report]]
