@@ -16,6 +16,7 @@ import '../../presentation/pages/questions/random_practice_summary_page.dart';
 import '../../presentation/pages/questions/question_detail_page.dart';
 import '../../presentation/pages/questions/wrong_notes_page.dart';
 import '../app_routes.dart';
+import '../path_parameter_screen_key.dart';
 import '../push_link_routes.dart';
 import '../questions_tab_view.dart';
 import '../result_route_arguments.dart';
@@ -106,13 +107,18 @@ List<RouteBase> buildPracticeRoutes(
   GoRoute(
     path: AppRoutes.questionDetailPattern,
     parentNavigatorKey: rootNavigatorKey,
-    builder: (_, state) => QuestionDetailPage(
-      questionUuid: state.pathParameters[AppRoutes.questionUuidParameter]!,
-      isPushEntry: state.extra is PushEntryMarker,
-      isWrongNoteRetry:
-          state.uri.queryParameters[AppRoutes.questionEntryQuery] ==
-          AppRoutes.wrongNoteEntryQueryValue,
-    ),
+    builder: (_, state) {
+      final questionUuid =
+          state.pathParameters[AppRoutes.questionUuidParameter]!;
+      return QuestionDetailPage(
+        key: pathParameterScreenKey(state),
+        questionUuid: questionUuid,
+        isPushEntry: state.extra is PushEntryMarker,
+        isWrongNoteRetry:
+            state.uri.queryParameters[AppRoutes.questionEntryQuery] ==
+            AppRoutes.wrongNoteEntryQueryValue,
+      );
+    },
   ),
 
   // 풀스크린: 챕터 결과 (챕터 화면을 대신해 열림)
