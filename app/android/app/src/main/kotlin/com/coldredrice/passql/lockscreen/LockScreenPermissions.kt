@@ -9,7 +9,7 @@ import android.os.PowerManager
 import android.provider.Settings
 
 /**
- * 잠금화면 권한 조회: 필수 3개(다른 앱 위에 표시, 알림, 배터리 최적화 제외) + 삼성 기기 여부
+ * 잠금화면 권한 조회: 필수 3개(다른 앱 위에 표시, 알림, 배터리 최적화 제외)
  * 서비스 시작 방어·Dart 권한 단계가 같은 판정을 씀
  */
 object LockScreenPermissions {
@@ -28,8 +28,6 @@ object LockScreenPermissions {
         return powerManager.isIgnoringBatteryOptimizations(context.packageName)
     }
 
-    fun isSamsung(): Boolean = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
-
     /** 필수 3개 모두 켜짐 (하나라도 없으면 서비스 시작 안 함) */
     fun hasRequiredPermissions(context: Context): Boolean =
         canDrawOverlays(context) &&
@@ -40,6 +38,5 @@ object LockScreenPermissions {
         "canDrawOverlays" to canDrawOverlays(context),
         "hasNotificationPermission" to hasNotificationPermission(context),
         "isIgnoringBatteryOptimizations" to isIgnoringBatteryOptimizations(context),
-        "isSamsung" to isSamsung(),
     )
 }

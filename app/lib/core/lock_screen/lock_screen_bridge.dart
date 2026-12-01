@@ -33,27 +33,24 @@ abstract final class LockScreenRoutes {
       route.startsWith(prefix) ? route.substring(prefix.length) : null;
 }
 
-/// 잠금화면 권한 4개: 필수 3개(다른 앱 위에 표시, 알림, 배터리 최적화 제외) + 삼성 기기 여부(절전 예외 권장)
+/// 잠금화면 필수 권한 3개: 다른 앱 위에 표시, 알림, 배터리 최적화 제외(제한 없음)
 @immutable
 class LockScreenPermissionStatus {
   const LockScreenPermissionStatus({
     required this.canDrawOverlays,
     required this.hasNotificationPermission,
     required this.isIgnoringBatteryOptimizations,
-    required this.isSamsung,
   });
 
   static const LockScreenPermissionStatus none = LockScreenPermissionStatus(
     canDrawOverlays: false,
     hasNotificationPermission: false,
     isIgnoringBatteryOptimizations: false,
-    isSamsung: false,
   );
 
   final bool canDrawOverlays;
   final bool hasNotificationPermission;
   final bool isIgnoringBatteryOptimizations;
-  final bool isSamsung;
 
   /// 필수 3개 모두 켜짐 (켜기·"권한 필요" 판정 기준)
   bool get hasRequiredPermissions =>
@@ -67,7 +64,6 @@ class LockScreenPermissionStatus {
         hasNotificationPermission: map['hasNotificationPermission'] == true,
         isIgnoringBatteryOptimizations:
             map['isIgnoringBatteryOptimizations'] == true,
-        isSamsung: map['isSamsung'] == true,
       );
 }
 
@@ -177,8 +173,6 @@ class LockScreenBridge {
       _invoke<void>('openNotificationSettings');
   Future<void> openBatteryOptimizationSettings() =>
       _invoke<void>('openBatteryOptimizationSettings');
-  Future<void> openSamsungPowerSettings() =>
-      _invoke<void>('openSamsungPowerSettings');
 
   /// 켜기 (쉬는 중이면 쉬기도 해제): 필수 권한 3개가 없으면 네이티브가 거부 > false
   Future<bool> enable({
