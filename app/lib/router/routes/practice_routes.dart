@@ -16,6 +16,7 @@ import '../../presentation/pages/questions/random_practice_summary_page.dart';
 import '../../presentation/pages/questions/question_detail_page.dart';
 import '../../presentation/pages/questions/wrong_notes_page.dart';
 import '../app_routes.dart';
+import '../path_parameter_screen_key.dart';
 import '../push_link_routes.dart';
 import '../questions_tab_view.dart';
 import '../result_route_arguments.dart';
@@ -110,8 +111,7 @@ List<RouteBase> buildPracticeRoutes(
       final questionUuid =
           state.pathParameters[AppRoutes.questionUuidParameter]!;
       return QuestionDetailPage(
-        // 링크(go)로 다른 문항을 열면 page key(경로 패턴)가 같아 화면 상태가 남음 > 문항별 새 상태 (#1256)
-        key: ValueKey(questionUuid),
+        key: pathParameterScreenKey(state),
         questionUuid: questionUuid,
         isPushEntry: state.extra is PushEntryMarker,
         isWrongNoteRetry:

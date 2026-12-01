@@ -143,83 +143,91 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
     // 선택지 받기가 하루 한도로 막힘 > 본문은 한도 화면, 하단 바 없음
     final choiceLimitFailure = dailyLimitFailureOfChoiceGeneration(interaction);
 
-    return Scaffold(
-      // 하단 제출 바(글래스) 뒤로 본문이 비쳐 보이도록 body 를 바 아래까지 확장한다.
-      extendBody: true,
-      appBar: PassqlNavBar(
-        title: detailAsync.valueOrNull?.topicName ?? '문제 풀기',
-        leading: PassqlNavLeading.back,
-        // 링크로 바로 연 화면은 아래 화면이 없음 > 홈으로 (#1256)
-        onLeadingTap: () =>
-            context.canPop() ? context.pop() : context.go(AppRoutes.home),
-        // 즐겨찾기 별 (#1082)
-        trailing: QuestionBookmarkButton(questionUuid: widget.questionUuid),
-      ),
-      // 로딩 자리 스켈레톤 > 내용 페이드 교체, 해설 시트는 본문 위에 떠서 하단 바를 가리지 않음
-      body: AiExplanationDock(
-        child: PassqlAsyncSwitcher(
-          value: detailAsync,
-          loadingBuilder: () => const QuestionSolvingSkeleton(),
-          onRetry: _retryQuestionDetail,
-          // 프로 접근·한도·없는 문제는 사유 화면
-          errorBuilder: (error) {
-            _showProAccessFeedbackOnce(error);
-            return QuestionLoadErrorView(
-              error: error,
-              onRetry: _retryQuestionDetail,
-            );
-          },
-          // 선택지 한도 화면 <-> 풀이 본문 교체도 페이드
-          dataKeyOf: (_) => choiceLimitFailure != null ? 'limit' : 'data',
-          dataBuilder: (question) {
-            // 로드 성공 > 알림 진입 억제 해제 (이후 실패는 일반 진입처럼 안내)
-            _isProAccessNoticed = false;
-            // 최초 1회: 선택지 준비(재사용·생성 판단은 notifier 몫)
-            if (!_isChoicesInitialized) {
-              _isChoicesInitialized = true;
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                notifier.initializeChoices(question);
-              });
-            }
+    // 링크로 바로 연 화면: 아래 화면 없음 > 뒤로(화면 버튼·Android 뒤로 키) 시 홈 (#1256)
+    final hasScreenBelow = ModalRoute.of(context)?.canPop ?? true;
 
-            if (choiceLimitFailure != null) {
-              return QuestionLoadErrorView(
-                error: choiceLimitFailure,
-                onRetry: notifier.startSseGeneration,
-              );
-            }
-            // Scaffold 안쪽 context 여야 extendBody 가 더한 하단 바 높이를 읽는다.
-            return Builder(
-              builder: (context) => QuestionSolvingBody(
-                questionUuid: widget.questionUuid,
-                question: question,
-                interaction: interaction,
-                notifier: notifier,
-                submitResult: _gradedResult,
-                gradedSelectedKey: _gradedSelectedKey,
-                shouldShowChoiceModeIndicator: !widget.isWrongNoteRetry,
-                // 재시도가 소용없는 오류여도 다시 눌러 볼 수 있게 (막다른 길 방지)
-                shouldAlwaysAllowRetry: true,
-                // 유사 문제 (무료면 숨김)
-                gradedFooter: ref.watch(shouldShowProUiProvider)
-                    ? null
-                    : SimilarQuestionsSection(
-                        questionUuid: widget.questionUuid,
-                      ),
-              ),
-            );
-          },
+    return PopScope<Object?>(
+      canPop: hasScreenBelow,
+      onPopInvokedWithResult: (isPopped, _) {
+        if (!isPopped) context.go(AppRoutes.home);
+      },
+      child: Scaffold(
+        // 하단 제출 바(글래스) 뒤로 본문이 비쳐 보이도록 body 를 바 아래까지 확장한다.
+        extendBody: true,
+        appBar: PassqlNavBar(
+          title: detailAsync.valueOrNull?.topicName ?? '문제 풀기',
+          leading: PassqlNavLeading.back,
+          // Android 뒤로 키와 같은 길 (아래 PopScope)
+          onLeadingTap: () => Navigator.maybePop(context),
+          // 즐겨찾기 별 (#1082)
+          trailing: QuestionBookmarkButton(questionUuid: widget.questionUuid),
         ),
+        // 로딩 자리 스켈레톤 > 내용 페이드 교체, 해설 시트는 본문 위에 떠서 하단 바를 가리지 않음
+        body: AiExplanationDock(
+          child: PassqlAsyncSwitcher(
+            value: detailAsync,
+            loadingBuilder: () => const QuestionSolvingSkeleton(),
+            onRetry: _retryQuestionDetail,
+            // 프로 접근·한도·없는 문제는 사유 화면
+            errorBuilder: (error) {
+              _showProAccessFeedbackOnce(error);
+              return QuestionLoadErrorView(
+                error: error,
+                onRetry: _retryQuestionDetail,
+              );
+            },
+            // 선택지 한도 화면 <-> 풀이 본문 교체도 페이드
+            dataKeyOf: (_) => choiceLimitFailure != null ? 'limit' : 'data',
+            dataBuilder: (question) {
+              // 로드 성공 > 알림 진입 억제 해제 (이후 실패는 일반 진입처럼 안내)
+              _isProAccessNoticed = false;
+              // 최초 1회: 선택지 준비(재사용·생성 판단은 notifier 몫)
+              if (!_isChoicesInitialized) {
+                _isChoicesInitialized = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  notifier.initializeChoices(question);
+                });
+              }
+
+              if (choiceLimitFailure != null) {
+                return QuestionLoadErrorView(
+                  error: choiceLimitFailure,
+                  onRetry: notifier.startSseGeneration,
+                );
+              }
+              // Scaffold 안쪽 context 여야 extendBody 가 더한 하단 바 높이를 읽는다.
+              return Builder(
+                builder: (context) => QuestionSolvingBody(
+                  questionUuid: widget.questionUuid,
+                  question: question,
+                  interaction: interaction,
+                  notifier: notifier,
+                  submitResult: _gradedResult,
+                  gradedSelectedKey: _gradedSelectedKey,
+                  shouldShowChoiceModeIndicator: !widget.isWrongNoteRetry,
+                  // 재시도가 소용없는 오류여도 다시 눌러 볼 수 있게 (막다른 길 방지)
+                  shouldAlwaysAllowRetry: true,
+                  // 유사 문제 (무료면 숨김)
+                  gradedFooter: ref.watch(shouldShowProUiProvider)
+                      ? null
+                      : SimilarQuestionsSection(
+                          questionUuid: widget.questionUuid,
+                        ),
+                ),
+              );
+            },
+          ),
+        ),
+        // 하단 바 — 미제출: 제출 / 채점 뒤: 피드백 바 / 한도 화면: 없음
+        bottomNavigationBar: !detailAsync.hasValue || choiceLimitFailure != null
+            ? null
+            : _gradedResult == null
+            ? QuestionSubmitBar(
+                interaction: interaction,
+                onSubmit: () => _submitAnswer(context, notifier),
+              )
+            : _buildFeedbackBar(_gradedResult!, interaction),
       ),
-      // 하단 바 — 미제출: 제출 / 채점 뒤: 피드백 바 / 한도 화면: 없음
-      bottomNavigationBar: !detailAsync.hasValue || choiceLimitFailure != null
-          ? null
-          : _gradedResult == null
-          ? QuestionSubmitBar(
-              interaction: interaction,
-              onSubmit: () => _submitAnswer(context, notifier),
-            )
-          : _buildFeedbackBar(_gradedResult!, interaction),
     );
   }
 

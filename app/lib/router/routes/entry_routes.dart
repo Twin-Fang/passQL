@@ -7,6 +7,7 @@ import '../../presentation/pages/legal/legal_page.dart';
 import '../../presentation/pages/login/login_page.dart';
 import '../../presentation/pages/onboarding/onboarding_page.dart';
 import '../app_routes.dart';
+import '../path_parameter_screen_key.dart';
 
 /// 진입 화면 라우트 5개: 약관, 앱 시작 차단 2개(강제 업데이트·점검), 로그인, 온보딩
 List<RouteBase> buildEntryRoutes(GlobalKey<NavigatorState> rootNavigatorKey) =>
@@ -16,6 +17,7 @@ List<RouteBase> buildEntryRoutes(GlobalKey<NavigatorState> rootNavigatorKey) =>
         path: AppRoutes.legalPattern,
         parentNavigatorKey: rootNavigatorKey,
         builder: (_, state) => LegalPage(
+          key: pathParameterScreenKey(state),
           typeValue: state.pathParameters[AppRoutes.legalTypeParameter]!,
         ),
       ),
