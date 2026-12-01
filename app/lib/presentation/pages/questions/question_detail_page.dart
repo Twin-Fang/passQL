@@ -7,6 +7,7 @@ import '../../../presentation/providers/ai_explanation_session_provider.dart';
 import '../../../presentation/providers/learning_refresh.dart';
 import '../../../presentation/providers/plan_providers.dart';
 import '../../../presentation/providers/question_providers.dart';
+import '../../../router/app_routes.dart';
 import '../../../router/solving_flow_exit.dart';
 import '../../design/design.dart';
 import '../../widgets/ai_explanation/ai_explanation_dock.dart';
@@ -148,7 +149,9 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
       appBar: PassqlNavBar(
         title: detailAsync.valueOrNull?.topicName ?? '문제 풀기',
         leading: PassqlNavLeading.back,
-        onLeadingTap: () => context.pop(),
+        // 링크로 바로 연 화면은 아래 화면이 없음 > 홈으로 (#1256)
+        onLeadingTap: () =>
+            context.canPop() ? context.pop() : context.go(AppRoutes.home),
         // 즐겨찾기 별 (#1082)
         trailing: QuestionBookmarkButton(questionUuid: widget.questionUuid),
       ),

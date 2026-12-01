@@ -106,13 +106,19 @@ List<RouteBase> buildPracticeRoutes(
   GoRoute(
     path: AppRoutes.questionDetailPattern,
     parentNavigatorKey: rootNavigatorKey,
-    builder: (_, state) => QuestionDetailPage(
-      questionUuid: state.pathParameters[AppRoutes.questionUuidParameter]!,
-      isPushEntry: state.extra is PushEntryMarker,
-      isWrongNoteRetry:
-          state.uri.queryParameters[AppRoutes.questionEntryQuery] ==
-          AppRoutes.wrongNoteEntryQueryValue,
-    ),
+    builder: (_, state) {
+      final questionUuid =
+          state.pathParameters[AppRoutes.questionUuidParameter]!;
+      return QuestionDetailPage(
+        // 링크(go)로 다른 문항을 열면 page key(경로 패턴)가 같아 화면 상태가 남음 > 문항별 새 상태 (#1256)
+        key: ValueKey(questionUuid),
+        questionUuid: questionUuid,
+        isPushEntry: state.extra is PushEntryMarker,
+        isWrongNoteRetry:
+            state.uri.queryParameters[AppRoutes.questionEntryQuery] ==
+            AppRoutes.wrongNoteEntryQueryValue,
+      );
+    },
   ),
 
   // 풀스크린: 챕터 결과 (챕터 화면을 대신해 열림)
