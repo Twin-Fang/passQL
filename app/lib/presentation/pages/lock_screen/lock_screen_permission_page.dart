@@ -161,6 +161,7 @@ class _LockScreenPermissionPageState
               ),
               if (ref.watch(isLockScreenExecutableIncludedProvider))
                 const LockScreenQuestionTypeTile(),
+                const LockScreenMaxDifficultyTile(),
             ],
           ),
           const SizedBox(height: PassqlSpacing.lg),

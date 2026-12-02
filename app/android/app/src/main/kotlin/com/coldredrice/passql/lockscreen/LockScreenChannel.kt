@@ -51,6 +51,7 @@ class LockScreenChannel(
                     "isEnabled" to preferences.isEnabled,
                     "intervalMinutes" to preferences.intervalMinutes,
                     "isExecutableExcluded" to preferences.isExecutableExcluded,
+                    "maxDifficulty" to preferences.maxDifficulty,
                     "isFreshChoiceMode" to preferences.isFreshChoiceMode,
                     // 쉬기 끝 시각 (epoch 밀리초, 쉬지 않으면 0)
                     "pauseUntilMillis" to activePauseUntilMillis(),
@@ -110,6 +111,7 @@ class LockScreenChannel(
     private fun applySettings(call: MethodCall) {
         call.argument<Int>("intervalMinutes")?.let { preferences.intervalMinutes = it }
         call.argument<Boolean>("isExecutableExcluded")?.let { preferences.isExecutableExcluded = it }
+        call.argument<Int>("maxDifficulty")?.let { preferences.maxDifficulty = it }
         call.argument<Boolean>("isFreshChoiceMode")?.let { preferences.isFreshChoiceMode = it }
     }
 

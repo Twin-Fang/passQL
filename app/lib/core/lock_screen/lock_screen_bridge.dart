@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../logging/app_logger.dart';
+import '../utils/question_difficulty.dart';
 
 /// 잠금화면 > 앱 이동 경로 (네이티브 LockScreenRoutes.kt 와 같은 값)
 abstract final class LockScreenRoutes {
@@ -74,6 +75,7 @@ class LockScreenSettings {
     required this.isEnabled,
     required this.intervalMinutes,
     required this.isExecutableExcluded,
+    required this.maxDifficulty,
     this.pausedUntil,
   });
 
@@ -81,6 +83,7 @@ class LockScreenSettings {
     isEnabled: false,
     intervalMinutes: 30,
     isExecutableExcluded: false,
+    maxDifficulty: defaultLockScreenMaxDifficulty,
   );
 
   final bool isEnabled;
@@ -91,6 +94,9 @@ class LockScreenSettings {
   /// true = 객관식만
   final bool isExecutableExcluded;
 
+  /// 낼 문제 난이도 상한 (2 쉬움만, 3 보통까지, 5 전체)
+  final int maxDifficulty;
+
   /// 알림 "1시간 쉬기" 끝 시각 (쉬지 않으면 null, 읽은 시점 기준)
   final DateTime? pausedUntil;
 
@@ -100,6 +106,8 @@ class LockScreenSettings {
         intervalMinutes:
             (map['intervalMinutes'] as int?) ?? disabled.intervalMinutes,
         isExecutableExcluded: map['isExecutableExcluded'] == true,
+        maxDifficulty:
+            (map['maxDifficulty'] as int?) ?? defaultLockScreenMaxDifficulty,
         pausedUntil: _toPausedUntil(map['pauseUntilMillis']),
       );
 
@@ -190,9 +198,11 @@ class LockScreenBridge {
   Future<void> updateSettings({
     int? intervalMinutes,
     bool? isExecutableExcluded,
+    int? maxDifficulty,
   }) => _invoke<void>('updateSettings', {
     'intervalMinutes': ?intervalMinutes,
     'isExecutableExcluded': ?isExecutableExcluded,
+    'maxDifficulty': ?maxDifficulty,
   });
 
   /// 오늘 크레딧 소진 화면을 보였음 > 그날은 안 띄움
