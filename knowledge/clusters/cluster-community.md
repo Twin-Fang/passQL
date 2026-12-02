@@ -2,7 +2,7 @@
 type: cluster
 topic: community
 created: 2026-10-29
-members: 28
+members: 29
 status: active
 related: []
 ---
@@ -26,6 +26,7 @@ related: []
 - [[DEC-0157-community-bottom-tab]] → DEC-0167
 
 ## 관련 이슈
+- [[ISS-0578-lock-screen-discussion-login-required-storage-token-retry]] (resolved, #1262, PR #1263): 잠금화면 의견 「로그인이 필요합니다」 > 저장소 토큰 재시도 401 이면 단일 재발급 후 재시도. 완료 리포트 [[ISS-0578-lock-screen-discussion-login-required-storage-token-retry-report]]
 - [[ISS-0561-discussion-hot-score-postgresql-timestampdiff]] (resolved, #1202, PR #1203): 토론 인기 점수 갱신이 PostgreSQL 에서 `TIMESTAMPDIFF`로 실패 > `EXTRACT(EPOCH FROM ...)`. 완료 리포트 [[ISS-0561-discussion-hot-score-postgresql-timestampdiff-report]]
 - [[ISS-0559-ranking-total-daily-counter-recommendation]] (resolved, #1200, PR #1207): 순위 응답 `totalParticipants`, `RedisWindowCounter` 공통화, 추천 조회 N+1 > IN 조회. 완료 리포트 [[ISS-0559-ranking-total-daily-counter-recommendation-report]]
 - [[ISS-0553-profile-pass-community-polish]] (resolved, #1185, PR #1192): 프로필 보너스 카드 연결, 비교표 실제 범위, 프로필 기록 먼저, 혜택 아이콘 한 색. 완료 리포트 [[ISS-0553-profile-pass-community-polish-report]]

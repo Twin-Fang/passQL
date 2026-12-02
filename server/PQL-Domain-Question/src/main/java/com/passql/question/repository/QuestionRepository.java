@@ -54,12 +54,14 @@ public interface QuestionRepository extends JpaRepository<Question, UUID>, JpaSp
     @Query("SELECT q.questionUuid FROM Question q WHERE q.isActive = true"
             + " AND q.choiceSetPolicy <> com.passql.question.constant.ChoiceSetPolicy.HYBRID"
             + " AND (:isExecutableExcluded = false OR q.executionMode <> com.passql.question.constant.ExecutionMode.EXECUTABLE)"
+            + " AND q.difficulty <= :maxDifficulty"
             + " AND EXISTS (SELECT 1 FROM QuestionChoiceSet s WHERE s.questionUuid = q.questionUuid"
             + "   AND s.status = com.passql.question.constant.ChoiceSetStatus.OK"
             + "   AND (s.sandboxValidationPassed = true"
             + "     OR q.executionMode = com.passql.question.constant.ExecutionMode.CONCEPT_ONLY"
             + "     OR (q.choiceSetPolicy = com.passql.question.constant.ChoiceSetPolicy.CURATED_ONLY AND s.source IN :curatedSources)))")
     List<UUID> findReadyActiveQuestionUuids(@Param("isExecutableExcluded") boolean isExecutableExcluded,
+                                            @Param("maxDifficulty") int maxDifficulty,
                                             @Param("curatedSources") Collection<ChoiceSetSource> curatedSources);
 
     /** 대시보드 집계용 — 전체 활성 문제 수 count 쿼리 */
