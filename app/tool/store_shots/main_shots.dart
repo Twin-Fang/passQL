@@ -4,7 +4,7 @@
 // 앱 전체를 그대로 띄우되 Dio 를 가짜 어댑터로 바꿔 canned 응답을 돌려준다.
 // 빌드: flutter build ios --simulator -t tool/store_shots/main_shots.dart
 // 촬영: echo /stats > /tmp/passql_shot_route.txt && xcrun simctl launch <기기> com.coldredrice.passql
-// 연출(경로 대신 적음): execute-ok(SQL 실행 성공 표), execute-fail(SQL 실행 실패 카드), chapter-result(문제 목록 > 챕터 > 챕터 결과), ai-sheet(오답 AI 해설 시트),
+// 연출(경로 대신 적음): execute-ok(SQL 실행 성공 표), execute-fail(SQL 실행 실패 카드), chapter-result(문제 목록 > 챕터 > 챕터 결과), ai-sheet(오답 제출 > 해설 영역 펼침),
 //   real-mode(새 보기로 풀기 문제 > 선택지 생성 중에서 멈춤),
 //   onboarding-1~4(온보딩 n장), onboarding-celebration(온보딩 첫 문제 축하), onboarding-tour(4장 넘김 > 축하 영상),
 //   withdraw-confirm(설정 > 회원 탈퇴 확인창 > 확인 문구 입력 영상),
@@ -49,10 +49,11 @@ import 'package:passql_app/presentation/providers/chapter_providers.dart';
 import 'package:passql_app/presentation/providers/question_providers.dart';
 import 'package:passql_app/presentation/providers/push_notification_providers.dart';
 import 'package:passql_app/presentation/providers/theme_mode_provider.dart';
-import 'package:passql_app/presentation/design/design.dart' show PassqlPressable, PassqlSemanticButton;
+import 'package:passql_app/presentation/design/design.dart' show PassqlButton, PassqlPressable, PassqlSemanticButton;
 import 'package:passql_app/presentation/widgets/community/community_compose_bar.dart';
 import 'package:passql_app/presentation/widgets/common/app_toast.dart';
-import 'package:passql_app/presentation/widgets/question/ai_explain_sheet.dart';
+import 'package:passql_app/presentation/widgets/ai_explanation/ai_explanation_preview_card.dart';
+import 'package:passql_app/presentation/widgets/question/choice_item_card.dart';
 import 'package:passql_app/presentation/widgets/settings/settings_group.dart';
 import 'package:passql_app/router/app_launch_gate_routing.dart';
 import 'package:passql_app/router/app_router.dart';
@@ -341,7 +342,7 @@ final _latestTrendQuestionTotal = _latestTrendTopics.fold<int>(
 Map<String, dynamic> _examTrendReport() => {
   'title': '2026 SQLD 출제 경향',
   'basisDescription': '최근 회차 복원 기출 분석',
-  'updatedDate': '2026-10-20',
+  'updatedDate': _formatShotDate(DateTime.now().subtract(const Duration(days: 3))),  // 최근 갱신처럼 보이게 오늘 기준
   'summary':
       '짧은 쿼리에 NULL 함정을 숨기고 결과를 따라가게 하는 문제가 중심이에요.',
   'latestTrendQuestionCount': _latestTrendQuestionTotal,
@@ -674,7 +675,7 @@ Object? _respond(RequestOptions o) {
   }
   if (p.endsWith('/daily-set/leaderboard')) {
     return {
-      'date': '2026-10-07',
+      'date': _formatShotDate(DateTime.now()),  // 리더보드는 오늘 기준
       'entries': [
         {'rank': 1, 'nickname': '쿼리장인', 'correctCount': 5},
         {'rank': 2, 'nickname': '조인마스터', 'correctCount': 5},
@@ -825,6 +826,10 @@ List<Map<String, dynamic>> _communityPosts() => [
 /// 실행형(EXECUTABLE) 문제: execute-fail 연출용, 실행 API 는 SANDBOX_TIMEOUT 으로 실패
 const _executableQuestionUuid = '22222222-0000-4000-8000-000000000005';
 const _executableChoiceSql = 'SELECT ENAME FROM EMP WHERE SAL >= 3000;';
+
+/// 가짜 데이터용 날짜 문자열 (yyyy-MM-dd, 앱이 기대하는 서버 형식)
+String _formatShotDate(DateTime date) =>
+    '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
 // 연출 execute-ok 일 때만 실행 API 성공 (그 외 SANDBOX_TIMEOUT)
 var _isExecuteSuccessScene = false;
@@ -1096,21 +1101,81 @@ void _tapFirstSocialLoginButton() {
   onPressed?.call();
 }
 
+/// 실행형 문제를 열어 오답 B 를 실제 보기 카드·제출 버튼 콜백으로 제출 (채점 표시까지 대기)
+Future<void> _solveWrongAnswerThroughUi(Duration settleDelay) async {
+  AppRouter.router.go(AppRoutes.questionDetail(_executableQuestionUuid));
+  // 선택지 세트 준비(가짜 SSE/세트 응답)까지 대기
+  await Future<void>.delayed(settleDelay * 2);
+  _tapChoiceCard('B');
+  await Future<void>.delayed(const Duration(milliseconds: 500));
+  _tapSubmitButton();
+  await Future<void>.delayed(settleDelay);
+}
+
+/// 보기 카드 탭 콜백(고르기)을 직접 부른다
+void _tapChoiceCard(String choiceKey) {
+  VoidCallback? onTap;
+  void visit(Element element) {
+    final widget = element.widget;
+    if (onTap == null && widget is ChoiceItemCard && widget.item.key == choiceKey) onTap = widget.onTap;
+    if (onTap == null) element.visitChildren(visit);
+  }
+
+  WidgetsBinding.instance.rootElement?.visitChildren(visit);
+  onTap?.call();
+}
+
+/// 채점 뒤 보기의 '▶ 실행' 콜백(없으면 카드 탭 콜백)을 직접 부른다
+void _tapChoiceRun(String choiceKey) {
+  VoidCallback? onTap;
+  void visit(Element element) {
+    final widget = element.widget;
+    if (onTap == null && widget is ChoiceItemCard && widget.item.key == choiceKey) {
+      onTap = widget.onRunTap ?? widget.onGradedTap;
+    }
+    if (onTap == null) element.visitChildren(visit);
+  }
+
+  WidgetsBinding.instance.rootElement?.visitChildren(visit);
+  onTap?.call();
+}
+
+/// 하단 '제출' 버튼 콜백을 직접 부른다
+void _tapSubmitButton() {
+  VoidCallback? onPressed;
+  void visit(Element element) {
+    final widget = element.widget;
+    if (onPressed == null && widget is PassqlButton && widget.label == '제출') onPressed = widget.onPressed;
+    if (onPressed == null) element.visitChildren(visit);
+  }
+
+  WidgetsBinding.instance.rootElement?.visitChildren(visit);
+  onPressed?.call();
+}
+
+/// 피드백 바 해설 미리보기 카드의 '해설 전체 보기' 콜백을 직접 부른다
+void _tapExplanationPreview() {
+  VoidCallback? onOpen;
+  void visit(Element element) {
+    final widget = element.widget;
+    if (onOpen == null && widget is AiExplanationPreviewCard) onOpen = widget.onOpenFullExplanation;
+    if (onOpen == null) element.visitChildren(visit);
+  }
+
+  WidgetsBinding.instance.rootElement?.visitChildren(visit);
+  onOpen?.call();
+}
+
 /// 경로 이동 또는 연출 6종(execute-ok, real-mode, execute-fail, chapter-result, ai-sheet, result)
 Future<void> _openRoute(String route, ProviderContainer container) async {
   const settleDelay = Duration(milliseconds: 1500);
   switch (route) {
     case 'execute-ok':
-      // 실행형 문제 > 선택지 A 선택·실행 > 실행 성공 결과 표
+      // 실제 흐름: 실행형 문제 > 오답 보기 B 선택 > 제출 > 채점 뒤 정답 보기 A 실행 > 성공 결과 표
+      // 채점 전에는 실행이 막혀 있어 제출(가짜 /submit)을 먼저 거친다
       _isExecuteSuccessScene = true;
-      AppRouter.router.go(AppRoutes.questionDetail(_executableQuestionUuid));
-      await Future<void>.delayed(settleDelay);
-      container
-          .read(questionInteractionProvider(_executableQuestionUuid).notifier)
-          .selectChoice('A');
-      await container
-          .read(questionInteractionProvider(_executableQuestionUuid).notifier)
-          .runChoice(choiceKey: 'A', sql: _executableChoiceSql);
+      await _solveWrongAnswerThroughUi(settleDelay);
+      _tapChoiceRun('A');
     case 'real-mode':
       AppRouter.router.go(AppRoutes.questionDetail(_executableQuestionUuid));
     case 'execute-fail':
@@ -1141,17 +1206,11 @@ Future<void> _openRoute(String route, ProviderContainer container) async {
         ),
       );
     case 'ai-sheet':
-      // 실행형 문제 > 오답 AI 해설 시트 (스켈레톤 > 반짝이 태그 > 단어 순차 등장)
-      AppRouter.router.go(AppRoutes.questionDetail(_executableQuestionUuid));
-      await Future<void>.delayed(settleDelay);
-      final sheetContext = AppRouter.router.routerDelegate.navigatorKey.currentContext;
-      if (sheetContext != null && sheetContext.mounted) {
-        unawaited(AiExplainSheet.show(
-          sheetContext,
-          payload: {'questionUuid': _executableQuestionUuid, 'selectedChoiceKey': 'B'},
-          isErrorExplain: false,
-        ));
-      }
+      // 실제 흐름: 실행형 문제 > 오답 B 제출 > 하단 피드백 바 해설 미리보기 > 해설 영역(AiExplanationDock) 펼침
+      await _solveWrongAnswerThroughUi(settleDelay);
+      // 미리보기 해설(/ai/choice-explanation 가짜 응답)이 도착할 시간
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+      _tapExplanationPreview();
     case 'onboarding-celebration':
       // 온보딩 첫 문제 뒤 축하 화면 (이어서 풀기)
       AppRouter.router.push(AppRoutes.onboardingCelebration, extra: false);
