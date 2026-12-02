@@ -2,7 +2,7 @@
 type: cluster
 topic: practice
 created: 2026-10-29
-members: 268
+members: 269
 status: active
 related: []
 ---
@@ -118,6 +118,7 @@ related: []
 - [[DOC-0003-practice-implementation-code-trace]] (internal, 2026-11-13 코드 기준) — 풀이 구현 지도: 열기·SSE 선택지·실행·제출 채점, 하루 한도 판정(열기·제출 공통), 보너스·크레딧 내역, 오늘의 세트
 
 ## 관련 이슈
+- [[ISS-0579-lock-screen-question-difficulty-max-difficulty-choice]] (open, #1269): 잠금화면 문제 난이도 상한 `maxDifficulty`(쉬움만·보통까지·전체, 기본 보통까지) 설정 추가, 배포·실기기 확인 대기
 - [[ISS-0577-lock-screen-battery-step-app-screen-samsung-step]] (resolved, #1260, PR #1261): 배터리 단계 전체 목록 검색·제한 없음인데 삼성 예외 단계 남음 > 앱 배터리 화면 바로 열기, 삼성 단계 제거. 완료 리포트 [[ISS-0577-lock-screen-battery-step-app-screen-samsung-step-report]]
 - [[ISS-0578-lock-screen-discussion-login-required-storage-token-retry]] (resolved, #1262, PR #1263): 잠금화면 의견 「로그인이 필요합니다」 > 저장소 토큰 재시도 401 이면 단일 재발급 후 재시도. 완료 리포트 [[ISS-0578-lock-screen-discussion-login-required-storage-token-retry-report]]
 - [[ISS-0576-deep-link-stacked-detail-empty-choices-wide-table]] (resolved, #1256, PR #1257): 링크로 문항 연달아 열면 보기 빔·뒤로 실패 > 실제 경로 화면 키·홈 복귀, 5열 결과 표 여백 축소·페이드, 지문 DML은 누락 아님. 완료 리포트 [[ISS-0576-deep-link-stacked-detail-empty-choices-wide-table-report]]
