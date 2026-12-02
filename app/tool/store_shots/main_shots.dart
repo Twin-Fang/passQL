@@ -5,7 +5,7 @@
 // 빌드: flutter build ios --simulator -t tool/store_shots/main_shots.dart
 // 촬영: echo /stats > /tmp/passql_shot_route.txt && xcrun simctl launch <기기> com.coldredrice.passql
 // 연출(경로 대신 적음): execute-ok(SQL 실행 성공 표), execute-fail(SQL 실행 실패 카드), chapter-result(문제 목록 > 챕터 > 챕터 결과), ai-sheet(오답 제출 > 해설 영역 펼침),
-//   real-mode(새 보기로 풀기 문제 > 선택지 생성 중에서 멈춤),
+//   choices-ready(제출 전 풀이 화면, 보기 A 선택), real-mode(새 보기로 풀기 문제 > 선택지 생성 중에서 멈춤),
 //   onboarding-1~4(온보딩 n장), onboarding-celebration(온보딩 첫 문제 축하), onboarding-tour(4장 넘김 > 축하 영상),
 //   withdraw-confirm(설정 > 회원 탈퇴 확인창 > 확인 문구 입력 영상),
 //   nickname-sheet(내 프로필 > 닉네임 변경 시트), nickname-toast(내 프로필 + 닉네임 변경 토스트),
@@ -1136,6 +1136,25 @@ Future<void> _solveWrongAnswerThroughUi(Duration settleDelay) async {
   await Future<void>.delayed(settleDelay);
 }
 
+/// 풀이 화면 본문(세로 스크롤 중 가장 긴 것)을 맨 아래로 이동
+void _scrollQuestionBodyToBottom() {
+  ScrollPosition? longest;
+  void visit(Element element) {
+    final widget = element.widget;
+    if (widget is Scrollable && widget.axis == Axis.vertical && element is StatefulElement) {
+      final state = element.state;
+      if (state is ScrollableState) {
+        final position = state.position;
+        if (longest == null || position.maxScrollExtent > longest!.maxScrollExtent) longest = position;
+      }
+    }
+    element.visitChildren(visit);
+  }
+
+  WidgetsBinding.instance.rootElement?.visitChildren(visit);
+  longest?.jumpTo(longest!.maxScrollExtent);
+}
+
 /// 보기 카드 탭 콜백(고르기)을 직접 부른다
 void _tapChoiceCard(String choiceKey) {
   VoidCallback? onTap;
@@ -1200,6 +1219,16 @@ Future<void> _openRoute(String route, ProviderContainer container) async {
       _isExecuteSuccessScene = true;
       await _solveWrongAnswerThroughUi(settleDelay);
       _tapChoiceRun('A');
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+    case 'choices-ready':
+      // 제출 전 풀이 화면: 선택지 4개 생성 완료 > 보기 A 선택(제출 안 함)
+      AppRouter.router.go(AppRoutes.questionDetail(_executableQuestionUuid));
+      await _waitForWidget((widget) => widget is ChoiceItemCard && widget.item.key == 'D');
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      _tapChoiceCard('A');
+      await Future<void>.delayed(const Duration(milliseconds: 1000));
+      // 보기 D 까지 한 화면에 들어오도록 맨 아래로 스크롤 (제출 바 위)
+      _scrollQuestionBodyToBottom();
       await Future<void>.delayed(const Duration(milliseconds: 1500));
     case 'real-mode':
       AppRouter.router.go(AppRoutes.questionDetail(_executableQuestionUuid));

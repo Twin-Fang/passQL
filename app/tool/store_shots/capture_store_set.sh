@@ -63,6 +63,7 @@ shot() {
 }
 
 shot s1_execute execute-ok dark
+shot s2_choices choices-ready dark
 shot s3_real_mode real-mode light
 shot s4_ai ai-sheet dark
 shot s5_trend /exam-trend light
