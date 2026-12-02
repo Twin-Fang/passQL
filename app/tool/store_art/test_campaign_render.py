@@ -20,7 +20,11 @@ def test_texts_have_glyphs_in_bundled_font():
 
 
 def test_outputs_are_eight_files_with_target_size():
-    for group, size in campaign_render.load_scenes()["targets"].items():
+    scenes = campaign_render.load_scenes()
+    for group, size in scenes["targets"].items():
         for number in range(1, campaign_render.SLIDE_COUNT + 1):
             with Image.open(campaign_render.DEFAULT_OUTPUT_ROOT / group / f"{number:02d}.png") as image:
                 assert image.size == tuple(size), (group, number, image.size)
+    # Play 그래픽 이미지도 같은 생성기 산출물
+    with Image.open(campaign_render.DEFAULT_OUTPUT_ROOT / campaign_render.FEATURE_GRAPHIC_FILE) as image:
+        assert image.size == tuple(scenes["feature_graphic"]["size"]), image.size

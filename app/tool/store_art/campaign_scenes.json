@@ -11,13 +11,57 @@
     "android-phone": [2160, 3840]
   },
   "slides": [
-    {"headline": ["이 SQL, 실행하면", "몇 줄 나올까?"], "subcopy": "보기 속 SQL을 직접 실행하고 결과를 확인하세요.", "capture": "s1_execute", "crop": [0, 1010, 1206, 2360]},
-    {"headline": ["최근 SQLD,", "뭐가 달라졌을까?"], "subcopy": "최근 회차의 출제 경향을 보고 풀 유형을 골라요.", "capture": "s5_trend", "crop": [0, 1150, 1206, 2370]},
-    {"headline": ["랜덤 문제풀이", "무제한"], "subcopy": "PRO 이용권으로 원하는 만큼 연습하세요.", "capture": "s1_execute", "crop": [0, 360, 1206, 1650]},
-    {"headline": ["찍어서 맞힌 답,", "설명할 수 있나요?"], "subcopy": "헷갈린 선택지를 AI 해설로 짚어 보세요.", "capture": "s4_ai", "crop": [0, 1400, 1206, 2590]},
-    {"headline": ["눈으로 익힌 SQL,", "직접 써볼 차례"], "subcopy": "테이블을 보고 조건에 맞는 쿼리를 작성하세요.", "capture": "s3_real_mode", "crop": [0, 290, 1206, 2000]},
+    {"headline": ["이 SQL, 실행하면", "몇 줄 나올까?"], "subcopy": "제출하면 보기마다 실제 DB에서 실행해 결과를 비교해요.", "capture": "s1_execute", "crop": [0, 1190, 1206, 2550]},
+    {"headline": ["최근 SQLD,", "뭐가 달라졌을까?"], "subcopy": "최근 회차의 출제 경향을 보고 풀 유형을 골라요.", "capture": "s5_trend", "crop": [0, 1300, 1206, 2570]},
+    {"headline": ["랜덤 풀기,", "크레딧 없이 계속"], "subcopy": "SQLD 전 범위에서 무작위로 골라 계속 풀어요.", "capture": "s2_choices", "crop": [0, 352, 1206, 1895]},
+    {"headline": ["찍어서 맞힌 답,", "설명할 수 있나요?"], "subcopy": "헷갈린 선택지를 AI 해설로 짚어 보세요.", "capture": "s4_ai", "crop": [0, 1060, 1206, 2590]},
+    {"headline": ["보기 순서,", "외워서 풀고 있나요?"], "subcopy": "풀 때마다 AI가 새 보기를 만들어요.", "capture": "s3_real_mode", "crop": [0, 290, 1206, 2000]},
     {"headline": ["흩어진 개념을", "한 장에 정리"], "subcopy": "단원별 핵심을 읽고 확인 문제로 기억을 굳혀요.", "capture": "s7_concept_light", "crop": [0, 210, 1206, 2540]},
-    {"headline": ["합격까지", "어디가 부족할까?"], "subcopy": "과목별 학습 기록으로 다음에 풀 주제를 정하세요.", "capture": "s6_stats", "crop": [0, 420, 1206, 2380]},
-    {"headline": ["오늘의 다섯 문제,", "나는 몇 등일까?"], "subcopy": "같은 문제를 푼 사람들과 오늘의 점수를 비교해요.", "capture": "s8_leader", "crop": [0, 220, 1206, 1940]}
-  ]
+    {"headline": ["합격까지", "어디가 부족할까?"], "subcopy": "과목별 학습 기록으로 다음에 풀 주제를 정하세요.", "capture": "s6_stats", "crop": [0, 420, 1206, 1885]},
+    {"headline": ["오늘의 다섯 문제,", "나는 몇 등일까?"], "subcopy": "같은 문제를 푼 사람들과 오늘의 점수를 비교해요.", "capture": "s8_leader", "crop": [0, 220, 1206, 1765]}
+  ],
+  "feature_graphic": {
+    "size": [
+      1024,
+      500
+    ],
+    "background": "#091337",
+    "margin_x": 56,
+    "text_width": 520,
+    "brand": {
+      "text": "passQL",
+      "size": 40,
+      "color": "#FFFFFF",
+      "y": 38
+    },
+    "headline": {
+      "lines": [
+        "외우지 말고,",
+        "실행해 보고",
+        "이해하는 SQLD"
+      ],
+      "size": 68,
+      "color": "#D5FA81",
+      "y": 108,
+      "line_height": 84
+    },
+    "phones": [
+      {
+        "capture": "s5_trend",
+        "crop_top": 1300,
+        "x": 800,
+        "y": 170,
+        "width": 210,
+        "radius": 22
+      },
+      {
+        "capture": "s1_execute",
+        "crop_top": 1190,
+        "x": 620,
+        "y": 70,
+        "width": 250,
+        "radius": 24
+      }
+    ]
+  }
 }
