@@ -2,7 +2,7 @@
 type: cluster
 topic: store-release
 created: 2026-10-29
-members: 88
+members: 90
 status: active
 related: []
 ---
@@ -16,6 +16,7 @@ related: []
 (2026-11-12, 자동 생성) 활성 결정 18개, 열린 이슈 5개. 앱 아이콘이 시안 8번으로 바뀌었다 — [[DEC-0242-app-icon-lavender-two-line-pass-ql]]: 사용자 기기에는 스토어 새 버전에서 바뀌고, Play 스토어 목록 아이콘(512px)은 Play Console에서 따로 올려야 한다. 프로모션 코드는 스토어 코드(App Store 오퍼 코드, Play 프로모 코드)만 쓴다 — [[DEC-0244-promo-code-store-codes-only]]. 서술 요약은 아직 작성하지 않았다 — 아래 활성 결정 목록이 현재 기준이다. (2026-11-12) 잠금화면 문제(#990)는 특수 용도 포그라운드 서비스 권한 신고 전까지 배포 앱에서 숨김 — [[DEC-0290-lock-screen-question-policy]], [[ISS-0499-play-fgs-declaration-lock-screen]]. (2026-11-12) 소개 사이트·약관 공개 주소는 passql.suhsaechan.kr — [[DEC-0294-intro-site-self-hosted-own-domain]](DEC-0119 대체), 검색 노출 원칙은 [[DEC-0295-seo-public-exam-info-no-hidden-text]]. 스토어 문구 반영 2건(Play 검토 제출, App Store 이름·부제·키워드)이 남아 [[ISS-0508-search-visibility-site-domain-aso]] 열림. (2026-11-12) 최소 지원 버전은 스토어 운영 빌드만 막고 개발용 테스트 빌드는 건너뛴다 — [[DEC-0307-dev-build-skips-minimum-version]].
 
 ## 활성 결정
+- [[DEC-0379-store-screenshot-copy-match-app-behavior]] — 스토어 스크린샷 카피는 앱 실제 동작과 일치하는 문구만(무제한·쿼리 작성 삭제, 제출 후 실행 명시) (#1268)
 - [[DEC-0327-answer-key-highlight-exam-date-plus-7]] — 가채점 강조(사이트 메뉴·첫 화면 띠, 앱 홈 가답안 카드)는 시험일 + 7일까지만, 회차 페이지는 계속 열람 (#1079·#1088)
 - [[DEC-0326-site-past-exam-five-question-preview]] — 소개 사이트는 기출 복원 회차마다 다시 쓴 문항 5개만 지문·보기·정답 공개, 해설·나머지 45문항은 앱. 숨긴 글씨·키워드 나열 금지·공개 정보 페이지·리뷰 규칙은 DEC-0295 에서 이어받음 (#1088, DEC-0295 대체)
 - [[DEC-0315-exam-answer-page-concept-line-no-original]] — 가답안 페이지는 원문 대신 번호·과목·개념 한 줄·가답안, 면책·게시 중단 요청 (#1075)
@@ -54,6 +55,7 @@ related: []
 - [[DEC-0290-lock-screen-question-policy]] → [[DEC-0314-lock-screen-free-reason-pro-detail-continue]] — 프로만 한 문제 더 > 무료도 크레딧으로 이어 풀기 (#1068)
 
 ## 관련 이슈
+- [[ISS-0580-store-screenshots-8-slide-campaign-copy-fixes]] (open, GitHub #1268) — App Store·Google Play 스크린샷 8장 개편
 - [[ISS-0534-intro-site-past-exam-preview-study-guides]] (resolved, #1088): 소개 사이트 `sqld/past/` 회차마다 5문항 공개·공부 글 3편·가채점 강조 시험일 + 7일. 완료 리포트 [[ISS-0534-intro-site-past-exam-preview-study-guides-report]]
 - [[ISS-0520-sqld-round-answer-key-omr-grading]] (resolved, #1075): SQLD 회차별 가답안·OMR 가채점, 2026-11-15 릴리스 PR #1094 로 서버·앱 배포, 63회 운영 가답안 50문항 입력(우세 34, 갈림 15, 미복원 1), 사이트 제출·채점·CORS 실측 정상. 완료 리포트 [[ISS-0520-sqld-round-answer-key-omr-grading-report]]
 - [[ISS-0512-test-build-minimum-version-block]] (resolved, GitHub #962, PR #967): 최소 지원 버전을 올리면 테스트 빌드도 업데이트 필요 화면에 막힘
