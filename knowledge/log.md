@@ -355,3 +355,4 @@ LLM이 볼트에 수행한 모든 쓰기 작업의 누적 기록. 절대 수정/
 - 2026-12-01 22:22 | W2 | 클러스터 3개에 ISS-0577·0578·DEC-0378 추가, practice 현재 상태 요약에 DEC-0378 한 줄, members 실제 수로 갱신 | cluster-practice, cluster-auth-member, cluster-community
 - 2026-12-03 01:00 | W6 | #1269 이슈 노트 생성(열림) | ISS-0579
 - 2026-12-03 01:00 | W2 | cluster-practice 에 ISS-0579 추가, members 269 | cluster-practice
+- 2026-12-03 12:00 | W6 | #1268 이슈 노트 생성(열림) + 결정 DEC-0379, cluster-store-release 연결 | ISS-0580, DEC-0379, cluster-store-release
