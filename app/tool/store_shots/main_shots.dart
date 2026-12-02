@@ -1101,14 +1101,38 @@ void _tapFirstSocialLoginButton() {
   onPressed?.call();
 }
 
+/// 조건에 맞는 위젯이 화면 트리에 나타날 때까지 대기 (느린 첫 실행에서 고정 대기가 모자라던 문제)
+Future<bool> _waitForWidget(bool Function(Widget widget) matches, {Duration timeout = const Duration(seconds: 25)}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (DateTime.now().isBefore(deadline)) {
+    var isFound = false;
+    void visit(Element element) {
+      if (isFound) return;
+      if (matches(element.widget)) {
+        isFound = true;
+        return;
+      }
+      element.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    if (isFound) return true;
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+  }
+  return false;
+}
+
 /// 실행형 문제를 열어 오답 B 를 실제 보기 카드·제출 버튼 콜백으로 제출 (채점 표시까지 대기)
 Future<void> _solveWrongAnswerThroughUi(Duration settleDelay) async {
   AppRouter.router.go(AppRoutes.questionDetail(_executableQuestionUuid));
   // 선택지 세트 준비(가짜 SSE/세트 응답)까지 대기
-  await Future<void>.delayed(settleDelay * 2);
+  await _waitForWidget((widget) => widget is ChoiceItemCard && widget.item.key == 'B');
+  await Future<void>.delayed(const Duration(milliseconds: 800));
   _tapChoiceCard('B');
-  await Future<void>.delayed(const Duration(milliseconds: 500));
+  await Future<void>.delayed(const Duration(milliseconds: 800));
   _tapSubmitButton();
+  // 채점 뒤 피드백 바(오답 표시) 대기
+  await _waitForWidget((widget) => widget is ChoiceItemCard && widget.onRunTap != null);
   await Future<void>.delayed(settleDelay);
 }
 
@@ -1176,6 +1200,7 @@ Future<void> _openRoute(String route, ProviderContainer container) async {
       _isExecuteSuccessScene = true;
       await _solveWrongAnswerThroughUi(settleDelay);
       _tapChoiceRun('A');
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
     case 'real-mode':
       AppRouter.router.go(AppRoutes.questionDetail(_executableQuestionUuid));
     case 'execute-fail':
@@ -1209,7 +1234,8 @@ Future<void> _openRoute(String route, ProviderContainer container) async {
       // 실제 흐름: 실행형 문제 > 오답 B 제출 > 하단 피드백 바 해설 미리보기 > 해설 영역(AiExplanationDock) 펼침
       await _solveWrongAnswerThroughUi(settleDelay);
       // 미리보기 해설(/ai/choice-explanation 가짜 응답)이 도착할 시간
-      await Future<void>.delayed(const Duration(milliseconds: 2500));
+      await _waitForWidget((widget) => widget is AiExplanationPreviewCard);
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
       _tapExplanationPreview();
     case 'onboarding-celebration':
       // 온보딩 첫 문제 뒤 축하 화면 (이어서 풀기)

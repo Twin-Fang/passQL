@@ -54,8 +54,11 @@ shot() {
   echo "$route" > "$ROUTE_FILE"
   xcrun simctl launch "$DEVICE" "$BUNDLE" > /dev/null
   # 앱 시작·연출이 끝날 시간 (짧으면 로딩 화면이 찍힘)
-  sleep 10
-  xcrun simctl io "$DEVICE" screenshot --type=png "$OUT/$name.png" 2>/dev/null
+  sleep 20
+  # simctl 데몬은 Desktop 폴더에 직접 못 쓴다 (권한 거부) > 임시 폴더에 찍고 옮김
+  local temp_png="$(mktemp -t passql_shot).png"
+  xcrun simctl io "$DEVICE" screenshot --type=png "$temp_png" 2>/dev/null
+  mv "$temp_png" "$OUT/$name.png"
   echo "shot $name"
 }
 
