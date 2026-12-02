@@ -50,6 +50,20 @@ QuestionDifficultyLevel? toQuestionDifficultyLevel(int? difficulty) {
 String? toDifficultyLabel(int? difficulty) =>
     toQuestionDifficultyLevel(difficulty)?.label;
 
+/// 잠금화면 난이도 상한 선택지: 2 쉬움만, 3 보통까지, 5 전체 (서버 maxDifficulty 와 같은 값)
+const List<int> lockScreenMaxDifficultyOptions = [2, 3, 5];
+
+/// 잠금화면 난이도 상한 기본값 (보통까지, 저장값 없는 사용자 포함)
+const int defaultLockScreenMaxDifficulty = 3;
+
+/// 잠금화면 난이도 상한 > 선택지 이름 (선택지 밖 값은 기본값으로 봄)
+String toLockScreenMaxDifficultyLabel(int maxDifficulty) =>
+    switch (maxDifficulty) {
+      2 => '쉬움만',
+      5 => '전체',
+      _ => '보통까지',
+    };
+
 // 회차 평균 난이도 구간 경계 (미만이면 앞 단계, #1084)
 const double _roundEasyDifficultyUpperBound = 2.5;
 const double _roundNormalDifficultyUpperBound = 3.5;

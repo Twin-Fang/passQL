@@ -23,6 +23,11 @@ public class LockScreenQuestionService {
     // 잠금화면 1회 표시 문제 수 (개)
     private static final int LOCK_SCREEN_QUESTION_COUNT = 1;
 
+    // 난이도 범위 (1 쉬움 ~ 5 어려움), 기본 최대값은 난이도 제한 없음 (문자열: @RequestParam defaultValue 용)
+    public static final int MIN_DIFFICULTY = 1;
+    public static final int MAX_DIFFICULTY = 5;
+    public static final String DEFAULT_MAX_DIFFICULTY = "5";
+
     private final LockScreenSettingService lockScreenSettingService;
     private final QuestionService questionService;
     private final RandomPracticeService randomPracticeService;
@@ -30,15 +35,24 @@ public class LockScreenQuestionService {
     /**
      * 잠금화면 문제 1개 (스위치 꺼짐·후보 없음 > empty)
      * @param isExecutableExcludedByMember 앱 "객관식만" 옵션 (관리자 설정이 실행형을 빼면 요청과 무관하게 제외)
+     * @param maxDifficulty 이 난이도 이하만 출제 (null > 제한 없음, 1~5 밖은 범위로 보정)
      */
-    public Optional<LockScreenQuestionResponse> findLockScreenQuestion(UUID memberUuid, boolean isExecutableExcludedByMember) {
+    public Optional<LockScreenQuestionResponse> findLockScreenQuestion(UUID memberUuid, boolean isExecutableExcludedByMember, Integer maxDifficulty) {
         if (!lockScreenSettingService.isEnabled()) {
             return Optional.empty();
         }
         boolean isExecutableExcluded = isExecutableExcludedByMember || !lockScreenSettingService.isExecutableIncluded();
-        List<UUID> readyQuestionUuids = questionService.findReadyActiveQuestionUuids(isExecutableExcluded);
+        List<UUID> readyQuestionUuids = questionService.findReadyActiveQuestionUuids(isExecutableExcluded, clampDifficulty(maxDifficulty));
         return randomPracticeService.pickUnsolvedFirst(memberUuid, readyQuestionUuids, LOCK_SCREEN_QUESTION_COUNT).stream()
                 .findFirst()
                 .map(LockScreenQuestionResponse::new);
+    }
+
+    // 난이도 상한 보정 (null > 5 제한 없음, 범위 밖 > 1~5)
+    private int clampDifficulty(Integer maxDifficulty) {
+        if (maxDifficulty == null) {
+            return MAX_DIFFICULTY;
+        }
+        return Math.max(MIN_DIFFICULTY, Math.min(MAX_DIFFICULTY, maxDifficulty));
     }
 }

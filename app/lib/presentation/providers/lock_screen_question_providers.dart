@@ -159,7 +159,10 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
           !ref.read(isLockScreenExecutableIncludedProvider);
       final response = await ref
           .read(questionApiProvider)
-          .getLockScreenQuestion(isExecutableExcluded);
+          .getLockScreenQuestion(
+            isExecutableExcluded,
+            maxDifficulty: settings.maxDifficulty,
+          );
       final questionUuid = lockScreenQuestionUuidOf(response.data);
       if (!_isCurrent(generation)) return;
       if (questionUuid == null) {

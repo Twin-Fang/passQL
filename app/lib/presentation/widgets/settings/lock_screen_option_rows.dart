@@ -1,11 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utils/question_difficulty.dart';
 import '../../design/design.dart';
 import '../../providers/lock_screen_providers.dart';
 import 'settings_group.dart';
 
-// 잠금화면 선택 행 공통 (#1068): 띄우는 간격·문제 종류 (설정 화면과 켜기 단계가 함께 씀)
+// 잠금화면 선택 행 공통 (#1068): 띄우는 간격·문제 종류·난이도 (설정 화면과 켜기 단계가 함께 씀)
 // 고르면 lockScreenStateProvider 에 바로 저장
 
 /// 지금 보일 간격 (분): 한 번이라도 켰으면 저장값, 처음 켜기 전이면 서버 기본
@@ -84,6 +85,46 @@ class LockScreenQuestionTypeTile extends ConsumerWidget {
           await ref
               .read(lockScreenStateProvider.notifier)
               .updateExecutableExcluded(shouldExcludeExecutable);
+        }
+      },
+    );
+  }
+}
+
+/// 문제 난이도: 쉬움만 / 보통까지 / 전체
+class LockScreenMaxDifficultyTile extends ConsumerWidget {
+  const LockScreenMaxDifficultyTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final maxDifficulty =
+        ref
+            .watch(lockScreenStateProvider)
+            .valueOrNull
+            ?.settings
+            .maxDifficulty ??
+        defaultLockScreenMaxDifficulty;
+    return SettingsRow(
+      icon: CupertinoIcons.chart_bar,
+      title: '문제 난이도',
+      trailing: Text(toLockScreenMaxDifficultyLabel(maxDifficulty)),
+      onTap: () async {
+        final selected = await showLockScreenOptionSheet<int>(
+          context,
+          title: '문제 난이도',
+          options: [
+            for (final option in lockScreenMaxDifficultyOptions)
+              (option, toLockScreenMaxDifficultyLabel(option)),
+          ],
+          // 선택지 밖 저장값은 기본 선택지로 표시
+          selectedValue: lockScreenMaxDifficultyOptions.contains(maxDifficulty)
+              ? maxDifficulty
+              : defaultLockScreenMaxDifficulty,
+        );
+        if (selected != null) {
+          await ref
+              .read(lockScreenStateProvider.notifier)
+              .updateMaxDifficulty(selected);
         }
       },
     );
