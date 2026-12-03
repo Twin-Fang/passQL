@@ -7,6 +7,7 @@ import '../../core/error/error_code.dart';
 import '../../core/lock_screen/lock_screen_ox_turn_rule.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/monitoring/app_analytics.dart';
+import '../../core/network/dio_client.dart';
 import '../../core/storage/device_preferences.dart';
 import '../../core/storage/storage_keys.dart';
 import '../../data/models/question/choice_set_summary.dart';
@@ -27,7 +28,7 @@ export 'lock_screen_question_state.dart';
 /// 잠금화면 문제 흐름 (잠금 엔진 전용): 표시 > 로그인 > OX 차례(문제 3번 > OX 1번, #1110)면 OX 카드 > 크레딧 확인 > 문제 받기 > 탭 즉시 제출 > 한 문제 더(무료는 크레딧 소진 시 소진 화면)
 /// 조용히 닫는 경우 4개: 미로그인, 낼 문제 없음(204), 네트워크·서버 오류, READY 세트 없음(1회 재시도 뒤)
 /// 단, "한 문제 더"의 받기 실패는 닫지 않고 한 줄 안내 + 잠금 해제·다시 시도
-/// 선택지 방식은 앱 "새 보기로 풀기" 실효 모드를 따름: 연습 = 상세의 READY(OK) 세트, 새 보기 = SSE 생성(20초 넘거나 실패면 READY 세트로 대체)
+/// 선택지 방식은 앱 "새 보기로 풀기" 실효 모드를 따름: 연습 = 상세의 READY(OK) 세트, 새 보기 = SSE 생성([choiceGenerationWaitTimeout] 넘거나 실패면 READY 세트로 대체)
 class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
   // 바로 쓸 수 있는 선택지 세트 상태값 (서버 choice_set.status)
   static const String _readyChoiceSetStatus = 'OK';
@@ -35,9 +36,6 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
   // 한 문제 더 실패 안내 문구: 낼 문제 없음(204), 받기 실패(네트워크·서버·세트 없음)
   static const String _noQuestionMessage = '지금 더 풀 문제가 없어요';
   static const String _loadFailedMessage = '문제를 불러오지 못했어요';
-
-  // AI 선택지 생성 최대 대기 (넘으면 기본 세트로 대체하거나 다음 문제)
-  static const Duration _choiceGenerationTimeout = Duration(seconds: 20);
 
   /// 새 표시마다 올림 (이전 표시의 늦은 응답이 화면을 덮지 않게)
   int _showGeneration = 0;
@@ -245,7 +243,7 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
           .read(sseQuestionClientProvider)
           .generateChoices(questionUuid: question.questionUuid)
           .firstWhere((event) => event is! SseStatusEvent)
-          .timeout(_choiceGenerationTimeout);
+          .timeout(choiceGenerationWaitTimeout);
       if (finalEvent is SseCompleteEvent && finalEvent.choices.isNotEmpty) {
         return (choiceSetId: finalEvent.choiceSetId, items: finalEvent.choices);
       }
