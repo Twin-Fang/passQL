@@ -20,6 +20,9 @@ object LockScreenEngine {
 
     private var channel: MethodChannel? = null
 
+    // 기능을 껐지만 잠금화면이 아직 떠 있음 > 활동 onDestroy 에서 해제 (쓰는 중인 엔진을 파괴하지 않게)
+    private var isReleasePendingOnActivityDestroy = false
+
     // 표시 요청이 Dart 준비 전에 왔는지 (Dart 시작 시 consumePendingShow 로 꺼내 첫 문제를 받음)
     @Volatile
     private var isShowPending = false
@@ -55,8 +58,24 @@ object LockScreenEngine {
         channel?.invokeMethod(LockScreenChannel.METHOD_ON_SHOWN, null)
     }
 
+    /** 해제를 잠금화면 활동 onDestroy 로 미룸 */
+    fun deferReleaseUntilActivityDestroy() {
+        isReleasePendingOnActivityDestroy = true
+    }
+
+    /** 다시 켬 > 미뤄 둔 해제 취소 (같은 엔진을 계속 씀) */
+    fun cancelPendingRelease() {
+        isReleasePendingOnActivityDestroy = false
+    }
+
+    /** 활동이 사라진 뒤: 미뤄 둔 해제가 있을 때만 해제 (일반 닫기는 엔진 유지) */
+    fun releaseIfPending() {
+        if (isReleasePendingOnActivityDestroy) release()
+    }
+
     /** 기능 끔 > 엔진 해제 (메모리 반환) */
     fun release() {
+        isReleasePendingOnActivityDestroy = false
         FlutterEngineCache.getInstance().get(ENGINE_ID)?.destroy()
         FlutterEngineCache.getInstance().remove(ENGINE_ID)
         channel = null

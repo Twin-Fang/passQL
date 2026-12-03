@@ -9,12 +9,18 @@ import '../../design/design.dart';
 import '../../providers/plan_providers.dart';
 import '../practice/remaining_solves_pill.dart';
 
-/// 잠금화면 상단 줄: 작은 시계·날짜 > 크레딧 알약(무료, 값 바뀌면 튐) 또는 PRO 마크(프로) > 닫기
-/// [onClose] 없으면 닫기 버튼 없음 (미리보기)
+/// 잠금화면 상단 줄: 작은 시계·날짜 > 크레딧 알약(무료, 값 바뀌면 튐) 또는 PRO 마크(프로) > 설정 > 닫기
+/// [onClose]·[onOpenSettings] 없으면 해당 버튼 없음 (미리보기)
 class LockScreenTopBar extends ConsumerStatefulWidget {
-  const LockScreenTopBar({super.key, this.onClose, this.memoToggle});
+  const LockScreenTopBar({
+    super.key,
+    this.onClose,
+    this.onOpenSettings,
+    this.memoToggle,
+  });
 
   final VoidCallback? onClose;
+  final VoidCallback? onOpenSettings;
 
   /// 문제 단계의 메모 펜 (그 외 단계는 null)
   final Widget? memoToggle;
@@ -47,6 +53,7 @@ class _LockScreenTopBarState extends ConsumerState<LockScreenTopBar> {
     final now = AppClock.now();
     final isPro = ref.watch(isProProvider);
     final onClose = widget.onClose;
+    final onOpenSettings = widget.onOpenSettings;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         PassqlSpacing.md,
@@ -77,10 +84,16 @@ class _LockScreenTopBarState extends ConsumerState<LockScreenTopBar> {
             const _ProMarkPill()
           else
             const RemainingSolvesPill(isCompact: true),
-          if (onClose != null) ...[
-            const SizedBox(width: PassqlSpacing.xxs),
-            PassqlNavButton(kind: PassqlNavLeading.close, onTap: onClose),
-          ] else
+          const SizedBox(width: PassqlSpacing.xxs),
+          if (onOpenSettings != null)
+            PassqlIconButton(
+              icon: PassqlSemanticIcons.settings,
+              semanticLabel: '잠금화면 설정',
+              onPressed: onOpenSettings,
+            ),
+          if (onClose != null)
+            PassqlNavButton(kind: PassqlNavLeading.close, onTap: onClose)
+          else
             const SizedBox(width: PassqlSpacing.xs),
         ],
       ),

@@ -29,8 +29,11 @@ class LockScreenActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
-        if (current === this) currentActivityReference = null
+        val isCurrentActivity = current === this
+        if (isCurrentActivity) currentActivityReference = null
         super.onDestroy()
+        // 켜진 화면에서 기능을 끈 경우: 엔진에서 떨어진 뒤 해제
+        if (isCurrentActivity) LockScreenEngine.releaseIfPending()
     }
 
     // 엔진은 서비스와 함께 사는 캐시 엔진 (활동이 닫혀도 유지)

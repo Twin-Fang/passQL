@@ -12,9 +12,10 @@ import '../../providers/lock_screen_question_providers.dart';
 import '../../widgets/lock_screen/lock_screen_exhausted_view.dart';
 import '../../widgets/lock_screen/lock_screen_ox_card_view.dart';
 import '../../widgets/lock_screen/lock_screen_question_view.dart';
+import '../../widgets/lock_screen/lock_screen_settings_sheet.dart';
 import '../../widgets/lock_screen/lock_screen_top_bar.dart';
 
-/// 잠금화면 위 문제 화면 (잠금 엔진 전용): 상단 줄 > 본문(로딩·문제+메모·OX 복습·크레딧 소진) > 채점 뒤 하단 버튼
+/// 잠금화면 위 문제 화면 (잠금 엔진 전용): 상단 줄(설정 시트 진입) > 본문(로딩·문제+메모·OX 복습·크레딧 소진) > 채점 뒤 하단 버튼
 /// OX 복습(#1110)도 고른 뒤 같은 하단 버튼 ("한 문제 더"는 일반 문제)
 /// 하단: "잠금 해제" + "한 문제 더"(무료·프로 공통, 공정 상한이면 숨김), 소진은 PRO 구매(보조) + 광고 보고 +5(주)
 /// 한 문제 더 받기 실패는 한 줄 안내 + "잠금 해제"·"다시 시도"
@@ -32,6 +33,8 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
 
   // 문제별 메모 (엔진이 오래 살아 표시마다 비움)
   final PassqlMemoController _memoController = PassqlMemoController();
+
+  bool _isSettingsSheetOpen = false;
 
   LockScreenBridge get _bridge => ref.read(lockScreenBridgeProvider);
 
@@ -54,6 +57,10 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
   }
 
   void _show() {
+    // 열어 둔 설정 시트는 닫고 시작 (엔진이 살아 있어 다음 표시까지 남음)
+    if (_isSettingsSheetOpen) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
     _memoController.clearAllPages();
     ref.read(lockScreenQuestionProvider.notifier).show();
   }
@@ -62,6 +69,32 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
   void _loadNext() {
     _memoController.turnOffMemoMode();
     ref.read(lockScreenQuestionProvider.notifier).loadNext();
+  }
+
+  /// 설정 시트: 저장값 다시 읽기 > 시트 > 종류·난이도가 바뀌었고 안 푼 문제면 새로 받기
+  Future<void> _openSettings() async {
+    if (_isSettingsSheetOpen) return;
+    _isSettingsSheetOpen = true;
+    try {
+      // 엔진이 오래 살아 있어 앱에서 바꾼 값을 먼저 반영
+      final previousState = await ref
+          .read(lockScreenStateProvider.notifier)
+          .refresh();
+      if (!mounted) return;
+      await showLockScreenSettingsSheet(context);
+      if (!mounted) return;
+      final latestSettings = await _bridge.getSettings();
+      if (!mounted) return;
+      if (shouldReplaceLockScreenQuestion(
+        questionState: ref.read(lockScreenQuestionProvider),
+        previousSettings: previousState.settings,
+        latestSettings: latestSettings,
+      )) {
+        _loadNext();
+      }
+    } finally {
+      _isSettingsSheetOpen = false;
+    }
   }
 
   void _close() {
@@ -85,6 +118,7 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
           children: [
             LockScreenTopBar(
               onClose: _close,
+              onOpenSettings: () => unawaited(_openSettings()),
               memoToggle: state.phase == LockScreenPhase.question
                   ? PassqlMemoToggleButton(
                       controller: _memoController,

@@ -37,11 +37,7 @@ class LockScreenChannel(
                 result.success(null)
             }
             "enable" -> result.success(enable(call))
-            "disable" -> {
-                preferences.isEnabled = false
-                LockScreenService.stop(context)
-                result.success(null)
-            }
+            "disable" -> disable(result)
             "updateSettings" -> {
                 applySettings(call)
                 result.success(null)
@@ -83,12 +79,29 @@ class LockScreenChannel(
         }
     }
 
+    /** 끄기: 설정 저장 > 서비스 멈춤 > 응답 > 잠금화면이 떠 있으면 닫은 뒤 엔진 해제, 없으면 바로 해제 */
+    private fun disable(result: MethodChannel.Result) {
+        preferences.isEnabled = false
+        LockScreenService.stop(context)
+        // 응답 먼저 (잠금 엔진에서 부른 경우 해제 뒤에는 응답이 닿지 않음)
+        result.success(null)
+        val lockScreenActivity = LockScreenActivity.current
+        if (lockScreenActivity == null) {
+            LockScreenEngine.release()
+            return
+        }
+        LockScreenEngine.deferReleaseUntilActivityDestroy()
+        lockScreenActivity.finish()
+    }
+
     /** 켜기: 설정 저장 > 필수 권한 3개 확인(없으면 false) > 쉬기 해제 > 서비스 시작(알림 즉시 갱신) */
     private fun enable(call: MethodCall): Boolean {
         applySettings(call)
         if (!LockScreenPermissions.hasRequiredPermissions(context)) return false
         preferences.isEnabled = true
         preferences.pauseUntilMillis = 0L
+        // 끈 직후 다시 켬 > 미뤄 둔 엔진 해제 취소
+        LockScreenEngine.cancelPendingRelease()
         LockScreenService.start(context)
         return true
     }

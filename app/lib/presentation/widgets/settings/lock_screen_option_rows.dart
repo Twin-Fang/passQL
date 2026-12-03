@@ -6,8 +6,54 @@ import '../../design/design.dart';
 import '../../providers/lock_screen_providers.dart';
 import 'settings_group.dart';
 
-// 잠금화면 선택 행 공통 (#1068): 띄우는 간격·문제 종류·난이도 (설정 화면과 켜기 단계가 함께 씀)
+// 잠금화면 설정 행 공통 (#1068): 켜기 스위치·띄우는 간격·문제 종류·난이도 (설정 화면·켜기 단계·잠금화면 설정 시트가 함께 씀)
 // 고르면 lockScreenStateProvider 에 바로 저장
+
+/// 켜진 상태의 선택 행 목록: 간격 > 문제 종류(서버가 실행형을 낼 때만) > 난이도
+List<Widget> buildLockScreenOptionRows(WidgetRef ref) => [
+  const LockScreenIntervalTile(),
+  if (ref.watch(isLockScreenExecutableIncludedProvider))
+    const LockScreenQuestionTypeTile(),
+  const LockScreenMaxDifficultyTile(),
+];
+
+/// "잠금화면 문제" 켜기 스위치 행 모양 (아이콘·제목·기본 부제 원본)
+class LockScreenSwitchRow extends StatelessWidget {
+  const LockScreenSwitchRow({
+    super.key,
+    required this.isEnabled,
+    required this.onChanged,
+    this.subtitle = defaultSubtitle,
+    this.onTap,
+  });
+
+  static const String defaultSubtitle = '화면 켤 때 한 문제씩 풀어요';
+
+  final bool isEnabled;
+
+  /// null 이면 스위치 막음
+  final ValueChanged<bool>? onChanged;
+  final String subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.passqlColors;
+    return SettingsRow(
+      icon: CupertinoIcons.lock_fill,
+      iconColor: colors.accent,
+      title: '잠금화면 문제',
+      subtitle: subtitle,
+      shouldShowChevron: false,
+      onTap: onTap,
+      trailing: CupertinoSwitch(
+        value: isEnabled,
+        activeTrackColor: colors.accent,
+        onChanged: onChanged,
+      ),
+    );
+  }
+}
 
 /// 지금 보일 간격 (분): 한 번이라도 켰으면 저장값, 처음 켜기 전이면 서버 기본
 int resolveLockScreenIntervalMinutes(WidgetRef ref) {
