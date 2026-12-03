@@ -30,10 +30,6 @@ const Duration defaultReceiveTimeout = Duration(seconds: 25);
 // 선택지 생성 SSE 응답 대기 (서버 SSE 제한 60초 + 여유), 일반 25초면 생성 도중 끊김
 const Duration choiceGenerationStreamReceiveTimeout = Duration(seconds: 75);
 
-// 새 보기 생성 대기 한도 (넘으면 예전 세트로 대체, 잠금화면 사용): 30일 AI 생성 최장 20.4초 + 준비·저장 약 9초 (#1275)
-// 서버 SSE 60초(ChoiceGenerationStreamService.SSE_TIMEOUT_MILLISECONDS)보다 짧음: 잠금화면 대기 체감
-const Duration choiceGenerationWaitTimeout = Duration(seconds: 30);
-
 /// 공통 Dio 생성.
 ///
 /// baseUrl은 .env의 BACKEND_BASE_URL에서 읽음.

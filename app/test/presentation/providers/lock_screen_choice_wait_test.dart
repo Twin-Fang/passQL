@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:passql_app/core/network/dio_client.dart';
 import 'package:passql_app/data/models/member/choice_generation_mode.dart';
 import 'package:passql_app/data/models/member/member_plan_response.dart';
 import 'package:passql_app/data/models/question/choice_item.dart';
@@ -91,7 +90,10 @@ void main() {
 
     unawaited(container.read(lockScreenQuestionProvider.notifier).loadNext());
     await tester.pump();
-    await tester.pump(choiceGenerationWaitTimeout - const Duration(seconds: 1));
+    await tester.pump(
+      LockScreenQuestionNotifier.choiceGenerationWaitTimeout -
+          const Duration(seconds: 1),
+    );
     expect(read().isGeneratingChoices, isTrue);
 
     await tester.pump(const Duration(seconds: 2));

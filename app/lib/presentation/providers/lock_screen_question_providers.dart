@@ -7,7 +7,6 @@ import '../../core/error/error_code.dart';
 import '../../core/lock_screen/lock_screen_ox_turn_rule.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/monitoring/app_analytics.dart';
-import '../../core/network/dio_client.dart';
 import '../../core/storage/device_preferences.dart';
 import '../../core/storage/storage_keys.dart';
 import '../../data/models/question/choice_set_summary.dart';
@@ -36,6 +35,10 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
   // 한 문제 더 실패 안내 문구: 낼 문제 없음(204), 받기 실패(네트워크·서버·세트 없음)
   static const String _noQuestionMessage = '지금 더 풀 문제가 없어요';
   static const String _loadFailedMessage = '문제를 불러오지 못했어요';
+
+  // 새 보기 생성 대기 한도 (넘으면 예전 세트로 대체): 30일 AI 생성 최장 20.4초 + 준비·저장 약 9초 (#1275)
+  // 서버 SSE 60초(ChoiceGenerationStreamService.SSE_TIMEOUT_MILLISECONDS)보다 짧음: 잠금화면 대기 체감
+  static const Duration choiceGenerationWaitTimeout = Duration(seconds: 30);
 
   /// 새 표시마다 올림 (이전 표시의 늦은 응답이 화면을 덮지 않게)
   int _showGeneration = 0;
