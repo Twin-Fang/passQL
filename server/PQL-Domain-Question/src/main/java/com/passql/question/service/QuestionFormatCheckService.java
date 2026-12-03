@@ -2,6 +2,7 @@ package com.passql.question.service;
 
 import com.passql.common.exception.CustomException;
 import com.passql.common.exception.constant.ErrorCode;
+import com.passql.question.constant.ChoiceSetPolicy;
 import com.passql.question.constant.ExecutionMode;
 import com.passql.question.dto.AdminQuestionFormatCheckRequest;
 import com.passql.question.dto.AdminQuestionFormatCheckResponse;
@@ -31,22 +32,33 @@ public class QuestionFormatCheckService {
     public AdminQuestionFormatCheckResponse checkBeforeAdminSave(AdminQuestionFormatCheckRequest request) {
         List<QuestionFormatChoice> choices = request.choices() == null ? List.of()
                 : request.choices().stream().map(QuestionFormatChoice::from).toList();
-        QuestionFormatInput editedInput = new QuestionFormatInput(request.stem(), request.hint(), request.schemaDdl(),
-                request.schemaSampleData(), ExecutionMode.EXECUTABLE.name().equalsIgnoreCase(request.executionMode()), choices);
-        QuestionFormatCheckResult editedResult = QuestionFormatRule.check(editedInput);
         if (request.questionUuid() == null) {
-            return new AdminQuestionFormatCheckResponse(editedResult.isPassed(), editedResult.violations(), List.of());
+            boolean isResultMatch = ChoiceSetPolicy.RESULT_MATCH.name().equalsIgnoreCase(request.choiceSetPolicy());
+            QuestionFormatCheckResult newResult = QuestionFormatRule.check(toEditedInput(request, choices, isResultMatch));
+            return new AdminQuestionFormatCheckResponse(newResult.isPassed(), newResult.violations(), List.of());
         }
 
         Question savedQuestion = questionRepository.findById(request.questionUuid())
                 .orElseThrow(() -> new CustomException(ErrorCode.QUESTION_NOT_FOUND));
         QuestionFormatInput savedInput = QuestionFormatInput.withoutChoices(savedQuestion.getStem(), savedQuestion.getHint(),
-                savedQuestion.getSchemaDdl(), savedQuestion.getSchemaSampleData(), savedQuestion.getExecutionMode());
+                savedQuestion.getSchemaDdl(), savedQuestion.getSchemaSampleData(), savedQuestion.getExecutionMode(),
+                savedQuestion.getAnswerSql(), savedQuestion.getChoiceSetPolicy());
+        QuestionFormatInput editedInput = toEditedInput(request, choices,
+                savedQuestion.getChoiceSetPolicy() == ChoiceSetPolicy.RESULT_MATCH);
+        QuestionFormatCheckResult editedResult = QuestionFormatRule.check(editedInput);
         List<QuestionFormatViolation> blockingViolations = QuestionFormatGate.findNewReasonViolations(savedInput, editedInput)
                 .violations();
         List<QuestionFormatViolation> existingViolations = editedResult.violations().stream()
                 .filter(violation -> !blockingViolations.contains(violation))
                 .toList();
         return new AdminQuestionFormatCheckResponse(blockingViolations.isEmpty(), blockingViolations, existingViolations);
+    }
+
+    // 요청 필드 > 검사 입력
+    private static QuestionFormatInput toEditedInput(AdminQuestionFormatCheckRequest request,
+                                                     List<QuestionFormatChoice> choices, boolean isResultMatch) {
+        return new QuestionFormatInput(request.stem(), request.hint(), request.schemaDdl(), request.schemaSampleData(),
+                ExecutionMode.EXECUTABLE.name().equalsIgnoreCase(request.executionMode()), choices, false,
+                request.answerSql(), isResultMatch);
     }
 }

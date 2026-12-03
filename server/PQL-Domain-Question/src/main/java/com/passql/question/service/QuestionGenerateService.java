@@ -155,7 +155,8 @@ public class QuestionGenerateService {
         }
 
         // 문항 형식 규칙 (#905, 직접 등록·가져오기 새 문항 공통)
-        QuestionFormatGate.requirePassed(QuestionFormatInput.withoutChoices(stem, hint, schemaDdl, schemaSampleData, mode));
+        QuestionFormatGate.requirePassed(QuestionFormatInput.withoutChoices(stem, hint, schemaDdl, schemaSampleData, mode,
+                answerSql, choiceSetPolicy));
 
         Question question = Question.builder()
                 .topicUuid(topicUuid)
