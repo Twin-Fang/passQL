@@ -224,8 +224,9 @@ public class QuestionService {
         // 문항 형식 규칙 (#905): 저장본에 없던 위반 사유가 새로 생기면 거부
         QuestionFormatGate.requireNoNewReasons(
                 QuestionFormatInput.withoutChoices(q.getStem(), q.getHint(), q.getSchemaDdl(), q.getSchemaSampleData(),
-                        q.getExecutionMode()),
-                QuestionFormatInput.withoutChoices(stem, hint, schemaDdl, schemaSampleData, executionMode));
+                        q.getExecutionMode(), q.getAnswerSql(), q.getChoiceSetPolicy()),
+                QuestionFormatInput.withoutChoices(stem, hint, schemaDdl, schemaSampleData, executionMode,
+                        answerSql, q.getChoiceSetPolicy()));
         Map<String, Object> before = QuestionAuditSummary.of(q);
         q.setStem(stem);
         q.setSchemaDisplay(schemaDisplay);

@@ -34,7 +34,9 @@
             schemaDdl: readField(form, 'schemaDdl'),
             schemaSampleData: readField(form, 'schemaSampleData'),
             executionMode: readField(form, 'executionMode') || form.dataset.executionMode || null,
-            choices: readChoices(form)
+            choices: readChoices(form),
+            answerSql: readField(form, 'answerSql'),
+            choiceSetPolicy: readField(form, 'choiceSetPolicy')
         };
     }
 

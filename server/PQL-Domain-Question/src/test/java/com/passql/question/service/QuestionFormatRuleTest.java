@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 /** 문항 형식 규칙 (#905): 규칙마다 거부 사유 1개씩 + 허용 예외 목록 (틀리면 AI 티 나는 문항이 가져오기를 통과) */
 class QuestionFormatRuleTest {
@@ -191,9 +192,39 @@ class QuestionFormatRuleTest {
                 List.of(stepChoice))).isPassed()).isTrue();
         var figureChoice = new QuestionFormatChoice("A", false, "① 관계선 그림", "근거");
         assertThat(QuestionFormatRule.check(new QuestionFormatInput(CLEAN_STEM, null, EMP_DDL, EMP_SAMPLE, false,
-                List.of(figureChoice), true)).isPassed()).isTrue();
+                List.of(figureChoice), true, null, false)).isPassed()).isTrue();
         var tableChoice = new QuestionFormatChoice("A", false, "[{\"ENAME\": \"KIM\"}]", "근거");
         assertThat(QuestionFormatRule.check(new QuestionFormatInput(CLEAN_STEM, null, EMP_DDL, EMP_SAMPLE, false,
                 List.of(tableChoice))).isPassed()).isTrue();
+    }
+
+    @Test
+    void 실행형에서_컬럼을_아무도_쓰지_않는_스키마_표는_거부한다() {
+        String stem = "```sql\nSELECT ROUND(156.789, 1) AS R1\nFROM T1;\n```\n결과로 옳은 것은?";
+        var dummyTable = new QuestionFormatInput(stem, null, "CREATE TABLE T1 (ID INT);", null, true, List.of(),
+                false, "SELECT ROUND(156.789, 1) AS R1 FROM T1", true);
+        assertThat(QuestionFormatRule.check(dummyTable).violations())
+                .extracting(QuestionFormatViolation::reason, QuestionFormatViolation::location)
+                .containsExactly(tuple(QuestionFormatViolationReason.SCHEMA_TABLE_COLUMNS_UNUSED, "스키마"));
+    }
+
+    @Test
+    void 컬럼을_쓰거나_전체_컬럼_조회거나_개념형이면_표_사용_규칙을_통과한다() {
+        String stem = "결과로 옳은 것은?";
+        String ddl = "CREATE TABLE T1 (VAL INT);";
+        assertThat(reasonsOf(new QuestionFormatInput(stem, null, ddl, null, true, List.of(), false,
+                "SELECT val FROM T1", true))).isEmpty();
+        assertThat(reasonsOf(new QuestionFormatInput(stem, null, ddl, null, true, List.of(), false,
+                "SELECT * FROM T1", true))).isEmpty();
+        assertThat(reasonsOf(new QuestionFormatInput(stem, null, ddl, null, false, List.of()))).isEmpty();
+    }
+
+    @Test
+    void 지문의_CREATE_TABLE_컬럼이_스키마와_다르면_거부하고_같으면_통과한다() {
+        String stem = "```sql\nCREATE TABLE TICKET (TICKET_NO NUMBER);\n```\n결과로 옳은 것은?";
+        assertThat(reasonsOf(new QuestionFormatInput(stem, null, "CREATE TABLE TICKET (NO NUMBER);", null, false, List.of())))
+                .containsExactly(QuestionFormatViolationReason.STEM_TABLE_DEFINITION_MISMATCH);
+        assertThat(reasonsOf(new QuestionFormatInput(stem, null, "CREATE TABLE TICKET (ticket_no NUMBER);", null, false,
+                List.of()))).isEmpty();
     }
 }
