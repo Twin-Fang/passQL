@@ -50,7 +50,8 @@
 name: RELEASE CHANGELOG
 
 on:
-  pull_request_target:
+  # Not pull_request_target: blocked by default on public repositories (startup_failure).
+  pull_request:
     types: [opened]
     branches: ["main"]
 
@@ -67,7 +68,7 @@ jobs:
     # head 가드: main이 default라 feature PR의 base가 main으로 잘못 열릴 수 있다.
     # develop발 릴리스 PR만 automerge 파이프라인을 탄다. (후속 job은 needs 조건으로 연쇄 스킵)
     # [passQL] develop 없이 main 에서 작업하고 deploy 브랜치가 릴리스 head 다 — 템플릿 갱신 때 develop 으로 되돌아가지 않게 확인 (#542)
-    if: github.event.pull_request.head.ref == 'deploy'
+    if: github.event.pull_request.head.ref == 'deploy' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     outputs:
       summary_found: ${{ steps.detect_summary.outputs.summary_found }}
