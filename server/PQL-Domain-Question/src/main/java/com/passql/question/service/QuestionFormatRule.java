@@ -21,13 +21,14 @@ import java.util.regex.Pattern;
 
 /**
  * 문항 형식 규칙 단일 원본 (#905): 가져오기·관리자 저장·모의고사 공개 검사·생성 저장·일괄 점검 공통
- * 규칙 8개: 줄표·가운뎃점, 데이터 표는 스키마 한 곳, PK·FK 글, 자료형 반복, SQL 서식(QuestionSqlFormatRule), 질문 1개, "- " 목록,
- * 보기 내용(이름표만, 앞 번호 중복, 작성 중간 글, #1236)
+ * 규칙 10개: 줄표·가운뎃점, 데이터 표는 스키마 한 곳, PK·FK 글, 자료형 반복, SQL 서식(QuestionSqlFormatRule), 질문 1개, "- " 목록,
+ * 보기 내용(이름표만, 앞 번호 중복, 작성 중간 글, #1236), 컬럼 미사용 표·지문 표 정의 불일치(QuestionSchemaConsistencyRule, #1274)
  */
 public final class QuestionFormatRule {
 
     public static final String LOCATION_STEM = "지문";
     public static final String LOCATION_HINT = "힌트";
+    public static final String LOCATION_SCHEMA = "스키마";
     // 질문 문장 끝 기호와 필요 개수 (#903 지문 블록 분해와 같은 기준: "?" 로 끝나는 문장 1개)
     public static final String QUESTION_SENTENCE_END_MARKS = "?？";
     public static final int REQUIRED_QUESTION_SENTENCE_COUNT = 1;
@@ -90,6 +91,9 @@ public final class QuestionFormatRule {
             violations.addAll(findChoiceViolations(choice));
             violations.addAll(findChoiceNumberPrefixViolations(choice, input.stem(), Boolean.TRUE.equals(input.hasFigure())));
         }
+        // 9 컬럼 미사용 표 (실행형), 10 지문 CREATE TABLE <-> 스키마 컬럼
+        violations.addAll(QuestionSchemaConsistencyRule.findUnusedTableViolations(input, schemaTables));
+        violations.addAll(QuestionSchemaConsistencyRule.findStemTableDefinitionViolations(layout, schemaTables));
         return QuestionFormatCheckResult.of(violations);
     }
 
