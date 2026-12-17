@@ -20,8 +20,7 @@ Future<void> lockScreenMain() async {
   await prepareAppEnvironment();
   final themeModeLoad = loadSavedThemeMode();
   await Future.wait<void>([
-    startFirebaseCrashReporting(),
-    startFirebaseAnalytics(),
+    startFirebase([startFirebaseCrashReporting, startFirebaseAnalytics]),
     themeModeLoad,
   ]);
   final container = ProviderContainer(

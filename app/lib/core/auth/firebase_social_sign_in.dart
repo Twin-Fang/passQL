@@ -17,9 +17,12 @@ import 'social_sign_in.dart';
 /// (웹도 같은 Firebase 프로젝트의 ID 토큰을 보낸다.)
 /// 제공자 묶음(`MultiProviderSocialSignIn`)이 Google·Apple 요청만 넘긴다.
 class FirebaseSocialSignIn {
-  FirebaseSocialSignIn({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
+  FirebaseSocialSignIn({FirebaseAuth? auth}) : _injectedAuth = auth;
 
-  final FirebaseAuth _auth;
+  final FirebaseAuth? _injectedAuth;
+
+  // 쓸 때 조회: Firebase 시작 실패 시에도 다른 제공자 로그인 가능 (#1281)
+  FirebaseAuth get _auth => _injectedAuth ?? FirebaseAuth.instance;
   bool _isGoogleInitialized = false;
 
   Future<String?> fetchIdToken(SocialProvider provider) async {

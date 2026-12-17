@@ -44,9 +44,11 @@ Future<void> main() async {
   final themeModeLoad = loadSavedThemeMode();
   final onboardingPendingLoad = loadOnboardingPending();
   await Future.wait<void>([
-    startFirebaseCrashReporting(),
-    startFirebaseAnalytics(),
-    startFirebasePushMessaging(),
+    startFirebase([
+      startFirebaseCrashReporting,
+      startFirebaseAnalytics,
+      startFirebasePushMessaging,
+    ]),
     resetSecureStorageOnFreshInstall(TokenStore()),
     themeModeLoad,
     onboardingPendingLoad,
