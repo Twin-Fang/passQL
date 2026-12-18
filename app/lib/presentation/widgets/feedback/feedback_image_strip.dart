@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../data/feedback/feedback_image_compressor.dart';
 import '../../../data/image/webp_image_compressor.dart';

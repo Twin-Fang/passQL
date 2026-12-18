@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../data/models/mock_exam/mock_exam_result.dart';
 import '../../design/design.dart';

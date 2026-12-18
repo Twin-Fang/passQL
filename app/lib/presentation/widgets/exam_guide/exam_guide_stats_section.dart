@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../core/utils/number_format.dart';
 import '../../../data/models/meta/sqld_exam_guide.dart';

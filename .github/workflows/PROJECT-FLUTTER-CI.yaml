@@ -77,7 +77,7 @@ env:
   ENABLE_IOS: "true"        # iOS 빌드 활성화 (true/false)
 
   # 🔧 프로젝트별 설정
-  FLUTTER_VERSION: "3.38.9"
+  FLUTTER_VERSION: "3.50.3"
   JAVA_VERSION: "17"
   XCODE_VERSION: "27.2"  # xcode-27 러너의 Xcode (iOS 27 SDK, ITMS-90725). macos-26 러너에는 없음
   ENV_FILE_PATH: ".env"     # 환경변수 파일 경로 (커스터마이징 가능)

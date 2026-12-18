@@ -78,7 +78,7 @@ permissions:
 # 🔧 프로젝트별 설정 (아래 값들을 수정하세요)
 # ===================================================================
 env:
-  FLUTTER_VERSION: "3.38.9"
+  FLUTTER_VERSION: "3.50.3"
   JAVA_VERSION: "17"
   ENV_FILE_PATH: ".env"
   # Firebase 프로젝트 passql 의 Android 앱(com.coldredrice.passql, PassQL-Android-Prod)

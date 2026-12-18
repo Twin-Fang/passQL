@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../data/models/ai/choice_explanation.dart';
 import '../../../data/models/ai/explanation_outline.dart';

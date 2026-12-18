@@ -30,7 +30,7 @@ import 'dart:io' show File;
 
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:passql_app/core/auth/auth_session.dart';
@@ -1438,7 +1438,7 @@ Future<void> _scrollFirstVertical({required bool toEnd}) async {
   ScrollPosition? longest;
   void visit(Element element) {
     // 숨은 탭(탭 셸이 TickerMode 를 끔)의 스크롤은 건너뜀 > 보이는 화면만 내림
-    if (!TickerMode.of(element)) return;
+    if (!TickerMode.valuesOf(element).enabled) return;
     if (element is StatefulElement && element.state is ScrollableState) {
       final position = (element.state as ScrollableState).position;
       if (position.axis == Axis.vertical && (longest == null || position.maxScrollExtent > longest!.maxScrollExtent)) {

@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../tokens/passql_tokens.dart';
 import 'passql_loading_semantics.dart';

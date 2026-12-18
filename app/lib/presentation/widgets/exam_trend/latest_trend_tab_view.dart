@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../data/models/exam_trend/exam_trend_report_response.dart';
 import '../../design/design.dart';

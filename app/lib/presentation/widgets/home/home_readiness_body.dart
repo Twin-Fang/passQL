@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../../data/models/progress/readiness_response.dart';
 import '../../design/design.dart';
 
