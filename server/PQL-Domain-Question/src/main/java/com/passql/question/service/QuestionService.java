@@ -152,9 +152,9 @@ public class QuestionService {
         return questionRepository.findPlayableActiveQuestionUuids().stream().map(UUID::fromString).toList();
     }
 
-    /** 선택지 생성 대기 없이 바로 열 수 있는 활성 문제 uuid (잠금화면 출제 후보, isExecutableExcluded 면 실행형 제외) */
-    public List<UUID> findReadyActiveQuestionUuids(boolean isExecutableExcluded) {
-        return questionRepository.findReadyActiveQuestionUuids(isExecutableExcluded, ChoiceSetSource.CURATED_SOURCES);
+    /** 선택지 생성 대기 없이 바로 열 수 있는 활성 문제 uuid (잠금화면 출제 후보, isExecutableExcluded 면 실행형 제외, 난이도 maxDifficulty 이하만) */
+    public List<UUID> findReadyActiveQuestionUuids(boolean isExecutableExcluded, int maxDifficulty) {
+        return questionRepository.findReadyActiveQuestionUuids(isExecutableExcluded, maxDifficulty, ChoiceSetSource.CURATED_SOURCES);
     }
 
     /**
@@ -224,8 +224,9 @@ public class QuestionService {
         // 문항 형식 규칙 (#905): 저장본에 없던 위반 사유가 새로 생기면 거부
         QuestionFormatGate.requireNoNewReasons(
                 QuestionFormatInput.withoutChoices(q.getStem(), q.getHint(), q.getSchemaDdl(), q.getSchemaSampleData(),
-                        q.getExecutionMode()),
-                QuestionFormatInput.withoutChoices(stem, hint, schemaDdl, schemaSampleData, executionMode));
+                        q.getExecutionMode(), q.getAnswerSql(), q.getChoiceSetPolicy()),
+                QuestionFormatInput.withoutChoices(stem, hint, schemaDdl, schemaSampleData, executionMode,
+                        answerSql, q.getChoiceSetPolicy()));
         Map<String, Object> before = QuestionAuditSummary.of(q);
         q.setStem(stem);
         q.setSchemaDisplay(schemaDisplay);

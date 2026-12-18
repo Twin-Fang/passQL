@@ -145,6 +145,11 @@ class LockScreenStateNotifier extends AsyncNotifier<LockScreenState> {
     await _bridge.updateSettings(isExecutableExcluded: isExecutableExcluded);
     await refresh();
   }
+
+  Future<void> updateMaxDifficulty(int maxDifficulty) async {
+    await _bridge.updateSettings(maxDifficulty: maxDifficulty);
+    await refresh();
+  }
 }
 
 /// 상태 알림 갱신: 오늘 푼 수·남은 크레딧(무료만)·프로 여부 (등급 모르면 보내지 않음)

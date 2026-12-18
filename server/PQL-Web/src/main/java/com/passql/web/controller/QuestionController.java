@@ -99,9 +99,10 @@ public class QuestionController implements QuestionControllerDocs {
     @GetMapping("/lockscreen")
     public ResponseEntity<LockScreenQuestionResponse> getLockScreenQuestion(
         @AuthMember LoginMember loginMember,
-        @RequestParam(defaultValue = "false") boolean isExecutableExcluded
+        @RequestParam(defaultValue = "false") boolean isExecutableExcluded,
+        @RequestParam(defaultValue = LockScreenQuestionService.DEFAULT_MAX_DIFFICULTY) int maxDifficulty
     ) {
-        return lockScreenQuestionService.findLockScreenQuestion(loginMember.memberUuid(), isExecutableExcluded)
+        return lockScreenQuestionService.findLockScreenQuestion(loginMember.memberUuid(), isExecutableExcluded, maxDifficulty)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.noContent().build());
     }

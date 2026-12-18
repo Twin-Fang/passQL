@@ -28,6 +28,11 @@ class LockScreenPreferences(context: Context) {
         get() = preferences.getBoolean(KEY_IS_EXECUTABLE_EXCLUDED, false)
         set(value) = preferences.edit().putBoolean(KEY_IS_EXECUTABLE_EXCLUDED, value).apply()
 
+    // 낼 문제 난이도 상한 (2 쉬움만, 3 보통까지, 5 전체)
+    var maxDifficulty: Int
+        get() = preferences.getInt(KEY_MAX_DIFFICULTY, DEFAULT_MAX_DIFFICULTY)
+        set(value) = preferences.edit().putInt(KEY_MAX_DIFFICULTY, value).apply()
+
     // 선택지 방식: true = AI로 새로 만들기(SSE 대기), false = 기본(준비된 세트 재사용). 앱 보기 방식 설정과 별개
     var isFreshChoiceMode: Boolean
         get() = preferences.getBoolean(KEY_IS_FRESH_CHOICE_MODE, false)
@@ -84,6 +89,7 @@ class LockScreenPreferences(context: Context) {
         private const val KEY_IS_ENABLED = "is_enabled"
         private const val KEY_INTERVAL_MINUTES = "interval_minutes"
         private const val KEY_IS_EXECUTABLE_EXCLUDED = "is_executable_excluded"
+        private const val KEY_MAX_DIFFICULTY = "max_difficulty"
         private const val KEY_IS_FRESH_CHOICE_MODE = "is_fresh_choice_mode"
         private const val KEY_LAST_SHOWN_AT = "last_shown_at_ms"
         private const val KEY_EXHAUSTED_DATE = "exhausted_date"
@@ -95,6 +101,8 @@ class LockScreenPreferences(context: Context) {
 
         // 서버 기본값과 같은 값 (Dart 가 enable 때 서버값으로 덮음)
         private const val DEFAULT_INTERVAL_MINUTES = 30
+        // 저장값 없는 사용자도 보통까지 (Dart defaultLockScreenMaxDifficulty 와 같은 값)
+        private const val DEFAULT_MAX_DIFFICULTY = 3
         private const val UNKNOWN_CREDITS = -1
 
         /** 기기 날짜 (yyyy-MM-dd) */

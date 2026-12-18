@@ -121,12 +121,15 @@ class _QuestionApiClient implements QuestionApiClient {
 
   @override
   Future<HttpResponse<dynamic>> getLockScreenQuestion(
-    bool isExecutableExcluded,
-  ) async {
+    bool isExecutableExcluded, {
+    int? maxDifficulty,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'isExecutableExcluded': isExecutableExcluded,
+      r'maxDifficulty': maxDifficulty,
     };
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<HttpResponse<dynamic>>(

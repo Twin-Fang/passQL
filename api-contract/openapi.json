@@ -7467,7 +7467,7 @@
     },
     "/api/questions/lockscreen" : {
       "get" : {
-        "description" : "## 인증(JWT): **필요**\nAndroid 잠금화면 위에 띄울 문제 1개를 고른다.\n\n## 요청 파라미터\n- isExecutableExcluded (선택, 기본 false): true 면 실행형(EXECUTABLE) 제외 (앱 \"객관식만\" 옵션)\n\n## 선택 규칙\n- 선택지 세트가 준비된 문제만 (AI 선택지 생성 SSE 대기 없음)\n- 안 푼 문제 우선, 없으면 푼 문제 (랜덤 풀기와 같은 규칙)\n- 관리자 설정 lockscreen.include_executable=false 면 요청과 무관하게 실행형 제외\n\n## 반환값\n- 200 LockScreenQuestionResponse { questionUuid }\n- 204: 관리자 설정 lockscreen.enabled=false 이거나 출제할 문제 없음\n- 하루 문제 수 제한은 여기서 판정하지 않음 (GET /questions/{questionUuid}·제출에서 기존대로)\n",
+        "description" : "## 인증(JWT): **필요**\nAndroid 잠금화면 위에 띄울 문제 1개를 고른다.\n\n## 요청 파라미터\n- isExecutableExcluded (선택, 기본 false): true 면 실행형(EXECUTABLE) 제외 (앱 \"객관식만\" 옵션)\n- maxDifficulty (선택, 기본 5, 1~5): 이 난이도 이하 문제만 (5 = 제한 없음). 범위 밖 값은 400 이 아니라 1~5 로 보정\n  (앱 3단계: 쉬움 2, 보통 3, 어려움 5)\n\n## 선택 규칙\n- 난이도 maxDifficulty 이하 문제만 (안 푼 문제도 이 범위 안에서만 고름)\n- 선택지 세트가 준비된 문제만 (AI 선택지 생성 SSE 대기 없음)\n- 안 푼 문제 우선, 없으면 푼 문제 (랜덤 풀기와 같은 규칙)\n- 관리자 설정 lockscreen.include_executable=false 면 요청과 무관하게 실행형 제외\n\n## 반환값\n- 200 LockScreenQuestionResponse { questionUuid }\n- 204: 관리자 설정 lockscreen.enabled=false 이거나 출제할 문제 없음\n- 하루 문제 수 제한은 여기서 판정하지 않음 (GET /questions/{questionUuid}·제출에서 기존대로)\n",
         "operationId" : "getLockScreenQuestion",
         "parameters" : [ {
           "in" : "query",
@@ -7476,6 +7476,15 @@
           "schema" : {
             "default" : false,
             "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "maxDifficulty",
+          "required" : false,
+          "schema" : {
+            "default" : 5,
+            "format" : "int32",
+            "type" : "integer"
           }
         } ],
         "responses" : {

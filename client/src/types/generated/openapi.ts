@@ -2555,8 +2555,11 @@ export interface paths {
          *
          *     ## 요청 파라미터
          *     - isExecutableExcluded (선택, 기본 false): true 면 실행형(EXECUTABLE) 제외 (앱 "객관식만" 옵션)
+         *     - maxDifficulty (선택, 기본 5, 1~5): 이 난이도 이하 문제만 (5 = 제한 없음). 범위 밖 값은 400 이 아니라 1~5 로 보정
+         *       (앱 3단계: 쉬움 2, 보통 3, 어려움 5)
          *
          *     ## 선택 규칙
+         *     - 난이도 maxDifficulty 이하 문제만 (안 푼 문제도 이 범위 안에서만 고름)
          *     - 선택지 세트가 준비된 문제만 (AI 선택지 생성 SSE 대기 없음)
          *     - 안 푼 문제 우선, 없으면 푼 문제 (랜덤 풀기와 같은 규칙)
          *     - 관리자 설정 lockscreen.include_executable=false 면 요청과 무관하게 실행형 제외
@@ -6900,6 +6903,7 @@ export interface operations {
         parameters: {
             query?: {
                 isExecutableExcluded?: boolean;
+                maxDifficulty?: number;
             };
             header?: never;
             path?: never;

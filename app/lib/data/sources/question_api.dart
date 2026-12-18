@@ -44,8 +44,9 @@ abstract class QuestionApiClient {
   /// 204 는 본문이 없어 모델 대신 응답 그대로 받음 (해석은 lockScreenQuestionUuidOf)
   @GET('/questions/lockscreen')
   Future<HttpResponse<dynamic>> getLockScreenQuestion(
-    @Query('isExecutableExcluded') bool isExecutableExcluded,
-  );
+    @Query('isExecutableExcluded') bool isExecutableExcluded, {
+    @Query('maxDifficulty') int? maxDifficulty,
+  });
 
   /// 오답률 TOP (#1080): 첫 제출 기준, limit 최대 30, 등급 제한 없음
   @GET('/questions/hardest')

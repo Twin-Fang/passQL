@@ -19,4 +19,14 @@ void main() {
     expect(toQuestionDifficultyLevel(4)!.difficultyStepNumber, 3);
     expect(QuestionDifficultyLevel.difficultyStepCount, 3);
   });
+
+  // 잠금화면 난이도 상한: 선택지 2/3/5 이름과 기본값 3 (선택지 밖 값은 기본 이름)
+  test('toLockScreenMaxDifficultyLabel: 2 쉬움만, 3 보통까지, 5 전체, 기본값 3', () {
+    expect(lockScreenMaxDifficultyOptions, [2, 3, 5]);
+    expect(toLockScreenMaxDifficultyLabel(2), '쉬움만');
+    expect(toLockScreenMaxDifficultyLabel(3), '보통까지');
+    expect(toLockScreenMaxDifficultyLabel(5), '전체');
+    expect(defaultLockScreenMaxDifficulty, 3);
+    expect(toLockScreenMaxDifficultyLabel(4), '보통까지');
+  });
 }

@@ -23,6 +23,7 @@ List<Widget> buildLockScreenSettingsRows(WidgetRef ref) {
       const LockScreenIntervalTile(),
       if (ref.watch(isLockScreenExecutableIncludedProvider))
         const LockScreenQuestionTypeTile(),
+      const LockScreenMaxDifficultyTile(),
     ],
   ];
 }
