@@ -68,6 +68,9 @@ dependencies:
   # 스토어 평가 요청 시스템 창 (iOS SKStoreReviewController·Android Play In-App Review, #864). 2.0.12 고정 (Play Review 2.0.2, iOS 12+)
   in_app_review: 2.0.12
   share_plus: ^12.0.2
+  # Flutter 3.47부터 material·cupertino 라이브러리가 별도 패키지로 분리됨
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
 dev_dependencies:
   flutter_test:
     sdk: flutter

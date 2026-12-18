@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/auth_session.dart';
 import '../../widgets/account/login_provider_appearance.dart';

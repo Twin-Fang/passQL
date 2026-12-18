@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 /// 뜻 > 아이콘 사전 12종: 같은 뜻은 앱 전체에서 같은 아이콘 하나 (#1181)
 /// PRO 등급 표시 자체는 아이콘 대신 PassqlProIcon(젬 그림)

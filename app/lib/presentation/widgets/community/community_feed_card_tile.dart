@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/relative_time.dart';
 import '../../../data/models/community/community_models.dart';

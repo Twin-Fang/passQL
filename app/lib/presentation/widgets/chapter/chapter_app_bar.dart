@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../../router/solving_flow_exit.dart';
 import '../../design/design.dart';
 import '../practice/daily_limit_reward_sheet.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../core/utils/daily_set_bonus_rule.dart';
 import '../../../data/models/member/member_plan_response.dart';

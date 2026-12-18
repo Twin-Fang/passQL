@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../design/design.dart';
 
 /// SSE 선택지 생성 중 로딩 상태. 스피너 + 상태 메시지.

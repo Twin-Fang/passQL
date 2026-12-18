@@ -1,5 +1,7 @@
-import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+// Material·Cupertino 번역 묶음은 material_ui·cupertino_ui 에서 가져옴 (Flutter 3.47+)
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 
 /// 앱 언어 설정 원본: 고정 언어(한국어), 지원 언어, 시스템 위젯 번역 묶음
 /// 앱 엔진·잠금화면 엔진 MaterialApp 2곳이 같은 값을 씀 (#995)

@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../data/models/progress/heatmap_response.dart';
 import '../../../data/models/progress/study_pattern_response.dart';

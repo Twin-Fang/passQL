@@ -80,7 +80,7 @@ permissions:
 # 🔧 프로젝트별 설정 (아래 값들을 수정하세요)
 # ===================================================================
 env:
-  FLUTTER_VERSION: "3.38.9"
+  FLUTTER_VERSION: "3.50.3"
   XCODE_VERSION: "27.2"  # xcode-27 러너의 Xcode (iOS 27 SDK, ITMS-90725). macos-26 러너에는 없음
   PROJECT_TYPE: "flutter"
   ENV_FILE_PATH: ".env"
