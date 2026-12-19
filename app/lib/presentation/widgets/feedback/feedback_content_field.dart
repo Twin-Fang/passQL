@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/validation/feedback_validator.dart';
 import '../../design/design.dart';

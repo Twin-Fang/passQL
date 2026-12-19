@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../design/design.dart';
 
 /// readiness 없을 때 표시하는 통계 2열 카드.

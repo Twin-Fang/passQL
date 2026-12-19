@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../core/utils/profile_pass_values.dart';
 import '../../../data/models/progress/ai_comment_response.dart';

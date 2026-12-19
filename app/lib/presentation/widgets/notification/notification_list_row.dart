@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../core/utils/markdown_preview.dart';
 import '../../../core/utils/relative_time.dart';

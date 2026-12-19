@@ -97,7 +97,7 @@ permissions:
 env:
   # FLUTTER_ROOT는 Flutter SDK 경로용 공식 변수라 충돌 — APP_ROOT로 분리
   APP_ROOT: "app"
-  FLUTTER_VERSION: "3.38.9"
+  FLUTTER_VERSION: "3.50.3"
   XCODE_VERSION: "27.2"  # xcode-27 러너의 Xcode (iOS 27 SDK, ITMS-90725). macos-26 러너에는 없음
   PROJECT_TYPE: "flutter"
 

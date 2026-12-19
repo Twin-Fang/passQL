@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../core/exam_answer/exam_answer_display_rule.dart';
 import '../../../core/exam_answer/exam_grading_rule.dart';

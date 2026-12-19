@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../../core/utils/date_format.dart';
 import '../../../data/models/community/community_models.dart';

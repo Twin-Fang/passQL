@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../../design/design.dart';
 import '../../providers/mock_exam_countdown.dart';

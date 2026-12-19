@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../../data/models/daily_set/daily_set_models.dart';
 import '../../design/design.dart';
 
