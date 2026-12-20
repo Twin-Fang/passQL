@@ -38,10 +38,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
-    }
-
     defaultConfig {
         applicationId = "com.coldredrice.passql"
         // You can update the following values to match your application needs.
@@ -113,4 +109,11 @@ dependencies {
 
 flutter {
     source = "../.."
+}
+
+// AGP 9 / KGP 2.4 에서 android.kotlinOptions 가 빠져서 최상위 kotlin { compilerOptions } 로 옮긴다 (Flutter 3.50 템플릿과 같음).
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+    }
 }
