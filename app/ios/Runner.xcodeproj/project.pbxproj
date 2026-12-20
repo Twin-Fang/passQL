@@ -414,7 +414,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Crashlytics dSYM 업로드 (Release 만, Debug·Profile 은 건너뜀)\nif [ \"${CONFIGURATION}\" != \"Release\" ]; then\n  exit 0\nfi\n\"${PODS_ROOT}/FirebaseCrashlytics/run\"\n";
+			shellScript = "# Crashlytics dSYM 업로드 (Release 만, Debug·Profile 은 건너뜀)\nif [ \"${CONFIGURATION}\" != \"Release\" ]; then\n  exit 0\nfi\n# Flutter 3.50 부터 Firebase 는 Swift Package Manager 로 받아서 Pods 경로가 없을 수 있다 (#1288).\nCRASHLYTICS_RUN=\"${PODS_ROOT}/FirebaseCrashlytics/run\"\nif [ ! -x \"$CRASHLYTICS_RUN\" ]; then\n  CRASHLYTICS_RUN=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\nfi\nif [ ! -x \"$CRASHLYTICS_RUN\" ]; then\n  CRASHLYTICS_RUN=\"$(find \"${SRCROOT}/../build/ios/SourcePackages\" \"${BUILD_DIR%/Build/*}/SourcePackages\" -path '*firebase-ios-sdk/Crashlytics/run' -type f 2>/dev/null | head -n 1)\"\nfi\nif [ -z \"$CRASHLYTICS_RUN\" ] || [ ! -x \"$CRASHLYTICS_RUN\" ]; then\n  echo \"warning: Crashlytics run script not found, skipping dSYM upload\"\n  exit 0\nfi\n\"$CRASHLYTICS_RUN\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
