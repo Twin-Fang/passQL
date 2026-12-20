@@ -83,6 +83,11 @@ dev_dependencies:
   change_app_package_name: ^1.5.0
 flutter:
   uses-material-design: true
+  # Flutter 3.50 은 iOS 플러그인을 기본으로 Swift Package Manager 로 받는데, 배포 스크립트가 xcodebuild 에
+  # 수동 서명(CODE_SIGN_STYLE=Manual) 을 넘기면 SwiftPM 리소스 번들 타깃까지 서명하려다 "requires a development team" 으로
+  # 아카이브가 실패한다 (#1288). 서명 방식을 바꾸기 전까지 검증된 CocoaPods 빌드로 유지한다.
+  config:
+    enable-swift-package-manager: false
   assets:
     - .env
     - assets/logo.png

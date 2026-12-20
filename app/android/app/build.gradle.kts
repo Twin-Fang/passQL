@@ -36,6 +36,12 @@ android {
         resValues = true
     }
 
+    // AGP 9.3 의 lintVital 이 플러그인(firebase_core) 분석 중 NoSuchMethodError 로 죽어서 릴리스 빌드가 멈춘다 (#1288).
+    // 릴리스 빌드 중 lint 검사는 끄고, lint 는 필요할 때 따로 돌린다.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     compileOptions {
         // flutter_local_notifications 가 요구하는 Java 8+ API 지원(desugaring). 꺼 두면 AAR 메타데이터 검사에서 빌드가 실패한다.
         isCoreLibraryDesugaringEnabled = true
