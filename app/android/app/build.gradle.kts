@@ -31,6 +31,11 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    // AGP 9 부터 resValues 기본값이 꺼져서, defaultConfig 의 resValue(네이버 로그인 키)를 쓰려면 켜야 한다 (#1288).
+    buildFeatures {
+        resValues = true
+    }
+
     compileOptions {
         // flutter_local_notifications 가 요구하는 Java 8+ API 지원(desugaring). 꺼 두면 AAR 메타데이터 검사에서 빌드가 실패한다.
         isCoreLibraryDesugaringEnabled = true
