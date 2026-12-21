@@ -86,9 +86,10 @@ def render_schedule_table():
       </div>"""
 
 
-def render_schedule_page():
+def render_schedule_page(today=None):
     root = "../../"
-    next_round = find_next_exam_round()
+    today = today or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
+    next_round = find_next_exam_round(today)
     cards = "".join(render_round_card(exam_round) for exam_round in content.SQLD_EXAM_ROUNDS)
     hero_extra = f"""
     <div class="next-exam" data-exam-date="{next_round['exam']}">
@@ -99,6 +100,16 @@ def render_schedule_page():
         <p class="dday-date" data-dday-date hidden>{escape(format_long_date(next_round['exam']))}</p>
       </div>
       <a class="btn btn-ghost btn-small" href="{content.OFFICIAL_SCHEDULE_URL}" rel="noopener">{render_symbol("open_in_new")}공식 접수 사이트</a>
+    </div>"""
+    if to_date(next_round["exam"]) < today:
+        hero_extra = f"""
+    <div class="next-exam">
+      {render_symbol("event")}
+      <div>
+        <p class="dday-label">{escape(to_exam_name(next_round))} 종료</p>
+        <p class="dday-count">시험일: {escape(format_long_date(next_round['exam']))}</p>
+      </div>
+      <a class="btn btn-ghost btn-small" href="{content.OFFICIAL_SCHEDULE_URL}" rel="noopener">{render_symbol("open_in_new")}K-DATA 공식 시험 일정 확인</a>
     </div>"""
     body = f"""
 <section class="section-tight">
