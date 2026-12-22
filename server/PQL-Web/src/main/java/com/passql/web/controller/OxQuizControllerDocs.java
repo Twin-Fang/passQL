@@ -15,6 +15,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Set;
+
 @Tag(name = "OX Quiz", description = "개념 바로 확인 OX 간격 반복")
 public interface OxQuizControllerDocs {
 
@@ -33,6 +35,21 @@ public interface OxQuizControllerDocs {
     ResponseEntity<OxCardSetResponse> getCardSet(
         @AuthMember LoginMember loginMember,
         @RequestParam(defaultValue = OxQuizService.DEFAULT_CARD_SET_SIZE) int size
+    );
+
+    @ApiLogs({
+        @ApiLog(date = "2026.12.22", author = Author.SUHSAECHAN, issueNumber = 1308, description = "잠금화면 OX 카드 1장 API"),
+    })
+    @Operation(summary = "잠금화면 OX 카드 1장", description = """
+        ## 인증(JWT): **필요**
+        - 순서: 새 카드 > 기한 지난 복습 > 오래전에 답한 카드 (isReviewTurn=true 면 기한 지난 복습 먼저)
+        - excludeCardKeys: 기기에서 최근에 보인 카드 (다 걸리면 제외를 풀고 고름)
+        ## 반환값: OxCardSetResponse (cards 0~1장, box 처음이면 null)
+        """)
+    ResponseEntity<OxCardSetResponse> getLockScreenCard(
+        @AuthMember LoginMember loginMember,
+        @RequestParam(required = false) Set<String> excludeCardKeys,
+        @RequestParam(defaultValue = "false") boolean isReviewTurn
     );
 
     @ApiLogs({

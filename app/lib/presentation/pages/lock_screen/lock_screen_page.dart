@@ -17,10 +17,10 @@ import '../../widgets/lock_screen/lock_screen_top_bar.dart';
 
 /// 잠금화면 위 문제 화면 (잠금 엔진 전용): 상단 줄(설정 시트 진입) > 본문(로딩·문제+메모·OX 복습·크레딧 소진) > 채점 뒤 하단 버튼
 /// OX 복습(#1110)도 고른 뒤 같은 하단 버튼 ("한 문제 더"는 일반 문제)
-/// 하단: "잠금 해제" + "한 문제 더"(무료·프로 공통, 공정 상한이면 숨김), 소진은 PRO 구매(보조) + 광고 보고 +5(주)
+/// 하단: 풀기 전 "오늘은 그만"·"다른 문제", 푼 뒤 "잠금 해제"·"한 문제 더"(공정 상한이면 숨김), 소진은 "잠금 해제"
 /// 한 문제 더 받기 실패는 한 줄 안내 + "잠금 해제"·"다시 시도"
-/// 무료 "한 문제 더"도 크레딧 1개 사용 > 다 쓰면 소진 화면
-/// 광고·구매·결과 보기는 잠금을 푼 뒤 앱에서 엶 (Play 정책: 잠금화면 위 광고·결제 금지)
+/// 무료 "한 문제 더"도 크레딧 1개 사용 > 다 쓰면 크레딧 없이 푸는 OX 카드
+/// 잠긴 화면에는 구매·광고 버튼과 유도 문구를 두지 않음 (Play Lockscreen Monetization 정책, #1307)
 class LockScreenPage extends ConsumerStatefulWidget {
   const LockScreenPage({super.key});
 
@@ -149,11 +149,13 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
                       activePageKey: state.question?.questionUuid ?? '',
                       child: LockScreenQuestionView(
                         state: state,
-                        onChoiceTap: (choiceKey) => ref
-                            .read(lockScreenQuestionProvider.notifier)
-                            .submit(choiceKey),
-                        onProUnlock: () =>
-                            _bridge.unlockAndOpen(LockScreenRoutes.passSheet),
+                        onChoiceTap: (choiceKey) {
+                          PassqlHaptics.playSelection();
+                          ref
+                              .read(lockScreenQuestionProvider.notifier)
+                              .submit(choiceKey);
+                        },
+                        onOpenInApp: () => _openQuestion(state),
                         onOpenDiscussion: () => _openDiscussion(state),
                       ),
                     ),
@@ -187,6 +189,19 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
     );
   }
 
+  /// 긴 해설은 앱에서: 잠금 해제 > 그 문제 열기
+  void _openQuestion(LockScreenQuestionState state) {
+    final questionUuid = state.question?.questionUuid;
+    if (questionUuid == null) return;
+    unawaited(_bridge.unlockAndOpen(LockScreenRoutes.question(questionUuid)));
+  }
+
+  /// 오늘은 그만: 내일까지 쉬기 > 닫기
+  Future<void> _pauseToday() async {
+    await _bridge.pauseToday();
+    _close();
+  }
+
   /// 토론 보기: 잠금 해제 > 앱에서 그 문제의 의견 목록
   void _openDiscussion(LockScreenQuestionState state) {
     final questionUuid = state.question?.questionUuid;
@@ -194,7 +209,7 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
     unawaited(_bridge.unlockAndOpen(LockScreenRoutes.discussion(questionUuid)));
   }
 
-  /// 하단 버튼: 소진·받기 실패 화면은 늘, 문제는 채점 뒤에만
+  /// 하단 버튼: 풀기 전에는 넘기기 2개, 푼 뒤에는 잠금 해제·한 문제 더, 소진·받기 실패는 잠금 해제 중심
   Widget? _buildBottomBar(LockScreenQuestionState state) {
     // 한 문제 더 실패: 잠금 해제 + 다시 시도(낼 문제 없음이면 잠금 해제만)
     if (state.phase == LockScreenPhase.loadFailed) {
@@ -220,28 +235,38 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
       return PassqlBottomActionBar(
         actions: [
           PassqlButton(
-            label: 'PRO 구매',
-            variant: PassqlButtonVariant.tinted,
-            onPressed: () => _bridge.unlockAndOpen(LockScreenRoutes.passSheet),
-          ),
-          PassqlButton(
-            label: '광고 보고 +5',
-            icon: CupertinoIcons.play_fill,
-            onPressed: () =>
-                _bridge.unlockAndOpen(LockScreenRoutes.creditReward),
+            label: '잠금 해제',
+            icon: CupertinoIcons.lock_open_fill,
+            onPressed: _unlock,
           ),
         ],
       );
     }
-    // OX 복습은 고른 뒤, 문제는 채점 뒤에만
     final hasAnswered = switch (state.phase) {
       LockScreenPhase.question => state.hasSubmitted,
       LockScreenPhase.oxCard =>
         ref.watch(lockScreenOxCardProvider)?.hasPicked ?? false,
       _ => false,
     };
-    if (!hasAnswered) return null;
-    // 무료도 이어 풀기 허용 (크레딧이 다하면 다음 받기에서 소진 화면)
+    if (state.phase == LockScreenPhase.loading) return null;
+    if (!hasAnswered) {
+      return PassqlBottomActionBar(
+        hasTopHairline: false,
+        actions: [
+          PassqlButton(
+            label: '오늘은 그만',
+            variant: PassqlButtonVariant.plain,
+            onPressed: () => unawaited(_pauseToday()),
+          ),
+          PassqlButton(
+            label: '다른 문제',
+            variant: PassqlButtonVariant.tinted,
+            onPressed: _loadNext,
+          ),
+        ],
+      );
+    }
+    // 무료도 이어 풀기 허용 (크레딧이 다하면 다음 받기에서 OX 카드)
     final canSolveMore = !state.isFairUseLimitReached;
     return PassqlBottomActionBar(
       actions: [

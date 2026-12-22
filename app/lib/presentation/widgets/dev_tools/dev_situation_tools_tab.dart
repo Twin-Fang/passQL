@@ -12,6 +12,7 @@ import '../../providers/learning_refresh.dart';
 import '../../providers/plan_providers.dart';
 import '../../providers/push_notification_providers.dart';
 import '../lock_screen/lock_screen_intro_sheet.dart';
+import 'dev_lock_screen_tools_section.dart';
 import 'dev_push_tools_section.dart';
 
 /// 개발자 도구 상황 흉내 탭 (#819): 시험일 흉내, 날짜 넘기기, 처음 상태 다시 보기, 잠금화면(#990), 푸시 알림 테스트
@@ -176,6 +177,8 @@ class _DevSituationToolsTabState extends ConsumerState<DevSituationToolsTab> {
             ),
           ],
         ),
+        const SizedBox(height: PassqlSpacing.lg),
+        const DevLockScreenToolsSection(),
         const SizedBox(height: PassqlSpacing.lg),
         const DevPushToolsSection(),
       ],

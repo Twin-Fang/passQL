@@ -7116,6 +7116,46 @@
         "tags" : [ "OX Quiz" ]
       }
     },
+    "/api/ox/cards/lockscreen" : {
+      "get" : {
+        "description" : "## 인증(JWT): **필요**\n- 순서: 새 카드 > 기한 지난 복습 > 오래전에 답한 카드 (isReviewTurn=true 면 기한 지난 복습 먼저)\n- excludeCardKeys: 기기에서 최근에 보인 카드 (다 걸리면 제외를 풀고 고름)\n## 반환값: OxCardSetResponse (cards 0~1장, box 처음이면 null)\n",
+        "operationId" : "getLockScreenCard",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "excludeCardKeys",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        }, {
+          "in" : "query",
+          "name" : "isReviewTurn",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OxCardSetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "잠금화면 OX 카드 1장",
+        "tags" : [ "OX Quiz" ]
+      }
+    },
     "/api/progress" : {
       "get" : {
         "description" : "## 인증(JWT): **필요**\n\n## 반환값 (ProgressResponse)\n- solvedCount: 푼 문제 수 (distinct questionUuid 기준)\n- correctRate: 정답률 (0.0~1.0, 마지막 시도 기준, 소수 둘째자리 반올림)\n- streakDays: 연속 학습 일수 (하루 그레이스 — 오늘 미제출이어도 어제까지 연속이면 유지)\n- 제출 이력 0건이면 solvedCount=0, correctRate=0.0, streakDays=0\n\n## readiness (합격 준비도 블록)\n- score: Accuracy × Coverage × Recency (0.0~1.0, 소수 둘째자리)\n- accuracy: 최근 50시도의 정답률\n- coverage: 최근 14일 내 푼 활성 토픽 수 / 활성 토픽 전체 수\n- recency: 마지막 학습일 기반 감쇠 계수 (0.70~1.00)\n- lastStudiedAt: 마지막 시도 시각 (ISO-8601), 미시도시 null\n- recentAttemptCount: 최근 50 윈도우 실제 시도 수\n- coveredTopicCount / activeTopicCount: 커버리지 분자/분모\n- daysUntilExam: 선택된 시험 일정 기준 D-day (없으면 null)\n- toneKey: 카피 톤 키 (NO_EXAM / ONBOARDING / POST_EXAM / TODAY / SPRINT / PUSH / STEADY / EARLY)\n",
@@ -7467,7 +7507,7 @@
     },
     "/api/questions/lockscreen" : {
       "get" : {
-        "description" : "## 인증(JWT): **필요**\nAndroid 잠금화면 위에 띄울 문제 1개를 고른다.\n\n## 요청 파라미터\n- isExecutableExcluded (선택, 기본 false): true 면 실행형(EXECUTABLE) 제외 (앱 \"객관식만\" 옵션)\n- maxDifficulty (선택, 기본 5, 1~5): 이 난이도 이하 문제만 (5 = 제한 없음). 범위 밖 값은 400 이 아니라 1~5 로 보정\n  (앱 3단계: 쉬움 2, 보통 3, 어려움 5)\n\n## 선택 규칙\n- 난이도 maxDifficulty 이하 문제만 (안 푼 문제도 이 범위 안에서만 고름)\n- 선택지 세트가 준비된 문제만 (AI 선택지 생성 SSE 대기 없음)\n- 안 푼 문제 우선, 없으면 푼 문제 (랜덤 풀기와 같은 규칙)\n- 관리자 설정 lockscreen.include_executable=false 면 요청과 무관하게 실행형 제외\n\n## 반환값\n- 200 LockScreenQuestionResponse { questionUuid }\n- 204: 관리자 설정 lockscreen.enabled=false 이거나 출제할 문제 없음\n- 하루 문제 수 제한은 여기서 판정하지 않음 (GET /questions/{questionUuid}·제출에서 기존대로)\n",
+        "description" : "## 인증(JWT): **필요**\nAndroid 잠금화면 위에 띄울 문제 1개를 고른다.\n\n## 요청 파라미터\n- isExecutableExcluded (선택, 기본 false): true 면 실행형(EXECUTABLE) 제외 (앱 \"객관식만\" 옵션)\n- maxDifficulty (선택, 기본 5, 1~5): 이 난이도 이하 문제만 (5 = 제한 없음). 범위 밖 값은 400 이 아니라 1~5 로 보정\n  (앱 3단계: 쉬움 2, 보통 3, 어려움 5)\n\n## 선택 규칙\n- 난이도 maxDifficulty 이하 문제만 (안 푼 문제도 이 범위 안에서만 고름)\n- 선택지 세트가 준비된 문제만 (AI 선택지 생성 SSE 대기 없음)\n- 최근에 본 것(excludeQuestionUuids) 제외 > 안 푼 짧은 문제(지문 150자 이하, 표·그림 없음) > 안 푼 문제 > 푼 문제 (#1308)\n- maxDifficulty 기본 3 (보통까지)\n- 관리자 설정 lockscreen.include_executable=false 면 요청과 무관하게 실행형 제외\n\n## 반환값\n- 200 LockScreenQuestionResponse { questionUuid }\n- 204: 관리자 설정 lockscreen.enabled=false 이거나 출제할 문제 없음\n- 하루 문제 수 제한은 여기서 판정하지 않음 (GET /questions/{questionUuid}·제출에서 기존대로)\n",
         "operationId" : "getLockScreenQuestion",
         "parameters" : [ {
           "in" : "query",
@@ -7482,9 +7522,20 @@
           "name" : "maxDifficulty",
           "required" : false,
           "schema" : {
-            "default" : 5,
+            "default" : 3,
             "format" : "int32",
             "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "excludeQuestionUuids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
           }
         } ],
         "responses" : {

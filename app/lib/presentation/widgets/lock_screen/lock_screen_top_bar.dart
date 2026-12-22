@@ -9,7 +9,7 @@ import '../../design/design.dart';
 import '../../providers/plan_providers.dart';
 import '../practice/remaining_solves_pill.dart';
 
-/// 잠금화면 상단 줄: 작은 시계·날짜 > 크레딧 알약(무료, 값 바뀌면 튐) 또는 PRO 마크(프로) > 설정 > 닫기
+/// 잠금화면 상단: 버튼 줄(메모·크레딧 알약 또는 PRO 마크·설정·닫기) > 큰 시각 > 날짜
 /// [onClose]·[onOpenSettings] 없으면 해당 버튼 없음 (미리보기)
 class LockScreenTopBar extends ConsumerStatefulWidget {
   const LockScreenTopBar({
@@ -61,40 +61,43 @@ class _LockScreenTopBarState extends ConsumerState<LockScreenTopBar> {
         PassqlSpacing.xs,
         PassqlSpacing.xxs,
       ),
-      child: Row(
+      child: Column(
         children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              ?widget.memoToggle,
+              if (isPro)
+                const _ProMarkPill()
+              else
+                const RemainingSolvesPill(isCompact: true),
+              const SizedBox(width: PassqlSpacing.xxs),
+              if (onOpenSettings != null)
+                PassqlIconButton(
+                  icon: PassqlSemanticIcons.settings,
+                  semanticLabel: '잠금화면 설정',
+                  onPressed: onOpenSettings,
+                ),
+              if (onClose != null)
+                PassqlNavButton(kind: PassqlNavLeading.close, onTap: onClose)
+              else
+                const SizedBox(width: PassqlSpacing.xs),
+            ],
+          ),
+          // 잠금화면처럼 큰 시각 (상태 표시줄은 네이티브에서 숨겨 두 번 보이지 않음)
           Text(
             formatClockTime(now),
-            style: PassqlTypography.headline.copyWith(
+            style: PassqlTypography.largeTitle.copyWith(
               color: colors.label,
               fontFeatures: PassqlTypography.tabular,
             ),
           ),
-          const SizedBox(width: PassqlSpacing.xs),
-          Expanded(
-            child: Text(
-              formatMonthDayWeekday(now),
-              style: PassqlTypography.footnote.copyWith(
-                color: colors.secondaryLabel,
-              ),
+          Text(
+            formatMonthDayWeekday(now),
+            style: PassqlTypography.footnote.copyWith(
+              color: colors.secondaryLabel,
             ),
           ),
-          ?widget.memoToggle,
-          if (isPro)
-            const _ProMarkPill()
-          else
-            const RemainingSolvesPill(isCompact: true),
-          const SizedBox(width: PassqlSpacing.xxs),
-          if (onOpenSettings != null)
-            PassqlIconButton(
-              icon: PassqlSemanticIcons.settings,
-              semanticLabel: '잠금화면 설정',
-              onPressed: onOpenSettings,
-            ),
-          if (onClose != null)
-            PassqlNavButton(kind: PassqlNavLeading.close, onTap: onClose)
-          else
-            const SizedBox(width: PassqlSpacing.xs),
         ],
       ),
     );

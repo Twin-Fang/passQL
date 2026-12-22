@@ -123,11 +123,13 @@ class _QuestionApiClient implements QuestionApiClient {
   Future<HttpResponse<dynamic>> getLockScreenQuestion(
     bool isExecutableExcluded, {
     int? maxDifficulty,
+    List<String>? excludeQuestionUuids,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'isExecutableExcluded': isExecutableExcluded,
       r'maxDifficulty': maxDifficulty,
+      r'excludeQuestionUuids': excludeQuestionUuids,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
