@@ -13,3 +13,8 @@
 -keep class com.navercorp.nid.** { *; }
 -keep interface com.navercorp.nid.** { *; }
 -keepattributes Signature, InnerClasses, EnclosingMethod, *Annotation*
+
+# Room 데이터베이스·WorkManager 입력 병합기의 기본 생성자 (이름으로 newInstance, #1335)
+# AGP 9 의 R8 full mode 는 -keep class X 만으로 생성자를 남기지 않음 > 지워지면 앱 시작 시 WorkDatabase 생성 실패
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.work.InputMerger { <init>(); }
