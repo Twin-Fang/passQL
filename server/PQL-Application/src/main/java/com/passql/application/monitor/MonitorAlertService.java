@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import com.passql.application.controltower.ControlTowerPushClient;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.EnumMap;
@@ -43,6 +44,7 @@ public class MonitorAlertService {
     private final AiCallLogService aiCallLogService;
     private final AdminAiStatisticsService adminAiStatisticsService;
     private final SlackWebhookClient slackWebhookClient;
+    private final ControlTowerPushClient controlTowerPushClient;
 
     // 종류별 마지막 발송 시각 (서버 1대 기준, 재시작하면 초기화)
     private final Map<AlertKind, LocalDateTime> lastSentAtByKind = new EnumMap<>(AlertKind.class);
@@ -55,7 +57,8 @@ public class MonitorAlertService {
             return;
         }
         String webhookUrl = readWebhookUrlOrEmpty();
-        if (!SlackWebhookClient.isAllowedWebhookUrl(webhookUrl)) {
+        // 관제소 토큰이 있으면 관제소로, 없으면 Slack 웹훅 (#1317)
+        if (!controlTowerPushClient.isConfigured() && !SlackWebhookClient.isAllowedWebhookUrl(webhookUrl)) {
             return;
         }
         LocalDateTime now = LocalDateTime.now();
@@ -108,7 +111,7 @@ public class MonitorAlertService {
         AiUsageTotal monthUsage = adminAiStatisticsService.summarizeUsage(
                 thisMonth.atDay(1).atStartOfDay(), thisMonth.plusMonths(1).atDay(1).atStartOfDay());
         double usedPercent = monthUsage.estimatedCostUsd() / monthlyBudgetUsd * 100;
-        if (usedPercent >= thresholdPercent && slackWebhookClient.sendText(webhookUrl,
+        if (usedPercent >= thresholdPercent && deliver(webhookUrl,
                 "[passQL 장애 알림] AI 월 예산 " + Math.round(usedPercent) + "% 사용 ($"
                         + String.format("%.2f", monthUsage.estimatedCostUsd()) + " / $" + String.format("%.2f", monthlyBudgetUsd)
                         + ", 기준 " + thresholdPercent + "%)")) {
@@ -125,7 +128,7 @@ public class MonitorAlertService {
 
     // 발송 성공 시에만 마지막 발송 시각 기록 (실패하면 다음 주기에 재시도)
     private void sendAndRecord(String webhookUrl, AlertKind kind, LocalDateTime now, String text) {
-        if (slackWebhookClient.sendText(webhookUrl, text)) {
+        if (deliver(webhookUrl, text)) {
             lastSentAtByKind.put(kind, now);
             log.info("[monitor alert] sent : kind={}", kind);
         }
@@ -142,5 +145,11 @@ public class MonitorAlertService {
             log.warn("[monitor alert] webhook url read failed : alert skipped : cause={}", exception.getClass().getSimpleName());
             return "";
         }
+    }
+
+    private boolean deliver(String webhookUrl, String text) {
+        return controlTowerPushClient.isConfigured()
+            ? controlTowerPushClient.sendErrorEvent(text)
+            : slackWebhookClient.sendText(webhookUrl, text);
     }
 }
