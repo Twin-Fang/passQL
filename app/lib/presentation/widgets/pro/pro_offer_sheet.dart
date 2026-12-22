@@ -218,6 +218,10 @@ class _ProOfferSheetBodyState extends ConsumerState<_ProOfferSheetBody> {
         ? const <String, PassPrice>{}
         : await ref.read(proPurchasePortProvider).loadPassPrices(productIds);
     if (!mounted) return;
+    // 고른 이용권 가격이 없으면 구매 버튼이 꺼진 채로 보임 (#1311)
+    if (!priceByProductId.containsKey(_selectedOption?.productId)) {
+      unawaited(AppAnalytics.current.logPassPriceUnavailable());
+    }
     setState(() {
       _priceByProductId = priceByProductId;
       _isPriceLoading = false;
@@ -360,9 +364,10 @@ class _ProOfferSheetBodyState extends ConsumerState<_ProOfferSheetBody> {
         ),
         // 구매 버튼은 스크롤 밖 아래에 고정 (시트가 길어도 늘 보이게)
         ProOfferBuyBar(
+          // 가격표처럼 읽히지 않게 누르면 하는 일까지 적음 (#1311)
           label: selectedPrice == null
               ? selectedLabel
-              : '$selectedLabel $selectedPrice',
+              : '$selectedLabel $selectedPrice ${isExtending ? '연장하기' : '구매하기'}',
           isLoading: _isBusy || _isPriceLoading,
           onPressed: (selectedOption == null || selectedPrice == null)
               ? null

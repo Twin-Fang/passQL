@@ -85,6 +85,8 @@ public class QuestionReportService {
     // 기간 필터 미지정 시 쓰는 시각 범위 (createdAt >= 시작, < 끝)
     private static final LocalDateTime UNBOUNDED_FROM_AT = LocalDateTime.of(2000, 1, 1, 0, 0);
     private static final LocalDateTime UNBOUNDED_TO_AT = LocalDateTime.of(2999, 1, 1, 0, 0);
+    // 신고 상세 최대 길이 (앱 ReportValidator.maxDetailLength 와 같은 값)
+    private static final int MAX_REPORT_DETAIL_LENGTH = 500;
     // 처리 사유 메모 최대 길이 (question_report.resolution_note VARCHAR(500))
     private static final int MAX_RESOLUTION_NOTE_LENGTH = 500;
     // 상태 필터 전체 값 (화면 드롭다운)
@@ -108,6 +110,17 @@ public class QuestionReportService {
             throw new CustomException(ErrorCode.INVALID_REQUEST);
         }
         if (categories.contains(ReportCategory.ETC) && (detail == null || detail.isBlank())) {
+            throw new CustomException(ErrorCode.INVALID_REQUEST);
+        }
+        if (detail != null && detail.length() > MAX_REPORT_DETAIL_LENGTH) {
+            throw new CustomException(ErrorCode.INVALID_REQUEST);
+        }
+        // 제출 소유 확인 (본인이 이 문제에 낸 제출만 신고)
+        boolean isOwnSubmission = submissionRepository.findById(submissionUuid)
+                .filter(submission -> submission.getMemberUuid().equals(memberUuid))
+                .filter(submission -> submission.getQuestionUuid().equals(questionUuid))
+                .isPresent();
+        if (!isOwnSubmission) {
             throw new CustomException(ErrorCode.INVALID_REQUEST);
         }
         if (questionReportRepository.existsByMemberUuidAndSubmissionUuid(memberUuid, submissionUuid)) {

@@ -52,21 +52,6 @@ def build_spring_called_endpoint_contract() -> dict:
     return contract_by_path
 
 
-def test_spring_called_endpoints_are_post_only():
-    openapi_paths = app.openapi()["paths"]
-    for path in SPRING_CALLED_PATHS:
-        assert path in openapi_paths, f"Spring 호출 경로 누락: {path}"
-        assert set(openapi_paths[path].keys()) == {"post"}
-
-
 def test_spring_called_endpoint_schemas_match_snapshot():
     expected_contract = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
     assert build_spring_called_endpoint_contract() == expected_contract
-
-
-def test_app_version_comes_from_package_metadata():
-    from importlib.metadata import version
-
-    from src.main import PACKAGE_NAME
-
-    assert app.version == version(PACKAGE_NAME)

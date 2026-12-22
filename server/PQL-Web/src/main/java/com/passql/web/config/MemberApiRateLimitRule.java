@@ -34,6 +34,8 @@ public enum MemberApiRateLimitRule {
     AI_COMMENT(HttpMethod.GET, "/api/progress/ai-comment", 10, 60, false),
     // 샌드박스 SQL 실행 (회원당 분당 60회)
     SQL_EXECUTION(HttpMethod.POST, "/api/questions/*/execute", 60, 60, false),
+    // 문제 신고 (회원당 분당 10회, #1296)
+    QUESTION_REPORT(HttpMethod.POST, "/api/questions/*/report", 10, 60, false),
     // 알림함 조회 (회원당 분당 120회, 개수·목록 재조회)
     NOTIFICATION_INBOX_READ(HttpMethod.GET, "/api/members/me/notifications/**", 120, 60, false),
     // 알림함 읽음 처리 (회원당 분당 120회)

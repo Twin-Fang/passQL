@@ -128,16 +128,6 @@ IE 명세에 `"exclusiveArcs": [{"entity": "ACCOUNT", "targets": ["PERSON", "COM
 엔터티 가까이(IE 기호 바깥)에서 호로 묶음. 같은 변에서 나가는 선은 변을 따라 벌려 따로 보이게 함.
 `entity` <-> 각 `target` 관계가 `relations` 에 있어야 함(없으면 오류). 예시 `examples/exclusive_arc.json`
 
-## 테스트
-
-```
-python3 -m pytest -q tests        # tools/question-figure 에서 (pytest 필요, 하네스 .venv 써도 됨)
-python3 tests/record_snapshots.py # 모양을 일부러 바꿨을 때만: 스냅샷 SVG 다시 쓰기
-```
-
-- `tests/legacy/`: 기존 명세 모양 고정 (IE·바커·상자·화살표·서브타입·머메이드). 출력이 한 바이트라도 바뀌면 실패
-- `examples/`: 새 유형 예시 명세와 출력 SVG. 스냅샷 비교 + 서버 `QuestionFigureSvgRule` 과 같은 조건(40KB, 금지 요소) 검사
-
 ## 파일
 
 | 파일 | 하는 일 |

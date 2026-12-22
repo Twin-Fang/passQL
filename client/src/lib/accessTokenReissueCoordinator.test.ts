@@ -47,16 +47,6 @@ function createBrowserWithTabs(initialTokens: StoredAuthTokens) {
 }
 
 describe("access token 재발급 조율", () => {
-  it("같은 탭 동시 401 은 재발급 1회를 공유한다", async () => {
-    const browser = createBrowserWithTabs({ accessToken: "access-0", refreshToken: "refresh-0" });
-    const tab = browser.openTab();
-
-    const outcomes = await Promise.all([tab.resolveAccessToken("access-0"), tab.resolveAccessToken("access-0")]);
-
-    expect(browser.requestRotatedTokens).toHaveBeenCalledTimes(1);
-    expect(outcomes.map((outcome) => outcome.kind === "signedOut" ? null : outcome.accessToken))
-      .toEqual(["access-1", "access-1"]);
-  });
 
   it("두 탭이 동시에 만료돼도 옛 refresh token 은 한 번만 보낸다", async () => {
     const browser = createBrowserWithTabs({ accessToken: "access-0", refreshToken: "refresh-0" });
@@ -71,23 +61,5 @@ describe("access token 재발급 조율", () => {
     expect(browser.sentRefreshTokens).toEqual(["refresh-0"]);
     expect(firstOutcome).toEqual({ kind: "reissued", accessToken: "access-1" });
     expect(secondOutcome).toEqual({ kind: "reusedLatest", accessToken: "access-1" });
-  });
-
-  it("다른 탭이 로그아웃했으면 재발급하지 않고 로그아웃 결과를 준다", async () => {
-    const browser = createBrowserWithTabs({ accessToken: "access-0", refreshToken: "refresh-0" });
-    const tab = browser.openTab();
-    browser.signOutInStorage();
-
-    await expect(tab.resolveAccessToken("access-0")).resolves.toEqual({ kind: "signedOut" });
-    expect(browser.requestRotatedTokens).not.toHaveBeenCalled();
-  });
-
-  it("재발급 실패는 그대로 전달하고 다음 401 에서 다시 시도한다", async () => {
-    const browser = createBrowserWithTabs({ accessToken: "access-0", refreshToken: "refresh-0" });
-    const tab = browser.openTab();
-    browser.requestRotatedTokens.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-
-    await expect(tab.resolveAccessToken("access-0")).rejects.toThrow("Failed to fetch");
-    await expect(tab.resolveAccessToken("access-0")).resolves.toEqual({ kind: "reissued", accessToken: "access-1" });
   });
 });

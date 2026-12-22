@@ -10,7 +10,6 @@
 | iOS | 시뮬레이터 1대 (iPhone 16 Pro 등) | `flutter run -d <udid> --debug --no-resident` | 한글 경로 worktree 는 iOS 빌드가 실패한다. 영문 경로 임시 worktree 에서 빌드 |
 | Android | 에뮬레이터 1대 (Play 스토어 포함 이미지) | `flutter run -d emulator-5554 --debug --no-resident` | 로컬에는 릴리스 서명 키가 없어 `--release` 는 실패 (디버그로 확인) |
 | 실기기 | 사용자 폰 | 이슈에 `@projectops app build <브랜치>` 댓글 > Firebase App Tester(Android)·TestFlight(iOS) | 제공자 앱(카카오톡·네이버 앱)이 깔린 실제 경로 확인용 |
-| 웹 | Chrome 390px·1280px | 운영 `passql.vercel.app` | 배포 뒤 확인 |
 
 - 디버그 빌드도 **운영 서버**에 붙는다. 시험용 계정으로만 확인한다.
 - 디버그 빌드는 AdMob 검사 창(native ad validator)이 화면 아래를 가린다. Dismiss 로 닫고 진행.

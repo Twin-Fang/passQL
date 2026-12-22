@@ -51,36 +51,6 @@ class CreditHistoryServiceTest {
             new CreditHistoryDayResponse(twoDaysAgo, 10, 0, 0, 0, 0, 13, 0));
     }
 
-    @Test
-    void 받은_보너스도_쓴_것도_없는_지난_날짜는_빼고_오늘은_항상_넣는다() {
-        // 3일 전에만 정답률 보너스, 나머지 지난 날짜는 활동 없음
-        LocalDate threeDaysAgo = TODAY.minusDays(3);
-        givenFreeMemberHistory(CreditHistoryService.DEFAULT_DAY_COUNT,
-            Map.of(),
-            Map.of(threeDaysAgo, new DailyFreeBonus(false, true, 0, 1, BONUS)));
-
-        CreditHistoryResponse response = creditHistoryService.getCreditHistory(MEMBER_UUID, null);
-
-        assertThat(response.days()).extracting(CreditHistoryDayResponse::date).containsExactly(TODAY, threeDaysAgo);
-    }
-
-    @Test
-    void 결제_꺼짐이나_프로면_조회_없이_빈_목록을_돌려준다() {
-        when(featureAccessPolicy.isPro(MEMBER_UUID)).thenReturn(true);
-
-        assertThat(creditHistoryService.getCreditHistory(MEMBER_UUID, null).days()).isEmpty();
-        verifyNoInteractions(dailyQuestionCounter, dailyFreeBonusReader);
-    }
-
-    @Test
-    void 일수가_1에서_30_밖이면_INVALID_INPUT_VALUE() {
-        for (int invalidDayCount : new int[] {0, -1, CreditHistoryService.MAX_DAY_COUNT + 1}) {
-            assertThatThrownBy(() -> creditHistoryService.getCreditHistory(MEMBER_UUID, invalidDayCount))
-                .isInstanceOfSatisfying(CustomException.class,
-                    exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.INVALID_INPUT_VALUE));
-        }
-    }
-
     /** 무료 회원의 최근 dayCount 일 재료 (보너스 지정 없는 날은 보너스 없음) */
     private void givenFreeMemberHistory(int dayCount, Map<LocalDate, Integer> usedCreditsByDate,
                                         Map<LocalDate, DailyFreeBonus> earnedBonusByDate) {

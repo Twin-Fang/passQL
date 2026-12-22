@@ -12,7 +12,7 @@ class ProOfferBuyBar extends StatelessWidget {
     required this.inlineMessage,
   });
 
-  /// 예: 3개월 이용권 ₩9,900
+  /// 예: 3개월 이용권 ₩9,900 구매하기
   final String label;
   final bool isLoading;
 

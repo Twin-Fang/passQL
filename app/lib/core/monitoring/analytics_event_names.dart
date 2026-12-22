@@ -2,6 +2,9 @@
 abstract final class AnalyticsEventNames {
   /// 로그인 완료 (GA 권장 이벤트 이름)
   static const String login = 'login';
+  // 로그인 퍼널: 버튼 누름 > (성공은 login) 취소·실패 (#1311)
+  static const String loginStarted = 'login_started';
+  static const String loginNotCompleted = 'login_not_completed';
   static const String answerSubmitted = 'answer_submitted';
   static const String dailySetCompleted = 'daily_set_completed';
   static const String chapterCompleted = 'chapter_completed';
@@ -20,6 +23,8 @@ abstract final class AnalyticsEventNames {
   static const String passOptionSelected = 'pass_option_selected';
   static const String passPurchaseStarted = 'pass_purchase_started';
   static const String passPurchaseResult = 'pass_purchase_result';
+  // 가격을 못 읽어 구매 버튼이 꺼진 시트 (#1311)
+  static const String passPriceUnavailable = 'pass_price_unavailable';
   static const String dailyLimitSheetOpened = 'daily_limit_sheet_opened';
   static const String adBonusResult = 'ad_bonus_result';
 
@@ -70,7 +75,7 @@ abstract final class AnalyticsParameterNames {
   /// 이용권 시트 진입점: sql_execute (없으면 보내지 않음)
   static const String source = 'source';
 
-  /// 결제 결과: success, pending, cancelled, failed, unavailable / 광고 결과: rewarded, dismissedWithoutReward, unavailable
+  /// 로그인 미완료 사유: cancelled, failed / 결제 결과: success, pending, cancelled, failed, unavailable / 광고 결과: rewarded, dismissedWithoutReward, unavailable
   static const String outcome = 'outcome';
 
   /// 잠금화면 권한 단계: overlay, notification, battery, samsung_power

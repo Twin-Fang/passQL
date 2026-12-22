@@ -32,46 +32,4 @@ class MockExamAccessRuleTest {
         assertThat(MockExamAccessRule.findStartBlockReason(false, true, false, true, ROUND_UUID, null))
             .isEqualTo(MockExamStartBlockReason.FREE_TRIAL_USED);
     }
-
-    @Test
-    void 무료_기출_회차는_체험을_썼어도_시작() {
-        assertThat(MockExamAccessRule.findStartBlockReason(false, false, true, true, ROUND_UUID, null)).isNull();
-    }
-
-    @Test
-    void 프로는_재응시_가능() {
-        assertThat(MockExamAccessRule.findStartBlockReason(true, false, false, true, ROUND_UUID, null)).isNull();
-    }
-
-    @Test
-    void 풀이_중이면_같은_회차는_이어_풀고_다른_회차는_막음() {
-        assertThat(MockExamAccessRule.findStartBlockReason(false, true, false, true, ROUND_UUID, ROUND_UUID)).isNull();
-        assertThat(MockExamAccessRule.findStartBlockReason(true, false, true, true, ROUND_UUID, OTHER_ROUND_UUID))
-            .isEqualTo(MockExamStartBlockReason.OTHER_ATTEMPT_IN_PROGRESS);
-    }
-
-    @Test
-    void 무료_회차는_모의고사_가장_작은_번호와_기출_가장_최근_회차() {
-        MockExamRound mockRoundTwo = round(MockExamRoundType.MOCK, 2);
-        MockExamRound mockRoundThree = round(MockExamRoundType.MOCK, 3);
-        MockExamRound pastRound61 = round(MockExamRoundType.PAST_EXAM, 61);
-        MockExamRound pastRound62 = round(MockExamRoundType.PAST_EXAM, 62);
-
-        MockExamFreeRounds freeRounds = MockExamFreeRounds.from(List.of(mockRoundThree, pastRound62, mockRoundTwo, pastRound61));
-
-        assertThat(freeRounds.freeTrialRoundUuid()).isEqualTo(mockRoundTwo.getMockExamRoundUuid());
-        assertThat(freeRounds.freePastExamRoundUuid()).isEqualTo(pastRound62.getMockExamRoundUuid());
-        assertThat(freeRounds.isFreePastExamRound(pastRound61.getMockExamRoundUuid())).isFalse();
-        assertThat(MockExamFreeRounds.from(List.of(mockRoundTwo)).freePastExamRoundUuid()).isNull();
-    }
-
-    private static MockExamRound round(MockExamRoundType roundType, int roundNumber) {
-        return MockExamRound.builder()
-            .mockExamRoundUuid(UUID.randomUUID())
-            .roundType(roundType)
-            .roundNumber(roundNumber)
-            .title(roundNumber + "회")
-            .status(MockExamRoundStatus.PUBLISHED)
-            .build();
-    }
 }

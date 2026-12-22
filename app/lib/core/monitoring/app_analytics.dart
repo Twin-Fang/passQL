@@ -49,6 +49,21 @@ class AppAnalytics {
     {AnalyticsParameterNames.method: loginMethod},
   );
 
+  /// 로그인 버튼 누름. [loginMethod]: google, apple, kakao, naver, github
+  Future<void> logLoginStarted(String loginMethod) => _backend.logEvent(
+    AnalyticsEventNames.loginStarted,
+    {AnalyticsParameterNames.method: loginMethod},
+  );
+
+  /// 로그인이 끝나지 않음. [outcomeName]: cancelled, failed
+  Future<void> logLoginNotCompleted({
+    required String loginMethod,
+    required String outcomeName,
+  }) => _backend.logEvent(AnalyticsEventNames.loginNotCompleted, {
+    AnalyticsParameterNames.method: loginMethod,
+    AnalyticsParameterNames.outcome: outcomeName,
+  });
+
   /// 문제 답안 제출 결과 (토픽 이름은 알 때만)
   Future<void> logAnswerSubmitted({
     required bool isCorrect,
@@ -140,6 +155,10 @@ class AppAnalytics {
     AnalyticsEventNames.passPurchaseStarted,
     {AnalyticsParameterNames.productId: productId},
   );
+
+  /// 이용권 시트에서 가격을 못 읽음 (구매 버튼 꺼짐)
+  Future<void> logPassPriceUnavailable() =>
+      _backend.logEvent(AnalyticsEventNames.passPriceUnavailable, const {});
 
   /// 결제 결과. [outcomeName]: success, pending, cancelled, failed, unavailable
   Future<void> logPassPurchaseResult({

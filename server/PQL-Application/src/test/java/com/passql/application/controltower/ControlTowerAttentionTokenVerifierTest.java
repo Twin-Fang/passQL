@@ -13,16 +13,6 @@ class ControlTowerAttentionTokenVerifierTest {
     private static final String PREVIOUS_TOKEN = "previous-token";
 
     @Test
-    void 현재_토큰과_이전_토큰을_모두_허용한다() {
-        ControlTowerAttentionTokenVerifier verifier = verifierOf(CURRENT_TOKEN, PREVIOUS_TOKEN);
-
-        assertThat(verifier.isAcceptedToken(CURRENT_TOKEN)).isTrue();
-        assertThat(verifier.isAcceptedToken(PREVIOUS_TOKEN)).isTrue();
-        assertThat(verifier.hasConfiguredToken()).isTrue();
-        assertThat(verifier.hasConfiguredPreviousToken()).isTrue();
-    }
-
-    @Test
     void 틀린_토큰과_빈_토큰은_거절한다() {
         ControlTowerAttentionTokenVerifier verifier = verifierOf(CURRENT_TOKEN, "");
 

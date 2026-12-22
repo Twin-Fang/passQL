@@ -21,6 +21,10 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 public class SandboxExecutor {
 
+    // 접속·서버 상태 오류일 때 회원에게 보일 문구
+    private static final String SANDBOX_UNAVAILABLE_MESSAGE = "SQL 실행 환경에 일시적인 문제가 있어요. 잠시 후 다시 시도해 주세요.";
+    private static final List<String> HIDDEN_SQL_STATE_PREFIXES = List.of("08", "28", "3D", "53", "57P", "58", "XX");
+
     private final SandboxPool sandboxPool;
 
     /**
@@ -130,8 +134,26 @@ public class SandboxExecutor {
         } catch (Exception e) {
             long elapsed = System.currentTimeMillis() - started;
             return new ExecuteResult("ERROR", List.of(), List.of(), 0, elapsed,
-                    e.getClass().getSimpleName(), e.getMessage());
+                    e.getClass().getSimpleName(), toMemberErrorMessage(e));
         }
+    }
+
+    /**
+     * 회원에게 보일 실행 오류: SQL 오류 원문(학습용)은 그대로, 접속·인증·서버 상태 오류는 고정 문구
+     * 접속 오류 원문에는 DB 주소·계정이 들어 있음
+     */
+    static String toMemberErrorMessage(Exception failure) {
+        if (failure instanceof SQLException sqlFailure && isStatementError(sqlFailure.getSQLState())) {
+            return failure.getMessage();
+        }
+        log.warn("[sandbox execute] internal failure hidden : type={}, error={}",
+                failure.getClass().getSimpleName(), failure.getMessage());
+        return SANDBOX_UNAVAILABLE_MESSAGE;
+    }
+
+    // SQLState: 08 접속, 28 인증, 3D DB 없음, 53 자원 부족, 57P 서버 종료, 58·XX 내부 오류
+    private static boolean isStatementError(String sqlState) {
+        return sqlState != null && HIDDEN_SQL_STATE_PREFIXES.stream().noneMatch(sqlState::startsWith);
     }
 
     private String[] splitStatements(String sql) {
