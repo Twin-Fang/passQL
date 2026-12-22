@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 import java.io.IOException;
 import java.time.Clock;
@@ -37,12 +38,14 @@ public class MemberApiRateLimitFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        String path = request.getRequestURI().substring(request.getContextPath().length());
-        MemberApiRateLimitRule rule = MemberApiRateLimitRule.findMatchingRule(request.getMethod(), path);
-        if (rule != null && !rateLimiter.tryAcquire(toRateLimitKey(rule, request), rule.getMaxRequestsPerWindow(), rule.getWindowSeconds())) {
-            log.warn("[rate limit] rejected 429 : rule={}, {} {}", rule, request.getMethod(), path);
-            apiSecurityErrorHandler.writeErrorResponse(response, ErrorCode.RATE_LIMITED);
-            return;
+        // 라우팅과 같은 디코딩된 경로로 비교 (원본 URI 비교는 %xx 표기로 제한을 건너뜀, #1294)
+        String path = UrlPathHelper.defaultInstance.getPathWithinApplication(request);
+        for (MemberApiRateLimitRule rule : MemberApiRateLimitRule.findMatchingRules(request.getMethod(), path)) {
+            if (!rateLimiter.tryAcquire(toRateLimitKey(rule, request), rule.getMaxRequestsPerWindow(), rule.getWindowSeconds())) {
+                log.warn("[rate limit] rejected 429 : rule={}", rule);
+                apiSecurityErrorHandler.writeErrorResponse(response, ErrorCode.RATE_LIMITED);
+                return;
+            }
         }
         filterChain.doFilter(request, response);
     }
