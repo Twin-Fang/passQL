@@ -24,6 +24,7 @@ export 'components/passql_fading_bottom_scroll.dart';
 export 'components/passql_glass.dart';
 export 'components/passql_glow.dart';
 export 'components/passql_grouped_section.dart';
+export 'components/passql_icon_button.dart';
 export 'components/passql_icon_tile.dart';
 export 'components/passql_keep_all_text.dart';
 export 'components/passql_large_title_scroll_view.dart';
