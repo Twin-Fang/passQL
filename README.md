@@ -9,7 +9,7 @@
 최신 출제 경향을 반영한 문제를 풀고, 보기 SQL을 **직접 실행**해 보고, 틀린 이유는 **AI 해설**로 바로 확인하세요.
 
 <a href="https://apps.apple.com/kr/app/id6762165005"><img src="https://img.shields.io/badge/App_Store-다운로드-0D96F6?style=for-the-badge&logo=apple&logoColor=white" alt="App Store" /></a>
-<a href="https://passql.vercel.app/"><img src="https://img.shields.io/badge/Web-바로_써보기-5E5CE6?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Web" /></a>
+<a href="https://passql.suhsaechan.kr/"><img src="https://img.shields.io/badge/Web-소개_사이트-5E5CE6?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website" /></a>
 <a href="https://play.google.com/store/apps/details?id=com.coldredrice.passql"><img src="https://img.shields.io/badge/Google_Play-다운로드-3DDC84?style=for-the-badge&logo=googleplay&logoColor=white" alt="Google Play" /></a>
 <a href="https://twin-fang.github.io/passQL/"><img src="https://img.shields.io/badge/소개_페이지-둘러보기-0B0B12?style=for-the-badge&logo=githubpages&logoColor=white" alt="소개 페이지" /></a>
 
