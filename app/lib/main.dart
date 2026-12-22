@@ -7,6 +7,8 @@ import 'app_bootstrap.dart';
 // 잠금화면 엔진 진입점을 앱 컴파일에 포함 (어디서도 import 하지 않으면 빌드에서 빠짐, #990)
 export 'lock_screen_main.dart' show lockScreenMain;
 import 'core/ads/ad_consent.dart';
+import 'core/ads/ad_sdk.dart';
+import 'core/ads/ump_consent.dart';
 import 'core/auth/install_guard.dart';
 import 'core/auth/token_store.dart';
 import 'core/logging/app_log_file_store.dart';
@@ -100,9 +102,11 @@ Future<void> main() async {
     UncontrolledProviderScope(container: container, child: const PassqlApp()),
   );
   // iOS 추적 허용(ATT)은 첫 프레임 뒤 앱 시작 시 1회 질문 (광고 요청에만 묶으면 심사 2.1 리젝)
-  WidgetsBinding.instance.addPostFrameCallback(
-    (_) => container.read(adConsentProvider).requestOnLaunch(),
-  );
+  // UMP 동의 정보는 앱 실행마다 갱신, 양식은 필요한 지역만 (ATT 답 뒤)
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    await container.read(adConsentProvider).requestOnLaunch();
+    if (isAdSupportedPlatform) await UmpConsent.gather();
+  });
 }
 
 /// 로그 파일 저장소 연결 > "app start {version}+{build}" 기록 > 생명주기 관찰 등록

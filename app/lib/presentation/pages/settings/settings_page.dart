@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../router/app_routes.dart';
+import '../../../core/ads/ad_sdk.dart';
+import '../../../core/ads/ump_consent.dart';
 import '../../../core/auth/social_sign_in.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/monitoring/crash_reporter.dart';
@@ -23,6 +25,13 @@ import '../../widgets/settings/push_notification_tile.dart';
 import '../../widgets/settings/theme_mode_tile.dart';
 import '../../widgets/settings/settings_footer.dart';
 import '../../widgets/settings/settings_group.dart';
+
+/// 광고 개인정보 옵션이 필요한 지역(EEA 등)인지. 광고 미지원 플랫폼은 false
+final _isAdPrivacyOptionsRequiredProvider = FutureProvider<bool>(
+  (ref) async =>
+      ref.watch(adSupportedPlatformProvider) &&
+      await UmpConsent.isPrivacyOptionsRequired(),
+);
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -108,6 +117,9 @@ class SettingsPage extends ConsumerWidget {
       expiresAt: ref.watch(knownPlanProvider)?.proExpiresAt,
     );
 
+    final isAdPrivacyOptionsRequired =
+        ref.watch(_isAdPrivacyOptionsRequiredProvider).valueOrNull ?? false;
+
     return Scaffold(
       body: PassqlLargeTitleScrollView(
         title: '설정',
@@ -178,6 +190,13 @@ class SettingsPage extends ConsumerWidget {
                           AppRoutes.legal(LegalType.privacyPolicy.serverValue),
                         ),
                       ),
+                      // UMP 동의를 다시 고르는 진입점 (대상 지역만)
+                      if (isAdPrivacyOptionsRequired)
+                        const SettingsRow(
+                          icon: CupertinoIcons.slider_horizontal_3,
+                          title: '광고 개인정보 설정',
+                          onTap: UmpConsent.showPrivacyOptions,
+                        ),
                       // 앱 정보 (#658): 버전 표시, 누르면 빌드 번호·사업자 정보·라이선스
                       SettingsRow(
                         icon: CupertinoIcons.info,
