@@ -28,43 +28,47 @@ class StudyGuidePage extends ConsumerWidget {
         leading: PassqlNavLeading.back,
       ),
       body: SafeArea(
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             PassqlSpacing.md,
             PassqlSpacing.xs,
             PassqlSpacing.md,
             PassqlSpacing.xl,
           ),
-          children: [
-            Text(
-              '합격까지 이 순서로 공부해요',
-              style: PassqlTypography.title2.copyWith(color: colors.label),
-            ),
-            const SizedBox(height: PassqlSpacing.lg),
-            const _DailyHabitSection(),
-            const SizedBox(height: PassqlSpacing.xl),
-            PassqlAsyncSwitcher(
-              value: progressAsync,
-              loadingBuilder: () => const PassqlListSkeleton(rowCount: 4),
-              onRetry: () => ref.invalidate(studyGuideProgressProvider),
-              failureTargetWithParticle: '진행 현황을',
-              dataBuilder: (stageProgresses) =>
-                  _StageSection(stageProgresses: stageProgresses),
-            ),
-            const SizedBox(height: PassqlSpacing.xl),
-            const _AlwaysSection(),
-            // 공부 팁: 목록 아래 회색 설명글
-            const SizedBox(height: PassqlSpacing.sm),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: PassqlSpacing.md),
-              child: Text(
-                '기출은 학습 모드로 먼저 익히고, 실전 모드로 90분 안에 푸는 연습을 해요.',
-                style: PassqlTypography.footnote.copyWith(
-                  color: colors.secondaryLabel,
+          child: PassqlRevealColumn(
+            children: [
+              Text(
+                '합격까지 이 순서로 공부해요',
+                style: PassqlTypography.title2.copyWith(color: colors.label),
+              ),
+              const SizedBox(height: PassqlSpacing.lg),
+              const _DailyHabitSection(),
+              const SizedBox(height: PassqlSpacing.xl),
+              PassqlAsyncSwitcher(
+                value: progressAsync,
+                loadingBuilder: () => const PassqlListSkeleton(rowCount: 4),
+                onRetry: () => ref.invalidate(studyGuideProgressProvider),
+                failureTargetWithParticle: '진행 현황을',
+                dataBuilder: (stageProgresses) =>
+                    _StageSection(stageProgresses: stageProgresses),
+              ),
+              const SizedBox(height: PassqlSpacing.xl),
+              const _AlwaysSection(),
+              // 공부 팁: 목록 아래 회색 설명글
+              const SizedBox(height: PassqlSpacing.sm),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: PassqlSpacing.md,
+                ),
+                child: Text(
+                  '기출은 학습 모드로 먼저 익히고, 실전 모드로 90분 안에 푸는 연습을 해요.',
+                  style: PassqlTypography.footnote.copyWith(
+                    color: colors.secondaryLabel,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

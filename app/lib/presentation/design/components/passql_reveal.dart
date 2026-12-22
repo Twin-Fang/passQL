@@ -92,3 +92,17 @@ List<Widget> passqlRevealInOrder(List<Widget> children) {
         PassqlReveal(index: revealIndex++, child: child),
   ];
 }
+
+/// 짧은 화면의 묶음들을 첫 진입에 차례로 보여 주는 세로 열 (SingleChildScrollView 안에서 씀)
+/// lazy 목록은 화면 밖 항목을 버려 스크롤로 돌아올 때 다시 재생되므로 Column 으로 한 번에 그림
+class PassqlRevealColumn extends StatelessWidget {
+  const PassqlRevealColumn({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: passqlRevealInOrder(children),
+  );
+}
