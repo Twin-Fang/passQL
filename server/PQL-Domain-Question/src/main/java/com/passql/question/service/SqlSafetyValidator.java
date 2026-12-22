@@ -6,7 +6,10 @@ import com.passql.common.exception.constant.ErrorCode;
 import com.passql.meta.service.AppSettingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.postgresql.core.Parser;
 import org.springframework.stereotype.Component;
+
+import java.sql.SQLException;
 
 @Slf4j
 @Component
@@ -29,13 +32,8 @@ public class SqlSafetyValidator {
             throw new CustomException(ErrorCode.NOT_SELECT);
         }
 
-        // 다중 문장 금지 (세미콜론 기준 단순 검사)
-        String withoutStrings = trimmed.replaceAll("'[^']*'", "''");
-        long stmtCount = java.util.Arrays.stream(withoutStrings.split(";"))
-                .map(String::strip)
-                .filter(s -> !s.isEmpty())
-                .count();
-        if (stmtCount > 1) {
+        // 다중 문장 금지 (#1293)
+        if (countStatements(sql) > 1) {
             throw new CustomException(ErrorCode.MULTIPLE_STATEMENTS);
         }
 
@@ -50,6 +48,19 @@ public class SqlSafetyValidator {
         }
         if (sql.length() > maxLength) {
             throw new CustomException(ErrorCode.TOO_LONG);
+        }
+    }
+
+    /**
+     * 실행 드라이버(pgJDBC)와 같은 규칙으로 문장 나누기
+     * 직접 만든 정규식은 따옴표 식별자·주석 안의 ' 를 잘못 읽어 다중 문장이 통과했음
+     */
+    private int countStatements(String sql) {
+        try {
+            // (standard_conforming_strings, 파라미터 없음, 문장 분리, 배치 재작성 없음, 식별자 인용 없음)
+            return Parser.parseJdbcSql(sql, true, false, true, false, false).size();
+        } catch (SQLException e) {
+            throw new CustomException(ErrorCode.INVALID_INPUT_VALUE);
         }
     }
 }
