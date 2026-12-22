@@ -37,39 +37,41 @@ class ExamScheduleContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nextSchedule = overview.nextSchedule;
-    return ListView(
+    return SingleChildScrollView(
       padding: _padding,
-      children: [
-        if (nextSchedule != null) ...[
-          ExamScheduleHeroCard(
-            schedule: nextSchedule,
-            today: today,
-            onApplyPressed: onApplyPressed,
-            onMockExamPressed: onMockExamPressed,
+      child: PassqlRevealColumn(
+        children: [
+          if (nextSchedule != null) ...[
+            ExamScheduleHeroCard(
+              schedule: nextSchedule,
+              today: today,
+              onApplyPressed: onApplyPressed,
+              onMockExamPressed: onMockExamPressed,
+            ),
+            const SizedBox(height: PassqlSpacing.xl),
+          ],
+          if (overview.schedules.isNotEmpty) ...[
+            ExamScheduleTimeline(
+              year: overview.year,
+              schedules: overview.schedules,
+              today: today,
+            ),
+            const SizedBox(height: PassqlSpacing.xl),
+          ],
+          ExamScheduleInfoSection(
+            onOfficialGuidePressed: onOfficialGuidePressed,
+            onExamGuidePressed: onExamGuidePressed,
           ),
-          const SizedBox(height: PassqlSpacing.xl),
+          const SizedBox(height: PassqlSpacing.md),
+          Text(
+            examScheduleSourceTextOf(overview.lastCollectedAt, today),
+            textAlign: TextAlign.center,
+            style: PassqlTypography.caption.copyWith(
+              color: context.passqlColors.secondaryLabel,
+            ),
+          ),
         ],
-        if (overview.schedules.isNotEmpty) ...[
-          ExamScheduleTimeline(
-            year: overview.year,
-            schedules: overview.schedules,
-            today: today,
-          ),
-          const SizedBox(height: PassqlSpacing.xl),
-        ],
-        ExamScheduleInfoSection(
-          onOfficialGuidePressed: onOfficialGuidePressed,
-          onExamGuidePressed: onExamGuidePressed,
-        ),
-        const SizedBox(height: PassqlSpacing.md),
-        Text(
-          examScheduleSourceTextOf(overview.lastCollectedAt, today),
-          textAlign: TextAlign.center,
-          style: PassqlTypography.caption.copyWith(
-            color: context.passqlColors.secondaryLabel,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

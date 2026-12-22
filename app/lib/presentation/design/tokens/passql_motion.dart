@@ -81,8 +81,10 @@ abstract final class PassqlMotion {
   static const afterRouteTransitionDelay = Duration(milliseconds: 300);
 
   /// 접근성 "동작 줄이기"가 켜져 있으면 연출을 생략한다.
+  /// iOS 는 reduceMotion, Android 는 disableAnimations 로 전달돼 둘 다 확인 (#1303)
   static bool isReduced(BuildContext context) =>
-      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+      (MediaQuery.maybeReduceMotionOf(context) ?? false);
 
   /// 동작 줄이기면 0, 아니면 [base] (짧은 색·크기 전환용 AnimatedXxx 공통)
   static Duration durationOf(BuildContext context, Duration base) =>
