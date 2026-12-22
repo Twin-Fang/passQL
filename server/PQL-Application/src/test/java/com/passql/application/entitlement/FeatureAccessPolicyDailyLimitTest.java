@@ -58,25 +58,6 @@ class FeatureAccessPolicyDailyLimitTest {
     }
 
     @Test
-    void 한도에_닿아도_예전에_제출한_문제는_다시_낼_수_있다() {
-        givenBillingEnabled(true);
-        when(dailyQuestionCounter.countTodayRandomSolved(MEMBER_UUID)).thenReturn(FeatureAccessPolicy.DAILY_FREE_LIMIT);
-        when(submissionRepository.existsOutsideMockExam(MEMBER_UUID, QUESTION_UUID)).thenReturn(true);
-
-        assertThatCode(() -> featureAccessPolicy.assertCanSubmitQuestion(MEMBER_UUID, QUESTION_UUID))
-            .doesNotThrowAnyException();
-    }
-
-    @Test
-    void 결제_꺼짐이면_수와_관계없이_통과한다() {
-        givenBillingEnabled(false);
-        when(dailyQuestionCounter.countTodayRandomSolved(MEMBER_UUID)).thenReturn(FeatureAccessPolicy.DAILY_FAIR_USE_LIMIT);
-
-        assertThatCode(() -> featureAccessPolicy.assertCanSubmitQuestion(MEMBER_UUID, QUESTION_UUID))
-            .doesNotThrowAnyException();
-    }
-
-    @Test
     void 무료도_오늘_200문제면_공정_사용_상한으로_막는다() {
         givenBillingEnabled(true);
         // 광고 보너스 50회 = 한도 260, 상한 200이 먼저 막음

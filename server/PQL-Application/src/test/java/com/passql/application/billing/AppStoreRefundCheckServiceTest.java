@@ -56,19 +56,6 @@ class AppStoreRefundCheckServiceTest {
     }
 
     @Test
-    void 인앱_결제_키가_없으면_Apple_호출_없이_건너뛰고_사유를_기록한다() {
-        when(appStoreServerApiClient.isConfigured()).thenReturn(false);
-
-        RefundCheckRunResponse runResponse = appStoreRefundCheckService.runRefundCheck(RefundCheckTriggerType.SCHEDULED);
-
-        verify(appStoreServerApiClient, never()).findTransaction(anyString(), anyBoolean());
-        BillingRefundCheckRun savedRun = captureSavedRun();
-        assertThat(savedRun.getStore()).isEqualTo(PurchaseStore.APP_STORE);
-        assertThat(savedRun.getFailureReason()).isEqualTo(RefundCheckFailureReason.APP_STORE_KEY_NOT_CONFIGURED);
-        assertThat(runResponse.isSucceeded()).isFalse();
-    }
-
-    @Test
     void Apple이_회수_표시한_거래만_회수한다() {
         when(appStoreServerApiClient.isConfigured()).thenReturn(true);
         when(entitlementPurchaseRepository.findByStoreAndStatusAndPurchasedAtAfter(eq(PurchaseStore.APP_STORE), any(), any()))

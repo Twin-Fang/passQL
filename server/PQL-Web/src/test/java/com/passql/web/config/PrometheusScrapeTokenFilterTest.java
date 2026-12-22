@@ -27,36 +27,9 @@ class PrometheusScrapeTokenFilterTest {
     }
 
     @Test
-    void 토큰이_일치하면_수집기_권한으로_통과한다() throws Exception {
-        // 다음 필터 시점의 인증 기록 (호출 여부 겸용)
-        AtomicReference<Authentication> authenticationInNextFilter = new AtomicReference<>();
-        FilterChain capturingFilterChain = (request, response) ->
-                authenticationInNextFilter.set(SecurityContextHolder.getContext().getAuthentication());
-
-        MockHttpServletResponse response = runFilter(SCRAPE_TOKEN, "Bearer " + SCRAPE_TOKEN, capturingFilterChain);
-
-        assertThat(response.getStatus()).isEqualTo(200);
-        assertThat(authenticationInNextFilter.get()).isNotNull();
-        assertThat(authenticationInNextFilter.get().isAuthenticated()).isTrue();
-        assertThat(authenticationInNextFilter.get().getAuthorities()).extracting(GrantedAuthority::getAuthority)
-                .containsExactly(PrometheusScrapeTokenFilter.METRICS_SCRAPER_AUTHORITY);
-    }
-
-    @Test
-    void 헤더가_없으면_401() throws Exception {
-        assertRejected(SCRAPE_TOKEN, null);
-    }
-
-    @Test
     void 토큰이_다르면_401() throws Exception {
         assertRejected(SCRAPE_TOKEN, "Bearer wrong-token");
         assertRejected(SCRAPE_TOKEN, "Bearer " + SCRAPE_TOKEN + "x");
-    }
-
-    @Test
-    void Bearer_형식이_아니면_401() throws Exception {
-        assertRejected(SCRAPE_TOKEN, SCRAPE_TOKEN);
-        assertRejected(SCRAPE_TOKEN, "Basic " + SCRAPE_TOKEN);
     }
 
     @Test

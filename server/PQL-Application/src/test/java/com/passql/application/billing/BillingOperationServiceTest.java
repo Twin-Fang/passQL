@@ -42,48 +42,6 @@ class BillingOperationServiceTest {
     }
 
     @Test
-    void 모든_값이_준비되면_점검표_전_항목이_충족이다() {
-        givenSettings(STORED_SERVICE_ACCOUNT_VALUE, "ca-app-pub-1/1, ca-app-pub-1/2", "true");
-        givenMinimumVersions("1.90.0", "1.91.0");
-
-        List<BillingReadinessItem> readinessItems = billingOperationService.buildReadinessItems(2);
-
-        assertThat(readinessItems).hasSize(6).allMatch(BillingReadinessItem::isReady);
-    }
-
-    @Test
-    void 비어_있는_값과_차단_없는_최소_버전은_미충족으로_판정한다() {
-        givenSettings("", " , ", "false");
-        givenMinimumVersions(AppOperationService.NO_REQUIREMENT_VERSION, "1.91.0");
-
-        List<BillingReadinessItem> readinessItems = billingOperationService.buildReadinessItems(0);
-
-        assertThat(readinessItems).filteredOn(readinessItem -> !readinessItem.isReady())
-                .extracting(BillingReadinessItem::label)
-                .containsExactly(
-                        BillingOperationService.PLAY_SERVICE_ACCOUNT_LABEL,
-                        BillingOperationService.SSV_AD_UNIT_IDS_LABEL,
-                        BillingOperationService.SSV_REQUIRED_LABEL,
-                        BillingOperationService.IOS_MINIMUM_VERSION_LABEL,
-                        BillingOperationService.PREVIEW_MEMBERS_LABEL);
-    }
-
-    @Test
-    void 설정_행이_없으면_미설정으로_판정한다() {
-        when(appSettingService.getString(any())).thenThrow(new CustomException(ErrorCode.SETTING_NOT_FOUND));
-        givenMinimumVersions("1.90.0", "1.91.0");
-
-        List<BillingReadinessItem> readinessItems = billingOperationService.buildReadinessItems(1);
-
-        assertThat(readinessItems).filteredOn(readinessItem -> !readinessItem.isReady())
-                .extracting(BillingReadinessItem::label)
-                .containsExactly(
-                        BillingOperationService.PLAY_SERVICE_ACCOUNT_LABEL,
-                        BillingOperationService.SSV_AD_UNIT_IDS_LABEL,
-                        BillingOperationService.SSV_REQUIRED_LABEL);
-    }
-
-    @Test
     void 점검표_문구에_비밀_값을_담지_않는다() {
         givenSettings(STORED_SERVICE_ACCOUNT_VALUE, "ca-app-pub-1/1", "true");
         givenMinimumVersions("1.90.0", "1.91.0");

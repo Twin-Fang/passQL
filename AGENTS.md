@@ -78,3 +78,7 @@ automatic conflict detection — exactly as `/ingest-meeting` would.
 - At session start, read `knowledge/clusters/_topics.md` and the matching
   cluster note's needed sections before acting.
 <!-- second-brain-template:end -->
+
+## 테스트
+
+**테스트는 50개 미만, 다섯 종류만**: 돈(결제·환불·크레딧) · 이용자 데이터 삭제·이전 · 로그인·권한·개인정보 노출 · 큰 장애 재발 방지 · 구조 규칙 검사. 문구·색·배치·단순 매핑·목으로만 도는 시험은 붙이지 않는다.

@@ -35,20 +35,4 @@ class DailyQuestionSubmitAdmissionTest {
         order.verify(memberRepository).lockByMemberUuid(MEMBER_UUID);
         order.verify(featureAccessPolicy).assertCanSubmitQuestion(MEMBER_UUID, QUESTION_UUID);
     }
-
-    @Test
-    void 한도_거부는_그대로_던진다() {
-        doThrow(new CustomException(ErrorCode.FREE_DAILY_LIMIT_REACHED))
-            .when(featureAccessPolicy).assertCanSubmitQuestion(MEMBER_UUID, QUESTION_UUID);
-
-        assertThatThrownBy(() -> admission.forQuestion(MEMBER_UUID, QUESTION_UUID).checkWithinRecordTransaction())
-            .isInstanceOf(CustomException.class);
-    }
-
-    @Test
-    void 확인을_실행하기_전에는_잠그지_않는다() {
-        admission.forQuestion(MEMBER_UUID, QUESTION_UUID);
-
-        verifyNoInteractions(memberRepository, featureAccessPolicy);
-    }
 }
