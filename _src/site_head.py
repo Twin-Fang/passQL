@@ -141,7 +141,7 @@ def render_play_link_attribute():
 
 
 def render_store_buttons(root, extra_class=""):
-    """다운로드 버튼: App Store + (Play 공개 시 Play) + 웹"""
+    """다운로드 버튼: App Store + (Play 공개 시 Play)"""
     play_button = (
         f"""
         <a class="btn btn-store btn-play" href="{content.PLAY_STORE_URL}" rel="noopener">{GOOGLE_PLAY_LOGO_SVG}<span><small>다운로드</small>Google Play</span></a>"""
@@ -150,7 +150,6 @@ def render_store_buttons(root, extra_class=""):
     class_names = f"cta {extra_class}".strip()
     return f"""<div class="{class_names}">
         <a class="btn btn-primary btn-store btn-app-store" href="{content.APP_STORE_URL}" rel="noopener">{APPLE_LOGO_SVG}<span><small>무료 다운로드</small>App Store</span></a>{play_button}
-        <a class="btn btn-ghost" href="{content.WEB_APP_URL}" rel="noopener">{render_symbol("language")}웹에서 바로 풀기</a>
       </div>"""
 
 
@@ -189,7 +188,7 @@ def render_footer(root):
       </div>
       <div class="foot-col">
         <p class="foot-head">앱 받기</p>
-        <ul><li><a href="{content.APP_STORE_URL}" rel="noopener">App Store</a></li>{play_link}<li><a href="{content.WEB_APP_URL}" rel="noopener">웹에서 풀기</a></li></ul>
+        <ul><li><a href="{content.APP_STORE_URL}" rel="noopener">App Store</a></li>{play_link}</ul>
       </div>
       <div class="foot-col">
         <p class="foot-head">안내</p>

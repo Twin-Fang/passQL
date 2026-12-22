@@ -16,7 +16,6 @@ IS_CUSTOM_DOMAIN_ACTIVE = False
 SITE_URL = CUSTOM_DOMAIN_SITE_URL if IS_CUSTOM_DOMAIN_ACTIVE else GITHUB_PAGES_SITE_URL
 # 사이트 루트 경로: 404 처럼 깊이를 모르는 페이지의 절대 경로 기준 ("/passQL/" 또는 "/")
 SITE_ROOT_PATH = urlparse(SITE_URL).path
-WEB_APP_URL = "https://passql.vercel.app"
 APP_STORE_URL = "https://apps.apple.com/kr/app/passql/id6762165005"
 APP_STORE_ID = "6762165005"
 # Play 공개 여부 (#353 비공개 테스트 > 2026-11 공개 확인, #823): 배지·JSON-LD 설치 주소·FAQ 가 함께 바뀜
@@ -132,7 +131,7 @@ HERO_POINTS = [
     ("trending_up", "제58~62회 기출 경향 반영"),
     ("auto_awesome", "틀린 이유까지 AI 해설"),
 ]
-HERO_STORE_NOTE = "무료로 시작 · 소셜 계정으로 바로 로그인 · iPhone, Android, 웹 어디서나 같은 기록"
+HERO_STORE_NOTE = "무료로 시작 · 소셜 계정으로 바로 로그인 · iPhone, Android 어디서나 같은 기록"
 
 # 수험생 고민 > 해결: (아이콘, 고민, 해결)
 PAIN_POINTS = [
@@ -303,9 +302,9 @@ HOME_FAQS = [  # 앞 APP_FAQ_COUNT_ON_FAQ_PAGE 개는 FAQ 페이지에도 실림
     ("SQLP도 준비할 수 있나요?",
      "SQLP 필기의 데이터 모델링, SQL 기본 및 활용 과목은 SQLD와 범위가 겹쳐 그대로 연습할 수 있어요. SQL 고급 활용 및 튜닝 과목과 실기는 아직 다루지 않아요."),
     ("앱을 설치하지 않고 쓸 수 있나요?",
-     "네. passql.vercel.app 에서 로그인하면 앱과 같은 학습 기록으로 이어서 풀 수 있어요."),
+     "아니요. 지금은 App Store와 Google Play 앱에서 풀 수 있어요. 웹 버전은 지원을 마쳤어요."),
     ("Android에서도 쓸 수 있나요?",
-     "네. Google Play에서 passQL을 내려받을 수 있어요. iPhone은 App Store, PC는 웹에서 같은 계정으로 이어서 풀 수 있어요."),
+     "네. Google Play에서 passQL을 내려받을 수 있어요. iPhone은 App Store에서 받아 같은 계정으로 이어서 풀 수 있어요."),
 ]
 
 # SQLD 시험 FAQ (#1027): FAQ 페이지 전체 + 안내 페이지별로 키로 골라 씀. 확실하지 않은 수치(합격률 등)는 쓰지 않음
