@@ -344,8 +344,11 @@ class LeaderboardRow extends StatelessWidget {
             children: [
               // 순위 칸: 두 자리까지 최소 폭 안(닉네임 정렬 유지), 세 자리 이상은 숫자 폭만큼 늘림 (#1210)
               ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minWidth: PassqlSpacing.xxl,
+                constraints: BoxConstraints(
+                  // 큰 글자에서도 두 자리 순위가 칸 안에 들어가 닉네임 시작선 유지
+                  minWidth: MediaQuery.textScalerOf(
+                    context,
+                  ).scale(PassqlSpacing.xxl),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.only(right: PassqlSpacing.xs),
