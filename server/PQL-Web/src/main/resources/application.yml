@@ -128,19 +128,16 @@ social-login:
     client-secret: ${SOCIAL_LOGIN_KAKAO_CLIENT_SECRET:}
     app-id: ${SOCIAL_LOGIN_KAKAO_APP_ID:}
     admin-key: ${SOCIAL_LOGIN_KAKAO_ADMIN_KEY:}
-    allowed-redirect-uris:
-      - https://passql.vercel.app/auth/callback/kakao
+    allowed-redirect-uris: []
   naver:
     client-id: ${SOCIAL_LOGIN_NAVER_CLIENT_ID:}
     client-secret: ${SOCIAL_LOGIN_NAVER_CLIENT_SECRET:}
     allowed-client-ids: ${SOCIAL_LOGIN_NAVER_ALLOWED_CLIENT_IDS:}
-    allowed-redirect-uris:
-      - https://passql.vercel.app/auth/callback/naver
+    allowed-redirect-uris: []
   github:
     client-id: ${SOCIAL_LOGIN_GITHUB_CLIENT_ID:}
     client-secret: ${SOCIAL_LOGIN_GITHUB_CLIENT_SECRET:}
     allowed-redirect-uris:
-      - https://passql.vercel.app/auth/callback/github
       # 앱(iOS·Android) 인증 세션 콜백 (#509)
       - passql://auth/callback/github
 
