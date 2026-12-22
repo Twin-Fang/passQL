@@ -117,6 +117,8 @@ def cmd_classify(args: argparse.Namespace) -> int:
 REVIEW_LOCKED_STATES = {"WAITING_FOR_REVIEW", "IN_REVIEW"}
 # [passQL] App Store 단계를 거치는 배포 모드 (Fastfile 과 같은 이름·별칭)
 APP_STORE_DEPLOY_MODES = {"appstore_prepare", "appstore_submit", "store_prepare", "store_submit"}
+# [passQL] 심사 자동 제출까지 하는 모드 (앞 버전 교체는 이 모드에서만)
+APP_STORE_SUBMIT_MODES = {"appstore_submit", "store_submit"}
 # [passQL] 조회 실패 등으로 확인하지 못했을 때 표기
 REVIEW_LOCK_UNKNOWN = "상태 확인 불가"
 
@@ -343,19 +345,30 @@ def _phase_build(cfg: _Cfg, info: dict) -> None:
     info.update(attempts=1, ipa_path=str(ipa))
 
 
-def review_locked_version(versions: list[dict]) -> str | None:
-    """[passQL] 심사 대기·심사 중 버전 문자열 (없으면 None). 신형·구형 상태 필드 둘 다 확인 (#939)"""
+def review_locked_version(versions: list[dict], new_version: str, is_submitting: bool) -> str | None:
+    """[passQL] App Store 단계를 막아야 하는 앞 버전 (없으면 None), 템플릿 store_review.decide 의 auto 규칙 (#1314)
+    심사 시작(IN_REVIEW) > 막음, 심사 전(WAITING_FOR_REVIEW) > 제출 모드이고 새 버전이 높을 때만 통과(Fastfile 이 취소 후 제출)
+    """
     for v in versions:
-        if v.get("appVersionState") in REVIEW_LOCKED_STATES or v.get("appStoreState") in REVIEW_LOCKED_STATES:
-            return v.get("version") or REVIEW_LOCK_UNKNOWN
+        states = {v.get("appVersionState"), v.get("appStoreState")} & REVIEW_LOCKED_STATES
+        if not states:
+            continue
+        version = v.get("version") or REVIEW_LOCK_UNKNOWN
+        old_key, new_key = parse_version(v.get("version")), parse_version(new_version)
+        is_replaceable = bool(is_submitting and "IN_REVIEW" not in states
+                              and old_key and new_key and new_key > old_key)
+        if not is_replaceable:
+            return version
+        print(f"::notice::{version} 심사 대기 > {new_version} 로 교체 (취소 후 제출)")
     return None
 
 
-def _find_review_locked_version(cfg: _Cfg) -> str | None:
-    """[passQL] ASC 조회 > 심사 중 버전. 조회 실패 시 확인 불가로 보고 App Store 단계 차단 (#939)"""
+def _find_review_locked_version(cfg: _Cfg, new_version: str, deploy_mode: str) -> str | None:
+    """[passQL] ASC 조회 > 막는 버전. 조회 실패 시 확인 불가로 보고 App Store 단계 차단, 취소 없음 (#939)"""
     try:
         token, app_id = _asc_context(cfg)
-        return review_locked_version(asc_client.list_app_store_versions(app_id, token))
+        return review_locked_version(asc_client.list_app_store_versions(app_id, token), new_version,
+                                     deploy_mode in APP_STORE_SUBMIT_MODES)
     except asc_client.AscError as e:
         print(f"경고: 심사 중 버전 조회 불가 ({e}), App Store 단계를 건너뜁니다", file=sys.stderr)
         return REVIEW_LOCK_UNKNOWN
@@ -368,8 +381,9 @@ def _phase_upload(cfg: _Cfg, info: dict) -> None:
                 built_at_utc=build_number.describe(number))
     # [passQL] 심사 대기·심사 중 버전이 있으면 TestFlight 업로드만 (버전 표기·메타데이터·제출 손대지 않음, #939)
     locked_version = None
-    if cfg.mode != "test" and os.environ.get("DEPLOY_MODE", "").strip() in APP_STORE_DEPLOY_MODES:
-        locked_version = _find_review_locked_version(cfg)
+    deploy_mode = os.environ.get("DEPLOY_MODE", "").strip()
+    if cfg.mode != "test" and deploy_mode in APP_STORE_DEPLOY_MODES:
+        locked_version = _find_review_locked_version(cfg, version, deploy_mode)
     if locked_version:
         info["app_store_skipped"] = f"{locked_version} 심사 대기·심사 중"
         print(f"::notice::App Store 단계 건너뜀: {locked_version} 심사 대기·심사 중 (TestFlight 업로드만)")
