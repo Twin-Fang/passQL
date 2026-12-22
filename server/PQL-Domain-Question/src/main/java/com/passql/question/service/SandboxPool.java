@@ -17,6 +17,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -47,6 +48,9 @@ public class SandboxPool {
     private String password;
 
     private final AppSettingService appSettingService;
+
+    // 실행 1회가 받을 수 있는 결과 크기 상한 (20MB)
+    private static final String MAX_RESULT_BUFFER = "20M";
 
     private Semaphore semaphore;
     private DataSource adminDataSource;
@@ -131,7 +135,12 @@ public class SandboxPool {
      * 매 실행마다 Hikari 풀을 만들고 닫던 비용(풀 스레드·검증 연결) 제거
      */
     public Connection openConnection(String dbName) throws SQLException {
-        return DriverManager.getConnection(toDatabaseUrl(dbName), username, password);
+        Properties properties = new Properties();
+        properties.setProperty("user", username);
+        properties.setProperty("password", password);
+        // 결과가 상한을 넘으면 드라이버가 SQLException 으로 중단 (API 서버 메모리 고갈 방지, #1294)
+        properties.setProperty("maxResultBuffer", MAX_RESULT_BUFFER);
+        return DriverManager.getConnection(toDatabaseUrl(dbName), properties);
     }
 
     private DataSource buildAdminDataSource() {

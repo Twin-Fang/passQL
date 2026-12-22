@@ -5,6 +5,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
 import org.springframework.util.AntPathMatcher;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * 회원 API 요청 제한 규칙 (비싼 경로 위주): 경로 > 창(초)당 최대 요청 수, 기준(IP 또는 회원)
  * 로그인은 IP 기준(미인증), 그 외 회원 기준(토큰 없으면 IP)
@@ -21,6 +24,8 @@ public enum MemberApiRateLimitRule {
     TOKEN_REISSUE(HttpMethod.POST, "/api/auth/reissue", 60, 60, true),
     // AI 선택지 생성 SSE (회원당 분당 30회)
     CHOICE_GENERATION(HttpMethod.POST, "/api/questions/*/generate-choices", 30, 60, false),
+    // AI 선택지 생성 하루 상한 (회원당 300회, 분당 제한만으로는 LLM 비용이 계속 쌓임, #1295)
+    CHOICE_GENERATION_DAILY(HttpMethod.POST, "/api/questions/*/generate-choices", 300, 86_400, false),
     // AI 오류 해설·차이 해설 (회원당 분당 20회)
     AI_EXPLANATION(HttpMethod.POST, "/api/ai/**", 20, 60, false),
     // 선택지 해설 조회·생성 중 재조회 (회원당 분당 120회, 1.5초 간격 재조회 허용, 생성은 세트당 1회로 DB 가 막음, #521)
@@ -53,13 +58,8 @@ public enum MemberApiRateLimitRule {
         return method.matches(requestMethod) && PATH_MATCHER.match(pathPattern, path);
     }
 
-    /** 요청 > 첫 번째로 맞는 규칙 (없으면 null) */
-    public static MemberApiRateLimitRule findMatchingRule(String requestMethod, String path) {
-        for (MemberApiRateLimitRule rule : values()) {
-            if (rule.matches(requestMethod, path)) {
-                return rule;
-            }
-        }
-        return null;
+    /** 요청 > 맞는 규칙 전부, 선언 순서 (분당·하루 상한을 함께 적용) */
+    public static List<MemberApiRateLimitRule> findMatchingRules(String requestMethod, String path) {
+        return Arrays.stream(values()).filter(rule -> rule.matches(requestMethod, path)).toList();
     }
 }
