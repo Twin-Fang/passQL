@@ -137,8 +137,13 @@ platform :ios do
         )
         asc_app = Spaceship::ConnectAPI::App.find(app_id)
         review = asc_app.get_in_progress_review_submission(platform: Spaceship::ConnectAPI::Platform::IOS)
+        # 업로드 처리 대기 중 심사가 시작됐으면 취소하지 않고 TestFlight 만 (#1314)
+        if review && review.state.to_s == "IN_REVIEW"
+          UI.important("::warning::앞 버전 심사 시작(IN_REVIEW) > 취소하지 않고 App Store 단계 건너뜀")
+          next
+        end
         if review
-          UI.important("심사 중인 제출 취소 (상태: #{review.state})")
+          UI.important("심사 대기 중인 제출 취소 (상태: #{review.state})")
           review.cancel_submission
           30.times do
             sleep(10)
