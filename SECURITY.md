@@ -14,7 +14,7 @@ passQL의 보안 취약점은 **공개 이슈로 올리지 말고** GitHub 비�
 
 | 대상 | 범위 |
 |---|---|
-| 웹 서비스 | https://passql.vercel.app |
+| 소개 사이트 | https://passql.suhsaechan.kr |
 | API 서버 | https://api.passql.suhsaechan.kr |
 | 모바일 앱 | 스토어에 배포된 최신 버전 |
 | 소스 코드 | `main` 브랜치 최신 커밋 |

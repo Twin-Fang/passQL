@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/lock_screen/lock_screen_bridge.dart';
@@ -75,7 +75,7 @@ class LockScreenState {
       settings.isEnabled && !permissionStatus.hasRequiredPermissions;
 }
 
-/// 잠금화면 설정·권한 (앱 복귀·권한 단계에서 refresh)
+/// 잠금화면 설정·권한 (앱 복귀 때 스스로, 권한 단계에서 refresh)
 final lockScreenStateProvider =
     AsyncNotifierProvider<LockScreenStateNotifier, LockScreenState>(
       LockScreenStateNotifier.new,
@@ -85,7 +85,12 @@ class LockScreenStateNotifier extends AsyncNotifier<LockScreenState> {
   LockScreenBridge get _bridge => ref.read(lockScreenBridgeProvider);
 
   @override
-  Future<LockScreenState> build() => _load();
+  Future<LockScreenState> build() {
+    // 복귀 때 다시 읽기: 값의 원본은 네이티브 (기기 설정의 권한, 잠금화면 설정 시트가 다른 엔진에서 바꿈)
+    final lifecycleListener = AppLifecycleListener(onResume: refresh);
+    ref.onDispose(lifecycleListener.dispose);
+    return _load();
+  }
 
   Future<LockScreenState> _load() async {
     final (settings, permissionStatus, hasEverEnabled) = await (

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/lock_screen/lock_screen_bridge.dart';
 import '../../data/models/question/choice_item.dart';
 import '../../data/models/question/question_detail.dart';
 import '../../data/models/question/submit_result.dart';
@@ -84,4 +85,22 @@ class LockScreenQuestionState {
         ? null
         : submitErrorMessage ?? this.submitErrorMessage,
   );
+}
+
+/// 설정을 바꾼 뒤 지금 문제를 새 조건으로 다시 받을지
+/// 조건 3개: 켜져 있음, 문제 종류·난이도가 바뀜, 아직 안 푼 문제 (제출 중은 푼 것: 크레딧만 쓰고 채점을 못 보게 되지 않게)
+bool shouldReplaceLockScreenQuestion({
+  required LockScreenQuestionState questionState,
+  required LockScreenSettings previousSettings,
+  required LockScreenSettings latestSettings,
+}) {
+  final hasConditionChanged =
+      previousSettings.isExecutableExcluded !=
+          latestSettings.isExecutableExcluded ||
+      previousSettings.maxDifficulty != latestSettings.maxDifficulty;
+  final isUnsolvedQuestion =
+      questionState.phase == LockScreenPhase.question &&
+      !questionState.isSubmitting &&
+      !questionState.hasSubmitted;
+  return latestSettings.isEnabled && hasConditionChanged && isUnsolvedQuestion;
 }
