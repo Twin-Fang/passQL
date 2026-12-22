@@ -55,10 +55,25 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
   /// 사용자가 소셜 로그인을 취소하면 아무 변화 없이 false 를 반환한다.
   /// 실패 시 [SocialSignInException] 으로 화면에 보여줄 메시지를 던진다.
   Future<bool> signIn(SocialProvider provider) async {
-    final credential = await ref
-        .read(socialSignInProvider)
-        .fetchCredential(provider);
-    if (credential == null) return false;
+    final analytics = ref.read(appAnalyticsProvider);
+    analytics.logLoginStarted(provider.name);
+    void logNotCompleted(String outcomeName) => analytics.logLoginNotCompleted(
+      loginMethod: provider.name,
+      outcomeName: outcomeName,
+    );
+    final SocialCredential? credential;
+    try {
+      credential = await ref
+          .read(socialSignInProvider)
+          .fetchCredential(provider);
+    } catch (_) {
+      logNotCompleted('failed');
+      rethrow;
+    }
+    if (credential == null) {
+      logNotCompleted('cancelled');
+      return false;
+    }
 
     try {
       final result = await callApiThrowingAppException(
@@ -77,6 +92,7 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
       AppLogger.info('action', 'login success ${provider.name}');
       return true;
     } on AppException catch (exception) {
+      logNotCompleted('failed');
       AppLogger.warn(
         'action',
         'login failed ${provider.name} ${exception.code.name}',
