@@ -35,5 +35,5 @@ passQL은 SQLD·SQLP 자격증 준비를 위한 SQL 학습 앱이다. 회원은 
 
 - 서버와만 통신한다 (AI 서버 직접 호출 금지). 운영 API `https://api.passql.suhsaechan.kr/api`.
 - 오류는 `ErrorCode`/`AppException`으로 사용자 문구로 변환한다.
-- 개인정보처리방침·이용약관·계정 삭제 안내는 공개 웹 페이지(`passql.vercel.app/legal/...`)로 제공한다.
+- 개인정보처리방침·이용약관·계정 삭제 안내는 공개 웹 페이지(`passql.suhsaechan.kr/privacy.html`·`terms.html`·`delete-account.html`)로 제공한다.
 - 스토어: App Store(iOS), Google Play(Android). 출시 진행은 GitHub 이슈 참고.
