@@ -19,6 +19,7 @@ void main() {
     'lib/presentation/widgets/ads/dev_ad_tools_section.dart',
     'lib/presentation/providers/dev_plan_overrides.dart',
     'lib/presentation/providers/dev_situation_overrides.dart',
+    'lib/presentation/providers/dev_lock_screen_states.dart',
     'lib/core/push/dev_simulated_push_messaging_client.dart',
     'lib/core/storage/first_run_state_reset.dart',
   ];
@@ -28,6 +29,7 @@ void main() {
     'lib/core/logging/app_logger.dart': '최근 로그 메모리 버퍼',
     'lib/core/push/dev_simulated_push_messaging_client.dart': '푸시 흉내 스트림 감싸기',
     'lib/core/storage/first_run_state_reset.dart': '첫 실행 기록 되돌리기',
+    'lib/presentation/providers/dev_lock_screen_states.dart': '잠금화면 상태 고정',
     'lib/presentation/providers/dev_plan_overrides.dart': '등급 강제·한도 흉내',
     'lib/presentation/providers/dev_situation_overrides.dart': '시험일 흉내·날짜 넘기기',
   };

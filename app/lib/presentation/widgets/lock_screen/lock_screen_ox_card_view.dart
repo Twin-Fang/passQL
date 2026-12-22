@@ -4,8 +4,10 @@ import '../../../core/utils/date_format.dart';
 import '../../design/design.dart';
 import '../../providers/lock_screen_ox_card_notifier.dart';
 import '../ox_quiz/ox_quiz_card_view.dart';
+import 'lock_screen_bottom_aligned_scroll.dart';
 
-/// 잠금화면 OX 복습 본문 (#1110): "OX 복습" 머리 > OX 카드(문장, O·X 큰 버튼) > 고르면 정오 + 이유 + 다음 복습일
+/// 잠금화면 OX 본문 (#1110, #1308): 머리(새 카드 "OX 퀴즈", 복습 "OX 다시 풀기") > OX 카드 > 고르면 정오 + 이유 + 다음 복습일
+/// 카드와 O·X 버튼은 한 손 엄지가 닿는 아래쪽
 /// 카드 모양은 OX 퀴즈와 같은 OxQuizCardView, 다음 동작은 화면 하단 바
 class LockScreenOxCardView extends StatelessWidget {
   const LockScreenOxCardView({
@@ -14,7 +16,8 @@ class LockScreenOxCardView extends StatelessWidget {
     required this.onPicked,
   });
 
-  static const String caption = 'OX 복습';
+  static const String newCardCaption = 'OX 퀴즈';
+  static const String reviewCaption = 'OX 다시 풀기';
 
   final LockScreenOxCardState oxCardState;
   final ValueChanged<bool> onPicked;
@@ -22,34 +25,37 @@ class LockScreenOxCardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        PassqlSpacing.md,
-        PassqlSpacing.xs,
-        PassqlSpacing.md,
-        PassqlSpacing.md,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              caption,
-              style: PassqlTypography.footnote.copyWith(
-                color: colors.secondaryLabel,
-              ),
+    // 칸이 없으면 처음 보는 카드
+    final caption = oxCardState.card.box == null
+        ? newCardCaption
+        : reviewCaption;
+    return LockScreenBottomAlignedScroll(
+      top: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          PassqlSpacing.md,
+          PassqlSpacing.xs,
+          PassqlSpacing.md,
+          0,
+        ),
+        child: Semantics(
+          header: true,
+          child: Text(
+            caption,
+            style: PassqlTypography.footnote.copyWith(
+              color: colors.secondaryLabel,
             ),
           ),
-          const SizedBox(height: PassqlSpacing.sm),
-          OxQuizCardView(
-            card: oxCardState.card,
-            pickedIsTrue: oxCardState.pickedIsTrue,
-            isLastCard: true,
-            onPicked: onPicked,
-            resultNote: _toResultNote(),
-          ),
-        ],
+        ),
+      ),
+      bottom: Padding(
+        padding: const EdgeInsets.all(PassqlSpacing.md),
+        child: OxQuizCardView(
+          card: oxCardState.card,
+          pickedIsTrue: oxCardState.pickedIsTrue,
+          isLastCard: true,
+          onPicked: onPicked,
+          resultNote: _toResultNote(),
+        ),
       ),
     );
   }

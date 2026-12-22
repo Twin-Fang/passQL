@@ -49,6 +49,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class QuestionService {
+
+    // 짧게 푸는 문제의 지문 최대 길이 (글자, #1308)
+    private static final int SHORT_STEM_MAX_LENGTH = 150;
     // 회원 문제 목록 한 페이지 최대 크기 (개, 앱·웹은 10 사용, 큰 size 로 목록 통째 수집 방지 #860)
     static final int MAX_QUESTION_LIST_PAGE_SIZE = 50;
 
@@ -153,8 +156,9 @@ public class QuestionService {
     }
 
     /** 선택지 생성 대기 없이 바로 열 수 있는 활성 문제 uuid (잠금화면 출제 후보, isExecutableExcluded 면 실행형 제외, 난이도 maxDifficulty 이하만) */
-    public List<UUID> findReadyActiveQuestionUuids(boolean isExecutableExcluded, int maxDifficulty) {
-        return questionRepository.findReadyActiveQuestionUuids(isExecutableExcluded, maxDifficulty, ChoiceSetSource.CURATED_SOURCES);
+    public List<UUID> findReadyActiveQuestionUuids(boolean isExecutableExcluded, int maxDifficulty, boolean isShortOnly) {
+        return questionRepository.findReadyActiveQuestionUuids(isExecutableExcluded, isShortOnly, SHORT_STEM_MAX_LENGTH,
+                maxDifficulty, ChoiceSetSource.CURATED_SOURCES);
     }
 
     /**

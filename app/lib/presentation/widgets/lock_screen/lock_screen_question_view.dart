@@ -3,28 +3,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/question/execute_result.dart';
 import '../../design/design.dart';
-import '../../providers/ai_explanation_session_provider.dart';
-import '../../providers/choice_explanation_providers.dart';
 import '../../providers/lock_screen_question_providers.dart';
-import '../ai_explanation/ai_explanation_content.dart';
 import '../question/choice_display_label.dart';
 import '../question/choice_item_card.dart';
 import '../question/execute_result_card.dart';
 import '../question/question_sections.dart';
 import '../question/sse_loading_widget.dart';
+import 'lock_screen_bottom_aligned_scroll.dart';
 import 'lock_screen_question_actions.dart';
 
-/// 잠금화면 문제 본문 (실제 잠금화면·미리보기 공통): 캡션 > 태그 > 지문 카드 > 보기(탭 = 제출) > 채점 마크·실행 결과·해설
-/// 실행형 결과: 정답 실행 결과가 오면 표, 무료라 빠졌으면 생략 (PRO 안내는 해설 한 곳만)
-/// 해설: 앱 AI 해설과 같은 규칙 (무료는 판정 > 기본 해설 > 짧게 흐린 상세, 프로는 상세 해설 전체)
-/// PRO 잠금 자리 누름은 모두 [onProUnlock] (잠금 엔진에는 구매 시트가 없어 앱을 열어 처리)
+/// 잠금화면 문제 본문 (실제 잠금화면·미리보기 공통): 캡션·태그·지문(위) > 보기(아래쪽 엄지 영역, 탭 = 제출) > 채점 마크·한 줄 이유
+/// 긴 해설은 앱에서 (잠긴 화면에는 구매 유도를 두지 않음, #1307)
 /// 메모 층은 바깥 [PassqlMemoScope] 가 있을 때만 동작 (미리보기는 없음)
 class LockScreenQuestionView extends ConsumerStatefulWidget {
   const LockScreenQuestionView({
     super.key,
     required this.state,
     required this.onChoiceTap,
-    required this.onProUnlock,
+    this.onOpenInApp,
     this.onOpenDiscussion,
     this.caption = defaultCaption,
   });
@@ -33,7 +29,9 @@ class LockScreenQuestionView extends ConsumerStatefulWidget {
 
   final LockScreenQuestionState state;
   final ValueChanged<String> onChoiceTap;
-  final VoidCallback onProUnlock;
+
+  /// 채점 뒤 "앱에서 해설 보기" (null 이면 버튼 없음: 미리보기)
+  final VoidCallback? onOpenInApp;
 
   /// 채점 뒤 토론 보기 (null 이면 토론·신고 줄 없음: 미리보기)
   final VoidCallback? onOpenDiscussion;
@@ -78,12 +76,11 @@ class _LockScreenQuestionViewState
     final question = state.question;
     if (question == null) return const SizedBox.shrink();
     final topicName = question.topicName;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: PassqlSpacing.md),
-      // 메모 층: 앱 풀이 화면과 같은 낙서 (문제마다 따로)
-      child: PassqlMemoCanvas(
-        pageKey: question.questionUuid,
-        child: Column(
+    // 메모 층: 앱 풀이 화면과 같은 낙서 (문제마다 따로)
+    return PassqlMemoCanvas(
+      pageKey: question.questionUuid,
+      child: LockScreenBottomAlignedScroll(
+        top: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 캡션 + 주제 태그
@@ -114,6 +111,11 @@ class _LockScreenQuestionViewState
               schemaTables: question.schemaTables,
               figureSvg: question.figureSvg,
             ),
+          ],
+        ),
+        bottom: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             // AI 선택지 생성 대기: 선택지 자리에 기존 생성 로딩
             if (state.isGeneratingChoices)
               const SseLoadingWidget(statusMessage: 'AI가 선택지를 만드는 중이에요'),
@@ -148,6 +150,7 @@ class _LockScreenQuestionViewState
                 key: _resultKey,
                 child: _buildGradedSection(context),
               ),
+            const SizedBox(height: PassqlSpacing.md),
           ],
         ),
       ),
@@ -205,51 +208,31 @@ class _LockScreenQuestionViewState
     );
   }
 
-  /// 해설: 해설 조회 가능(세트 있음) > AI 해설 본문 / 세트 모름(미리보기 샘플 등) > 생성 근거 한 단락
+  /// 한 줄 이유(기본 해설 > 생성 근거) + 앱에서 해설 보기
   Widget _buildExplanation(BuildContext context) {
-    final explanationEntry = _explanationEntryOf(widget.state);
-    if (explanationEntry != null) {
-      return AiExplanationContent(
-        entry: explanationEntry,
-        onProUnlock: widget.onProUnlock,
-        lockedPreviewMaxHeight: PassqlSize.lockedPreviewPeekHeight,
-      );
-    }
-    final rationale = widget.state.submitResult!.rationale?.trim();
-    if (rationale == null || rationale.isEmpty) return const SizedBox.shrink();
-    return PassqlCard(
-      child: PassqlKeepAllText(
-        rationale,
-        style: PassqlTypography.explanationBody.copyWith(
-          color: context.passqlColors.label,
-        ),
-      ),
-    );
-  }
-
-  /// 잠금화면 상태 > 해설 항목 (문제·세트를 모르면 null)
-  /// 보기 표시 라벨은 화면 순서(A~D) 기준이라 판정 줄·보기별 판단이 화면과 맞음
-  static AiExplanationEntry? _explanationEntryOf(
-    LockScreenQuestionState state,
-  ) {
-    final question = state.question;
-    final submitResult = state.submitResult;
-    if (question == null || submitResult == null) return null;
-    final request = ChoiceExplanationRequest.fromSubmission(
-      questionUuid: question.questionUuid,
-      result: submitResult,
-      selectedChoiceKey: state.selectedKey,
-    );
-    if (request == null) return null;
-    return AiExplanationEntry(
-      request: request,
-      isCorrect: submitResult.isCorrect,
-      displayLabelByChoiceKey: {
-        for (final (displayIndex, choice) in state.choices.indexed)
-          choice.key: toChoiceDisplayLabel(displayIndex),
-      },
-      rationale: submitResult.rationale,
-      correctChoiceKey: submitResult.correctKey,
+    final submitResult = widget.state.submitResult!;
+    final reason = (submitResult.basicExplanation ?? submitResult.rationale)
+        ?.trim();
+    final onOpenInApp = widget.onOpenInApp;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (reason != null && reason.isNotEmpty)
+          PassqlCard(
+            child: PassqlKeepAllText(
+              reason,
+              style: PassqlTypography.explanationBody.copyWith(
+                color: context.passqlColors.label,
+              ),
+            ),
+          ),
+        if (onOpenInApp != null)
+          PassqlButton(
+            label: '앱에서 해설 보기',
+            variant: PassqlButtonVariant.plain,
+            onPressed: onOpenInApp,
+          ),
+      ],
     );
   }
 

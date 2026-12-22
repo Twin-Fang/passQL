@@ -23,6 +23,9 @@ abstract final class DevicePreferences {
     await (await _open()).setBool(key, value);
   }
 
+  /// 다른 엔진(isolate)이 쓴 값 다시 읽기 (SDK 가 isolate 별로 캐시)
+  static Future<void> reload() async => (await _open()).reload();
+
   static Future<void> remove(String key) async {
     await (await _open()).remove(key);
   }

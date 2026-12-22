@@ -50,17 +50,21 @@ public interface QuestionRepository extends JpaRepository<Question, UUID>, JpaSp
     /**
      * 생성 대기 없이 바로 열 수 있는 활성 문제 uuid (#990): OK 세트 3가지(검증 통과, CONCEPT_ONLY, 고정 보기) = ChoiceSetResolver 연습 모드 재사용 조건
      * isExecutableExcluded=true 면 EXECUTABLE 제외, HYBRID 는 출제 미지원이라 항상 제외
+     * isShortOnly=true 면 짧게 푸는 문제만 (#1308): 지문 maxStemLength 이하, 표·그림 없음
      */
     @Query("SELECT q.questionUuid FROM Question q WHERE q.isActive = true"
             + " AND q.choiceSetPolicy <> com.passql.question.constant.ChoiceSetPolicy.HYBRID"
             + " AND (:isExecutableExcluded = false OR q.executionMode <> com.passql.question.constant.ExecutionMode.EXECUTABLE)"
             + " AND q.difficulty <= :maxDifficulty"
+            + " AND (:isShortOnly = false OR (LENGTH(q.stem) <= :maxStemLength AND q.figureSvg IS NULL"
+            + "   AND (q.schemaDisplay IS NULL OR q.schemaDisplay = '')))"
             + " AND EXISTS (SELECT 1 FROM QuestionChoiceSet s WHERE s.questionUuid = q.questionUuid"
             + "   AND s.status = com.passql.question.constant.ChoiceSetStatus.OK"
             + "   AND (s.sandboxValidationPassed = true"
             + "     OR q.executionMode = com.passql.question.constant.ExecutionMode.CONCEPT_ONLY"
             + "     OR (q.choiceSetPolicy = com.passql.question.constant.ChoiceSetPolicy.CURATED_ONLY AND s.source IN :curatedSources)))")
     List<UUID> findReadyActiveQuestionUuids(@Param("isExecutableExcluded") boolean isExecutableExcluded,
+            @Param("isShortOnly") boolean isShortOnly, @Param("maxStemLength") int maxStemLength,
                                             @Param("maxDifficulty") int maxDifficulty,
                                             @Param("curatedSources") Collection<ChoiceSetSource> curatedSources);
 

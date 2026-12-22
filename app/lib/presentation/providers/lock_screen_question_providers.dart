@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/app_build_flavor.dart';
 import '../../core/error/app_exception.dart';
 import '../../core/error/error_code.dart';
 import '../../core/lock_screen/lock_screen_ox_turn_rule.dart';
+import '../../core/lock_screen/lock_screen_recent_history.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/monitoring/app_analytics.dart';
 import '../../core/storage/device_preferences.dart';
@@ -16,6 +18,7 @@ import '../../data/models/question/sse_event.dart';
 import '../../data/models/question/submit_request.dart';
 import '../../data/sources/api_providers.dart';
 import 'auth_provider.dart';
+import 'dev_lock_screen_states.dart';
 import 'lock_screen_ox_card_notifier.dart';
 import 'lock_screen_providers.dart';
 import 'lock_screen_question_state.dart';
@@ -52,10 +55,11 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
     return const LockScreenQuestionState();
   }
 
-  /// 잠금화면이 새로 보임: 처음 상태 > 로그인 확인 > OX 차례면 OX 카드(크레딧 무관) > 등급(크레딧 0 이면 소진 화면) > 문제
+  /// 잠금화면이 새로 보임: 처음 상태 > 로그인 확인 > OX 차례면 OX 카드(크레딧 무관) > 등급(크레딧 0 이면 OX 카드) > 문제
   Future<void> show() async {
     final generation = ++_showGeneration;
     state = const LockScreenQuestionState();
+    if (await _showDevForcedState()) return;
     final isSignedIn = await _isSignedIn();
     if (!_isCurrent(generation)) return;
     if (!isSignedIn) return _dismissQuietly('not signed in');
@@ -63,16 +67,20 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
     if (!_isCurrent(generation)) return;
     await _waitForPlan();
     if (!_isCurrent(generation)) return;
-    if (ref.read(freeRemainingSolvesProvider) == 0) return _showExhausted();
+    if (ref.read(freeRemainingSolvesProvider) == 0) {
+      return _showNoCredit(generation);
+    }
     await _loadQuestion(generation, canRetryWithoutReadySet: true);
   }
 
   /// "한 문제 더"(무료·프로 공통): 같은 표시 안에서 다음 문제
-  /// 무료 크레딧 0 이면 바로 소진 화면 (제출 뒤 등급 갱신 전이면 서버가 상세에서 한도 응답 > 소진 화면)
+  /// 무료 크레딧 0 이면 크레딧 없이 푸는 OX 카드 (제출 뒤 등급 갱신 전이면 서버가 상세에서 한도 응답 > 같은 처리)
   Future<void> loadNext() async {
     final generation = ++_showGeneration;
     state = const LockScreenQuestionState();
-    if (ref.read(freeRemainingSolvesProvider) == 0) return _showExhausted();
+    if (ref.read(freeRemainingSolvesProvider) == 0) {
+      return _showNoCredit(generation);
+    }
     await _loadQuestion(
       generation,
       canRetryWithoutReadySet: true,
@@ -125,7 +133,7 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
     AppLogger.warn('lock screen', 'submit failed ${exception.code.name}');
     switch (exception.code) {
       case ErrorCode.freeDailyLimitReached:
-        _showExhausted();
+        unawaited(_showNoCredit(_showGeneration));
       case ErrorCode.fairUseDailyLimitReached:
         state = state.copyWith(
           isSubmitting: false,
@@ -163,6 +171,9 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
           .getLockScreenQuestion(
             isExecutableExcluded,
             maxDifficulty: settings.maxDifficulty,
+            excludeQuestionUuids: await LockScreenRecentHistory.read(
+              StorageKeys.lockScreenRecentQuestions,
+            ),
           );
       final questionUuid = lockScreenQuestionUuidOf(response.data);
       if (!_isCurrent(generation)) return;
@@ -175,11 +186,15 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
         );
       }
       question = await ref.read(questionApiProvider).getQuestion(questionUuid);
+      await LockScreenRecentHistory.add(
+        StorageKeys.lockScreenRecentQuestions,
+        questionUuid,
+      );
     } catch (error) {
       if (!_isCurrent(generation)) return;
       final exception = error.asAppException;
       if (exception.code == ErrorCode.freeDailyLimitReached) {
-        return _showExhausted();
+        return _showNoCredit(generation);
       }
       return _endLoad(
         'load failed ${exception.code.name}',
@@ -273,9 +288,42 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
       previousShownCount + 1,
     );
     if (!LockScreenOxTurnRule.isOxCardTurn(previousShownCount)) return false;
-    final hasCard = await ref.read(lockScreenOxCardProvider.notifier).load();
+    return _showOxCard(
+      generation,
+      isReviewTurn: LockScreenOxTurnRule.isReviewTurn(previousShownCount),
+    );
+  }
+
+  /// OX 카드 1장 받기 > OX 화면 (0장·실패·새 표시면 false)
+  Future<bool> _showOxCard(int generation, {required bool isReviewTurn}) async {
+    final hasCard = await ref
+        .read(lockScreenOxCardProvider.notifier)
+        .load(isReviewTurn: isReviewTurn);
     if (!hasCard || !_isCurrent(generation)) return false;
     state = const LockScreenQuestionState(phase: LockScreenPhase.oxCard);
+    return true;
+  }
+
+  /// 크레딧 없음: 잠긴 화면에서는 구매·광고를 권하지 않고 (#1307) 크레딧 없이 푸는 OX 카드, 카드도 없으면 소진 화면
+  Future<void> _showNoCredit(int generation) async {
+    if (await _showOxCard(generation, isReviewTurn: false)) return;
+    if (!_isCurrent(generation)) return;
+    _showExhausted();
+  }
+
+  /// 개발자 도구에서 고정한 상태 (개발 빌드만, 서버 호출 없음): 적용했으면 true
+  Future<bool> _showDevForcedState() async {
+    if (!AppBuildFlavor.canUseDevTools) return false;
+    await DevicePreferences.reload();
+    final forced = DevLockScreenState.fromStorageName(
+      await DevicePreferences.readString(StorageKeys.devLockScreenState),
+    );
+    if (forced == null) return false;
+    final oxCard = forced.sampleOxCard;
+    if (oxCard != null) {
+      ref.read(lockScreenOxCardProvider.notifier).showSample(oxCard);
+    }
+    state = forced.toQuestionState();
     return true;
   }
 

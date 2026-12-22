@@ -3,6 +3,7 @@ package com.coldredrice.passql.lockscreen
 import android.content.Context
 import android.content.SharedPreferences
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -104,6 +105,15 @@ class LockScreenPreferences(context: Context) {
         // 저장값 없는 사용자도 보통까지 (Dart defaultLockScreenMaxDifficulty 와 같은 값)
         private const val DEFAULT_MAX_DIFFICULTY = 3
         private const val UNKNOWN_CREDITS = -1
+
+        /** 내일 0시 (기기 시각, epoch 밀리초) */
+        fun startOfTomorrowMillis(): Long = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
 
         /** 기기 날짜 (yyyy-MM-dd) */
         fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())

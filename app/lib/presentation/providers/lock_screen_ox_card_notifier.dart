@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/app_build_flavor.dart';
+import '../../core/lock_screen/lock_screen_recent_history.dart';
 import '../../core/logging/app_logger.dart';
+import '../../core/storage/storage_keys.dart';
 import '../../data/models/ox_quiz/ox_quiz_models.dart';
 import '../../data/sources/api_providers.dart';
 
@@ -44,27 +47,40 @@ class LockScreenOxCardState {
 /// 크레딧 무관: 문제 상세·제출 API 를 부르지 않음 (OX 카드·답 API 만)
 /// API 는 잠금화면 문제와 같은 인증 Dio(dioProvider) 를 쓰는 oxQuizApiProvider
 class LockScreenOxCardNotifier extends Notifier<LockScreenOxCardState?> {
-  // 잠금화면 한 번에 쓰는 카드 수
-  static const int _cardCountPerShow = 1;
-
   @override
   LockScreenOxCardState? build() => null;
 
-  /// 카드 받기 (기한 지난 복습 > 새 카드, 서버 판정): 받으면 true, 0장·실패면 false (호출부가 문제로 대체)
-  Future<bool> load() async {
+  /// 카드 받기 (새 카드 중심, 서버 판정): 받으면 true, 0장·실패면 false (호출부가 문제로 대체)
+  Future<bool> load({required bool isReviewTurn}) async {
     state = null;
     try {
+      final recentCardKeys = await LockScreenRecentHistory.read(
+        StorageKeys.lockScreenRecentOxCards,
+      );
       final cardSet = await ref
           .read(oxQuizApiProvider)
-          .getCardSet(size: _cardCountPerShow);
+          .getLockScreenCard(
+            excludeCardKeys: recentCardKeys,
+            isReviewTurn: isReviewTurn,
+          );
       final card = cardSet.cards.firstOrNull;
       if (card == null) return false;
       state = LockScreenOxCardState(card: card);
+      await LockScreenRecentHistory.add(
+        StorageKeys.lockScreenRecentOxCards,
+        card.cardKey,
+      );
       return true;
     } catch (error) {
       AppLogger.warn('lock screen ox', 'card load failed : $error');
       return false;
     }
+  }
+
+  /// 개발자 도구: 서버 없이 고정 카드 띄우기 (개발 빌드만)
+  void showSample(OxCardItem card) {
+    if (!AppBuildFlavor.canUseDevTools) return;
+    state = LockScreenOxCardState(card: card);
   }
 
   /// O·X 고르기: 바로 채점 표시 > 복습 기록 (다시 고르기 없음)
