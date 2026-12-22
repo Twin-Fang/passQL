@@ -53,6 +53,12 @@ class LockScreenChannel(
                     "pauseUntilMillis" to activePauseUntilMillis(),
                 ),
             )
+            // 오늘은 그만: 내일 0시까지 쉬기 (알림 본문도 갱신)
+            "pauseToday" -> {
+                preferences.pauseUntilMillis = LockScreenPreferences.startOfTomorrowMillis()
+                LockScreenService.start(context)
+                result.success(null)
+            }
             "markExhaustedToday" -> {
                 preferences.exhaustedDate = LockScreenPreferences.today()
                 result.success(null)

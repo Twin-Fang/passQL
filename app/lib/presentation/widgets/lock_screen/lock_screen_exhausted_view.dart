@@ -10,7 +10,7 @@ import '../pro/pro_access_feedback.dart';
 const int _fallbackDailyFreeLimit = 10;
 
 /// 잠금화면 크레딧 소진 화면 본문: 회색 동전 > 제목 > 두 줄 설명 > 빈 게이지 > 충전 시각
-/// 광고·구매 버튼은 화면 하단 바(잠금 해제 후 앱에서 열기, Play 정책)
+/// 잠긴 화면에는 광고·구매 안내를 두지 않음 (#1307)
 class LockScreenExhaustedView extends ConsumerWidget {
   const LockScreenExhaustedView({super.key});
 
@@ -42,14 +42,6 @@ class LockScreenExhaustedView extends ConsumerWidget {
                 freeDailyLimitReason,
                 textAlign: TextAlign.center,
                 style: PassqlTypography.title2.copyWith(color: colors.label),
-              ),
-            ),
-            const SizedBox(height: PassqlSpacing.xs),
-            PassqlKeepAllText(
-              '광고를 보면 5문제를 더 풀 수 있어요\nPRO는 크레딧 없이 계속 풀어요',
-              textAlign: TextAlign.center,
-              style: PassqlTypography.subheadline.copyWith(
-                color: colors.secondaryLabel,
               ),
             ),
             const SizedBox(height: PassqlSpacing.lg),

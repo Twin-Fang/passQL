@@ -19,7 +19,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 잠금화면 출제 (#990, #1269 난이도 상한): 스위치 꺼짐 empty > 실행형 제외(관리자·요청) > 준비된 후보 중 안 푼 문제 우선
+ * 잠금화면 출제 (#990, #1269, #1308): 스위치 꺼짐 empty > 실행형 제외(관리자·요청) > 최근 제외 > 안 푼 짧은 문제 우선
  */
 class LockScreenQuestionServiceTest {
 
@@ -27,7 +27,7 @@ class LockScreenQuestionServiceTest {
     private final QuestionService questionService = mock(QuestionService.class);
     private final SubmissionRepository submissionRepository = mock(SubmissionRepository.class);
     private final LockScreenQuestionService lockScreenQuestionService = new LockScreenQuestionService(
-            lockScreenSettingService, questionService, new RandomPracticeService(questionService, submissionRepository));
+            lockScreenSettingService, questionService, submissionRepository);
 
     private final UUID memberUuid = UUID.randomUUID();
 
@@ -35,46 +35,48 @@ class LockScreenQuestionServiceTest {
     void 스위치가_꺼지면_후보를_조회하지_않고_비어_있다() {
         when(lockScreenSettingService.isEnabled()).thenReturn(false);
 
-        assertThat(lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, 5)).isEmpty();
-        verify(questionService, never()).findReadyActiveQuestionUuids(anyBoolean(), anyInt());
+        assertThat(lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, 5, null)).isEmpty();
+        verify(questionService, never()).findReadyActiveQuestionUuids(anyBoolean(), anyInt(), anyBoolean());
     }
 
     @Test
-    void 관리자가_실행형을_빼면_요청과_무관하게_실행형을_제외하고_안_푼_문제를_고른다() {
-        UUID solvedQuestionUuid = UUID.randomUUID();
-        UUID unsolvedQuestionUuid = UUID.randomUUID();
-        when(lockScreenSettingService.isEnabled()).thenReturn(true);
-        when(lockScreenSettingService.isExecutableIncluded()).thenReturn(false);
-        when(questionService.findReadyActiveQuestionUuids(true, 5)).thenReturn(List.of(solvedQuestionUuid, unsolvedQuestionUuid));
-        when(submissionRepository.findAllSubmittedQuestionUuids(memberUuid)).thenReturn(List.of(solvedQuestionUuid));
-
-        Optional<LockScreenQuestionResponse> response = lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, 5);
-
-        assertThat(response).map(LockScreenQuestionResponse::questionUuid).contains(unsolvedQuestionUuid);
-    }
-
-    @Test
-    void 요청이_실행형을_빼면_실행형_제외로_조회하고_후보가_없으면_비어_있다() {
+    void 안_푼_문제_가운데_짧은_것을_먼저_고른다() {
+        UUID longQuestionUuid = UUID.randomUUID();
+        UUID shortQuestionUuid = UUID.randomUUID();
         when(lockScreenSettingService.isEnabled()).thenReturn(true);
         when(lockScreenSettingService.isExecutableIncluded()).thenReturn(true);
-        when(questionService.findReadyActiveQuestionUuids(true, 5)).thenReturn(List.of());
+        when(questionService.findReadyActiveQuestionUuids(false, 3, false)).thenReturn(List.of(longQuestionUuid, shortQuestionUuid));
+        when(questionService.findReadyActiveQuestionUuids(true, 3, true)).thenReturn(List.of(shortQuestionUuid));
 
-        assertThat(lockScreenQuestionService.findLockScreenQuestion(memberUuid, true, 5)).isEmpty();
-        verify(questionService).findReadyActiveQuestionUuids(true, 5);
+        Optional<LockScreenQuestionResponse> response =
+                lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, null, null);
+
+        assertThat(response).map(LockScreenQuestionResponse::questionUuid).contains(shortQuestionUuid);
+    }
+
+    @Test
+    void 최근에_본_문제는_다시_내지_않고_다_봤으면_제외를_푼다() {
+        UUID seenQuestionUuid = UUID.randomUUID();
+        UUID newQuestionUuid = UUID.randomUUID();
+        when(lockScreenSettingService.isEnabled()).thenReturn(true);
+        when(lockScreenSettingService.isExecutableIncluded()).thenReturn(true);
+        when(questionService.findReadyActiveQuestionUuids(false, 3, false)).thenReturn(List.of(seenQuestionUuid, newQuestionUuid));
+
+        assertThat(lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, 3, List.of(seenQuestionUuid)))
+                .map(LockScreenQuestionResponse::questionUuid).contains(newQuestionUuid);
+        assertThat(lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, 3, List.of(seenQuestionUuid, newQuestionUuid)))
+                .isPresent();
     }
 
     @Test
     void 난이도_상한은_후보_조회에_전달되고_범위_밖_값은_1에서_5로_보정한다() {
         when(lockScreenSettingService.isEnabled()).thenReturn(true);
         when(lockScreenSettingService.isExecutableIncluded()).thenReturn(true);
-        when(questionService.findReadyActiveQuestionUuids(anyBoolean(), anyInt())).thenReturn(List.of());
 
-        lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, 2);
-        lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, 9);
-        lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, 0);
+        lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, 9, null);
+        lockScreenQuestionService.findLockScreenQuestion(memberUuid, false, 0, null);
 
-        verify(questionService).findReadyActiveQuestionUuids(false, 2);
-        verify(questionService).findReadyActiveQuestionUuids(false, 5);
-        verify(questionService).findReadyActiveQuestionUuids(false, 1);
+        verify(questionService).findReadyActiveQuestionUuids(false, 5, false);
+        verify(questionService).findReadyActiveQuestionUuids(false, 1, false);
     }
 }

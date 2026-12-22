@@ -5,6 +5,8 @@ import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import com.coldredrice.passql.MainActivity
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -44,6 +46,24 @@ class LockScreenActivity : FlutterFragmentActivity() {
     }
 
     override fun shouldDestroyEngineWithHost(): Boolean = false
+
+    // 화면이 앱 안에 큰 시각을 보여 주므로 상태 표시줄은 숨김 (시각이 두 번 보이지 않게, #1309)
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideStatusBar()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun hideStatusBar() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.insetsController?.apply {
+                systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsets.Type.statusBars())
+            }
+        } else {
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        }
+    }
 
     /** 표시 기록(알림 "지금 한 문제" 경로 포함) > Dart 에 새로 보임 알림 */
     private fun onShown() {

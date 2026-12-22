@@ -2179,6 +2179,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ox/cards/lockscreen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 잠금화면 OX 카드 1장
+         * @description ## 인증(JWT): **필요**
+         *     - 순서: 새 카드 > 기한 지난 복습 > 오래전에 답한 카드 (isReviewTurn=true 면 기한 지난 복습 먼저)
+         *     - excludeCardKeys: 기기에서 최근에 보인 카드 (다 걸리면 제외를 풀고 고름)
+         *     ## 반환값: OxCardSetResponse (cards 0~1장, box 처음이면 null)
+         */
+        get: operations["getLockScreenCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/progress": {
         parameters: {
             query?: never;
@@ -2561,7 +2584,8 @@ export interface paths {
          *     ## 선택 규칙
          *     - 난이도 maxDifficulty 이하 문제만 (안 푼 문제도 이 범위 안에서만 고름)
          *     - 선택지 세트가 준비된 문제만 (AI 선택지 생성 SSE 대기 없음)
-         *     - 안 푼 문제 우선, 없으면 푼 문제 (랜덤 풀기와 같은 규칙)
+         *     - 최근에 본 것(excludeQuestionUuids) 제외 > 안 푼 짧은 문제(지문 150자 이하, 표·그림 없음) > 안 푼 문제 > 푼 문제 (#1308)
+         *     - maxDifficulty 기본 3 (보통까지)
          *     - 관리자 설정 lockscreen.include_executable=false 면 요청과 무관하게 실행형 제외
          *
          *     ## 반환값
@@ -6657,6 +6681,29 @@ export interface operations {
             };
         };
     };
+    getLockScreenCard: {
+        parameters: {
+            query?: {
+                excludeCardKeys?: string[];
+                isReviewTurn?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OxCardSetResponse"];
+                };
+            };
+        };
+    };
     getProgress: {
         parameters: {
             query?: never;
@@ -6904,6 +6951,7 @@ export interface operations {
             query?: {
                 isExecutableExcluded?: boolean;
                 maxDifficulty?: number;
+                excludeQuestionUuids?: string[];
             };
             header?: never;
             path?: never;

@@ -14,6 +14,13 @@ abstract class OxQuizApiClient {
   @GET('/ox/cards')
   Future<OxCardSetResponse> getCardSet({@Query('size') int? size});
 
+  /// 잠금화면 카드 1장 (#1308): 새 카드 중심, 최근 본 카드 제외, 복습 차례면 기한 지난 카드 먼저
+  @GET('/ox/cards/lockscreen')
+  Future<OxCardSetResponse> getLockScreenCard({
+    @Query('excludeCardKeys') List<String>? excludeCardKeys,
+    @Query('isReviewTurn') bool? isReviewTurn,
+  });
+
   /// 답 기록 > 갱신된 칸·다음 출제일
   @POST('/ox/answers')
   Future<OxAnswerResponse> answer(@Body() OxAnswerRequest request);

@@ -46,6 +46,7 @@ abstract class QuestionApiClient {
   Future<HttpResponse<dynamic>> getLockScreenQuestion(
     @Query('isExecutableExcluded') bool isExecutableExcluded, {
     @Query('maxDifficulty') int? maxDifficulty,
+    @Query('excludeQuestionUuids') List<String>? excludeQuestionUuids,
   });
 
   /// 오답률 TOP (#1080): 첫 제출 기준, limit 최대 30, 등급 제한 없음
@@ -56,9 +57,7 @@ abstract class QuestionApiClient {
 
   /// 문제 상세 조회.
   @GET('/questions/{questionUuid}')
-  Future<QuestionDetail> getQuestion(
-    @Path('questionUuid') String questionUuid,
-  );
+  Future<QuestionDetail> getQuestion(@Path('questionUuid') String questionUuid);
 
   /// SQL 실행 (EXECUTABLE 모드 전용). body: { sql: "..." }
   @POST('/questions/{questionUuid}/execute')

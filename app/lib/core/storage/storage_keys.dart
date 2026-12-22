@@ -72,8 +72,14 @@ abstract final class StorageKeys {
       'lock_screen_intro_shown_count';
   // 잠금화면 문제를 한 번이라도 켰는지 (bool, 첫 켜기 때 서버 기본 간격 적용)
   static const String lockScreenEverEnabled = 'lock_screen_ever_enabled';
-  // 잠금화면이 뜬 횟수 (int, 잠금 엔진만 읽고 씀, 문제 3번 > OX 복습 1번 차례 판정, #1110)
+  // 잠금화면이 뜬 횟수 (int, 잠금 엔진만 읽고 씀, 문제 > OX 번갈아 차례 판정, #1110 #1308)
   static const String lockScreenShownCount = 'lock_screen_shown_count';
+  // 잠금화면에 최근 보인 문제 uuid·OX 카드 키 (쉼표 구분 문자열, 재출제 방지, #1308)
+  static const String lockScreenRecentQuestions =
+      'lock_screen_recent_questions';
+  static const String lockScreenRecentOxCards = 'lock_screen_recent_ox_cards';
+  // 개발자 도구: 잠금화면에 고정으로 띄울 상태 이름 (개발 빌드만, #1308)
+  static const String devLockScreenState = 'dev_lock_screen_state';
   // 가채점 OMR 임시 답안 키 접두사 (#1136): {접두사}{주인}_{시험}_{회차} > 50자 ('1'~'4' 보기, '0' 모름, '.' 미입력)
   // 주인: member_{회원 uuid} / guest. 주인 구분 전 옛 키(exam_answer_draft_)는 읽지 않음
   static const String examAnswerOwnerDraftPrefix = 'exam_answer_owner_draft_';

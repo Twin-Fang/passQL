@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -75,6 +76,22 @@ public class OxQuizService {
             .toList();
         return new OxCardSetResponse(pickedCards, dueCards.size(), newCards.size(),
             countTodayAnswered(memberUuid, now), DAILY_GOAL_CARD_COUNT, accessibleCards.hasLockedTopics());
+    }
+
+    /** 잠금화면 카드 1장 (#1308): [OxLockScreenCardPicker] 규칙, 응답 형식은 카드 묶음과 같음 */
+    public OxCardSetResponse getLockScreenCard(UUID memberUuid, Set<String> recentCardKeys, boolean isReviewTurn) {
+        OxCardCatalog.AccessibleOxCards accessibleCards = cardCatalog.loadAccessibleCards(memberUuid);
+        Map<String, OxCardReview> reviewByCardKey = reviewRepository.findByMemberUuid(memberUuid).stream()
+            .collect(Collectors.toMap(OxCardReview::getCardKey, Function.identity(), (first, second) -> first));
+        LocalDateTime now = LocalDateTime.now(ServiceTimeZone.ZONE);
+        List<OxCardItem> pickedCards = OxLockScreenCardPicker
+            .pick(accessibleCards.cards(), reviewByCardKey, recentCardKeys, isReviewTurn, now)
+            .map(card -> toItem(card, reviewByCardKey.containsKey(card.cardKey())
+                ? reviewByCardKey.get(card.cardKey()).getBox() : null))
+            .stream()
+            .toList();
+        return new OxCardSetResponse(pickedCards, 0, 0, countTodayAnswered(memberUuid, now), DAILY_GOAL_CARD_COUNT,
+            accessibleCards.hasLockedTopics());
     }
 
     /** 답 기록: 요청 검증 > 열 수 있는 카드인지 > 복습 행(없으면 생성) > 칸·출제일·연속 정답 갱신 */

@@ -16,6 +16,7 @@ import 'package:passql_app/presentation/providers/lock_screen_question_providers
 import 'package:passql_app/presentation/providers/plan_providers.dart';
 import 'package:passql_app/presentation/providers/settings_providers.dart';
 import 'package:dio/dio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:retrofit/retrofit.dart';
 
 const _readyItem = ChoiceItem(key: 'A', kind: 'TEXT', body: '예전 보기');
@@ -31,6 +32,7 @@ class _FakeQuestionApi extends Fake implements QuestionApiClient {
   Future<HttpResponse<dynamic>> getLockScreenQuestion(
     bool excludeExecutable, {
     int? maxDifficulty,
+    List<String>? excludeQuestionUuids,
   }) async => HttpResponse<dynamic>(<String, dynamic>{
     'questionUuid': 'question',
   }, Response(requestOptions: RequestOptions()));
@@ -71,6 +73,8 @@ class _PendingPlan extends PlanNotifier {
 
 void main() {
   testWidgets('새 보기는 대기 한도까지 기다리고, 넘으면 예전 세트를 쓰며 늦은 결과는 무시한다', (tester) async {
+    // 최근 본 문제 기록(기기 저장)
+    SharedPreferences.setMockInitialValues({});
     final sseClient = _FakeSseClient();
     final container = ProviderContainer(
       overrides: [

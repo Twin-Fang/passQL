@@ -103,7 +103,8 @@ public interface QuestionControllerDocs {
           ## 선택 규칙
           - 난이도 maxDifficulty 이하 문제만 (안 푼 문제도 이 범위 안에서만 고름)
           - 선택지 세트가 준비된 문제만 (AI 선택지 생성 SSE 대기 없음)
-          - 안 푼 문제 우선, 없으면 푼 문제 (랜덤 풀기와 같은 규칙)
+          - 최근에 본 것(excludeQuestionUuids) 제외 > 안 푼 짧은 문제(지문 150자 이하, 표·그림 없음) > 안 푼 문제 > 푼 문제 (#1308)
+          - maxDifficulty 기본 3 (보통까지)
           - 관리자 설정 lockscreen.include_executable=false 면 요청과 무관하게 실행형 제외
 
           ## 반환값
@@ -114,7 +115,8 @@ public interface QuestionControllerDocs {
   ResponseEntity<LockScreenQuestionResponse> getLockScreenQuestion(
       @AuthMember LoginMember loginMember,
       @RequestParam(defaultValue = "false") boolean isExecutableExcluded,
-      @RequestParam(defaultValue = LockScreenQuestionService.DEFAULT_MAX_DIFFICULTY) int maxDifficulty
+      @RequestParam(defaultValue = LockScreenQuestionService.DEFAULT_MAX_DIFFICULTY) int maxDifficulty,
+      @RequestParam(required = false) List<UUID> excludeQuestionUuids
   );
 
   @ApiLogs({

@@ -208,6 +208,9 @@ class LockScreenBridge {
   /// 오늘 크레딧 소진 화면을 보였음 > 그날은 안 띄움
   Future<void> markExhaustedToday() => _invoke<void>('markExhaustedToday');
 
+  /// 오늘은 그만: 내일 0시까지 쉬기 (알림의 "다시 켜기"로 되돌림)
+  Future<void> pauseToday() => _invoke<void>('pauseToday');
+
   /// 상태 알림 본문 갱신 ([remainingCredits] null = 크레딧 미적용)
   Future<void> updateStatus({
     required int solvedTodayCount,
