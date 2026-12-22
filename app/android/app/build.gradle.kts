@@ -38,6 +38,8 @@ android {
 
     // AGP 9.3 의 lintVital 이 플러그인(firebase_core) 분석 중 NoSuchMethodError 로 죽어서 릴리스 빌드가 멈춘다 (#1288).
     // 릴리스 빌드 중 lint 검사는 끄고, lint 는 필요할 때 따로 돌린다.
+    // 수동 실행 (app/android, JDK 21): ./gradlew :app:lintRelease -x :app:verifyReleaseKeystore
+    // CI 의 JDK 17 에서는 firebase_core 분석이 아직 죽음 (#1296)
     lint {
         checkReleaseBuilds = false
     }
