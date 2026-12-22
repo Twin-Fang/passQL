@@ -9,7 +9,31 @@ import '../pro/pro_access_feedback.dart';
 // 등급 응답에 값이 없을 때의 하루 기본 크레딧 (DEC-0239)
 const int _fallbackDailyFreeLimit = 10;
 
-/// 잠금화면 크레딧 소진 화면 본문: 회색 동전 > 제목 > 두 줄 설명 > 빈 게이지 > 충전 시각
+// 흑백 변환 행렬 (Rec.709 밝기, 투명도 유지)
+const List<double> _grayscaleMatrix = [
+  0.2126,
+  0.7152,
+  0.0722,
+  0,
+  0,
+  0.2126,
+  0.7152,
+  0.0722,
+  0,
+  0,
+  0.2126,
+  0.7152,
+  0.0722,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+];
+
+/// 잠금화면 크레딧 소진 화면 본문: 흑백 동전 > 제목 > 두 줄 설명 > 빈 게이지 > 충전 시각
 /// 잠긴 화면에는 광고·구매 안내를 두지 않음 (#1307)
 class LockScreenExhaustedView extends ConsumerWidget {
   const LockScreenExhaustedView({super.key});
@@ -27,13 +51,10 @@ class LockScreenExhaustedView extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 다 쓴 동전: 아이콘을 회색 실루엣으로
-            ColorFiltered(
-              colorFilter: ColorFilter.mode(
-                colors.tertiaryLabel,
-                BlendMode.srcIn,
-              ),
-              child: const PassqlCreditIcon(size: PassqlSize.sheetHeroCircle),
+            // 다 쓴 동전: 무늬를 남긴 흑백 (단색 덮기는 회색 덩어리로 보임, #1318)
+            const ColorFiltered(
+              colorFilter: ColorFilter.matrix(_grayscaleMatrix),
+              child: PassqlCreditIcon(size: PassqlSize.sheetHeroCircle),
             ),
             const SizedBox(height: PassqlSpacing.md),
             Semantics(
