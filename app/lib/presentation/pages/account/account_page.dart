@@ -20,29 +20,31 @@ class AccountPage extends ConsumerWidget {
     return Scaffold(
       // 이용권 묶음 유무와 상관없이 한 이름
       appBar: const PassqlNavBar(title: '내 계정', leading: PassqlNavLeading.back),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(PassqlSpacing.md),
-        children: [
-          const AccountInfoSection(),
-          if (isBillingUiTarget) ...const [
-            SizedBox(height: PassqlSpacing.xl),
-            AccountPassSection(),
-            SizedBox(height: PassqlSpacing.xl),
-            PromoCodeSection(),
-          ],
-          const SizedBox(height: PassqlSpacing.xl),
-          // 로그아웃·탈퇴는 설정 한 곳에만 둠 (확인 창·탈퇴 흐름 중복 방지)
-          PassqlGroupedSection(
-            footer: '로그아웃과 회원 탈퇴는 설정에 있어요',
-            children: [
-              PassqlListRow(
-                title: '설정',
-                hasChevron: true,
-                onTap: () => context.push(AppRoutes.settings),
-              ),
+        child: PassqlRevealColumn(
+          children: [
+            const AccountInfoSection(),
+            if (isBillingUiTarget) ...const [
+              SizedBox(height: PassqlSpacing.xl),
+              AccountPassSection(),
+              SizedBox(height: PassqlSpacing.xl),
+              PromoCodeSection(),
             ],
-          ),
-        ],
+            const SizedBox(height: PassqlSpacing.xl),
+            // 로그아웃·탈퇴는 설정 한 곳에만 둠 (확인 창·탈퇴 흐름 중복 방지)
+            PassqlGroupedSection(
+              footer: '로그아웃과 회원 탈퇴는 설정에 있어요',
+              children: [
+                PassqlListRow(
+                  title: '설정',
+                  hasChevron: true,
+                  onTap: () => context.push(AppRoutes.settings),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

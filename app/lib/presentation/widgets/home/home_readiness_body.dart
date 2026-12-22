@@ -159,7 +159,10 @@ class _RingCenterLabel extends StatelessWidget {
     final colors = context.passqlColors;
     // 큰 글자 배율에서도 링 안쪽을 넘지 않게 줄여 맞춤
     return Padding(
-      padding: const EdgeInsets.all(PassqlSize.readinessRingStroke),
+      // 글자 상자 모서리가 링 선에 닿지 않게 선 두께보다 안쪽으로 여유를 둠
+      padding: const EdgeInsets.all(
+        PassqlSize.readinessRingStroke + PassqlSpacing.xs,
+      ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(

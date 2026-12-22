@@ -119,103 +119,105 @@ class SettingsPage extends ConsumerWidget {
               PassqlSpacing.md,
               0,
             ),
-            sliver: SliverList.list(
-              children: [
-                // 학습: 보기 방식 + 잠금화면 문제 (Android + 서버 스위치, #990)
-                SettingsGroup(
-                  title: '학습',
-                  children: [
-                    const ChoiceModeTile(),
-                    ...buildLockScreenSettingsRows(ref),
-                  ],
-                ),
-                const SizedBox(height: PassqlSpacing.xl),
-                const SettingsGroup(title: '화면', children: [ThemeModeTile()]),
-                const SizedBox(height: PassqlSpacing.xl),
-                SettingsGroup(
-                  title: '알림',
-                  footer: notificationPreferenceFooter(ref),
-                  // 알림함·공지는 홈 종 아이콘으로만 (여기는 받기 설정만, #863)
-                  children: [
-                    const PushNotificationTile(),
-                    if (hasNotificationPreference)
-                      for (final spec in notificationPreferenceRows)
-                        NotificationPreferenceTile(spec: spec),
-                  ],
-                ),
-                const SizedBox(height: PassqlSpacing.xl),
-                SettingsGroup(
-                  title: '토론',
-                  children: [
-                    SettingsRow(
-                      icon: CupertinoIcons.hand_raised,
-                      title: '차단한 사용자 관리',
-                      onTap: () => context.push(AppRoutes.blockedMembers),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: PassqlSpacing.xl),
-                SettingsGroup(
-                  title: '정보',
-                  children: [
-                    SettingsRow(
-                      icon: CupertinoIcons.chat_bubble,
-                      title: '문의, 제안 보내기',
-                      onTap: () => context.push(AppRoutes.feedback),
-                    ),
-                    SettingsRow(
-                      icon: CupertinoIcons.doc_text,
-                      title: '이용약관',
-                      onTap: () => context.push(
-                        AppRoutes.legal(LegalType.termsOfService.serverValue),
+            sliver: SliverToBoxAdapter(
+              child: PassqlRevealColumn(
+                children: [
+                  // 학습: 보기 방식 + 잠금화면 문제 (Android + 서버 스위치, #990)
+                  SettingsGroup(
+                    title: '학습',
+                    children: [
+                      const ChoiceModeTile(),
+                      ...buildLockScreenSettingsRows(ref),
+                    ],
+                  ),
+                  const SizedBox(height: PassqlSpacing.xl),
+                  const SettingsGroup(title: '화면', children: [ThemeModeTile()]),
+                  const SizedBox(height: PassqlSpacing.xl),
+                  SettingsGroup(
+                    title: '알림',
+                    footer: notificationPreferenceFooter(ref),
+                    // 알림함·공지는 홈 종 아이콘으로만 (여기는 받기 설정만, #863)
+                    children: [
+                      const PushNotificationTile(),
+                      if (hasNotificationPreference)
+                        for (final spec in notificationPreferenceRows)
+                          NotificationPreferenceTile(spec: spec),
+                    ],
+                  ),
+                  const SizedBox(height: PassqlSpacing.xl),
+                  SettingsGroup(
+                    title: '토론',
+                    children: [
+                      SettingsRow(
+                        icon: CupertinoIcons.hand_raised,
+                        title: '차단한 사용자 관리',
+                        onTap: () => context.push(AppRoutes.blockedMembers),
                       ),
-                    ),
-                    SettingsRow(
-                      icon: CupertinoIcons.shield,
-                      title: '개인정보처리방침',
-                      onTap: () => context.push(
-                        AppRoutes.legal(LegalType.privacyPolicy.serverValue),
+                    ],
+                  ),
+                  const SizedBox(height: PassqlSpacing.xl),
+                  SettingsGroup(
+                    title: '정보',
+                    children: [
+                      SettingsRow(
+                        icon: CupertinoIcons.chat_bubble,
+                        title: '문의, 제안 보내기',
+                        onTap: () => context.push(AppRoutes.feedback),
                       ),
-                    ),
-                    // 앱 정보 (#658): 버전 표시, 누르면 빌드 번호·사업자 정보·라이선스
-                    SettingsRow(
-                      icon: CupertinoIcons.info,
-                      title: '앱 정보',
-                      trailing: appVersion == null ? null : Text(appVersion),
-                      onTap: () => context.push(AppRoutes.appInfo),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: PassqlSpacing.xl),
-                // 계정 작업은 한 묶음, 되돌릴 수 없는 탈퇴는 맨 아래 (#774)
-                SettingsGroup(
-                  children: [
-                    SettingsRow(
-                      icon: CupertinoIcons.square_arrow_right,
-                      title: '로그아웃',
-                      shouldShowChevron: false,
-                      onTap: () => _confirmSignOut(context, ref),
-                    ),
-                    // 회원 탈퇴 (스토어 심사 필수)
-                    SettingsRow(
-                      icon: CupertinoIcons.person_crop_circle_badge_xmark,
-                      title: '회원 탈퇴',
-                      isDestructive: true,
-                      shouldShowChevron: false,
-                      onTap: () => _confirmWithdraw(
-                        context,
-                        ref,
-                        remainingPassNotice: remainingPassNotice,
+                      SettingsRow(
+                        icon: CupertinoIcons.doc_text,
+                        title: '이용약관',
+                        onTap: () => context.push(
+                          AppRoutes.legal(LegalType.termsOfService.serverValue),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: PassqlSpacing.xl),
-                SettingsFooter(
-                  memberCode: data?.memberCode,
-                  memberUuid: data?.memberUuid,
-                ),
-              ],
+                      SettingsRow(
+                        icon: CupertinoIcons.shield,
+                        title: '개인정보처리방침',
+                        onTap: () => context.push(
+                          AppRoutes.legal(LegalType.privacyPolicy.serverValue),
+                        ),
+                      ),
+                      // 앱 정보 (#658): 버전 표시, 누르면 빌드 번호·사업자 정보·라이선스
+                      SettingsRow(
+                        icon: CupertinoIcons.info,
+                        title: '앱 정보',
+                        trailing: appVersion == null ? null : Text(appVersion),
+                        onTap: () => context.push(AppRoutes.appInfo),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: PassqlSpacing.xl),
+                  // 계정 작업은 한 묶음, 되돌릴 수 없는 탈퇴는 맨 아래 (#774)
+                  SettingsGroup(
+                    children: [
+                      SettingsRow(
+                        icon: CupertinoIcons.square_arrow_right,
+                        title: '로그아웃',
+                        shouldShowChevron: false,
+                        onTap: () => _confirmSignOut(context, ref),
+                      ),
+                      // 회원 탈퇴 (스토어 심사 필수)
+                      SettingsRow(
+                        icon: CupertinoIcons.person_crop_circle_badge_xmark,
+                        title: '회원 탈퇴',
+                        isDestructive: true,
+                        shouldShowChevron: false,
+                        onTap: () => _confirmWithdraw(
+                          context,
+                          ref,
+                          remainingPassNotice: remainingPassNotice,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: PassqlSpacing.xl),
+                  SettingsFooter(
+                    memberCode: data?.memberCode,
+                    memberUuid: data?.memberUuid,
+                  ),
+                ],
+              ),
             ),
           ),
         ],

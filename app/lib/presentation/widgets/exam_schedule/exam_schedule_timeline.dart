@@ -178,7 +178,10 @@ class _TimelineEventRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              width: PassqlSize.examTimelineDateColumn,
+              // 큰 글자에서 '11.14' 가 줄바꿈되지 않게 글자 배율만큼 넓힘
+              width: MediaQuery.textScalerOf(
+                context,
+              ).scale(PassqlSize.examTimelineDateColumn),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   vertical: _rowVerticalPadding,
