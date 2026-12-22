@@ -39,8 +39,8 @@ public class SecurityConfig {
     private final AppOperationService appOperationService;
     private final ObjectMapper objectMapper;
 
-    // 허용 Origin — 운영 웹·Vercel 미리보기·소개 사이트(#1075 가답안)·로컬 개발만. 모바일 앱은 Origin을 보내지 않아 무관 (#394)
-    @Value("${cors.allowed-origin-patterns:https://passql.vercel.app,https://passql-*.vercel.app,https://passql.suhsaechan.kr,https://www.passql.suhsaechan.kr,http://localhost:*,http://127.0.0.1:*}")
+    // 허용 Origin — 소개 사이트(#1075 가답안)·로컬 개발만. 모바일 앱은 Origin을 보내지 않아 무관 (#394)
+    @Value("${cors.allowed-origin-patterns:https://passql.suhsaechan.kr,https://www.passql.suhsaechan.kr,http://localhost:*,http://127.0.0.1:*}")
     private List<String> allowedOriginPatterns;
 
     @Bean
