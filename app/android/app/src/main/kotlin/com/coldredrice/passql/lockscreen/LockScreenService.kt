@@ -148,10 +148,9 @@ class LockScreenService : Service() {
             }
         }
 
-        /** 서비스 멈춤 + 엔진 해제 */
+        /** 서비스 멈춤 (엔진 해제는 호출부가 판단) */
         fun stop(context: Context) {
             context.stopService(Intent(context, LockScreenService::class.java))
-            LockScreenEngine.release()
         }
     }
 }
