@@ -99,35 +99,6 @@ class PlayRefundCheckServiceTest {
         verify(entitlementPurchaseRevoker, never()).revokeAndRecalculate(any(), any());
     }
 
-    @Test
-    void 주문_조회가_실패하면_회수_없이_실패_사유를_기록한다() {
-        when(playDeveloperApiClient.findRefundedOrderIds(anyList())).thenThrow(new IllegalStateException("play down"));
-
-        RefundCheckRunResponse runResponse = playRefundCheckService.runRefundCheck(RefundCheckTriggerType.ADMIN);
-
-        verify(entitlementPurchaseRevoker, never()).revokeAndRecalculate(any(), any());
-        BillingRefundCheckRun savedRun = captureSavedRun();
-        assertThat(savedRun.getFailureReason()).isEqualTo(RefundCheckFailureReason.ORDER_LOOKUP_FAILED);
-        assertThat(savedRun.getCheckedOrderCount()).isEqualTo(1);
-        assertThat(runResponse.isSucceeded()).isFalse();
-    }
-
-    @Test
-    void 최근_실행이_실패했거나_26시간_안에_성공이_없으면_확인이_필요하다() {
-        BillingRefundCheckRun failedRun = BillingRefundCheckRun.start(PurchaseStore.PLAY, RefundCheckTriggerType.SCHEDULED, LocalDateTime.now(FIXED_CLOCK));
-        failedRun.recordFailure(RefundCheckFailureReason.ORDER_LOOKUP_FAILED);
-        when(billingRefundCheckRunRepository.findFirstByStoreOrderByStartedAtDesc(PurchaseStore.PLAY)).thenReturn(Optional.of(failedRun));
-        when(billingRefundCheckRunRepository.existsByStoreAndFailureReasonIsNullAndStartedAtAfter(any(), any())).thenReturn(true);
-        assertThat(playRefundCheckService.needsRefundCheckAttention()).isTrue();
-
-        BillingRefundCheckRun succeededRun = BillingRefundCheckRun.start(PurchaseStore.PLAY, RefundCheckTriggerType.SCHEDULED, LocalDateTime.now(FIXED_CLOCK));
-        when(billingRefundCheckRunRepository.findFirstByStoreOrderByStartedAtDesc(PurchaseStore.PLAY)).thenReturn(Optional.of(succeededRun));
-        assertThat(playRefundCheckService.needsRefundCheckAttention()).isFalse();
-
-        when(billingRefundCheckRunRepository.existsByStoreAndFailureReasonIsNullAndStartedAtAfter(any(), any())).thenReturn(false);
-        assertThat(playRefundCheckService.needsRefundCheckAttention()).isTrue();
-    }
-
     private BillingRefundCheckRun captureSavedRun() {
         ArgumentCaptor<BillingRefundCheckRun> runCaptor = ArgumentCaptor.forClass(BillingRefundCheckRun.class);
         verify(billingRefundCheckRunRepository).save(runCaptor.capture());

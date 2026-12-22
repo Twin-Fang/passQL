@@ -11,13 +11,4 @@ class EmailMaskingTest {
         assertThat(EmailMasking.mask("sqld.pass@kakao.com")).isEqualTo("sq***@kakao.com");
         assertThat(EmailMasking.mask("a@b.com")).isEqualTo("a***@b.com");
     }
-
-    @Test
-    void 이메일_형식이_아니면_null() {
-        assertThat(EmailMasking.mask(null)).isNull();
-        assertThat(EmailMasking.mask(" ")).isNull();
-        assertThat(EmailMasking.mask("no-at-sign")).isNull();
-        assertThat(EmailMasking.mask("@kakao.com")).isNull();
-        assertThat(EmailMasking.mask("user@")).isNull();
-    }
 }

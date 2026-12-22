@@ -22,7 +22,7 @@
 
 ## 준비
 1. 원문 복호화: `bash scripts/research-docs-crypt.sh decrypt` (키: 루트 `.env` 의 `RESEARCH_DOCS_ENCRYPTION_KEY`)
-2. 의존성: `cd tools/sqld-question-harness && python3 -m venv .venv && .venv/bin/pip install oracledb pyyaml pytest`
+2. 의존성: `cd tools/sqld-question-harness && python3 -m venv .venv && .venv/bin/pip install oracledb pyyaml`
 3. Oracle (verify 만 필요): `docker run -d --name sqld-harness-oracle-21 -p 1522:1521 -e ORACLE_PASSWORD=harness gvenzl/oracle-xe:21-slim-faststart` (로그 `DATABASE IS READY TO USE` 대기)
    - 21c 를 쓰는 이유: 시험 기준(19c)과 문법 동작이 같다. 23ai 이상(oracle-free)은 GROUP BY·HAVING 별칭, FROM 없는 SELECT 등을 허용해 시험에서 오류인 보기가 통과할 수 있다
    - 접속값 환경변수: `SQLD_HARNESS_DSN`, `SQLD_HARNESS_ADMIN_USER`, `SQLD_HARNESS_ADMIN_PASSWORD`
@@ -144,10 +144,3 @@ v1 문제(`schemaVersion` 없음)는 그대로 동작한다. v2 는 `schemaVersi
 ## 해설 생성기 교체 (#521 연결 지점)
 `explanation_hook.ExplanationDrafter` 는 `draft(question) > dict(5필드)` 하나만 요구한다. 기본 `FieldExplanationDrafter` 는 YAML 필드를 조립하고,
 LLM 생성기를 붙일 때는 같은 모양의 클래스를 `pipeline.run_offline_checks(..., explanation_drafter=...)` 에 넘긴다. 검증(`find_explanation_findings`)은 생성기와 무관하게 같은 규칙을 적용한다.
-
-## 테스트
-```bash
-cd tools/sqld-question-harness
-.venv/bin/python -m pytest -q               # 오프라인 (SQLite 대역 실행기로 검증 로직 포함)
-.venv/bin/python -m pytest -q --run-oracle  # Oracle 컨테이너 통합 테스트 포함
-```

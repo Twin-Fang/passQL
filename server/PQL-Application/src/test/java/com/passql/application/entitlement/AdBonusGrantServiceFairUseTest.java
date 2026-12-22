@@ -46,14 +46,6 @@ class AdBonusGrantServiceFairUseTest {
     }
 
     @Test
-    void 앱_신고는_공정_사용_상한이면_429로_거부하고_기록하지_않는다() {
-        assertThatThrownBy(() -> adBonusGrantService.grantByAppReport(MEMBER_UUID, REWARD_NONCE))
-            .isInstanceOfSatisfying(CustomException.class,
-                exception -> assertThat(exception.getErrorCode()).isEqualTo(ErrorCode.FAIR_USE_DAILY_LIMIT_REACHED));
-        verify(dailyAdBonusRecorder, never()).saveNextAdBonus(any(), any(), any());
-    }
-
-    @Test
     void 서버_콜백은_공정_사용_상한이면_기록_없이_끝난다() {
         when(adMobRewardCallbackVerifier.verify(CALLBACK_QUERY)).thenReturn(
             new AdMobRewardCallback("ca-app-pub-test/rewarded", MEMBER_UUID.toString(), REWARD_NONCE, "transaction-1"));

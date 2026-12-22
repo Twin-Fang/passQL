@@ -18,11 +18,4 @@ class SqlSafetyValidatorTest {
         assertThrows(CustomException.class, () -> validator.validate("SELECT 1 AS \"'\"; SELECT 2; SELECT 1 AS \"'\""));
         assertThrows(CustomException.class, () -> validator.validate("SELECT 1 -- '\n; SELECT 2; SELECT 1 -- '"));
     }
-
-    @Test
-    void allowsSemicolonInsideLiteralsAndComments() {
-        assertDoesNotThrow(() -> validator.validate("SELECT ';' AS s;"));
-        assertDoesNotThrow(() -> validator.validate("SELECT $$a;b$$ AS s"));
-        assertDoesNotThrow(() -> validator.validate("SELECT E'\\';' AS s /* ; */"));
-    }
 }

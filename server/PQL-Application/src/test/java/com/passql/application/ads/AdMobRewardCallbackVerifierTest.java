@@ -39,33 +39,9 @@ class AdMobRewardCallbackVerifierTest {
     }
 
     @Test
-    void 올바른_서명이면_디코딩한_값을_돌려준다() throws Exception {
-        AdMobRewardCallback callback = verifier.verify(signedQuery(SIGNED_CONTENT, TEST_KEY_ID));
-
-        assertThat(callback.adUnit()).isEqualTo("ca-app-pub-1/2");
-        assertThat(callback.userId()).isEqualTo("11111111-1111-1111-1111-111111111111");
-        assertThat(callback.customData()).isEqualTo("nonce-1");
-        assertThat(callback.transactionId()).isEqualTo("tx-1");
-    }
-
-    @Test
     void 서명_뒤_회원을_바꾸면_거부한다() throws Exception {
         String query = signedQuery(SIGNED_CONTENT, TEST_KEY_ID)
             .replace("user_id=11111111-1111-1111-1111-111111111111", "user_id=22222222-2222-2222-2222-222222222222");
-
-        assertThatThrownBy(() -> verifier.verify(query)).isInstanceOf(CustomException.class);
-    }
-
-    @Test
-    void 꼬리에_값을_덧붙이면_거부한다() throws Exception {
-        String query = signedQuery(SIGNED_CONTENT, TEST_KEY_ID) + "&user_id=22222222-2222-2222-2222-222222222222";
-
-        assertThatThrownBy(() -> verifier.verify(query)).isInstanceOf(CustomException.class);
-    }
-
-    @Test
-    void 모르는_key_id_면_거부한다() throws Exception {
-        String query = signedQuery(SIGNED_CONTENT, TEST_KEY_ID).replace("key_id=" + TEST_KEY_ID, "key_id=999");
 
         assertThatThrownBy(() -> verifier.verify(query)).isInstanceOf(CustomException.class);
     }

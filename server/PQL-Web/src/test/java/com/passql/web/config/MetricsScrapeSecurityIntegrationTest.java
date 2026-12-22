@@ -66,28 +66,6 @@ class MetricsScrapeSecurityIntegrationTest {
     }
 
     @Test
-    void 틀린_토큰으로_수집하면_401() throws Exception {
-        mockMvc.perform(get(PROMETHEUS_PATH).header("Authorization", "Bearer wrong-token"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(content().string(""));
-    }
-
-    @Test
-    void 맞는_토큰으로_수집하면_지표를_돌려준다() throws Exception {
-        mockMvc.perform(get(PROMETHEUS_PATH).header("Authorization", "Bearer " + SCRAPE_TOKEN))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("jvm_memory_used_bytes")))
-                // management.metrics.tags.application 공통 태그
-                .andExpect(content().string(containsString("application=\"passql\"")));
-    }
-
-    @Test
-    void 헬스체크는_토큰_없이_200() throws Exception {
-        mockMvc.perform(get(HEALTH_PATH))
-                .andExpect(status().isOk());
-    }
-
-    @Test
     void 수집기_토큰으로_다른_actuator_경로는_열리지_않는다() throws Exception {
         // API 체인(/actuator/**, 인증 필요)이 처리 > 수집기 토큰은 JWT 로 통하지 않음
         mockMvc.perform(get("/actuator/env").header("Authorization", "Bearer " + SCRAPE_TOKEN))

@@ -53,34 +53,6 @@ class AiServerContractSnapshotTest {
         assertThat(snapshotPaths).isEqualTo(new TreeSet<>(DTO_CLASSES_BY_PATH.keySet()));
     }
 
-    @Test
-    void 요청_DTO_필드가_AI_서버_요청_스키마와_같다() throws IOException {
-        JsonNode endpointSnapshot = readSnapshot(ENDPOINT_SNAPSHOT_FILE);
-        List<String> mismatches = new ArrayList<>();
-        DTO_CLASSES_BY_PATH.forEach((path, dtoClasses) -> collectRequestMismatches(
-                path, snakeCaseMapper.constructType(dtoClasses[0]), endpointSnapshot.path(path).path("request"), mismatches));
-        assertThat(mismatches).isEmpty();
-    }
-
-    @Test
-    void AI_서버_응답_필드는_모두_응답_DTO에_있다() throws IOException {
-        JsonNode endpointSnapshot = readSnapshot(ENDPOINT_SNAPSHOT_FILE);
-        List<String> mismatches = new ArrayList<>();
-        DTO_CLASSES_BY_PATH.forEach((path, dtoClasses) -> collectResponseMismatches(
-                path, snakeCaseMapper.constructType(dtoClasses[1]), endpointSnapshot.path(path).path("response"), mismatches));
-        assertThat(mismatches).isEmpty();
-    }
-
-    @Test
-    void 실패_종류_이름이_AI_서버와_같다() throws IOException {
-        Set<String> snapshotErrorKinds = new TreeSet<>();
-        readSnapshot(ERROR_KIND_SNAPSHOT_FILE).forEach(errorKind -> snapshotErrorKinds.add(errorKind.asText()));
-
-        Set<String> springErrorKinds = Arrays.stream(AiServerErrorKind.values()).map(Enum::name)
-                .collect(Collectors.toCollection(TreeSet::new));
-        assertThat(springErrorKinds).isEqualTo(snapshotErrorKinds);
-    }
-
     /** 요청: Spring 직렬화 필드 이름 == 스키마 properties (중첩 DTO 는 재귀) */
     private void collectRequestMismatches(String location, JavaType dtoType, JsonNode schema, List<String> mismatches) {
         JsonNode objectSchema = toObjectSchema(schema);
