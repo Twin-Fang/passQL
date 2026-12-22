@@ -108,6 +108,9 @@ admin:
 # 값은 환경변수 또는 운영 application-prod.yml 로만 넣는다 (커밋 금지)
 # admin-base-url: 관제소 알림의 관리자 화면 링크 기준 (https 만, 비우면 링크 생략)
 control-tower:
+  # 관제소로 보내기 (#1317): 장애 알림·AI 비용. 토큰이 비면 꺼짐
+  push:
+    event-token: ${CONTROL_TOWER_EVENT_TOKEN:}
   attention:
     token: ${CONTROL_TOWER_ATTENTION_TOKEN:}
     token-previous: ${CONTROL_TOWER_ATTENTION_TOKEN_PREVIOUS:}
