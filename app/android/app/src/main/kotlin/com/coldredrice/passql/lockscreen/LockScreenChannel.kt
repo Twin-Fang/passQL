@@ -38,6 +38,7 @@ class LockScreenChannel(
             }
             "enable" -> result.success(enable(call))
             "disable" -> disable(result)
+            "setSignedIn" -> setSignedIn(call.arguments == true, result)
             "resumeService" -> {
                 resumeService()
                 result.success(null)
@@ -49,7 +50,8 @@ class LockScreenChannel(
             "getSettings" -> result.success(
                 mapOf(
                     "isEnabled" to preferences.isEnabled,
-                    "isServiceRunning" to LockScreenService.isRunning,
+                    // 로그아웃으로 멈추는 중이면 꺼진 것으로 (stopService 는 늦게 반영)
+                    "isServiceRunning" to (LockScreenService.isRunning && !preferences.isSignedOut),
                     "intervalMinutes" to preferences.intervalMinutes,
                     "isExecutableExcluded" to preferences.isExecutableExcluded,
                     "maxDifficulty" to preferences.maxDifficulty,
@@ -93,6 +95,23 @@ class LockScreenChannel(
     /** 끄기: 설정 저장 > 서비스 멈춤 > 응답 > 잠금화면이 떠 있으면 닫은 뒤 엔진 해제, 없으면 바로 해제 */
     private fun disable(result: MethodChannel.Result) {
         preferences.isEnabled = false
+        stopServiceAndScreen(result)
+    }
+
+    /** 로그인 상태 반영: 로그아웃이면 회원 상태 삭제 > 서비스·알림·잠금화면 정리 (켜짐 설정은 유지) */
+    private fun setSignedIn(isSignedIn: Boolean, result: MethodChannel.Result) {
+        preferences.isSignedOut = !isSignedIn
+        if (isSignedIn) {
+            LockScreenEngine.cancelPendingRelease()
+            result.success(null)
+            return
+        }
+        preferences.clearMemberStatus()
+        stopServiceAndScreen(result)
+    }
+
+    /** 서비스 멈춤 > 응답 > 잠금화면이 떠 있으면 닫은 뒤 엔진 해제, 없으면 바로 해제 */
+    private fun stopServiceAndScreen(result: MethodChannel.Result) {
         LockScreenService.stop(context)
         // 응답 먼저 (잠금 엔진에서 부른 경우 해제 뒤에는 응답이 닿지 않음)
         result.success(null)

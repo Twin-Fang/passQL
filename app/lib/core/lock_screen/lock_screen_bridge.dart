@@ -200,6 +200,10 @@ class LockScreenBridge {
 
   Future<void> disable() => _invoke<void>('disable');
 
+  /// 로그인 상태 전달: false > 서비스·알림·잠금화면 정리 (켜짐 설정은 유지, #1360)
+  Future<void> setSignedIn(bool isSignedIn) =>
+      _invoke<void>('setSignedIn', isSignedIn);
+
   /// 멈춘 서비스만 다시 시작 (설정·쉬기 값은 그대로, 켜짐·권한·실행 여부는 네이티브가 다시 확인)
   Future<void> resumeService() => _invoke<void>('resumeService');
 
@@ -250,7 +254,7 @@ class LockScreenBridge {
   /// 채널 호출 (미지원 플랫폼 null, 채널 오류는 로그만 남기고 null)
   Future<T?> _invoke<T>(
     String method, [
-    Map<String, Object?>? arguments,
+    Object? arguments,
   ]) async {
     if (!isLockScreenSupported) return null;
     try {

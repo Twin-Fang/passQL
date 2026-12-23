@@ -43,7 +43,9 @@ class LockScreenService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // 꺼졌거나 필수 권한이 빠졌으면 멈춤 (Dart 가 막지만 재부팅·시스템 재시작 경로 방어)
         // 포그라운드 시작이 거부된 경우(isRunning false)도 멈춤
-        if (!isRunning || !preferences.isEnabled || !LockScreenPermissions.hasRequiredPermissions(this)) {
+        if (!isRunning || !preferences.isEnabled || preferences.isSignedOut ||
+            !LockScreenPermissions.hasRequiredPermissions(this)
+        ) {
             stopSelf()
             return START_NOT_STICKY
         }
