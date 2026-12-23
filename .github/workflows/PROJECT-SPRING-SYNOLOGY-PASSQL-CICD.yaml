@@ -234,12 +234,45 @@ jobs:
             echo "📥 이미지 Pull: ${IMAGE}"
             SUDO docker pull "${IMAGE}"
 
-            # 현재 서비스 중인 색 판별 (구 단일 컨테이너 passql-back 은 이름이 달라 잡히지 않는다)
-            ACTIVE=$(SUDO docker ps --filter "name=^${PROJECT_NAME}-(blue|green)$" --format '{{.Names}}' | head -1 || true)
-            if [ "$ACTIVE" = "${PROJECT_NAME}-blue" ]; then NEW=green; OLD=blue; else NEW=blue; OLD=green; fi
+            # 서비스 중인 색 판정 (아무것도 지우기 전에 끝낸다)
+            # 실행 0~1개 > 그 색, 2개 > healthy 이고 drain 표식 없는 쪽 (둘 다면 최근 것), 판정 못 하면 중단
+            RUNNING=$(SUDO docker ps --filter "name=^${PROJECT_NAME}-(blue|green)$" --format '{{.Names}}') \
+              || { echo "::error::❌ 실행 중 컨테이너 조회 실패: 아무것도 지우지 않고 중단"; exit 1; }
+            # 0: 요청을 받는 중, 1: 받지 않음, 2: 확인 실패
+            serving_state() {
+              STATE=$(SUDO docker inspect --format '{{.State.Status}}/{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$1") || { SEEN="${SEEN} $1=확인실패"; return 2; }
+              if [ "${STATE}" != "running/healthy" ]; then SEEN="${SEEN} $1=${STATE}"; return 1; fi
+              DRAIN=$(SUDO docker exec "$1" sh -c 'if [ -f /tmp/.pops-drain ]; then echo drained; else echo clear; fi') || { SEEN="${SEEN} $1=${STATE},drain확인실패"; return 2; }
+              SEEN="${SEEN} $1=${STATE},${DRAIN}"
+              [ "${DRAIN}" = "clear" ]
+            }
+            ACTIVE="${RUNNING}"
+            IS_BOTH_SERVING=false
+            if [ "$(printf '%s\n' "${RUNNING}" | grep -c .)" -ge 2 ]; then
+              ACTIVE=""; SEEN=""; SERVING_COUNT=0; IS_UNKNOWN=false
+              for NAME in ${RUNNING}; do # 최근에 만든 것부터
+                RESULT=0; serving_state "${NAME}" || RESULT=$?
+                if [ "${RESULT}" = 0 ]; then SERVING_COUNT=$((SERVING_COUNT + 1)); [ -n "${ACTIVE}" ] || ACTIVE="${NAME}"; fi
+                if [ "${RESULT}" = 2 ]; then IS_UNKNOWN=true; fi
+              done
+              if [ "${IS_UNKNOWN}" = true ] || [ "${SERVING_COUNT}" = 0 ]; then
+                echo "::error::❌ 서비스 중인 색을 판정할 수 없어 아무것도 지우지 않고 중단:${SEEN}"
+                echo "할 일: NAS 에서 docker ps -a --filter name=${PROJECT_NAME}- 와 docker logs <이름> 확인 > 고장 난 쪽만 docker rm -f <이름> > 워크플로 다시 실행"
+                echo "drain 표식이 남은 쪽을 살리려면: docker exec <이름> rm /tmp/.pops-drain"
+                exit 1
+              fi
+              [ "${SERVING_COUNT}" -lt 2 ] || IS_BOTH_SERVING=true
+            fi
+            if [ "${ACTIVE}" = "${PROJECT_NAME}-blue" ]; then NEW=green; OLD=blue; else NEW=blue; OLD=green; fi
             NEW_NAME="${PROJECT_NAME}-${NEW}"; OLD_NAME="${PROJECT_NAME}-${OLD}"
             echo "🎨 active=${ACTIVE:-none} → new=${NEW_NAME}"
-
+            # 둘 다 요청을 받는 중이면 지울 쪽도 처리 중 요청을 끝낸 뒤 제거
+            if [ "${IS_BOTH_SERVING}" = true ]; then
+              echo "⚠️ 두 색이 모두 서비스 중 (앞 배포가 도중에 멈춤): ${NEW_NAME} 을 drain 뒤 제거"
+              SUDO docker exec "${NEW_NAME}" touch /tmp/.pops-drain >/dev/null 2>&1 || true
+              sleep ${IN_FLIGHT_WAIT}
+              archive_logs "${NEW_NAME}"
+            fi
             SUDO docker rm -f "${NEW_NAME}" 2>/dev/null || true
             SUDO mkdir -p "${VOLUME_HOST_PATH}"
 
