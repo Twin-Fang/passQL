@@ -6,8 +6,12 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Repository;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -15,6 +19,7 @@ import java.util.UUID;
 /**
  * refresh token Redis 저장소 (#516): 기기별 키, 회원별 기기 목록, 옛 단일 키 호환
  * 기기 키: refresh_token:{memberUuid}:{tokenId}, 기기 목록: refresh_token_ids:{memberUuid}, 옛 키: refresh_token:{memberUuid}
+ * 회전 기록: refresh_token_rotated:{memberUuid}:{옛 토큰 SHA-256} = 이어받은 토큰 ID (유예 시간 동안만, #1348)
  */
 @Repository
 @RequiredArgsConstructor
@@ -25,6 +30,27 @@ public class RefreshTokenRepository {
     private static final String TOKEN_ID_SET_KEY_PREFIX = "refresh_token_ids:";
     // 스크립트 결과: 삭제함 1, 값 불일치·키 없음 0
     private static final long SCRIPT_DELETED = 1L;
+    private static final String ROTATED_KEY_PREFIX = "refresh_token_rotated:";
+    private static final String SCRIPT_ROTATED = "ROTATED";
+
+    // 회전 (원자적): 저장값 일치 > 옛 키 삭제·새 키 저장·회전 기록 / 불일치 > 회전 기록이 가리키는 새 토큰 (아직 안 쓰였을 때만)
+    // KEYS: 옛 키, 기기 목록, 새 키, 회전 기록 / ARGV: 옛 토큰, 옛 토큰 ID, 새 토큰, 새 토큰 ID, 만료 ms, 유예 ms, 기기 키 접두사
+    private static final RedisScript<String> ROTATE_TOKEN = new DefaultRedisScript<>(
+            "if redis.call('GET', KEYS[1]) == ARGV[1] then "
+                    + "redis.call('DEL', KEYS[1]) redis.call('SREM', KEYS[2], ARGV[2]) "
+                    + "redis.call('SET', KEYS[3], ARGV[3], 'PX', ARGV[5]) "
+                    + "redis.call('SADD', KEYS[2], ARGV[4]) redis.call('PEXPIRE', KEYS[2], ARGV[5]) "
+                    + "redis.call('SET', KEYS[4], ARGV[4], 'PX', ARGV[6]) return 'ROTATED' "
+                    + "end "
+                    + "local successorId = redis.call('GET', KEYS[4]) "
+                    + "if successorId then return redis.call('GET', ARGV[7] .. successorId) end "
+                    + "return false", String.class);
+    // 회전된 토큰으로 로그아웃: 이어받은 세션까지 삭제 (KEYS: 회전 기록, 기기 목록 / ARGV: 기기 키 접두사)
+    private static final RedisScript<Long> DELETE_SUCCESSOR_TOKEN = new DefaultRedisScript<>(
+            "local successorId = redis.call('GET', KEYS[1]) "
+                    + "if not successorId then return 0 end "
+                    + "redis.call('DEL', ARGV[1] .. successorId, KEYS[1]) redis.call('SREM', KEYS[2], successorId) return 1",
+            Long.class);
 
     // 기기 키 비교·삭제 (KEYS: 기기 키, 기기 목록 / ARGV: 토큰, 토큰 ID), 동시 재발급 중 한 요청만 성공
     private static final RedisScript<Long> COMPARE_AND_DELETE_DEVICE_TOKEN = new DefaultRedisScript<>(
@@ -43,6 +69,30 @@ public class RefreshTokenRepository {
         stringRedisTemplate.opsForValue().set(deviceKeyOf(memberUuid, tokenId), refreshToken, ttl);
         stringRedisTemplate.opsForSet().add(tokenIdSetKeyOf(memberUuid), tokenId);
         stringRedisTemplate.expire(tokenIdSetKeyOf(memberUuid), ttl);
+    }
+
+    /**
+     * 옛 토큰(옛 형식이면 tokenId null) > 새 토큰 회전
+     * 유예 안에 같은 옛 토큰이 다시 오면 이어받은 토큰 반환, 그 외 불일치는 REJECTED
+     */
+    public Rotation rotate(UUID memberUuid, String oldTokenId, String oldToken,
+                           String newTokenId, String newToken, long ttlMillis, long graceMillis) {
+        String oldKey = oldTokenId == null ? legacyKeyOf(memberUuid) : deviceKeyOf(memberUuid, oldTokenId);
+        String result = stringRedisTemplate.execute(ROTATE_TOKEN,
+                List.of(oldKey, tokenIdSetKeyOf(memberUuid), deviceKeyOf(memberUuid, newTokenId), rotatedKeyOf(memberUuid, oldToken)),
+                oldToken, oldTokenId == null ? "" : oldTokenId, newToken, newTokenId,
+                Long.toString(ttlMillis), Long.toString(graceMillis), deviceKeyPrefixOf(memberUuid));
+        if (result == null) {
+            return Rotation.REJECTED;
+        }
+        return SCRIPT_ROTATED.equals(result) ? Rotation.ROTATED : new Rotation(false, result);
+    }
+
+    /** 회전된 옛 토큰으로 이어받은 세션 삭제 (유예 안의 로그아웃), 삭제했으면 true */
+    public boolean deleteSuccessorOf(UUID memberUuid, String oldToken) {
+        Long result = stringRedisTemplate.execute(DELETE_SUCCESSOR_TOKEN,
+                List.of(rotatedKeyOf(memberUuid, oldToken), tokenIdSetKeyOf(memberUuid)), deviceKeyPrefixOf(memberUuid));
+        return result != null && result == SCRIPT_DELETED;
     }
 
     /** 저장값 일치 시에만 기기 키 삭제 + 목록 제거 (원자적), 삭제했으면 true */
@@ -77,7 +127,21 @@ public class RefreshTokenRepository {
     }
 
     private static String deviceKeyOf(UUID memberUuid, String tokenId) {
-        return KEY_PREFIX + memberUuid + ":" + tokenId;
+        return deviceKeyPrefixOf(memberUuid) + tokenId;
+    }
+
+    private static String deviceKeyPrefixOf(UUID memberUuid) {
+        return KEY_PREFIX + memberUuid + ":";
+    }
+
+    // 토큰 원문은 키 이름에 남기지 않음
+    private static String rotatedKeyOf(UUID memberUuid, String oldToken) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(oldToken.getBytes(StandardCharsets.UTF_8));
+            return ROTATED_KEY_PREFIX + memberUuid + ":" + HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static String legacyKeyOf(UUID memberUuid) {
@@ -86,5 +150,15 @@ public class RefreshTokenRepository {
 
     private static String tokenIdSetKeyOf(UUID memberUuid) {
         return TOKEN_ID_SET_KEY_PREFIX + memberUuid;
+    }
+
+    /** 회전 결과 3가지: 회전함, 유예 안의 재요청(이어받은 토큰), 거절 */
+    public record Rotation(boolean isRotated, String successorToken) {
+        static final Rotation ROTATED = new Rotation(true, null);
+        static final Rotation REJECTED = new Rotation(false, null);
+
+        public boolean isReplayedWithinGrace() {
+            return successorToken != null;
+        }
     }
 }

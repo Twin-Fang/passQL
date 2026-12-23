@@ -24,13 +24,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 /**
- * 인증: 소셜 로그인(가입 포함), 토큰 재발급(refresh token 기기 jti별 원자적 회전, 회전된 토큰 재사용 시 전체 세션 폐기, 옛 단일 키 형식 호환), 로그아웃
+ * 인증: 소셜 로그인(가입 포함), 토큰 재발급(refresh token 기기 jti별 원자적 회전, 회전 직후 유예 안의 재요청은 같은 세션, 그 밖의 재사용은 전체 세션 폐기, 옛 단일 키 형식 호환), 로그아웃
  * 로그인: 토큰 검증(트랜잭션 밖) > 조회·가입(짧은 트랜잭션) > 소셜 정보 갱신·자격 저장(짧은 트랜잭션) > 토큰 발급 (#516, #908)
  */
 @Slf4j
@@ -40,6 +41,10 @@ import java.util.UUID;
 public class AuthService {
 
     private static final int NICKNAME_RETRY = 3;
+
+    // 회전 직후 같은 옛 토큰을 다시 받아 주는 시간 (#1348 응답 유실, #1349 두 엔진 동시 재발급)
+    // 앱 receiveTimeout(25초) 뒤 다음 요청까지 덮는 값
+    private static final Duration REFRESH_REPLAY_GRACE = Duration.ofSeconds(60);
 
     // 토큰 직접 로그인 불가 제공자: GitHub 은 앱·웹 모두 인가 코드 로그인만 사용 (출처 검증 수단 없음)
     private static final Set<AuthProvider> CODE_ONLY_PROVIDERS = Set.of(AuthProvider.GITHUB);
@@ -75,23 +80,40 @@ public class AuthService {
         return loginVerifiedMember(authProvider, socialProfile, exchangedTokens);
     }
 
-    /** refresh token 재발급: 서명 검증 > 저장값 비교·삭제(원자적, 실패 시 재사용 판정) > 회원 확인 > 새 기기 키 발급 */
+    /** refresh token 재발급: 서명 검증 > 회원 확인 > 원자적 회전 > 유예 안 재요청은 같은 세션, 그 외 불일치는 재사용 판정 */
     public Tokens reissueTokens(String refreshToken) {
         RefreshTokenClaims claims = jwtTokenProvider.parseRefreshToken(refreshToken);
-        if (!removeStoredRefreshTokenIfMatches(claims, refreshToken)) {
-            revokeAllSessionsIfReused(claims);
-            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        Optional<Member> foundMember = memberRepository.findByMemberUuidAndIsDeletedFalse(claims.memberUuid());
+        if (foundMember.isEmpty()) {
+            if (!removeStoredRefreshTokenIfMatches(claims, refreshToken)) {
+                revokeAllSessionsIfReused(claims);
+                throw new CustomException(ErrorCode.INVALID_TOKEN);
+            }
+            throw new CustomException(ErrorCode.MEMBER_NOT_FOUND);
         }
 
-        Member member = memberRepository.findByMemberUuidAndIsDeletedFalse(claims.memberUuid())
-                .orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
-        return issueTokens(member);
+        Member member = foundMember.get();
+        String newTokenId = UUID.randomUUID().toString();
+        String newRefreshToken = jwtTokenProvider.createRefreshToken(member, newTokenId);
+        RefreshTokenRepository.Rotation rotation = refreshTokenRepository.rotate(member.getMemberUuid(),
+                claims.tokenId(), refreshToken, newTokenId, newRefreshToken,
+                jwtTokenProvider.getRefreshTokenExpirationMillis(), REFRESH_REPLAY_GRACE.toMillis());
+        if (rotation.isRotated()) {
+            return new Tokens(jwtTokenProvider.createAccessToken(member), newRefreshToken);
+        }
+        if (rotation.isReplayedWithinGrace()) {
+            log.info("[auth] refresh token replayed within grace memberUuid={}", claims.memberUuid());
+            return new Tokens(jwtTokenProvider.createAccessToken(member), rotation.successorToken());
+        }
+        revokeAllSessionsIfReused(claims);
+        throw new CustomException(ErrorCode.INVALID_TOKEN);
     }
 
-    /** 로그아웃: 저장값과 일치할 때만 그 기기 키 삭제 (만료 토큰도 허용, 다른 기기 세션 유지) */
+    /** 로그아웃: 저장값과 일치하면 그 기기 키 삭제, 방금 회전된 토큰이면 이어받은 키 삭제 (만료 토큰도 허용, 다른 기기 세션 유지) */
     public void logout(String refreshToken) {
         jwtTokenProvider.parseRefreshTokenSilently(refreshToken)
-                .filter(claims -> removeStoredRefreshTokenIfMatches(claims, refreshToken))
+                .filter(claims -> removeStoredRefreshTokenIfMatches(claims, refreshToken)
+                        || refreshTokenRepository.deleteSuccessorOf(claims.memberUuid(), refreshToken))
                 .ifPresent(claims -> log.info("[auth] logout memberUuid={}", claims.memberUuid()));
     }
 
