@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../data/models/question/submit_result.dart';
 import '../../../presentation/providers/ai_explanation_session_provider.dart';
+import '../../../presentation/providers/choice_explanation_providers.dart';
+import '../../../presentation/providers/lock_screen_graded_snapshot.dart';
 import '../../../presentation/providers/learning_refresh.dart';
 import '../../../presentation/providers/plan_providers.dart';
 import '../../../presentation/providers/question_providers.dart';
@@ -37,9 +39,13 @@ class QuestionDetailPage extends ConsumerStatefulWidget {
   /// 오답 노트에서 다시 풀기로 들어왔는지: 보기 방식 칩 숨김, 회원 설정 방식 그대로 (#907)
   final bool isWrongNoteRetry;
 
+  /// 잠금화면에서 채점한 내용: 있으면 채점된 상태로 열고 해설을 펼침 (#1342)
+  final LockScreenGradedSnapshot? gradedSnapshot;
+
   const QuestionDetailPage({
     super.key,
     required this.questionUuid,
+    this.gradedSnapshot,
     this.isPushEntry = false,
     this.isWrongNoteRetry = false,
   });
@@ -108,6 +114,13 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
   void initState() {
     super.initState();
     _container = ProviderScope.containerOf(context, listen: false);
+    final gradedSnapshot = widget.gradedSnapshot;
+    if (gradedSnapshot != null) {
+      _gradedResult = gradedSnapshot.result;
+      _gradedSelectedKey = gradedSnapshot.selectedKey;
+      // 잠금 엔진의 제출은 앱 엔진 화면에 반영 전 > 벗어날 때 학습 현황 갱신
+      _hasSubmittedAny = true;
+    }
     // 해설 패널은 앱 공용 상태 > 아래 화면(유사 문제로 연 앞 문제)의 열린 해설을 닫고 시작
     if (_container.exists(aiExplanationSessionProvider)) {
       Future.microtask(
@@ -185,7 +198,12 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
               if (!_isChoicesInitialized) {
                 _isChoicesInitialized = true;
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  notifier.initializeChoices(question);
+                  final gradedSnapshot = widget.gradedSnapshot;
+                  if (gradedSnapshot == null) {
+                    notifier.initializeChoices(question);
+                  } else {
+                    _restoreGraded(gradedSnapshot, notifier);
+                  }
                 });
               }
 
@@ -229,6 +247,35 @@ class _QuestionDetailPageState extends ConsumerState<QuestionDetailPage> {
             : _buildFeedbackBar(_gradedResult!, interaction),
       ),
     );
+  }
+
+  /// 잠금화면 채점 복원: 보기·고른 답 > 해설함 추가 > 해설 펼치기 (재제출 없음)
+  void _restoreGraded(
+    LockScreenGradedSnapshot snapshot,
+    QuestionInteractionNotifier notifier,
+  ) {
+    if (!mounted) return;
+    notifier.restoreSubmitted(
+      choiceSetId: snapshot.choiceSetId,
+      choices: snapshot.choices,
+      selectedKey: snapshot.selectedKey,
+    );
+    addSubmissionExplanationEntry(
+      ref,
+      questionUuid: widget.questionUuid,
+      result: snapshot.result,
+      selectedKey: snapshot.selectedKey,
+      questionNumber: null,
+      displayLabelByChoiceKey: choiceDisplayLabelsOf(snapshot.choices),
+    );
+    final request = ChoiceExplanationRequest.fromSubmission(
+      questionUuid: widget.questionUuid,
+      result: snapshot.result,
+      selectedChoiceKey: snapshot.selectedKey,
+    );
+    if (request != null) {
+      ref.read(aiExplanationSessionProvider.notifier).openEntry(request.id);
+    }
   }
 
   /// 채점 뒤 하단 바: 정답/오답 + 해설 미리보기 > 닫기 · 다음 문제 풀기(랜덤 풀기, 크레딧 1개)

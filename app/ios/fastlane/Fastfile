@@ -39,6 +39,33 @@ def resolve_review_notes(path)
 end
 # <<< store-text
 
+# 심사가 비었을 수 있을 때 사람이 할 일 (업로드는 끝난 상태라 다시 올리지 않음)
+def review_recovery_guide(app_version, build_number)
+  "지금 심사에 올라간 것이 없을 수 있음. 할 일: App Store Connect > 앱 심사에서 앞 제출이 취소됐는지 확인 > " \
+  "버전 #{app_version} 에 빌드 #{build_number} 선택 > '심사에 추가' > 제출"
+end
+
+# 취소한 그 제출의 종료 + 버전 편집 가능 확인 (10초 간격, 최대 5분). 조회 오류는 미확인으로 보고 계속
+def wait_review_cancel_finished(app, submission_ids)
+  last_seen = "조회 전"
+  is_finished = 30.times.any? do
+    sleep(10)
+    begin
+      states = submission_ids.map { |id| Spaceship::ConnectAPI::ReviewSubmission.get(review_submission_id: id)&.state }
+      is_canceling = !app.get_review_submissions(filter: { state: "CANCELING", platform: "IOS" }).empty?
+      edit_version = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+      version_state = edit_version && (edit_version.app_version_state || edit_version.app_store_state)
+      last_seen = "submission=#{states.join(',')} version=#{version_state}"
+      states.all? { |state| state && !["CANCELING", "WAITING_FOR_REVIEW"].include?(state) } &&
+        !is_canceling && ["DEVELOPER_REJECTED", "PREPARE_FOR_SUBMISSION", "REJECTED", "METADATA_REJECTED"].include?(version_state)
+    rescue StandardError => error
+      UI.important("취소 확인 조회 실패, 다시 확인: #{error.message}")
+      false
+    end
+  end
+  [is_finished, last_seen]
+end
+
 platform :ios do
   desc "TestFlight 업로드 (+ DEPLOY_MODE=store_submit이면 App Store 심사 자동 제출)"
   lane :deploy do
@@ -151,15 +178,12 @@ platform :ios do
 
           UI.important("심사 대기 중인 제출 취소 (상태: #{review.state})")
           review.cancel_submission
-          # 취소 반영 대기: CANCELING 제출 없음 + 버전이 편집 가능 상태 (최대 5분)
-          is_version_unlocked = 30.times.any? do
-            sleep(10)
-            is_canceling = !asc_app.get_review_submissions(filter: { state: "CANCELING", platform: "IOS" }).empty?
-            edit_version = asc_app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
-            version_state = edit_version && (edit_version.app_version_state || edit_version.app_store_state)
-            !is_canceling && ["DEVELOPER_REJECTED", "PREPARE_FOR_SUBMISSION", "REJECTED", "METADATA_REJECTED"].include?(version_state)
+          is_cancel_finished, last_seen = wait_review_cancel_finished(asc_app, [review.id])
+          unless is_cancel_finished
+            message = "심사 취소 확인 시간 초과 (#{last_seen}): 새 제출 중단. #{review_recovery_guide(app_ver, ENV['BUILD_NUMBER'])}"
+            puts "::error::#{message}"
+            UI.user_error!(message)
           end
-          UI.important("취소 반영 확인 시간 초과: 제출 시도는 계속") unless is_version_unlocked
         else
           UI.message("심사 중인 제출 없음")
         end
@@ -193,7 +217,7 @@ platform :ios do
           sleep(60)
           retry
         end
-        puts "::error::iOS 심사 제출 실패 (v#{app_ver} build #{ENV['BUILD_NUMBER']}): 심사에 올라간 것이 없을 수 있음, App Store Connect 확인 필요" if submit_to_appstore
+        puts "::error::iOS 심사 제출 실패 (v#{app_ver} build #{ENV['BUILD_NUMBER']}): #{review_recovery_guide(app_ver, ENV['BUILD_NUMBER'])}" if submit_to_appstore
         raise
       end
       if submit_to_appstore

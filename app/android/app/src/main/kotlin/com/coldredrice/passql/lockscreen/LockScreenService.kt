@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.util.Log
 
 /**
  * 잠금화면 문제 포그라운드 서비스: 상태 알림 유지 > 화면 꺼짐 감지 > 잠금화면 미리 띄움 (켤 때 바로 보임, 엔진은 시작 때 데움)
@@ -34,14 +35,17 @@ class LockScreenService : Service() {
     override fun onCreate() {
         super.onCreate()
         preferences = LockScreenPreferences(this)
-        startInForeground()
+        if (!startInForeground()) return
         registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
         isRunning = true
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // 꺼졌거나 필수 권한이 빠졌으면 멈춤 (Dart 가 막지만 재부팅·시스템 재시작 경로 방어)
-        if (!preferences.isEnabled || !LockScreenPermissions.hasRequiredPermissions(this)) {
+        // 포그라운드 시작이 거부된 경우(isRunning false)도 멈춤
+        if (!isRunning || !preferences.isEnabled || preferences.isSignedOut ||
+            !LockScreenPermissions.hasRequiredPermissions(this)
+        ) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -66,8 +70,8 @@ class LockScreenService : Service() {
         super.onDestroy()
     }
 
-    /** 상태 알림과 함께 포그라운드 시작 (Android 14+ 는 specialUse 유형 명시) */
-    private fun startInForeground() {
+    /** 상태 알림과 함께 포그라운드 시작 (Android 14+ 는 specialUse 유형 명시), 백그라운드 거부면 false */
+    private fun startInForeground(): Boolean = try {
         val notification = LockScreenNotification.build(this, preferences)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
@@ -78,6 +82,11 @@ class LockScreenService : Service() {
         } else {
             startForeground(LockScreenNotification.NOTIFICATION_ID, notification)
         }
+        true
+    } catch (error: IllegalStateException) {
+        // Android 12+ ForegroundServiceStartNotAllowedException (시스템의 백그라운드 재시작)
+        Log.w(TAG, "foreground start rejected : ${error.javaClass.simpleName}")
+        false
     }
 
     /** 1시간 쉬기: 끝 시각 저장 > 알림 "HH:mm까지 쉬는 중"·다시 켜기 > 끝나면 원복 */
@@ -131,6 +140,7 @@ class LockScreenService : Service() {
     companion object {
         const val ACTION_PAUSE_ONE_HOUR = "com.coldredrice.passql.lockscreen.PAUSE_ONE_HOUR"
         const val ACTION_RESUME = "com.coldredrice.passql.lockscreen.RESUME"
+        private const val TAG = "LockScreenService"
         private const val MINUTE_MILLIS = 60_000L
         private const val PAUSE_MILLIS = 60 * MINUTE_MILLIS
 
@@ -138,13 +148,17 @@ class LockScreenService : Service() {
         var isRunning = false
             private set
 
-        /** 서비스 시작 (필수 권한·켜짐은 onStartCommand 가 다시 확인) */
+        /** 서비스 시작 (필수 권한·켜짐은 onStartCommand 가 다시 확인), 백그라운드 거부는 로그만 */
         fun start(context: Context) {
             val intent = Intent(context, LockScreenService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (error: IllegalStateException) {
+                Log.w(TAG, "service start rejected : ${error.javaClass.simpleName}")
             }
         }
 

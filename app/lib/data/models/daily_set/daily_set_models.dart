@@ -19,6 +19,8 @@ class DailySetTodayResponse with _$DailySetTodayResponse {
     List<bool?>? results,
     // 풀다 만 세트의 문제별 오늘 첫 제출 정답 여부(questions 순서, 미제출 null). 이어 풀기용 (#566)
     List<bool?>? answeredResults,
+    // 이 세트의 날짜(yyyy-MM-dd): 완료 등록 때 그대로 보냄 (#1347, 구버전 서버는 null)
+    String? challengeDate,
   }) = _DailySetTodayResponse;
 
   factory DailySetTodayResponse.fromJson(Map<String, dynamic> json) =>
@@ -30,7 +32,11 @@ class DailySetCompleteRequest {
   const DailySetCompleteRequest({
     required this.correctCount,
     required this.sessionUuid,
+    this.challengeDate,
   });
+
+  /// 푼 세트의 날짜 (자정을 넘겨 끝내도 시작한 날로 등록, #1347)
+  final String? challengeDate;
 
   final int correctCount;
 
@@ -40,6 +46,7 @@ class DailySetCompleteRequest {
   Map<String, dynamic> toJson() => {
     'correctCount': correctCount,
     'sessionUuid': sessionUuid,
+    'challengeDate': ?challengeDate,
   };
 }
 

@@ -1,3 +1,4 @@
+import '../../core/mock_exam/mock_exam_pending_answer_store.dart';
 import '../../data/models/mock_exam/mock_exam_enums.dart';
 import '../../data/models/mock_exam/mock_exam_sheet.dart';
 
@@ -14,6 +15,10 @@ class MockExamLocalAnswer {
   final bool isSynced;
 
   bool get isAnswered => selectedChoiceKey != null;
+
+  /// 기기 보관·서버 전송 값
+  MockExamPendingAnswer get pendingValue =>
+      (selectedChoiceKey: selectedChoiceKey, isFlagged: isFlagged);
 
   MockExamLocalAnswer copyWith({
     String? Function()? selectedChoiceKey,
@@ -98,12 +103,30 @@ Map<int, MockExamLocalAnswer> answersFromSheet(MockExamSheetResponse sheet) => {
     ),
 };
 
-/// 다시 받은 시험지 답 + 기기에만 있는 답(저장 실패분은 기기 값 우선)
-Map<int, MockExamLocalAnswer> mergeUnsyncedAnswers(
-  Map<int, MockExamLocalAnswer> serverAnswers,
-  Map<int, MockExamLocalAnswer> localAnswers,
-) => {
+/// 다시 받은 시험지 답 + 기기 값이 우선인 문항 2종: 저장 못 한 답, 시험지 요청 뒤에 바뀐 답 (#1345)
+/// 바뀐 답 판정은 객체 동일성 (답이 바뀌거나 저장됨 처리면 새 객체, 되돌린 값도 잡힘)
+Map<int, MockExamLocalAnswer> mergeLateSheetAnswers(
+  Map<int, MockExamLocalAnswer> serverAnswers, {
+  required Map<int, MockExamLocalAnswer> localAnswers,
+  required Map<int, MockExamLocalAnswer> answersAtRequest,
+}) => {
   ...serverAnswers,
   for (final entry in localAnswers.entries)
-    if (!entry.value.isSynced) entry.key: entry.value,
+    if (!entry.value.isSynced ||
+        !identical(entry.value, answersAtRequest[entry.key]))
+      entry.key: entry.value,
+};
+
+/// 서버 시험지 답 + 기기에 남은 저장 못 한 답 (#1340, 기기 값 우선)
+Map<int, MockExamLocalAnswer> overlayPendingAnswers(
+  Map<int, MockExamLocalAnswer> serverAnswers,
+  Map<int, MockExamPendingAnswer> pendingAnswers,
+) => {
+  ...serverAnswers,
+  for (final entry in pendingAnswers.entries)
+    entry.key: MockExamLocalAnswer(
+      selectedChoiceKey: entry.value.selectedChoiceKey,
+      isFlagged: entry.value.isFlagged,
+      isSynced: false,
+    ),
 };

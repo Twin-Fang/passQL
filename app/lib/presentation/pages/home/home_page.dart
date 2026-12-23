@@ -7,6 +7,7 @@ import '../../../core/utils/home_next_step.dart';
 import '../../../data/models/notification/notification_models.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
+import '../../providers/failed_load_recovery.dart';
 import '../../providers/daily_set_providers.dart';
 import '../../providers/exam_answer_providers.dart';
 import '../../providers/home_providers.dart';
@@ -52,7 +53,10 @@ class HomePage extends ConsumerWidget {
             PassqlSliverFillStatus(
               child: PassqlStatusView.error(
                 message: PassqlLoadFailureCopy.messageOf('데이터를'),
-                onRetry: () => invalidateHomeData(ref.invalidate),
+                onRetry: () {
+                  invalidateHomeData(ref.invalidate);
+                  reloadFailedShellData(ref);
+                },
               ),
             ),
           ],
@@ -68,6 +72,8 @@ class HomePage extends ConsumerWidget {
               notificationInboxProvider(NotificationCategory.notice),
             );
             invalidateHomeData(ref.invalidate);
+            // 상단 바·하단 탭의 못 받은 데이터 (크레딧 칩·알림 숫자·개념 탭, #1341)
+            reloadFailedShellData(ref);
             // 가답안 구간도 함께 갱신
             ref.invalidate(examAnswerHomeEntryProvider);
             try {
@@ -142,10 +148,7 @@ class _HomeContent extends ConsumerWidget {
         !dailySet.alreadyCompleted &&
         dailySet.questions.isNotEmpty;
     // 다음에 할 일 카드가 맡은 곳은 아래 구간의 같은 버튼을 숨김 (같은 곳 버튼 하나, #993)
-    final nextStep = watchHomeNextStep(
-      ref,
-      canSolveDailySet: canSolveDailySet,
-    );
+    final nextStep = watchHomeNextStep(ref, canSolveDailySet: canSolveDailySet);
     // 첫 구간 아래쪽: 준비도 링, 없으면 푼 문제·정답률 (면은 첫 구간이 감쌈)
     final Widget? status = readiness != null
         ? ReadinessCard(readiness: readiness)

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../router/app_routes.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/lock_screen_graded_snapshot.dart';
 import '../../providers/lock_screen_providers.dart';
 import '../practice/daily_limit_reward_sheet.dart';
 import '../pro/pro_offer_sheet.dart';
@@ -59,7 +60,7 @@ class _LockScreenRouteHandlerState
       if (ref.read(authProvider).valueOrNull == null) return;
       final questionUuid = LockScreenRoutes.questionUuidOf(route);
       if (questionUuid != null) {
-        navigatorContext.push(AppRoutes.questionDetail(questionUuid));
+        unawaited(_openQuestion(questionUuid));
         return;
       }
       final discussionQuestionUuid = LockScreenRoutes.discussionQuestionUuidOf(
@@ -80,6 +81,19 @@ class _LockScreenRouteHandlerState
           navigatorContext.push(AppRoutes.settings);
       }
     });
+  }
+
+  /// 문제 상세 열기: 잠금화면에서 채점한 내용이 있으면 함께 넘김
+  Future<void> _openQuestion(String questionUuid) async {
+    final gradedSnapshot = await LockScreenGradedSnapshot.take(questionUuid);
+    final navigatorContext = widget.navigatorKey.currentContext;
+    if (!mounted || navigatorContext == null || !navigatorContext.mounted) {
+      return;
+    }
+    navigatorContext.push(
+      AppRoutes.questionDetail(questionUuid),
+      extra: gradedSnapshot,
+    );
   }
 
   @override
