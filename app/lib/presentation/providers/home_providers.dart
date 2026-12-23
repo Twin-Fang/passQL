@@ -160,12 +160,19 @@ Future<(T?, Object?)> _settle<T>(Future<T> load) => load.then<(T?, Object?)>(
   onError: (Object error) => (null, error),
 );
 
-/// 홈 전체 다시 받기 (당겨서 새로고침·재시도·날짜 변경·계정 전환 공통)
-void invalidateHomeData(void Function(ProviderOrFamily provider) invalidate) {
+/// 인사말·시험 일정 다시 받기
+/// 개요는 공유 시험 일정을 watch 만 해서, 일정까지 비워야 새로 받는다 (#749)
+void invalidateHomeOverview(
+  void Function(ProviderOrFamily provider) invalidate,
+) {
   invalidate(homeOverviewProvider);
-  // 개요는 공유 시험 일정을 watch 만 해서, 일정까지 비워야 새로 받는다 (#749)
   invalidate(examScheduleProvider);
   invalidate(_serverExamScheduleProvider);
+}
+
+/// 홈 전체 다시 받기 (당겨서 새로고침·재시도·날짜 변경·계정 전환 공통)
+void invalidateHomeData(void Function(ProviderOrFamily provider) invalidate) {
+  invalidateHomeOverview(invalidate);
   invalidate(recommendedQuestionsProvider);
   invalidate(homeLearningStatusProvider);
   // 학습 묶음이 watch 하는 공유 원본 (진행 현황·오늘의 세트)
