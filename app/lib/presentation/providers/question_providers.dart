@@ -214,6 +214,21 @@ class QuestionInteractionNotifier
     state = state.copyWith(isGeneratingChoices: false, sseError: errorEvent);
   }
 
+  /// 이미 제출한 채점 상태로 시작 (잠금화면에서 푼 문제, #1342): 그때 보기·고른 답 그대로
+  void restoreSubmitted({
+    required String choiceSetId,
+    required List<ChoiceItem> choices,
+    required String selectedKey,
+  }) {
+    _readyChoiceSet = (choiceSetId: choiceSetId, choices: choices);
+    state = state.copyWith(
+      activeChoiceSetId: choiceSetId,
+      activeChoices: choices,
+      selectedChoiceKey: selectedKey,
+      hasSubmitted: true,
+    );
+  }
+
   /// 선택지 클릭: 고르기만 (실행은 [runChoice], #727)
   void selectChoice(String choiceKey) {
     state = state.copyWith(selectedChoiceKey: choiceKey);

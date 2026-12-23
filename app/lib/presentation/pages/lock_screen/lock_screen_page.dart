@@ -4,8 +4,10 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/logging/app_logger.dart';
 import '../../../core/monitoring/app_analytics.dart';
 import '../../design/design.dart';
+import '../../providers/lock_screen_graded_snapshot.dart';
 import '../../providers/lock_screen_ox_card_notifier.dart';
 import '../../providers/lock_screen_providers.dart';
 import '../../providers/lock_screen_question_providers.dart';
@@ -155,7 +157,7 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
                               .read(lockScreenQuestionProvider.notifier)
                               .submit(choiceKey);
                         },
-                        onOpenInApp: () => _openQuestion(state),
+                        onOpenInApp: () => unawaited(_openQuestion(state)),
                         onOpenDiscussion: () => _openDiscussion(state),
                       ),
                     ),
@@ -189,11 +191,28 @@ class _LockScreenPageState extends ConsumerState<LockScreenPage> {
     );
   }
 
-  /// 긴 해설은 앱에서: 잠금 해제 > 그 문제 열기
-  void _openQuestion(LockScreenQuestionState state) {
+  /// 긴 해설은 앱에서: 채점 내용 저장 > 잠금 해제 > 그 문제를 채점된 상태로 열기
+  Future<void> _openQuestion(LockScreenQuestionState state) async {
     final questionUuid = state.question?.questionUuid;
     if (questionUuid == null) return;
-    unawaited(_bridge.unlockAndOpen(LockScreenRoutes.question(questionUuid)));
+    final selectedKey = state.selectedKey;
+    final choiceSetId = state.choiceSetId;
+    final submitResult = state.submitResult;
+    if (selectedKey != null && choiceSetId != null && submitResult != null) {
+      try {
+        await LockScreenGradedSnapshot(
+          questionUuid: questionUuid,
+          selectedKey: selectedKey,
+          choiceSetId: choiceSetId,
+          choices: state.choices,
+          result: submitResult,
+        ).save();
+      } catch (error) {
+        // 저장 실패 > 문제 화면만 열기
+        AppLogger.warn('lock screen', 'graded snapshot save failed : $error');
+      }
+    }
+    await _bridge.unlockAndOpen(LockScreenRoutes.question(questionUuid));
   }
 
   /// 오늘은 그만: 내일까지 쉬기 > 닫기
