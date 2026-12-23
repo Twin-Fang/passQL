@@ -3327,6 +3327,8 @@ export interface components {
             isDailySetCompletionEarned: boolean;
         };
         DailySetCompleteRequest: {
+            /** Format: date */
+            challengeDate: string | null;
             /** Format: int32 */
             correctCount: number;
             /** Format: uuid */
@@ -3343,6 +3345,8 @@ export interface components {
         DailySetTodayResponse: {
             alreadyCompleted: boolean;
             answeredResults: boolean[] | null;
+            /** Format: date */
+            challengeDate: string;
             /** Format: int32 */
             correctCount: number | null;
             questions: components["schemas"]["QuestionSummary"][];
