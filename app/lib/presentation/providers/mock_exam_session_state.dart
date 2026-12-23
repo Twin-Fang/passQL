@@ -1,3 +1,4 @@
+import '../../core/mock_exam/mock_exam_pending_answer_store.dart';
 import '../../data/models/mock_exam/mock_exam_enums.dart';
 import '../../data/models/mock_exam/mock_exam_sheet.dart';
 
@@ -14,6 +15,10 @@ class MockExamLocalAnswer {
   final bool isSynced;
 
   bool get isAnswered => selectedChoiceKey != null;
+
+  /// 기기 보관·서버 전송 값
+  MockExamPendingAnswer get pendingValue =>
+      (selectedChoiceKey: selectedChoiceKey, isFlagged: isFlagged);
 
   MockExamLocalAnswer copyWith({
     String? Function()? selectedChoiceKey,
@@ -106,4 +111,18 @@ Map<int, MockExamLocalAnswer> mergeUnsyncedAnswers(
   ...serverAnswers,
   for (final entry in localAnswers.entries)
     if (!entry.value.isSynced) entry.key: entry.value,
+};
+
+/// 서버 시험지 답 + 기기에 남은 저장 못 한 답 (#1340, 기기 값 우선)
+Map<int, MockExamLocalAnswer> overlayPendingAnswers(
+  Map<int, MockExamLocalAnswer> serverAnswers,
+  Map<int, MockExamPendingAnswer> pendingAnswers,
+) => {
+  ...serverAnswers,
+  for (final entry in pendingAnswers.entries)
+    entry.key: MockExamLocalAnswer(
+      selectedChoiceKey: entry.value.selectedChoiceKey,
+      isFlagged: entry.value.isFlagged,
+      isSynced: false,
+    ),
 };

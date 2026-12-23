@@ -1,4 +1,4 @@
-/// 기기 저장 키 원본 40개: 일반 저장소(DevicePreferences) 34개 + 보안 저장소(TokenStore 5개·가채점 기기 토큰 1개) 6개
+/// 기기 저장 키 원본 41개: 일반 저장소(DevicePreferences) 35개 + 보안 저장소(TokenStore 5개·가채점 기기 토큰 1개) 6개
 /// 값은 기존 설치의 저장 데이터를 읽는 키 > 문자열 값을 바꾸지 않음
 abstract final class StorageKeys {
   // ─── 일반 저장소 (SharedPreferences, 앱 삭제 시 함께 지워짐) ───
@@ -90,6 +90,10 @@ abstract final class StorageKeys {
       'mock_exam_study_completed_round_uuids';
   // 마지막으로 받은 앱 시작 설정 (GET /meta/app-config 응답 JSON, 다음 시작에 점검·강제 업데이트 즉시 판정)
   static const String lastAppConfigJson = 'last_app_config_json';
+
+  // 저장 못 한 모의고사 답 키 접두사 (#1340): {접두사}{회원 uuid}, 서버 저장 확인·채점 끝이면 지움
+  static const String mockExamPendingAnswersPrefix =
+      'mock_exam_pending_answers_';
 
   // ─── 보안 저장소 (Keychain/Keystore, 인증 세션) ───
 
