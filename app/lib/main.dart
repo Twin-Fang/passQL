@@ -97,6 +97,8 @@ Future<void> main() async {
 
   // 앱 시작 설정 > 점검·강제 업데이트 차단 분기 (저장된 설정으로 즉시, 새 설정은 뒤에서, #464)
   await AppLaunchGateRouting.bindAndLoad(container);
+  // 강제 중지로 멈춘 잠금화면 서비스 다시 켜기 (Android, 시작 설정의 서버 스위치를 본 뒤)
+  startLockScreenServiceResume(container);
 
   runApp(
     UncontrolledProviderScope(container: container, child: const PassqlApp()),
