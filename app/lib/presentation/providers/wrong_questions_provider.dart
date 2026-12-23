@@ -67,16 +67,14 @@ Future<List<String>> fetchWrongNoteRetryQuestionUuids(
 }
 
 /// 문제 탭 오답 노트 바로가기에 보일 남은 오답 개수만 조회 (목록은 1건만 받아 버림, 정리된 문제 제외)
-/// 실패하면 null (개수 숨김), 무료(결제 켜짐)면 요청 없이 null (오답 목록 잠금)
+/// 실패하면 오류 상태 (개수 숨김, 연결 복구·새로고침 때 다시 요청 #1341), 무료(결제 켜짐)면 요청 없이 null (오답 목록 잠금)
 final wrongQuestionTotalCountProvider = FutureProvider.autoDispose<int?>((
   ref,
 ) async {
   if (ref.watch(currentMemberUuidProvider) == null) return null;
   final progressClient = ref.read(progressApiProvider);
   if (await watchIsProFeatureLocked(ref)) return null;
-  final response = await safeCall(
-    progressClient.getWrongQuestions(size: 1),
-    label: 'wrongQuestionTotalCount',
-  );
-  return response?.totalCount;
+  final response = SafeCallSlot(progressClient.getWrongQuestions(size: 1));
+  await safeCallAll([response]);
+  return response.value!.totalCount;
 });

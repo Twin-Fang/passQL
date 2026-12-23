@@ -8,6 +8,7 @@ import '../../../presentation/providers/exam_trend_providers.dart';
 import '../../../presentation/providers/topic_providers.dart';
 import '../../../router/app_routes.dart';
 import '../../design/design.dart';
+import '../../providers/wrong_questions_provider.dart';
 import '../../providers/concept_providers.dart';
 import '../../providers/plan_providers.dart';
 import '../../providers/pro_ui_providers.dart';
@@ -78,6 +79,7 @@ class TopicListPage extends ConsumerWidget {
         // 토픽 추가·비활성화, 출제 경향 갱신을 앱 재시작 없이 반영
         onRefresh: () async {
           ref.invalidate(topicsProvider);
+          ref.invalidate(wrongQuestionTotalCountProvider);
           ref.invalidate(latestTrendQuestionCountByTopicProvider);
           ref.invalidate(examTrendReportProvider);
           // 보기에 맞는 데이터만 기다림 (주제별 > 토픽, 최신 경향·개념 TOP 10 > 출제 경향)
