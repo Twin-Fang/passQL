@@ -67,7 +67,7 @@ class MockExamSessionNotifier
     final serverAnswers = answersFromSheet(sheet);
     if (memberUuid == null) return serverAnswers;
     if (isFinished) {
-      await MockExamPendingAnswerStore.clear(memberUuid);
+      await MockExamPendingAnswerStore.clear(memberUuid, _attemptUuid);
       return serverAnswers;
     }
     final pendingAnswers = await MockExamPendingAnswerStore.read(
@@ -187,7 +187,9 @@ class MockExamSessionNotifier
   }
 
   Future<void> _clearPendingAnswers(String? memberUuid) async {
-    if (memberUuid != null) await MockExamPendingAnswerStore.clear(memberUuid);
+    if (memberUuid != null) {
+      await MockExamPendingAnswerStore.clear(memberUuid, _attemptUuid);
+    }
   }
 
   void _updateAnswer(int questionNumber, MockExamLocalAnswer answer) {
