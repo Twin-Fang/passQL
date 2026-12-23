@@ -5,17 +5,16 @@ import '../../data/models/concept/concept_models.dart';
 import '../../data/sources/api_providers.dart';
 import 'session_reset.dart';
 
-/// 개념 단원 목록 (#577). 로그아웃이면 로딩 유지, 실패면 이용 불가로 처리(탭 숨김)
+/// 개념 단원 목록 (#577). 로그아웃이면 로딩 유지
+/// 요청 실패는 오류 상태 (서버의 '이용 불가' 답과 구분 > 연결 복구·새로고침 때 다시 요청, #1341)
 final conceptTopicsProvider =
     FutureProvider.autoDispose<ConceptTopicListResponse>((ref) async {
       if (ref.watch(currentMemberUuidProvider) == null) {
         return waitForSignedInMember();
       }
-      final topics = await safeCall(
-        ref.read(conceptApiProvider).getTopics(),
-        label: 'concept topics',
-      );
-      return topics ?? const ConceptTopicListResponse();
+      final topics = SafeCallSlot(ref.read(conceptApiProvider).getTopics());
+      await safeCallAll([topics]);
+      return topics.value!;
     });
 
 /// 개념 탭 노출: 서버가 이용 가능이라고 답했을 때만 (공개 또는 미리보기 회원, 로딩 중엔 숨김)

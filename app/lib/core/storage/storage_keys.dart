@@ -1,4 +1,4 @@
-/// 기기 저장 키 원본 45개: 일반 저장소(DevicePreferences) 38개 + 보안 저장소(TokenStore 6개·가채점 기기 토큰 1개) 7개
+/// 기기 저장 키 원본 46개: 일반 저장소(DevicePreferences) 39개 + 보안 저장소(TokenStore 6개·가채점 기기 토큰 1개) 7개
 /// 값은 기존 설치의 저장 데이터를 읽는 키 > 문자열 값을 바꾸지 않음
 abstract final class StorageKeys {
   // ─── 일반 저장소 (SharedPreferences, 앱 삭제 시 함께 지워짐) ───
@@ -77,6 +77,8 @@ abstract final class StorageKeys {
   // 잠금화면에 최근 보인 문제 uuid·OX 카드 키 (쉼표 구분 문자열, 재출제 방지, #1308)
   static const String lockScreenRecentQuestions =
       'lock_screen_recent_questions';
+  // 잠금화면 채점 1건 JSON: "앱에서 해설 보기" 로 앱에 넘기고 읽으면 지움 (#1342)
+  static const String lockScreenGradedSnapshot = 'lock_screen_graded_snapshot';
   static const String lockScreenRecentOxCards = 'lock_screen_recent_ox_cards';
   // 개발자 도구: 잠금화면에 고정으로 띄울 상태 이름 (개발 빌드만, #1308)
   static const String devLockScreenState = 'dev_lock_screen_state';

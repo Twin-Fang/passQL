@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/models/progress/wrong_note_filter.dart';
+import '../../presentation/providers/lock_screen_graded_snapshot.dart';
 import '../../presentation/flows/bookmark_flow.dart';
 import '../../presentation/flows/hardest_flow.dart';
 import '../../presentation/flows/question_flow.dart';
@@ -113,6 +114,10 @@ List<RouteBase> buildPracticeRoutes(
       return QuestionDetailPage(
         key: pathParameterScreenKey(state),
         questionUuid: questionUuid,
+        gradedSnapshot: switch (state.extra) {
+          final LockScreenGradedSnapshot snapshot => snapshot,
+          _ => null,
+        },
         isPushEntry: state.extra is PushEntryMarker,
         isWrongNoteRetry:
             state.uri.queryParameters[AppRoutes.questionEntryQuery] ==
