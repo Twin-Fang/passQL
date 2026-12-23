@@ -30,7 +30,9 @@ mixin _$DailySetTodayResponse {
       throw _privateConstructorUsedError; // 이미 완료했을 때 문제별 정답 여부(questions 순서). 기록을 못 찾은 문제는 null.
   List<bool?>? get results =>
       throw _privateConstructorUsedError; // 풀다 만 세트의 문제별 오늘 첫 제출 정답 여부(questions 순서, 미제출 null). 이어 풀기용 (#566)
-  List<bool?>? get answeredResults => throw _privateConstructorUsedError;
+  List<bool?>? get answeredResults =>
+      throw _privateConstructorUsedError; // 이 세트의 날짜(yyyy-MM-dd): 완료 등록 때 그대로 보냄 (#1347, 구버전 서버는 null)
+  String? get challengeDate => throw _privateConstructorUsedError;
 
   /// Serializes this DailySetTodayResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -55,6 +57,7 @@ abstract class $DailySetTodayResponseCopyWith<$Res> {
     int? correctCount,
     List<bool?>? results,
     List<bool?>? answeredResults,
+    String? challengeDate,
   });
 }
 
@@ -81,6 +84,7 @@ class _$DailySetTodayResponseCopyWithImpl<
     Object? correctCount = freezed,
     Object? results = freezed,
     Object? answeredResults = freezed,
+    Object? challengeDate = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -104,6 +108,10 @@ class _$DailySetTodayResponseCopyWithImpl<
                 ? _value.answeredResults
                 : answeredResults // ignore: cast_nullable_to_non_nullable
                       as List<bool?>?,
+            challengeDate: freezed == challengeDate
+                ? _value.challengeDate
+                : challengeDate // ignore: cast_nullable_to_non_nullable
+                      as String?,
           )
           as $Val,
     );
@@ -125,6 +133,7 @@ abstract class _$$DailySetTodayResponseImplCopyWith<$Res>
     int? correctCount,
     List<bool?>? results,
     List<bool?>? answeredResults,
+    String? challengeDate,
   });
 }
 
@@ -148,6 +157,7 @@ class __$$DailySetTodayResponseImplCopyWithImpl<$Res>
     Object? correctCount = freezed,
     Object? results = freezed,
     Object? answeredResults = freezed,
+    Object? challengeDate = freezed,
   }) {
     return _then(
       _$DailySetTodayResponseImpl(
@@ -171,6 +181,10 @@ class __$$DailySetTodayResponseImplCopyWithImpl<$Res>
             ? _value._answeredResults
             : answeredResults // ignore: cast_nullable_to_non_nullable
                   as List<bool?>?,
+        challengeDate: freezed == challengeDate
+            ? _value.challengeDate
+            : challengeDate // ignore: cast_nullable_to_non_nullable
+                  as String?,
       ),
     );
   }
@@ -185,6 +199,7 @@ class _$DailySetTodayResponseImpl implements _DailySetTodayResponse {
     this.correctCount,
     final List<bool?>? results,
     final List<bool?>? answeredResults,
+    this.challengeDate,
   }) : _questions = questions,
        _results = results,
        _answeredResults = answeredResults;
@@ -231,9 +246,13 @@ class _$DailySetTodayResponseImpl implements _DailySetTodayResponse {
     return EqualUnmodifiableListView(value);
   }
 
+  // 이 세트의 날짜(yyyy-MM-dd): 완료 등록 때 그대로 보냄 (#1347, 구버전 서버는 null)
+  @override
+  final String? challengeDate;
+
   @override
   String toString() {
-    return 'DailySetTodayResponse(questions: $questions, alreadyCompleted: $alreadyCompleted, correctCount: $correctCount, results: $results, answeredResults: $answeredResults)';
+    return 'DailySetTodayResponse(questions: $questions, alreadyCompleted: $alreadyCompleted, correctCount: $correctCount, results: $results, answeredResults: $answeredResults, challengeDate: $challengeDate)';
   }
 
   @override
@@ -253,7 +272,9 @@ class _$DailySetTodayResponseImpl implements _DailySetTodayResponse {
             const DeepCollectionEquality().equals(
               other._answeredResults,
               _answeredResults,
-            ));
+            ) &&
+            (identical(other.challengeDate, challengeDate) ||
+                other.challengeDate == challengeDate));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -265,6 +286,7 @@ class _$DailySetTodayResponseImpl implements _DailySetTodayResponse {
     correctCount,
     const DeepCollectionEquality().hash(_results),
     const DeepCollectionEquality().hash(_answeredResults),
+    challengeDate,
   );
 
   /// Create a copy of DailySetTodayResponse
@@ -292,6 +314,7 @@ abstract class _DailySetTodayResponse implements DailySetTodayResponse {
     final int? correctCount,
     final List<bool?>? results,
     final List<bool?>? answeredResults,
+    final String? challengeDate,
   }) = _$DailySetTodayResponseImpl;
 
   factory _DailySetTodayResponse.fromJson(Map<String, dynamic> json) =
@@ -306,7 +329,9 @@ abstract class _DailySetTodayResponse implements DailySetTodayResponse {
   @override
   List<bool?>? get results; // 풀다 만 세트의 문제별 오늘 첫 제출 정답 여부(questions 순서, 미제출 null). 이어 풀기용 (#566)
   @override
-  List<bool?>? get answeredResults;
+  List<bool?>? get answeredResults; // 이 세트의 날짜(yyyy-MM-dd): 완료 등록 때 그대로 보냄 (#1347, 구버전 서버는 null)
+  @override
+  String? get challengeDate;
 
   /// Create a copy of DailySetTodayResponse
   /// with the given fields replaced by the non-null parameter values.
