@@ -347,13 +347,19 @@ jobs:
               -v "${CONFIG_HOST_DIR}:${RUNTIME_CONFIG_CONTAINER_PATH}:ro" \
               "${IMAGE}"
 
+            # 헬스체크에 실패한 새 색: 로그 보관 > 제거 (남겨 두면 옛 색과 함께 예약 작업 실행, 옛 색은 건드리지 않음)
+            discard_failed_container() {
+              archive_logs "${NEW_NAME}"
+              SUDO docker rm -f "${NEW_NAME}" || echo "⚠️ ${NEW_NAME} 제거 실패: NAS 에서 직접 지워야 함"
+            }
+
             # 컨테이너 자체 헬스(healthy)와 Traefik 경유 응답(200)이 모두 확인돼야 전환으로 본다
             OK=false
             for i in $(seq 1 ${HEALTHCHECK_MAX_RETRIES}); do
               sleep ${HEALTHCHECK_RETRY_INTERVAL}
               STATE=$(SUDO docker inspect --format '{{.State.Status}}/{{if .State.Health}}{{.State.Health.Status}}{{end}}' "${NEW_NAME}" 2>/dev/null || echo "missing/")
               if [ "${STATE%%/*}" = "exited" ]; then
-                echo "❌ ${NEW_NAME} 종료됨 — 로그:"; SUDO docker logs --tail 200 "${NEW_NAME}"; exit 1
+                echo "❌ ${NEW_NAME} 종료됨 — 로그:"; SUDO docker logs --tail 200 "${NEW_NAME}"; discard_failed_container; exit 1
               fi
               # Traefik은 헤더 없는 평문 요청에 X-Forwarded-Proto: http 를 스스로 붙여 리다이렉트 라우터에 걸린다(301).
               # 실제 HTTPS 트래픽(DSM 443 항목)과 같은 헤더로 확인한다
@@ -365,7 +371,7 @@ jobs:
             done
             if [ "$OK" != "true" ]; then
               echo "❌ 헬스체크 타임아웃 — ${NEW_NAME} 로그 (구 색은 그대로 서비스 중):"
-              SUDO docker logs --tail 200 "${NEW_NAME}"; exit 1
+              SUDO docker logs --tail 200 "${NEW_NAME}"; discard_failed_container; exit 1
             fi
 
             # 구 색 정리: drain 표식 → in-flight 대기 → 제거
