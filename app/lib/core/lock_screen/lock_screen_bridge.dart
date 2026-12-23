@@ -76,6 +76,7 @@ class LockScreenSettings {
     required this.intervalMinutes,
     required this.isExecutableExcluded,
     required this.maxDifficulty,
+    this.isServiceRunning = false,
     this.pausedUntil,
   });
 
@@ -87,6 +88,9 @@ class LockScreenSettings {
   );
 
   final bool isEnabled;
+
+  /// 상태 알림 서비스가 돌고 있음 (읽은 시점 기준, 강제 중지 뒤에는 켜짐이어도 false)
+  final bool isServiceRunning;
 
   /// 마지막 표시 후 최소 간격 (분, 0 = 매번)
   final int intervalMinutes;
@@ -103,6 +107,7 @@ class LockScreenSettings {
   factory LockScreenSettings.fromMap(Map<Object?, Object?> map) =>
       LockScreenSettings(
         isEnabled: map['isEnabled'] == true,
+        isServiceRunning: map['isServiceRunning'] == true,
         intervalMinutes:
             (map['intervalMinutes'] as int?) ?? disabled.intervalMinutes,
         isExecutableExcluded: map['isExecutableExcluded'] == true,
@@ -194,6 +199,9 @@ class LockScreenBridge {
       false;
 
   Future<void> disable() => _invoke<void>('disable');
+
+  /// 멈춘 서비스만 다시 시작 (설정·쉬기 값은 그대로, 켜짐·권한·실행 여부는 네이티브가 다시 확인)
+  Future<void> resumeService() => _invoke<void>('resumeService');
 
   Future<void> updateSettings({
     int? intervalMinutes,

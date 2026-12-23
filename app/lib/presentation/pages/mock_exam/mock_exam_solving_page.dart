@@ -149,10 +149,21 @@ class _MockExamSolvingPageState extends ConsumerState<MockExamSolvingPage>
   }
 
   Future<void> _confirmLeave() async {
+    final hasUnsyncedAnswer =
+        ref
+            .read(mockExamSessionProvider(widget.attemptUuid))
+            .valueOrNull
+            ?.hasUnsyncedAnswer ??
+        false;
     final isConfirmed = await showPassqlConfirmDialog(
       context,
       title: '시험을 잠시 나갈까요?',
-      message: '시간은 계속 흘러요. 목록에서 이어서 풀 수 있어요.',
+      message: [
+        '시간은 계속 흘러요. 목록에서 이어서 풀 수 있어요.',
+        // 저장 못 한 답은 다시 들어와야 전송됨 (#1340)
+        if (hasUnsyncedAnswer)
+          '저장 안 된 답은 이 기기에 남아요. 시간이 끝나기 전에 연결해 다시 들어오면 저장돼요.',
+      ].join('\n'),
       confirmLabel: '나가기',
       isDestructive: false,
     );
