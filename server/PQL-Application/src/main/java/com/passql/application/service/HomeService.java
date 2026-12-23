@@ -33,7 +33,7 @@ public class HomeService {
                 .findByChallengeDateOrderBySortOrderAsc(today);
 
         if (challenges.isEmpty()) {
-            return new DailySetTodayResponse(List.of(), false, null, null, null);
+            return new DailySetTodayResponse(List.of(), false, null, null, null, today);
         }
 
         boolean alreadyCompleted = memberUuid != null &&
@@ -67,7 +67,7 @@ public class HomeService {
         List<Boolean> answeredResults = memberUuid != null && !alreadyCompleted
                 ? toAnsweredResults(memberUuid, questions, today)
                 : null;
-        return new DailySetTodayResponse(questions, alreadyCompleted, correctCount, results, answeredResults);
+        return new DailySetTodayResponse(questions, alreadyCompleted, correctCount, results, answeredResults, today);
     }
 
     /** 완료한 세트 > 문제별 오늘 자정 ~ 완료 시각 마지막 제출 정답 여부 (IN 조회 1회, 미제출 null) */

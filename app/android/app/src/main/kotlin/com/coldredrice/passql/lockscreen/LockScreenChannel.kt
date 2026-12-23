@@ -38,6 +38,10 @@ class LockScreenChannel(
             }
             "enable" -> result.success(enable(call))
             "disable" -> disable(result)
+            "resumeService" -> {
+                resumeService()
+                result.success(null)
+            }
             "updateSettings" -> {
                 applySettings(call)
                 result.success(null)
@@ -45,6 +49,7 @@ class LockScreenChannel(
             "getSettings" -> result.success(
                 mapOf(
                     "isEnabled" to preferences.isEnabled,
+                    "isServiceRunning" to LockScreenService.isRunning,
                     "intervalMinutes" to preferences.intervalMinutes,
                     "isExecutableExcluded" to preferences.isExecutableExcluded,
                     "maxDifficulty" to preferences.maxDifficulty,
@@ -110,6 +115,13 @@ class LockScreenChannel(
         LockScreenEngine.cancelPendingRelease()
         LockScreenService.start(context)
         return true
+    }
+
+    /** 강제 중지 뒤 다시 켜기: 켜짐·필수 권한·멈춤일 때만 (쉬기 값은 그대로) */
+    private fun resumeService() {
+        if (!preferences.isEnabled || LockScreenService.isRunning) return
+        if (!LockScreenPermissions.hasRequiredPermissions(context)) return
+        LockScreenService.start(context)
     }
 
     // 지난 쉬기 끝 시각은 0 (Dart 가 쉬는 중으로 보지 않게)
