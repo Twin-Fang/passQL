@@ -19,6 +19,11 @@ class LockScreenPreferences(context: Context) {
         get() = preferences.getBoolean(KEY_IS_ENABLED, false)
         set(value) = preferences.edit().putBoolean(KEY_IS_ENABLED, value).apply()
 
+    // 로그아웃 상태 (켜짐 설정은 유지, 서비스·알림만 멈춤 > 다시 로그인하면 이어짐, #1360)
+    var isSignedOut: Boolean
+        get() = preferences.getBoolean(KEY_IS_SIGNED_OUT, false)
+        set(value) = preferences.edit().putBoolean(KEY_IS_SIGNED_OUT, value).apply()
+
     // 마지막 표시 후 최소 간격 (분, 0 = 화면 켤 때마다)
     var intervalMinutes: Int
         get() = preferences.getInt(KEY_INTERVAL_MINUTES, DEFAULT_INTERVAL_MINUTES)
@@ -63,6 +68,17 @@ class LockScreenPreferences(context: Context) {
             .apply()
     }
 
+    /** 회원별 알림 상태·크레딧 소진 표시 삭제 (다음 계정에 이전 값이 남지 않게) */
+    fun clearMemberStatus() {
+        preferences.edit()
+            .remove(KEY_SOLVED_TODAY_COUNT)
+            .remove(KEY_REMAINING_CREDITS)
+            .remove(KEY_IS_PRO)
+            .remove(KEY_STATUS_DATE)
+            .remove(KEY_EXHAUSTED_DATE)
+            .apply()
+    }
+
     /** 오늘 푼 문제 수 (저장 날짜가 오늘이 아니면 0) */
     val solvedTodayCount: Int
         get() = if (preferences.getString(KEY_STATUS_DATE, null) == today()) {
@@ -88,6 +104,7 @@ class LockScreenPreferences(context: Context) {
     companion object {
         private const val FILE_NAME = "passql_lock_screen"
         private const val KEY_IS_ENABLED = "is_enabled"
+        private const val KEY_IS_SIGNED_OUT = "is_signed_out"
         private const val KEY_INTERVAL_MINUTES = "interval_minutes"
         private const val KEY_IS_EXECUTABLE_EXCLUDED = "is_executable_excluded"
         private const val KEY_MAX_DIFFICULTY = "max_difficulty"

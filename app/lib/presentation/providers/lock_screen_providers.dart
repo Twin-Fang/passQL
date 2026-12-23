@@ -12,6 +12,7 @@ import '../../core/utils/app_clock.dart';
 import '../../data/models/member/member_plan_response.dart';
 import 'dev_situation_overrides.dart';
 import 'app_config_providers.dart';
+import 'auth_provider.dart';
 import 'plan_providers.dart';
 import 'session_reset.dart';
 
@@ -248,6 +249,7 @@ final canSuggestLockScreenProvider = FutureProvider.autoDispose<bool>((
 /// 멈춘 잠금화면 서비스 다시 켜기 (#1343, 앱 엔진에서 1회 연결)
 /// 강제 중지 뒤에는 부팅·업데이트 방송이 오지 않아 앱이 앞에 올 때가 유일한 기회
 /// 판정 시점 3개: 상태 읽기(시작·앱 복귀), 서버 스위치 도착, 로그인
+/// 로그아웃(만료·이용 제한·탈퇴 포함)이면 서비스·알림 정리 (#1360)
 void startLockScreenServiceResume(ProviderContainer container) {
   final bridge = container.read(lockScreenBridgeProvider);
   if (!bridge.isLockScreenSupported) return;
@@ -261,12 +263,24 @@ void startLockScreenServiceResume(ProviderContainer container) {
     }
   }
 
+  // 로그인 여부 반영 > 상태 다시 읽기 > 멈춰 있으면 다시 켜기 (네이티브 반영이 먼저)
+  Future<void> applySignInState(bool isSignedIn) async {
+    await bridge.setSignedIn(isSignedIn);
+    await container.read(lockScreenStateProvider.notifier).refresh();
+    resumeIfStopped();
+  }
+
   container
     ..listen(lockScreenStateProvider, (_, _) => resumeIfStopped())
     ..listen(isLockScreenAvailableProvider, (_, _) => resumeIfStopped())
-    ..listen(
-      currentMemberUuidProvider,
-      (_, _) => resumeIfStopped(),
+    // null = 세션 확인 전 (로그아웃으로 보지 않음)
+    ..listen<bool?>(
+      authProvider.select(
+        (session) => session.hasValue ? session.value != null : null,
+      ),
+      (_, isSignedIn) {
+        if (isSignedIn != null) unawaited(applySignInState(isSignedIn));
+      },
       fireImmediately: true,
     );
 }
