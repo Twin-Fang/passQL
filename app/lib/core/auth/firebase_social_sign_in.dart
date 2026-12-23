@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+import '../config/google_sign_in_config.dart';
 import 'auth_session.dart';
 import 'social_sign_in.dart';
 
@@ -166,8 +167,13 @@ class FirebaseSocialSignIn {
 
   Future<void> _initializeGoogleOnce() async {
     if (_isGoogleInitialized) return;
-    // Android 는 google-services.json 의 웹 클라이언트, iOS 는 Info.plist 의 GIDClientID 를 쓴다.
-    await GoogleSignIn.instance.initialize();
+    // Android: 웹 클라이언트 ID 직접 전달 (리소스 축소가 default_web_client_id 를 지워도 동작, #1337)
+    // iOS: Info.plist 의 GIDClientID
+    await GoogleSignIn.instance.initialize(
+      serverClientId: Platform.isAndroid
+          ? GoogleSignInConfig.androidServerClientId
+          : null,
+    );
     _isGoogleInitialized = true;
   }
 
