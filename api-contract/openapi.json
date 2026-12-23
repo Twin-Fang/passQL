@@ -1358,6 +1358,10 @@
       },
       "DailySetCompleteRequest" : {
         "properties" : {
+          "challengeDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
           "correctCount" : {
             "format" : "int32",
             "type" : "integer"
@@ -1398,6 +1402,10 @@
             },
             "type" : [ "array", "null" ]
           },
+          "challengeDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
           "correctCount" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
@@ -1415,7 +1423,7 @@
             "type" : [ "array", "null" ]
           }
         },
-        "required" : [ "alreadyCompleted", "answeredResults", "correctCount", "questions", "results" ],
+        "required" : [ "alreadyCompleted", "answeredResults", "challengeDate", "correctCount", "questions", "results" ],
         "type" : "object"
       },
       "DiffExplainRequest" : {
