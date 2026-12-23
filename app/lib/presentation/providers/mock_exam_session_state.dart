@@ -103,14 +103,18 @@ Map<int, MockExamLocalAnswer> answersFromSheet(MockExamSheetResponse sheet) => {
     ),
 };
 
-/// 다시 받은 시험지 답 + 기기에만 있는 답(저장 실패분은 기기 값 우선)
-Map<int, MockExamLocalAnswer> mergeUnsyncedAnswers(
-  Map<int, MockExamLocalAnswer> serverAnswers,
-  Map<int, MockExamLocalAnswer> localAnswers,
-) => {
+/// 다시 받은 시험지 답 + 기기 값이 우선인 문항 2종: 저장 못 한 답, 시험지 요청 뒤에 바뀐 답 (#1345)
+/// 바뀐 답 판정은 객체 동일성 (답이 바뀌거나 저장됨 처리면 새 객체, 되돌린 값도 잡힘)
+Map<int, MockExamLocalAnswer> mergeLateSheetAnswers(
+  Map<int, MockExamLocalAnswer> serverAnswers, {
+  required Map<int, MockExamLocalAnswer> localAnswers,
+  required Map<int, MockExamLocalAnswer> answersAtRequest,
+}) => {
   ...serverAnswers,
   for (final entry in localAnswers.entries)
-    if (!entry.value.isSynced) entry.key: entry.value,
+    if (!entry.value.isSynced ||
+        !identical(entry.value, answersAtRequest[entry.key]))
+      entry.key: entry.value,
 };
 
 /// 서버 시험지 답 + 기기에 남은 저장 못 한 답 (#1340, 기기 값 우선)

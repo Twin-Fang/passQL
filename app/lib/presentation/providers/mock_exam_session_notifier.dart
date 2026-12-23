@@ -122,6 +122,8 @@ class MockExamSessionNotifier
     final current = state.valueOrNull;
     if (current == null || current.isFinished || current.isSubmitting) return;
     await _retryUnsyncedAnswers();
+    // 시험지 요청 시점의 답 (응답이 늦으면 그 뒤에 바뀐 답과 구분)
+    final answersAtRequest = (state.valueOrNull ?? current).answerByNumber;
     try {
       final sheet = await _mockExamApi.getSheet(_attemptUuid);
       final latest = state.valueOrNull ?? current;
@@ -131,9 +133,10 @@ class MockExamSessionNotifier
           sheet: sheet.questions.isEmpty ? latest.sheet : sheet,
           answerByNumber: sheet.questions.isEmpty
               ? latest.answerByNumber
-              : mergeUnsyncedAnswers(
+              : mergeLateSheetAnswers(
                   answersFromSheet(sheet),
-                  latest.answerByNumber,
+                  localAnswers: latest.answerByNumber,
+                  answersAtRequest: answersAtRequest,
                 ),
           isFinished: sheet.status != MockExamAttemptStatus.inProgress,
         ),
