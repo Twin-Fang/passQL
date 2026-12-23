@@ -20,6 +20,7 @@ _$DailySetTodayResponseImpl _$$DailySetTodayResponseImplFromJson(
   answeredResults: (json['answeredResults'] as List<dynamic>?)
       ?.map((e) => e as bool?)
       .toList(),
+  challengeDate: json['challengeDate'] as String?,
 );
 
 Map<String, dynamic> _$$DailySetTodayResponseImplToJson(
@@ -30,6 +31,7 @@ Map<String, dynamic> _$$DailySetTodayResponseImplToJson(
   'correctCount': instance.correctCount,
   'results': instance.results,
   'answeredResults': instance.answeredResults,
+  'challengeDate': instance.challengeDate,
 };
 
 _$DailySetCompleteResponseImpl _$$DailySetCompleteResponseImplFromJson(

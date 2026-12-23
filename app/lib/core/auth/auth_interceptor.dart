@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
+import '../logging/app_logger.dart';
 import 'token_reissue_client.dart';
 import 'token_store.dart';
 
@@ -33,8 +34,7 @@ class AuthInterceptor extends Interceptor {
   /// 진행 중인 재발급. 성공 시 새 accessToken, 실패 시 null.
   Future<String?>? _refreshing;
 
-  bool _isAuthPath(RequestOptions options) =>
-      options.path.startsWith('/auth/');
+  bool _isAuthPath(RequestOptions options) => options.path.startsWith('/auth/');
 
   @override
   Future<void> onRequest(
@@ -59,7 +59,9 @@ class AuthInterceptor extends Interceptor {
     final isUnauthorized = err.response?.statusCode == 401;
 
     // 401 이 아니거나, 인증 경로이거나, 이미 한 번 재시도한 요청이면 그대로 전달한다.
-    if (!isUnauthorized || _isAuthPath(options) || options.extra[_retriedExtraKey] == true) {
+    if (!isUnauthorized ||
+        _isAuthPath(options) ||
+        options.extra[_retriedExtraKey] == true) {
       return handler.next(err);
     }
 
@@ -68,7 +70,9 @@ class AuthInterceptor extends Interceptor {
     final current = await tokenStore.reload();
     final sent = options.headers['Authorization'];
     final hasNewerStoredToken =
-        current != null && sent != null && sent != 'Bearer ${current.accessToken}';
+        current != null &&
+        sent != null &&
+        sent != 'Bearer ${current.accessToken}';
     if (hasNewerStoredToken) {
       try {
         return handler.resolve(await _retryWith(options, current.accessToken));
@@ -135,6 +139,10 @@ class AuthInterceptor extends Interceptor {
         await tokenStore.clear();
         onSessionExpired();
       }
+      return null;
+    } catch (error) {
+      // 그 밖의 오류(응답 해석 등)도 대기 중인 요청은 끝냄
+      AppLogger.warn('auth', 'reissue failed : ${error.runtimeType}');
       return null;
     }
   }

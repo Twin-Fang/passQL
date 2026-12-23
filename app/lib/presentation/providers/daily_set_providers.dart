@@ -35,6 +35,9 @@ class DailySetService {
 
   final Ref _ref;
 
+  // 지금 풀고 있는 세트의 날짜 (문제를 받을 때마다 갱신, #1347)
+  String? _startedChallengeDate;
+
   /// 오늘 풀 문제 UUID 목록. 이미 완료했거나 준비 전이면 화면에 보여줄 [AppException]
   Future<List<String>> fetchTodayQuestionUuids() async =>
       (await fetchTodayStart()).questionUuids;
@@ -67,6 +70,7 @@ class DailySetService {
       if (isCorrect == null) break;
       resumedCorrectness.add(isCorrect);
     }
+    _startedChallengeDate = today.challengeDate;
     return ChapterStart(
       questionUuids: questionUuids,
       resumedCorrectness: resumedCorrectness,
@@ -89,6 +93,7 @@ class DailySetService {
               DailySetCompleteRequest(
                 correctCount: correctCount,
                 sessionUuid: sessionUuid,
+                challengeDate: _startedChallengeDate,
               ),
             ),
       );

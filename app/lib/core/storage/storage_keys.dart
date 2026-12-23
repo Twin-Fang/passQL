@@ -1,4 +1,4 @@
-/// 기기 저장 키 원본 41개: 일반 저장소(DevicePreferences) 35개 + 보안 저장소(TokenStore 5개·가채점 기기 토큰 1개) 6개
+/// 기기 저장 키 원본 45개: 일반 저장소(DevicePreferences) 38개 + 보안 저장소(TokenStore 6개·가채점 기기 토큰 1개) 7개
 /// 값은 기존 설치의 저장 데이터를 읽는 키 > 문자열 값을 바꾸지 않음
 abstract final class StorageKeys {
   // ─── 일반 저장소 (SharedPreferences, 앱 삭제 시 함께 지워짐) ───
@@ -97,6 +97,9 @@ abstract final class StorageKeys {
 
   // ─── 보안 저장소 (Keychain/Keystore, 인증 세션) ───
 
+  // 세션 한 벌 JSON (한 번의 쓰기로 전부 저장 또는 전부 실패, #1350)
+  static const String sessionBundle = 'auth_session';
+  // 옛 키 5개: 묶음 키가 없을 때만 읽고, 다음 저장 때 지움
   static const String sessionAccessToken = 'auth_access_token';
   static const String sessionRefreshToken = 'auth_refresh_token';
   static const String sessionMemberUuid = 'auth_member_uuid';

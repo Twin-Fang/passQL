@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../logging/app_logger.dart';
 import '../storage/storage_keys.dart';
 import 'auth_session.dart';
 
@@ -9,6 +12,7 @@ import 'auth_session.dart';
 ///
 /// 토큰은 SharedPreferences 같은 평문 저장소에 두면 안 되므로 secure storage 만 쓴다.
 /// 요청마다 읽히므로 메모리에 캐시해 매 요청 디스크 접근을 피한다.
+/// 저장 형식: 세션 한 벌을 키 1개(JSON)로 > 새 토큰과 옛 토큰이 섞이지 않음 (#1350)
 class TokenStore {
   TokenStore([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
@@ -34,8 +38,15 @@ class TokenStore {
     'KeyPermanentlyInvalidatedException',
   ];
 
-  // 세션 키 5개 (삭제 대상)
-  static const List<String> _sessionKeys = [
+  // 묶음 JSON 필드
+  static const String _accessField = 'accessToken';
+  static const String _refreshField = 'refreshToken';
+  static const String _memberField = 'memberUuid';
+  static const String _nicknameField = 'nickname';
+  static const String _providerField = 'authProvider';
+
+  // 옛 키 5개
+  static const List<String> _legacyKeys = [
     StorageKeys.sessionAccessToken,
     StorageKeys.sessionRefreshToken,
     StorageKeys.sessionMemberUuid,
@@ -43,24 +54,26 @@ class TokenStore {
     StorageKeys.sessionAuthProvider,
   ];
 
+  // 삭제 대상: 옛 키 먼저, 묶음 마지막 (중간에 끊겨도 옛 세션이 되살아나지 않게)
+  static const List<String> _sessionKeys = [
+    ..._legacyKeys,
+    StorageKeys.sessionBundle,
+  ];
+
   AuthSession? _cache;
   bool _isLoaded = false;
+
+  /// 저장에 실패한 새 토큰 (이번 실행 동안 메모리에 두고 다시 저장 시도)
+  /// replacedRefreshToken: 저장소에 남은 옛 값 > 저장소가 그 값이 아니면 다른 쪽이 갱신한 것이라 버림
+  ({AuthSession session, String replacedRefreshToken})? _unsaved;
 
   /// 저장된 세션 조회. 없거나 읽기 실패면 null (일시 오류는 캐시하지 않아 다음 호출에서 다시 읽음)
   Future<AuthSession?> read() async {
     if (_isLoaded) return _cache;
 
-    String? access, refresh, uuid, nickname, authProvider;
+    AuthSession? stored;
     try {
-      // 키 5개 동시 읽기 (시작 시 세션 복원 대기 단축)
-      final storedValues = await Future.wait([
-        _storage.read(key: StorageKeys.sessionAccessToken),
-        _storage.read(key: StorageKeys.sessionRefreshToken),
-        _storage.read(key: StorageKeys.sessionMemberUuid),
-        _storage.read(key: StorageKeys.sessionNickname),
-        _storage.read(key: StorageKeys.sessionAuthProvider),
-      ]);
-      [access, refresh, uuid, nickname, authProvider] = storedValues;
+      stored = await _readStored();
     } catch (error) {
       // 이번 실행은 로그인 안 된 것으로 (앱이 켜지지 않는 것보다 로그인 화면이 나음)
       // 복호화 키 소실만 저장분 삭제, 그 외(기기 잠김 등 일시 오류)는 보존 > 다음 읽기에서 다시 시도
@@ -73,11 +86,21 @@ class TokenStore {
       return null;
     }
 
-    // 일부만 남은 깨진 상태는 로그인 안 된 것으로 취급한다.
-    if (access == null || refresh == null || uuid == null) {
-      _cache = null;
-    } else {
-      _cache = AuthSession(
+    _cache = await _applyUnsaved(stored);
+    _isLoaded = true;
+    return _cache;
+  }
+
+  /// 묶음 키 > 없으면 옛 키 5개 (일부만 남은 상태는 로그인 안 됨)
+  Future<AuthSession?> _readStored() async {
+    final bundle = await _storage.read(key: StorageKeys.sessionBundle);
+    if (bundle != null) return _decode(bundle);
+    // 키 5개 동시 읽기 (시작 시 세션 복원 대기 단축)
+    final [access, refresh, uuid, nickname, authProvider] = await Future.wait([
+      for (final key in _legacyKeys) _storage.read(key: key),
+    ]);
+    if (access != null && refresh != null && uuid != null) {
+      return AuthSession(
         accessToken: access,
         refreshToken: refresh,
         memberUuid: uuid,
@@ -85,8 +108,39 @@ class TokenStore {
         authProvider: SocialProvider.fromServerValue(authProvider),
       );
     }
-    _isLoaded = true;
-    return _cache;
+    // 다른 엔진이 방금 묶음으로 옮겼을 수 있음
+    final movedBundle = await _storage.read(key: StorageKeys.sessionBundle);
+    return movedBundle == null ? null : _decode(movedBundle);
+  }
+
+  /// 깨진 묶음은 로그인 안 됨
+  static AuthSession? _decode(String bundle) {
+    try {
+      final fields = jsonDecode(bundle) as Map<String, dynamic>;
+      return AuthSession(
+        accessToken: fields[_accessField] as String,
+        refreshToken: fields[_refreshField] as String,
+        memberUuid: fields[_memberField] as String,
+        nickname: fields[_nicknameField] as String? ?? '',
+        authProvider: SocialProvider.fromServerValue(
+          fields[_providerField] as String?,
+        ),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 저장 못 한 새 토큰이 있으면 다시 저장 시도 > 그 세션 사용
+  Future<AuthSession?> _applyUnsaved(AuthSession? stored) async {
+    final unsaved = _unsaved;
+    if (unsaved == null) return stored;
+    if (stored?.refreshToken != unsaved.replacedRefreshToken) {
+      _unsaved = null;
+      return stored;
+    }
+    if (await _tryWrite(unsaved.session)) _unsaved = null;
+    return unsaved.session;
   }
 
   /// 캐시 버리고 저장소에서 다시 읽기 (Android 잠금화면 엔진·앱 엔진이 같은 저장소를 쓰고 서로 토큰을 회전함, #1071)
@@ -96,61 +150,74 @@ class TokenStore {
     return read();
   }
 
-  /// 로그인 직후 전체 세션 저장.
+  /// 로그인 직후 전체 세션 저장 (실패는 예외: 로그인 실패로 보임)
   Future<void> save(AuthSession session) async {
-    await _storage.write(
-      key: StorageKeys.sessionAccessToken,
-      value: session.accessToken,
-      iOptions: _writeIosOptions,
-    );
-    await _storage.write(
-      key: StorageKeys.sessionRefreshToken,
-      value: session.refreshToken,
-      iOptions: _writeIosOptions,
-    );
-    await _storage.write(
-      key: StorageKeys.sessionMemberUuid,
-      value: session.memberUuid,
-      iOptions: _writeIosOptions,
-    );
-    await _storage.write(
-      key: StorageKeys.sessionNickname,
-      value: session.nickname,
-      iOptions: _writeIosOptions,
-    );
-    final authProviderValue = session.authProvider?.serverValue;
-    if (authProviderValue == null) {
-      // 제공자 없는 세션은 이전 계정 값이 남지 않게 삭제
-      await _storage.delete(
-        key: StorageKeys.sessionAuthProvider,
-        iOptions: _anyAccessibilityIosOptions,
-      );
-    } else {
-      await _storage.write(
-        key: StorageKeys.sessionAuthProvider,
-        value: authProviderValue,
-        iOptions: _writeIosOptions,
-      );
-    }
+    await _write(session);
+    _unsaved = null;
     _cache = session;
     _isLoaded = true;
   }
 
   /// 재발급 결과 반영. 세션이 없으면 아무것도 하지 않는다.
+  /// 서버는 이미 회전함 > 저장이 실패해도 예외 없이 메모리의 새 토큰을 씀 (옛 refreshToken 재전송 방지)
   Future<void> updateTokens({
     required String accessToken,
     required String refreshToken,
   }) async {
     final current = await read();
     if (current == null) return;
-    await save(
-      current.withTokens(accessToken: accessToken, refreshToken: refreshToken),
+    final next = current.withTokens(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
     );
+    // 1회 재시도 (일시적인 키체인·키스토어 오류)
+    if (await _tryWrite(next) || await _tryWrite(next)) {
+      _unsaved = null;
+    } else {
+      _unsaved = (
+        session: next,
+        replacedRefreshToken:
+            _unsaved?.replacedRefreshToken ?? current.refreshToken,
+      );
+    }
+    _cache = next;
+    _isLoaded = true;
+  }
+
+  Future<bool> _tryWrite(AuthSession session) async {
+    try {
+      await _write(session);
+      return true;
+    } catch (error) {
+      AppLogger.warn('auth', 'session write failed : ${error.runtimeType}');
+      return false;
+    }
+  }
+
+  /// 묶음 한 번 쓰기 > 옛 키 정리 (정리 실패는 무시: 묶음이 우선)
+  Future<void> _write(AuthSession session) async {
+    await _storage.write(
+      key: StorageKeys.sessionBundle,
+      value: jsonEncode({
+        _accessField: session.accessToken,
+        _refreshField: session.refreshToken,
+        _memberField: session.memberUuid,
+        _nicknameField: session.nickname,
+        _providerField: session.authProvider?.serverValue,
+      }),
+      iOptions: _writeIosOptions,
+    );
+    try {
+      for (final key in _legacyKeys) {
+        await _storage.delete(key: key, iOptions: _anyAccessibilityIosOptions);
+      }
+    } catch (_) {}
   }
 
   /// 닉네임이 바뀌었을 때 저장된 세션에 반영한다. 세션이 없으면 아무것도 하지 않는다.
   Future<void> updateNickname(String nickname) async {
-    final current = await read();
+    // 다른 엔진이 회전한 토큰을 캐시의 옛 값으로 덮지 않게 다시 읽음
+    final current = await reload();
     if (current == null) return;
     await save(current.withNickname(nickname));
   }
@@ -160,6 +227,7 @@ class TokenStore {
     for (final key in _sessionKeys) {
       await _storage.delete(key: key, iOptions: _anyAccessibilityIosOptions);
     }
+    _unsaved = null;
     _cache = null;
     _isLoaded = true;
   }
