@@ -90,6 +90,9 @@ jobs:
   prepare-build:
     name: 환경 설정 및 준비
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # 새 소식 원본(배포 PR 본문) 읽기
     defaults:
       run:
         working-directory: ${{ env.APP_DIR }}
@@ -180,8 +183,17 @@ jobs:
       - name: 릴리즈 노트 생성
         id: release_notes
         working-directory: ${{ github.workspace }}   # CHANGELOG.json·changelog_manager.py·final_release_notes.txt(upload 짝)는 레포 루트 기준
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${{ steps.current_version.outputs.version }}"
+          # 배포 PR 본문 (CHANGELOG.json 에 이번 버전 항목이 없을 때 쓰는 새 소식 원본, #1376)
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[] | select(.base.ref == "deploy" and .merged_at != null)][0].body // ""' > deploy_pr_body.md
+          STORE_NOTES_FLAGS="--summary-file deploy_pr_body.md"
+          if [ "$DEPLOY_MODE" != "store_only" ] && [ -z "$STORE_WHATS_NEW_OVERRIDE" ]; then
+            STORE_NOTES_FLAGS="$STORE_NOTES_FLAGS --require-user-notes"
+          fi
 
           if [ -f "CHANGELOG.json" ]; then
             echo "📄 CHANGELOG.json에서 v$VERSION 릴리즈 노트 추출 중..."
@@ -189,7 +201,7 @@ jobs:
             python3 ./.github/scripts/changelog_manager.py generate-md
 
             # changelog_manager.py export로 릴리즈 노트 추출
-            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store --platform play
+            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store --platform play $STORE_NOTES_FLAGS
 
             if [ -s final_release_notes.txt ]; then
               echo "✅ 릴리즈 노트 추출 성공!"
