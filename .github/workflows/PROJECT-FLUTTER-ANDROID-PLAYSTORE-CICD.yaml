@@ -184,42 +184,21 @@ jobs:
         id: release_notes
         working-directory: ${{ github.workspace }}   # CHANGELOG.json·changelog_manager.py·final_release_notes.txt(upload 짝)는 레포 루트 기준
         env:
+          INPUT_WHATS_NEW_OVERRIDE: ${{ github.event.inputs.whats_new_override }}
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${{ steps.current_version.outputs.version }}"
-          # 배포 PR 본문 (CHANGELOG.json 에 이번 버전 항목이 없을 때 쓰는 새 소식 원본, #1376)
-          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
-            --jq '[.[] | select(.base.ref == "deploy" and .merged_at != null)][0].body // ""' > deploy_pr_body.md
-          STORE_NOTES_FLAGS="--summary-file deploy_pr_body.md"
-          if [ "$DEPLOY_MODE" != "store_only" ] && [ -z "$STORE_WHATS_NEW_OVERRIDE" ]; then
-            STORE_NOTES_FLAGS="$STORE_NOTES_FLAGS --require-user-notes"
-          fi
-
+          # 새 소식 순서: 이번 버전 CHANGELOG 항목 > 배포 PR 릴리스 노트. 둘 다 없는 심사 실행은 여기서 실패
+          python3 ./.github/scripts/changelog_manager.py release-pr-body --output "$RUNNER_TEMP/release_pr_body.md"
+          STORE_NOTES_FLAGS="--summary-file $RUNNER_TEMP/release_pr_body.md --require-user-notes"
           if [ -f "CHANGELOG.json" ]; then
-            echo "📄 CHANGELOG.json에서 v$VERSION 릴리즈 노트 추출 중..."
-            # CHANGELOG.md 생성
             python3 ./.github/scripts/changelog_manager.py generate-md
-
-            # changelog_manager.py export로 릴리즈 노트 추출
-            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store --platform play $STORE_NOTES_FLAGS
-
-            if [ -s final_release_notes.txt ]; then
-              echo "✅ 릴리즈 노트 추출 성공!"
-              echo "📋 추출된 릴리즈 노트:"
-              echo "----------------------------------------"
-              cat final_release_notes.txt
-              echo "----------------------------------------"
-              echo "RELEASE_NOTES_FOUND=true" >> $GITHUB_ENV
-            else
-              echo "❌ 릴리즈 노트 추출 실패"
-              echo "RELEASE_NOTES_FOUND=false" >> $GITHUB_ENV
-              echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
-            fi
-          else
-            echo "⚠️ CHANGELOG.json 파일이 없습니다. 기본 릴리즈 노트를 사용합니다."
-            echo "RELEASE_NOTES_FOUND=false" >> $GITHUB_ENV
+          fi
+          python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store --platform play $STORE_NOTES_FLAGS
+          if [ ! -s final_release_notes.txt ]; then
             echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
           fi
+          cat final_release_notes.txt
 
       # 릴리즈 노트를 아티팩트로 업로드
       - name: Upload release notes
