@@ -52,7 +52,7 @@ class OxQuizCardView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: PassqlSpacing.sm),
-              Text(
+              PassqlKeepAllText(
                 card.statement,
                 style: PassqlTypography.title3.copyWith(color: colors.label),
               ),

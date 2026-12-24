@@ -12,7 +12,7 @@ class MockExamPastExamNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    return PassqlKeepAllText(
       noticeText,
       style: PassqlTypography.footnote.copyWith(
         color: context.passqlColors.secondaryLabel,

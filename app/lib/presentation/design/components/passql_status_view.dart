@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
 import 'passql_button.dart';
+import 'passql_keep_all_text.dart';
 import 'passql_load_failure_copy.dart';
 import 'passql_loading_indicator.dart';
 
@@ -81,14 +82,14 @@ class PassqlStatusView extends StatelessWidget {
               color: colors.iconSecondary,
             ),
             const SizedBox(height: PassqlSpacing.sm),
-            Text(
+            PassqlKeepAllText(
               title!,
               style: PassqlTypography.headline.copyWith(color: colors.label),
               textAlign: TextAlign.center,
             ),
             if (message != null) ...[
               const SizedBox(height: PassqlSpacing.xxs),
-              Text(
+              PassqlKeepAllText(
                 message!,
                 style: PassqlTypography.subheadline.copyWith(
                   color: colors.secondaryLabel,

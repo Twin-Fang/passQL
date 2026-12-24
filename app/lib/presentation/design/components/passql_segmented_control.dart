@@ -214,10 +214,10 @@ class _SegmentCell<T> extends StatelessWidget {
                     style: PassqlTypography.subheadlineSemibold.copyWith(
                       color: isSelected ? colors.label : colors.secondaryLabel,
                     ),
-                    child: Text(
-                      segment.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    // 칸보다 긴 이름은 말줄임 대신 줄여서 전부 보임 (#1380)
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(segment.label, maxLines: 1),
                     ),
                   ),
                 ),

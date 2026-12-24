@@ -37,7 +37,7 @@ class StudyGuidePage extends ConsumerWidget {
           ),
           child: PassqlRevealColumn(
             children: [
-              Text(
+              PassqlKeepAllText(
                 '합격까지 이 순서로 공부해요',
                 style: PassqlTypography.title2.copyWith(color: colors.label),
               ),

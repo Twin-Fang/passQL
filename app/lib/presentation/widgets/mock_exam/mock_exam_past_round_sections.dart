@@ -33,7 +33,7 @@ class MockExamPastRoundSections extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        PassqlKeepAllText(
           '2024년 52회 개정 이후 시험을 응시자 후기로 다시 구성했어요',
           style: PassqlTypography.subheadline.copyWith(
             color: context.passqlColors.secondaryLabel,

@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
+import 'passql_keep_all_text.dart';
 import 'passql_pop_in.dart';
 
 /// 정답/오답 표시 한 벌. 아이콘 모양과 색을 화면마다 다르게 고르지 않게 한다.
@@ -39,7 +40,7 @@ class PassqlResultMark extends StatelessWidget {
             child: Icon(icon, size: PassqlIconSize.resultMarkLarge, color: iconColor),
           ),
           const SizedBox(height: PassqlSpacing.sm),
-          Text(
+          PassqlKeepAllText(
             text,
             style: PassqlTypography.title2.copyWith(color: textColor),
             textAlign: TextAlign.center,
@@ -53,7 +54,7 @@ class PassqlResultMark extends StatelessWidget {
         Icon(icon, size: PassqlIconSize.md, color: iconColor),
         const SizedBox(width: _iconLabelGap),
         Flexible(
-          child: Text(
+          child: PassqlKeepAllText(
             text,
             style: PassqlTypography.subheadlineSemibold.copyWith(
               color: textColor,
