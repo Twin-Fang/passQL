@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'source_scan.dart';
@@ -61,4 +63,61 @@ void main() {
     }
     expect(violations, isEmpty, reason: violations.join('\n'));
   });
+
+  // 저장소 규칙 원본(docs/architecture/rules)의 app- 규칙 판정. 형식은 그 폴더의 README
+  test('동결 규칙(app-*.rule): 새 위반 없음, 고친 파일은 .allow 에서 제거', () {
+    final problems = <String>[];
+    final ruleFiles = Directory('../docs/architecture/rules')
+        .listSync()
+        .whereType<File>()
+        .map((file) => normalizedPath(file))
+        .where((path) => path.split('/').last.startsWith('app-'))
+        .where((path) => path.endsWith('.rule'))
+        .toList();
+    expect(ruleFiles, isNotEmpty);
+    for (final rulePath in ruleFiles) {
+      final rule = _keyValuesOf(File(rulePath));
+      final pattern = RegExp(rule['pattern']!, multiLine: true);
+      final excludedPrefixes = _listOf(rule['exclude']);
+      final extensions = _listOf(rule['extensions']);
+      final violating = <String>{
+        for (final directory in _listOf(rule['paths']))
+          for (final file
+              in Directory('../$directory')
+                  .listSync(recursive: true)
+                  .whereType<File>())
+            if (extensions.any(file.path.endsWith))
+              if (normalizedPath(file).substring(3) case final path
+                  when !excludedPrefixes.any(path.startsWith) &&
+                      pattern.hasMatch(file.readAsStringSync()))
+                path,
+      };
+      final allowFile = File(rulePath.replaceFirst(RegExp(r'rule$'), 'allow'));
+      final allowed = <String>{
+        if (allowFile.existsSync())
+          for (final line in allowFile.readAsLinesSync())
+            if (line.trim().isNotEmpty && !line.startsWith('#')) line.trim(),
+      };
+      problems.addAll([
+        for (final path in violating.difference(allowed))
+          '$rulePath 새 위반: $path',
+        for (final path in allowed.difference(violating))
+          '$rulePath 고쳐진 항목, .allow 에서 제거: $path',
+      ]);
+    }
+    expect(problems, isEmpty, reason: problems.join('\n'));
+  });
 }
+
+/// .rule 파일의 key=value 줄 (첫 = 기준, # 주석 제외)
+Map<String, String> _keyValuesOf(File ruleFile) => {
+  for (final line in ruleFile.readAsLinesSync())
+    if (!line.startsWith('#') && line.contains('='))
+      line.substring(0, line.indexOf('=')): line.substring(
+        line.indexOf('=') + 1,
+      ),
+};
+
+/// 쉼표 구분 값 > 목록
+List<String> _listOf(String? value) =>
+    (value ?? '').split(',').where((item) => item.isNotEmpty).toList();

@@ -1,0 +1,5 @@
+# 웹 앱 지원 중지(DEC-0311) 뒤 주소 사본이 남아 안내·콜백이 402 로 깨짐 (#1292, #1306). 안내 주소는 소개 사이트를 쓴다
+description=중단한 웹 앱 주소(passql.vercel.app) 새 사용 금지 (소개 사이트 passql.suhsaechan.kr 사용)
+paths=app/lib/,client/src/,client/public/,server/PQL-Application/src/main/,server/PQL-Web/src/main/
+extensions=.dart,.ts,.tsx,.java,.html,.js,.xml,.txt,.json,.yml
+pattern=passql\.vercel\.app

@@ -1,7 +1,8 @@
 # 아키텍처 규칙
 
 규칙 하나 = 파일 두 개. 스택별 규칙 테스트(`architecture_rules_test.dart` · `ArchitectureRulesTest.java` ·
-`test_architecture_rules.py` · `architecture.rules.test.mjs`)가 이 폴더를 읽어 CI에서 판정한다.
+`test_architecture_rules.py` · `architecture.rules.test.mjs`)가 이 폴더를 읽어 판정한다.
+앱은 `app/test/architecture/layer_dependency_test.dart` 가 `app-` 규칙을 읽는다. 웹 테스트는 `client-`, 서버 테스트는 전부를 판정한다.
 
 ## `<id>.rule`
 
