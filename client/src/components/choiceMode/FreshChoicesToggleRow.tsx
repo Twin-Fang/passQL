@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Zap } from "lucide-react";
+import SettingsIconTile from "../SettingsIconTile";
+import { SETTINGS_ROW_ICONS } from "../../constants/settingsRowIcons";
 import LockedPreview from "../pro/LockedPreview";
 import AppPassGuideModal from "../pro/AppPassGuideModal";
 import { FreshChoicesLockedSample } from "../pro/lockedPreviewSamples";
@@ -51,9 +52,7 @@ export default function FreshChoicesToggleRow({ onModeSaved }: FreshChoicesToggl
   return (
     <div>
       <label className="flex items-center gap-3 px-4 py-3.5 cursor-pointer">
-        <span className="w-8 h-8 rounded-tile bg-brand-light flex items-center justify-center shrink-0">
-          <Zap size={16} className="text-brand" aria-hidden="true" />
-        </span>
+        <SettingsIconTile icon={SETTINGS_ROW_ICONS.freshChoices} tone="brand" />
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-medium text-text-primary">{FRESH_CHOICES_TITLE}</span>
           <span className="block text-xs text-text-caption mt-0.5 break-keep">

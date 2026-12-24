@@ -8,6 +8,7 @@ import NicknameChangeModal from "./NicknameChangeModal";
 import LoginProviderIcon from "./LoginProviderIcon";
 import SettingsSection from "./SettingsSection";
 import SettingsRow from "./SettingsRow";
+import { SETTINGS_ROW_ICONS } from "../constants/settingsRowIcons";
 
 // 안내 토스트 표시 시간 (ms)
 const TOAST_VISIBLE_MILLISECONDS = 2000;
@@ -45,6 +46,7 @@ export default function AccountInfoSection({ className }: { readonly className?:
       <SettingsSection label="내 계정" isFirst>
         <div className="bg-surface-card border-y border-border divide-y divide-border">
           <SettingsRow
+            icon={SETTINGS_ROW_ICONS.nickname}
             label="닉네임"
             value={<p className="text-sm text-text-secondary max-w-48 truncate">{nickname}</p>}
             action={<ChevronRight size={16} className="text-text-caption" />}
@@ -52,6 +54,7 @@ export default function AccountInfoSection({ className }: { readonly className?:
           />
           {authProvider && accountLabel && (
             <SettingsRow
+              icon={SETTINGS_ROW_ICONS.loginMethod}
               label="로그인 방법"
               value={
                 <span className="flex items-center gap-2 max-w-56">
@@ -67,12 +70,14 @@ export default function AccountInfoSection({ className }: { readonly className?:
           )}
           {memberData?.createdAt && (
             <SettingsRow
+              icon={SETTINGS_ROW_ICONS.date}
               label="가입일"
               value={<p className="text-sm text-text-secondary">{formatDottedDate(memberData.createdAt)}</p>}
             />
           )}
           {memberData?.memberCode && (
             <SettingsRow
+              icon={SETTINGS_ROW_ICONS.number}
               label="회원 번호"
               value={<p className="text-sm text-text-secondary select-all">{memberData.memberCode}</p>}
             />

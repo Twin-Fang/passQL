@@ -15,7 +15,7 @@ class ProfilePlanManageRow extends StatelessWidget {
       title: '이용권 관리',
       subtitle: '구매 내역, 구매 복원, 프로모션 코드',
       leading: PassqlIconTile(
-        icon: CupertinoIcons.ticket_fill,
+        icon: PassqlSemanticIcons.pass,
         color: context.passqlColors.accent,
       ),
       hasChevron: true,
