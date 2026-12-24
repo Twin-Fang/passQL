@@ -302,6 +302,13 @@ jobs:
           python3 .github/scripts/ios_release.py precheck-version --mode release \
             --version "$VERSION" --bundle-id "$APP_IDENTIFIER"
 
+      # 최종 배포 모드 확정 (설정 파일이 올릴 수 있음): 심사 실행은 빌드 전에 새 소식이 있어야 함
+      - name: Resolve store deploy config
+        working-directory: ${{ github.workspace }}
+        env:
+          INPUT_DEPLOY_MODE: ${{ github.event.inputs.deploy_mode }}
+        run: python3 .github/scripts/store_deploy_config.py resolve --platform ios
+
       - name: 릴리즈 노트 생성
         id: release_notes
         working-directory: ${{ github.workspace }}   # CHANGELOG.json·changelog_manager.py·final_release_notes.txt(upload 짝)는 레포 루트 기준
@@ -311,24 +318,17 @@ jobs:
         run: |
           VERSION="${{ steps.current_version.outputs.version }}"
 
-          # 배포 PR 본문 (CHANGELOG.json 에 이번 버전 항목이 없을 때 쓰는 새 소식 원본, #1376)
-          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
-            --jq '[.[] | select(.base.ref == "deploy" and .merged_at != null)][0].body // ""' > deploy_pr_body.md
-          STORE_NOTES_FLAGS="--summary-file deploy_pr_body.md"
-          if [ "$DEPLOY_MODE" != "store_only" ] && [ -z "$STORE_WHATS_NEW_OVERRIDE$INPUT_WHATS_NEW_OVERRIDE" ]; then
-            STORE_NOTES_FLAGS="$STORE_NOTES_FLAGS --require-user-notes"
-          fi
+          # 새 소식 순서: 이번 버전 CHANGELOG 항목 > 배포 PR 릴리스 노트. 둘 다 없는 심사 실행은 여기서 실패
+          python3 ./.github/scripts/changelog_manager.py release-pr-body --output "$RUNNER_TEMP/release_pr_body.md"
+          STORE_NOTES_FLAGS="--summary-file $RUNNER_TEMP/release_pr_body.md --require-user-notes"
           if [ -f "CHANGELOG.json" ]; then
             python3 ./.github/scripts/changelog_manager.py generate-md
-            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store --platform ios $STORE_NOTES_FLAGS
-
-            # 추출 결과가 비면 기본 문구로 대체
-            if [ ! -s final_release_notes.txt ]; then
-              echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
-            fi
-          else
+          fi
+          python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store --platform ios $STORE_NOTES_FLAGS
+          if [ ! -s final_release_notes.txt ]; then
             echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
           fi
+          cat final_release_notes.txt
 
       - name: Upload release notes
         uses: actions/upload-artifact@v4
