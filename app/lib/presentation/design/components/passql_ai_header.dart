@@ -59,7 +59,6 @@ class _PassqlAiHeaderState extends State<PassqlAiHeader>
         PassqlPopIn(
           child: PassqlIconTile(
             icon: CupertinoIcons.sparkles,
-            color: colors.accent,
             // 다른 구간 제목 앞 타일과 같은 크기
             isCompact: true,
           ),
@@ -72,7 +71,8 @@ class _PassqlAiHeaderState extends State<PassqlAiHeader>
               opacity: _titleProgress.value,
               child: Transform.translate(
                 offset: Offset(
-                  (_titleProgress.value - 1) * PassqlAiHeader._titleSlideDistance,
+                  (_titleProgress.value - 1) *
+                      PassqlAiHeader._titleSlideDistance,
                   0,
                 ),
                 child: child,

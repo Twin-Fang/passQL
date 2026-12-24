@@ -31,7 +31,6 @@ class AccountPassSection extends ConsumerWidget {
       children: [
         SettingsRow(
           icon: PassqlSemanticIcons.pass,
-          iconColor: context.passqlColors.accent,
           title: '지금 등급',
           canWrapTrailing: true,
           shouldShowChevron: false,
@@ -63,7 +62,7 @@ class AccountPassSection extends ConsumerWidget {
   }
 }
 
-/// 지금 등급 칩: 프로 = 강조색 `PRO · 83일 남음`, 무료 = 회색 FREE
+/// 지금 등급 칩: 프로 = `PRO | 83일 남음`, 무료 = FREE
 class _PlanBadge extends StatelessWidget {
   const _PlanBadge({required this.expiresAt, required this.isPro});
 
@@ -72,27 +71,14 @@ class _PlanBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.passqlColors;
     final expiresAt = this.expiresAt;
     if (!isPro) return const PassqlPlanChip(isPro: false);
     final daysLeft = expiresAt == null ? null : daysUntilDate(expiresAt);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: PassqlSpacing.xs,
-        vertical: PassqlSpacing.xxs,
-      ),
-      decoration: BoxDecoration(
-        color: colors.accent,
-        borderRadius: BorderRadius.circular(PassqlRadius.capsule),
-      ),
-      child: Text(
-        daysLeft == null
-            ? PassqlPlanChip.proLabel
-            : '${PassqlPlanChip.proLabel} | $daysLeft일 남음',
-        style: PassqlTypography.captionSemibold.copyWith(
-          color: colors.onAccent,
-        ),
-      ),
+    return PassqlBadge(
+      text: daysLeft == null
+          ? PassqlPlanChip.proLabel
+          : '${PassqlPlanChip.proLabel} | $daysLeft일 남음',
+      kind: PassqlBadgeKind.pro,
     );
   }
 }

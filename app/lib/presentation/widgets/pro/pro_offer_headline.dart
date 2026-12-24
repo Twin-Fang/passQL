@@ -116,7 +116,7 @@ class _FocusedBenefitRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          PassqlIconTile(icon: benefit.icon, color: colors.accent),
+          PassqlIconTile(icon: benefit.icon),
           const SizedBox(width: PassqlSpacing.sm),
           Expanded(
             child: Column(

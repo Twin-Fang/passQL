@@ -41,7 +41,7 @@ class ExamScheduleInfoSection extends StatelessWidget {
           trailing: Text(
             '공식 안내 ›',
             style: PassqlTypography.bodyMedium.copyWith(
-              color: colors.accentText,
+              color: colors.secondaryLabel,
             ),
           ),
           onTap: onOfficialGuidePressed,

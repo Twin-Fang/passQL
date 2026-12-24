@@ -38,7 +38,7 @@ class ExpectedPassSummary extends StatelessWidget {
         Text(
           '$expectedPassPercent%',
           style: PassqlTypography.largeTitle.copyWith(
-            color: colors.accentText,
+            color: colors.label,
             fontFeatures: PassqlTypography.tabular,
           ),
         ),

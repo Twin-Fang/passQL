@@ -63,13 +63,10 @@ class _InitialCircle extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: colors.accentTint,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: colors.fill, shape: BoxShape.circle),
       child: Text(
         initial,
-        style: PassqlTypography.headline.copyWith(color: colors.accentText),
+        style: PassqlTypography.headline.copyWith(color: colors.label),
       ),
     );
   }

@@ -19,10 +19,7 @@ class ProfileBookmarksSection extends StatelessWidget {
           child: PassqlListRow(
             title: '즐겨찾기',
             subtitle: '별을 누른 문제를 모아 다시 풀어요',
-            leading: PassqlIconTile(
-              icon: PassqlSemanticIcons.bookmark,
-              color: context.passqlColors.accent,
-            ),
+            leading: PassqlIconTile(icon: CupertinoIcons.star),
             hasChevron: true,
             hasHorizontalPadding: false,
             onTap: () => context.push(AppRoutes.bookmarks),

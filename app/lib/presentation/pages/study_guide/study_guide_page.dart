@@ -81,7 +81,6 @@ class _DailyHabitSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.passqlColors;
     final isConceptAvailable = ref.watch(isConceptLearningAvailableProvider);
     // 개념 학습 행이 이어서 할 단원을 바로 열 수 있게 미리 받아 둠
     if (isConceptAvailable) ref.watch(conceptTopicsProvider);
@@ -92,20 +91,14 @@ class _DailyHabitSection extends ConsumerWidget {
           PassqlListRow(
             title: '개념 학습',
             subtitle: '단원 순서대로 핵심 개념 익히기',
-            leading: PassqlIconTile(
-              icon: CupertinoIcons.book_fill,
-              color: colors.accent,
-            ),
+            leading: PassqlIconTile(icon: CupertinoIcons.book),
             hasChevron: true,
             onTap: () => _openConceptLearning(context, ref),
           ),
         PassqlListRow(
           title: '오늘의 세트',
           subtitle: '하루 몇 문제로 감 유지하기',
-          leading: PassqlIconTile(
-            icon: CupertinoIcons.calendar_today,
-            color: colors.accent,
-          ),
+          leading: PassqlIconTile(icon: CupertinoIcons.calendar_today),
           hasChevron: true,
           onTap: () => context.push(AppRoutes.dailySet),
         ),
@@ -113,10 +106,7 @@ class _DailyHabitSection extends ConsumerWidget {
           PassqlListRow(
             title: '잠금화면 문제',
             subtitle: '휴대폰을 켤 때마다 한 문제',
-            leading: PassqlIconTile(
-              icon: CupertinoIcons.lock_fill,
-              color: colors.accent,
-            ),
+            leading: PassqlIconTile(icon: CupertinoIcons.lock),
             hasChevron: true,
             onTap: () => context.push(AppRoutes.lockScreenPreview),
           ),
@@ -158,7 +148,7 @@ class _StageSection extends StatelessWidget {
       header: '단계별 순서',
       children: [
         StudyGuideStageRow(
-          icon: CupertinoIcons.doc_text_fill,
+          icon: CupertinoIcons.doc_text,
           title: toStudyGuideStageTitle(StudyGuideStage.latestPastExams),
           description: '$latestSyllabusFirstExamRound회 이후 개정 범위',
           progress: progressOf(StudyGuideStage.latestPastExams),
@@ -167,7 +157,7 @@ class _StageSection extends StatelessWidget {
           onTap: () => context.push(AppRoutes.mockExamsPastTab),
         ),
         StudyGuideStageRow(
-          icon: CupertinoIcons.archivebox_fill,
+          icon: CupertinoIcons.archivebox,
           title: toStudyGuideStageTitle(StudyGuideStage.olderPastExams),
           description: '${latestSyllabusFirstExamRound - 1}회 이전 기출',
           progress: progressOf(StudyGuideStage.olderPastExams),
@@ -176,7 +166,7 @@ class _StageSection extends StatelessWidget {
           onTap: () => context.push(AppRoutes.mockExamsPastTab),
         ),
         StudyGuideStageRow(
-          icon: CupertinoIcons.timer_fill,
+          icon: CupertinoIcons.timer,
           title: toStudyGuideStageTitle(StudyGuideStage.mockExams),
           description: '새 보기로 신유형 대비',
           progress: progressOf(StudyGuideStage.mockExams),
@@ -185,7 +175,7 @@ class _StageSection extends StatelessWidget {
           onTap: () => context.push(AppRoutes.mockExams),
         ),
         StudyGuideStageRow(
-          icon: CupertinoIcons.flag_fill,
+          icon: CupertinoIcons.flag,
           title: toStudyGuideStageTitle(StudyGuideStage.finalCheck),
           description: '고난도 마지막 점검',
           progress: progressOf(StudyGuideStage.finalCheck),
@@ -196,10 +186,7 @@ class _StageSection extends StatelessWidget {
         PassqlListRow(
           title: '오답률 TOP 30',
           subtitle: '많이 틀리는 문제로 마무리',
-          leading: PassqlIconTile(
-            icon: CupertinoIcons.chart_bar_fill,
-            color: context.passqlColors.accent,
-          ),
+          leading: PassqlIconTile(icon: CupertinoIcons.chart_bar),
           hasChevron: true,
           onTap: () => context.push(AppRoutes.hardestQuestions),
         ),
@@ -214,27 +201,20 @@ class _AlwaysSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.passqlColors;
     return PassqlGroupedSection(
       header: '언제나',
       children: [
         PassqlListRow(
           title: '오답노트',
           subtitle: '틀린 문제가 자동으로 모여요',
-          leading: PassqlIconTile(
-            icon: PassqlSemanticIcons.wrongAnswer,
-            color: colors.accent,
-          ),
+          leading: PassqlIconTile(icon: CupertinoIcons.xmark_circle),
           hasChevron: true,
           onTap: () => context.push(AppRoutes.wrongNotes),
         ),
         PassqlListRow(
           title: '즐겨찾기',
           subtitle: '별을 누른 문제 다시 풀기',
-          leading: PassqlIconTile(
-            icon: PassqlSemanticIcons.bookmark,
-            color: colors.accent,
-          ),
+          leading: PassqlIconTile(icon: CupertinoIcons.star),
           hasChevron: true,
           onTap: () => context.push(AppRoutes.bookmarks),
         ),

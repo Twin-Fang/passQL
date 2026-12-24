@@ -20,7 +20,6 @@ Future<void> showCommunityMoreMenuSheet(BuildContext context) async {
       child: PassqlListRow(
         leading: PassqlIconTile(
           icon: CupertinoIcons.person_crop_circle_badge_xmark,
-          color: sheetContext.passqlColors.secondaryLabel,
         ),
         title: '차단한 사용자 관리',
         hasChevron: true,

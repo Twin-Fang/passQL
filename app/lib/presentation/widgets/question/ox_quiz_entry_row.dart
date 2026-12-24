@@ -13,10 +13,7 @@ class OxQuizEntryRow extends StatelessWidget {
     return PassqlListRow(
       title: 'OX 퀴즈',
       subtitle: '개념 문장을 O, X로 빠르게 복습해요',
-      leading: PassqlIconTile(
-        icon: CupertinoIcons.circle_grid_hex_fill,
-        color: context.passqlColors.accent,
-      ),
+      leading: PassqlIconTile(icon: CupertinoIcons.circle_grid_hex),
       hasChevron: true,
       onTap: () => context.push(AppRoutes.oxQuiz),
     );

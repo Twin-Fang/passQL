@@ -149,7 +149,6 @@ class _NotificationPreviewCard extends StatelessWidget {
                 children: [
                   PassqlIconTile(
                     icon: PassqlSemanticIcons.notification,
-                    color: colors.accent,
                     isCompact: true,
                   ),
                   const SizedBox(width: PassqlSpacing.xs),

@@ -27,7 +27,7 @@ class NotificationListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
-    final appearance = NotificationTypeAppearance.of(item, colors);
+    final appearance = NotificationTypeAppearance.of(item);
     // 공지 본문은 마크다운 > 미리보기는 표기 제거
     final bodyPreview = toMarkdownPreviewText(item.body);
     final elapsedText = formatNotificationElapsed(item.createdAt, now: now);
@@ -61,7 +61,7 @@ class NotificationListRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: PassqlSpacing.xs),
-            PassqlIconTile(icon: appearance.icon, color: appearance.color),
+            PassqlIconTile(icon: appearance.icon),
             const SizedBox(width: PassqlSpacing.sm),
             Expanded(
               child: Column(
@@ -85,7 +85,10 @@ class NotificationListRow extends StatelessWidget {
                       ),
                       if (item.isImportant) ...[
                         const SizedBox(width: PassqlSpacing.xs),
-                        PassqlBadge(text: '중요', kind: PassqlBadgeKind.important),
+                        PassqlBadge(
+                          text: '중요',
+                          kind: PassqlBadgeKind.important,
+                        ),
                       ],
                     ],
                   ),

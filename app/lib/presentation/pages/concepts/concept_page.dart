@@ -188,9 +188,9 @@ class _ConceptStudyScaffold extends ConsumerWidget {
       appBar: PassqlNavBar(title: detail.title, leading: PassqlNavLeading.back),
       body: Column(
         children: [
-          // 세그먼트도 본문과 같은 흰 면 위 (다른 탭 구간과 같은 톤)
+          // 세그먼트는 화면 바탕 위 (아래 구간 판과 같은 좌우 여백)
           ColoredBox(
-            color: colors.card,
+            color: colors.background,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
                 PassqlSpacing.md,
