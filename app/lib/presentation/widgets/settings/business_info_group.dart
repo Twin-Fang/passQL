@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/meta/app_config.dart';
+import '../../design/design.dart';
 import '../../providers/app_config_providers.dart';
 import 'settings_group.dart';
 
@@ -26,7 +27,7 @@ List<BusinessInfoLine> toBusinessInfoLines(BusinessInfo businessInfo) {
   final candidateLines = <(IconData, String, String?)>[
     (CupertinoIcons.building_2_fill, '상호', companyName),
     (CupertinoIcons.person, '대표자', businessInfo.representativeName),
-    (CupertinoIcons.number, '사업자등록번호', businessInfo.registrationNumber),
+    (PassqlSemanticIcons.number, '사업자등록번호', businessInfo.registrationNumber),
     (
       CupertinoIcons.doc_plaintext,
       '통신판매업 신고번호',

@@ -21,8 +21,8 @@ class SettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) => PassqlGroupedSection(
     header: title,
     footer: footer,
-    // 아이콘 타일(29) + 좌측 inset(16) + 간격(12) 만큼 들여 쓴 iOS 설정 앱식 구분선.
-    separatorIndent: PassqlSpacing.md + PassqlSize.iconTile + PassqlSpacing.sm,
+    // 제목 시작선까지 들여 쓴 iOS 설정 앱식 구분선.
+    separatorIndent: SettingsRow.titleIndent,
     children: children,
   );
 }
@@ -39,6 +39,7 @@ class SettingsRow extends StatelessWidget {
     this.onTap,
     this.isDestructive = false,
     this.shouldShowChevron = true,
+    this.canWrapTrailing = false,
   });
 
   final IconData icon;
@@ -56,6 +57,13 @@ class SettingsRow extends StatelessWidget {
   final bool isDestructive;
   final bool shouldShowChevron;
 
+  /// 긴 값을 아래 줄로 내림 ([PassqlListRow.canWrapTrailing])
+  final bool canWrapTrailing;
+
+  /// 제목 시작선 (구분선, 줄 아래 붙는 내용의 왼쪽 여백)
+  static const double titleIndent =
+      PassqlSpacing.md + PassqlSize.iconTile + PassqlSpacing.sm;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
@@ -71,6 +79,7 @@ class SettingsRow extends StatelessWidget {
       trailing: trailing,
       hasChevron: shouldShowChevron && onTap != null,
       isDestructive: isDestructive,
+      canWrapTrailing: canWrapTrailing,
       onTap: onTap,
     );
   }

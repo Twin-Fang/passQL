@@ -25,7 +25,7 @@ const notificationPreferenceRows = <NotificationPreferenceRowSpec>[
   ),
   NotificationPreferenceRowSpec(
     group: NotificationPreferenceGroup.examCountdown,
-    icon: CupertinoIcons.calendar,
+    icon: PassqlSemanticIcons.date,
     // 이 종류 하나가 접수·수험표·D-day·합격 발표 알림을 함께 켜고 끔
     title: '시험 일정',
     subtitle: '접수, 수험표, D-day, 합격 발표',
