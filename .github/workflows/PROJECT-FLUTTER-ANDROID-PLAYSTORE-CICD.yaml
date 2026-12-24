@@ -266,12 +266,22 @@ jobs:
           printf '%s\n' "$ENV_CONTENT" > .env
           echo "✅ .env 파일 생성됨 (크기: $(wc -c < .env) bytes)"
 
+      # Non-secret values (.github/config/public.env) are the source; a different value in the secret fails here.
+      - name: Merge public app settings
+        run: |
+          python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" merge ".env" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
+
       # 빌드 프로파일 release (#820): .env 개발 키 제거 + 개발자 도구·개발 플래그 꺼짐 검증 (켜져 있으면 빌드 중단)
       - name: 빌드 프로파일 적용 (release)
         run: |
           python3 "${{ github.workspace }}/.github/scripts/apply_build_profile.py" \
             release ".env" \
             --config "${{ github.workspace }}/.github/config/build-profile.json"
+
+      # A store build never starts with an address that does not open.
+      - name: Check app addresses
+        run: |
+          python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" check-urls ".env" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
 
       # Release Keystore 설정
       - name: Setup Release Keystore
@@ -560,6 +570,12 @@ jobs:
           echo "🎯 최종 AAB: $AAB_FILE"
           echo "📱 파일 크기: $(du -h "$AAB_FILE" | cut -f1)"
           echo "=========================================="
+
+      # Same addresses inside the app, and every commit of the released issues is in this build.
+      - name: Check the built app before submission
+        run: |
+          python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" verify-artifact "build/app/outputs/bundle/release/app-release.aab" ".env" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" check-issues --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
 
       # AAB 파일을 아티팩트로 업로드
       - name: Upload AAB artifact
