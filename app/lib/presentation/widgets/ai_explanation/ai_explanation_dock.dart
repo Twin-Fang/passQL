@@ -50,6 +50,12 @@ class _AiExplanationDockState extends ConsumerState<AiExplanationDock> {
   /// 스냅 높이 목록 캐시: 새 리스트를 넘기면 시트가 매 빌드마다 다시 스냅해 드래그가 끊김
   List<double> _snapSizes = const [];
 
+  /// 지금 접힘 높이 비율 (뒤로 가기의 펼침 판정용)
+  double _collapsedFraction = 0;
+
+  /// 펼침 판정 여유 (스냅 끝 부동소수 오차)
+  static const double _expandedFractionTolerance = 0.01;
+
   /// 끌어 내려 닫기 요청을 이미 보냈는지 (닫힘 높이 알림 중복 방지)
   bool _isClosingByDrag = false;
 
@@ -80,6 +86,20 @@ class _AiExplanationDockState extends ConsumerState<AiExplanationDock> {
       ref.read(aiExplanationSessionProvider.notifier).closePanel();
     });
     return false;
+  }
+
+  /// Android 뒤로 가기: 펼친 해설만 닫음. 접힘·닫힘이거나 위에 다른 창이 있으면 화면 몫 (#1372)
+  /// 해설 시트는 route 가 아니라서 여기서 먼저 받지 않으면 풀이 화면이 닫힘
+  Future<bool> _onBackButtonPressed() async {
+    if (ModalRoute.of(context)?.isCurrent == false) return false;
+    final session = ref.read(aiExplanationSessionProvider);
+    final isExpanded =
+        session.isPanelOpen &&
+        _sheetController.isAttached &&
+        _sheetController.size > _collapsedFraction + _expandedFractionTolerance;
+    if (!isExpanded) return false;
+    ref.read(aiExplanationSessionProvider.notifier).closePanel();
+    return true;
   }
 
   /// 접힘 높이 = 손잡이 + 머리 행(큰 글자면 커짐)
@@ -128,7 +148,7 @@ class _AiExplanationDockState extends ConsumerState<AiExplanationDock> {
     final isPanelVisible =
         session.isPanelOpen &&
         (session.isShowingHistory || session.openedEntry != null);
-    return Stack(
+    final dock = Stack(
       children: [
         // 접힌 시트에 마지막 내용이 가리지 않게 본문 하단 여백에 접힘 높이를 더함
         MediaQuery(
@@ -151,6 +171,7 @@ class _AiExplanationDockState extends ConsumerState<AiExplanationDock> {
                       0.0,
                       _maximumCollapsedFraction,
                     );
+                _collapsedFraction = collapsedFraction;
                 // 최소 = 닫힘(0): 접힘에서 끌어 내리거나 아래로 튕기면 닫힘으로 스냅
                 return NotificationListener<DraggableScrollableNotification>(
                   onNotification: _onSheetExtentChanged,
@@ -175,6 +196,12 @@ class _AiExplanationDockState extends ConsumerState<AiExplanationDock> {
             ),
           ),
       ],
+    );
+    // Router 없는 화면(위젯 단독 조립)은 그대로
+    if (Router.maybeOf(context)?.backButtonDispatcher == null) return dock;
+    return BackButtonListener(
+      onBackButtonPressed: _onBackButtonPressed,
+      child: dock,
     );
   }
 
