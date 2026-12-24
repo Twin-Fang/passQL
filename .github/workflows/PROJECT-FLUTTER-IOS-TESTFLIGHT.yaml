@@ -131,7 +131,7 @@ env:
   # 이 값은 TestFlight 'What to Test'(내부 테스터용)에는 영향이 없다 — 거기는 항상 CHANGELOG 를 쓴다.
   # 수동 실행 입력 whats_new_override 에 값을 주면 그 실행만 그 문구가 우선한다.
   # Android(PROJECT-FLUTTER-ANDROID-PLAYSTORE-CICD.yaml)에도 같은 이름의 설정이 있다. 두 곳을 함께 바꾼다.
-  STORE_WHATS_NEW_OVERRIDE: "앱 안정성과 사용성을 개선했습니다."
+  STORE_WHATS_NEW_OVERRIDE: ""
 
 jobs:
   prepare-build:
@@ -288,14 +288,14 @@ jobs:
 
           if [ -f "CHANGELOG.json" ]; then
             python3 ./.github/scripts/changelog_manager.py generate-md
-            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt
+            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store
 
             # 추출 결과가 비면 기본 문구로 대체
             if [ ! -s final_release_notes.txt ]; then
-              echo "v$VERSION 업데이트" > final_release_notes.txt
+              echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
             fi
           else
-            echo "v$VERSION 업데이트" > final_release_notes.txt
+            echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
           fi
 
       - name: Upload release notes
