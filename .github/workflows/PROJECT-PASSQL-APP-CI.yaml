@@ -16,12 +16,14 @@ on:
     paths:
       - 'app/**'
       - 'api-contract/**'
+      - 'docs/architecture/rules/**'
       - '.github/workflows/PROJECT-PASSQL-APP-CI.yaml'
   push:
     branches: [main]
     paths:
       - 'app/**'
       - 'api-contract/**'
+      - 'docs/architecture/rules/**'
       - '.github/workflows/PROJECT-PASSQL-APP-CI.yaml'
   workflow_dispatch:
 

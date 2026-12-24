@@ -19,6 +19,7 @@ on:
       - 'server/**'
       - 'api-contract/**'
       - 'ai/tests/snapshots/**'
+      - 'docs/architecture/rules/**'
   pull_request:
     branches:
       - main
@@ -26,6 +27,7 @@ on:
       - 'server/**'
       - 'api-contract/**'
       - 'ai/tests/snapshots/**'
+      - 'docs/architecture/rules/**'
   workflow_dispatch:
 
 env:
@@ -76,6 +78,11 @@ jobs:
       - name: AI 서버 계약 검사
         working-directory: server
         run: ./gradlew :PQL-Domain-AI:test --tests 'com.passql.ai.client.AiServerContractSnapshotTest'
+
+      # docs/architecture/rules 의 동결 규칙 전부 (DB 없이 실행) (#1367)
+      - name: 아키텍처 규칙 검사
+        working-directory: server
+        run: ./gradlew :PQL-Web:test --tests 'architecture.*'
 
       - name: 빌드 검증 완료
         run: |
