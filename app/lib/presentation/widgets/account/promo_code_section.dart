@@ -102,11 +102,6 @@ class _CodeEntryRow extends StatelessWidget {
       padding: const EdgeInsets.all(PassqlSpacing.sm),
       child: Row(
         children: [
-          PassqlIconTile(
-            icon: PassqlSemanticIcons.promoCode,
-            color: colors.secondaryLabel,
-          ),
-          const SizedBox(width: PassqlSpacing.sm),
           Expanded(
             child: Container(
               padding: const EdgeInsets.symmetric(
