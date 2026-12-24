@@ -29,7 +29,7 @@ class ConceptStatusMark extends StatelessWidget {
     final colors = context.passqlColors;
     final (background, foreground) = switch (status) {
       ConceptStatusMarkKind.done => (colors.correct, colors.onSemantic),
-      ConceptStatusMarkKind.active => (colors.accentTint, colors.accentText),
+      ConceptStatusMarkKind.active => (colors.fill, colors.label),
       ConceptStatusMarkKind.idle => (colors.fill, colors.secondaryLabel),
     };
     final isTile = shape == ConceptStatusMarkShape.tile;

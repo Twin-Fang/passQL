@@ -43,8 +43,8 @@ class PassqlButton extends StatelessWidget {
     ),
     _ when !isEnabled => (Colors.transparent, colors.tertiaryLabel),
     PassqlButtonVariant.filled => (colors.accent, colors.onAccent),
-    PassqlButtonVariant.tinted => (colors.accentTint, colors.accentText),
-    PassqlButtonVariant.plain => (Colors.transparent, colors.accentText),
+    PassqlButtonVariant.tinted => (Colors.transparent, colors.label),
+    PassqlButtonVariant.plain => (Colors.transparent, colors.label),
     PassqlButtonVariant.destructive => (colors.wrongTint, colors.wrongText),
   };
 
@@ -104,6 +104,9 @@ class PassqlButton extends StatelessWidget {
           curve: PassqlMotion.curve,
           decoration: BoxDecoration(
             color: backgroundColor,
+            border: variant == PassqlButtonVariant.tinted && isEnabled
+                ? Border.all(color: colors.outline, width: PassqlSize.hairline)
+                : null,
             borderRadius: BorderRadius.circular(
               size == PassqlButtonSize.small
                   ? PassqlRadius.capsule
@@ -122,10 +125,7 @@ class PassqlButton extends StatelessWidget {
               // 라벨 <-> 로딩 표시 교체
               child: AnimatedSwitcher(
                 duration: PassqlMotion.durationOf(context, PassqlMotion.fast),
-                child: KeyedSubtree(
-                  key: ValueKey(isLoading),
-                  child: content,
-                ),
+                child: KeyedSubtree(key: ValueKey(isLoading), child: content),
               ),
             ),
           ),

@@ -13,13 +13,13 @@ import 'settings_group.dart';
 const notificationPreferenceRows = <NotificationPreferenceRowSpec>[
   NotificationPreferenceRowSpec(
     group: NotificationPreferenceGroup.studyReminder,
-    icon: CupertinoIcons.flame_fill,
+    icon: CupertinoIcons.flame,
     title: '학습 리마인더',
     subtitle: '오늘의 세트, 연속 학습',
   ),
   NotificationPreferenceRowSpec(
     group: NotificationPreferenceGroup.comeback,
-    icon: CupertinoIcons.hand_raised_fill,
+    icon: CupertinoIcons.hand_raised,
     title: '복귀 알림',
     subtitle: '며칠 쉬었을 때',
   ),
@@ -64,7 +64,6 @@ class NotificationPreferenceTile extends ConsumerWidget {
       opacity: isPushEnabled ? 1 : _lockedOpacity,
       child: SettingsRow(
         icon: spec.icon,
-        iconColor: colors.accent,
         title: spec.title,
         subtitle: spec.subtitle,
         shouldShowChevron: false,

@@ -257,26 +257,45 @@ class _GroupedRowSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
     const corner = Radius.circular(PassqlRadius.lg);
+    const innerCorner = Radius.circular(PassqlRadius.lg - PassqlSize.hairline);
+    // 행마다 잘라 그리는 묶음이라 테두리는 선 색 바탕 + 선 두께만큼 안쪽 card 면으로 표현
     return ClipRRect(
       borderRadius: BorderRadius.vertical(
         top: isFirst ? corner : Radius.zero,
         bottom: isLast ? corner : Radius.zero,
       ),
       child: ColoredBox(
-        color: colors.card,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            child,
-            if (!isLast)
-              Padding(
-                padding: EdgeInsets.only(left: separatorIndent),
-                child: Container(
-                  height: PassqlSize.hairline,
-                  color: colors.separator,
-                ),
+        color: colors.separator,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            PassqlSize.hairline,
+            isFirst ? PassqlSize.hairline : 0,
+            PassqlSize.hairline,
+            isLast ? PassqlSize.hairline : 0,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.vertical(
+              top: isFirst ? innerCorner : Radius.zero,
+              bottom: isLast ? innerCorner : Radius.zero,
+            ),
+            child: ColoredBox(
+              color: colors.card,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  child,
+                  if (!isLast)
+                    Padding(
+                      padding: EdgeInsets.only(left: separatorIndent),
+                      child: Container(
+                        height: PassqlSize.hairline,
+                        color: colors.separator,
+                      ),
+                    ),
+                ],
               ),
-          ],
+            ),
+          ),
         ),
       ),
     );

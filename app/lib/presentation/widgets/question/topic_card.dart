@@ -26,10 +26,7 @@ class TopicCard extends StatelessWidget {
         .length;
 
     return PassqlListRow(
-      leading: PassqlIconTile(
-        icon: topicIconFor(topic.code),
-        color: topicColorFor(topic.code, context.themeBrightness),
-      ),
+      leading: PassqlIconTile(icon: topicIconFor(topic.code)),
       title: topic.displayName,
       // 서브토픽이 있을 때만 개수를 보여 준다(없으면 "0개"만 반복돼 의미가 없다)
       subtitle: activeSubtopicCount > 0 ? '세부 토픽 $activeSubtopicCount개' : null,

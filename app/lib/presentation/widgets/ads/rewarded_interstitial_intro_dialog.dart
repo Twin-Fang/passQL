@@ -94,10 +94,7 @@ class _RewardedInterstitialIntroPanelState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PassqlIconTile(
-              icon: CupertinoIcons.play_fill,
-              color: colors.accent,
-            ),
+            PassqlIconTile(icon: CupertinoIcons.play_fill),
             const SizedBox(height: PassqlSpacing.md),
             Text(
               '광고를 보면 크레딧 ${widget.bonusQuestionCount}개를 받아요',

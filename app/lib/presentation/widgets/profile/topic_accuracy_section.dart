@@ -169,10 +169,7 @@ class _TopicAccuracyRowTile extends StatelessWidget {
       title: row.name,
       subtitle: row.isUnsolved ? '아직 안 풀었어요' : '${row.solvedCount}문제 풀었어요',
       hasHorizontalPadding: false,
-      leading: PassqlIconTile(
-        icon: topicIconFor(code ?? ''),
-        color: topicColorFor(code ?? '', context.themeBrightness),
-      ),
+      leading: PassqlIconTile(icon: topicIconFor(code ?? '')),
       trailing: row.isUnsolved
           ? null
           : Text(

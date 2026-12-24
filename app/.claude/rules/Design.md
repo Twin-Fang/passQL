@@ -52,8 +52,8 @@ lib/presentation/design/
 | `PassqlBarChart` / `PassqlBarChartBar` | 세로 막대 차트 (프로필 학습 통계, #909): 바닥선 + 막대(강조 몫은 강조색, 나머지는 옅은 강조색) + 아래 축 글자(칸보다 길면 양옆으로 넘침). 값은 최댓값 기준 비율, 처음 그릴 때 자람(동작 줄이기면 정지), 스크린리더는 `semanticLabel` 한 문장 |
 | `PassqlReadinessRing` | 홈 합격 준비도 링 하나 (#972): 두꺼운 링, 강조색 > 이용권 보라로 번지는 채움과 옅은 빛, 가운데 글자 선택. 차오름은 쓰는 쪽이 `value` 를 올려 지표 막대와 맞춤. 링은 스크린리더에서 숨기고 쓰는 쪽이 지표와 묶어 읽힘 |
 | `PassqlActivityRings` | 바깥에서 안쪽으로 겹친 진행 링 (#701). 링마다 비율·색, 가운데 글자 선택. 링은 스크린리더에서 숨기고 쓰는 쪽이 범례와 묶어 읽힘 (홈 준비도는 #972 에서 `PassqlReadinessRing` 으로 교체, 현재 사용처 없음) |
-| `PassqlSection` / `PassqlSectionGap` / `PassqlSectionHeader` / `PassqlSectionLink` | 홈식 구간: 좌우 끝까지 닿는 card 면(좌우 md·위아래 lg)과 구간 사이 md 높이 background 띠. 제목 줄은 높이 44 고정 title3(+ 앞 아이콘·오른쪽 요소), 오른쪽 이동 링크는 글자 + › 한 모양 (#701). `isCompactTitle`: 작은 타일 + 15pt 제목 (문제 탭 경향 구간, #726) |
-| `PassqlGroupedSection` / `PassqlListRow` / `PassqlCheckRow` / `PassqlIconTile` | iOS 설정 앱식 목록 묶음·행·선택 행·아이콘 타일 (`isCompact`: 26pt 구간 제목용, #726). 묶음 머리글 오른쪽 요소는 `headerTrailing` (크레딧 내역 날짜별 남은 수, #974) |
+| `PassqlSection` / `PassqlSectionGap` / `PassqlSectionHeader` / `PassqlSectionLink` | 홈식 구간: 좌우 md 여백 안의 1px 선 판(안쪽 좌우 md·위아래 lg)과 판 사이 8. 판 모양 원본은 `passqlPanelDecoration`. 제목 줄은 높이 44 고정 title3(+ 앞 아이콘·오른쪽 요소), 오른쪽 이동 링크는 글자 + › 한 모양 (#701). `isCompactTitle`: 작은 타일 + 15pt 제목 (문제 탭 경향 구간, #726) |
+| `PassqlGroupedSection` / `PassqlListRow` / `PassqlCheckRow` / `PassqlIconTile` | 목록 묶음(1px 선 판)·행·선택 행·회색 선 아이콘 (`PassqlIconTile`, 색 채움 없음, `isDestructive` 만 빨강, `isCompact`: 구간 제목용, #726). 묶음 머리글 오른쪽 요소는 `headerTrailing` (크레딧 내역 날짜별 남은 수, #974) |
 | `PassqlNavBar` / `PassqlNavButton` / `PassqlLargeTitleScrollView` | 상단 바(제목 글자 대신 가운데 위젯 `middle` 가능), 뒤로/닫기 버튼, 탭 화면 틀(탭 첫 화면은 제목과 오른쪽 요소가 한 줄인 고정 바, 뒤로 갈 수 있는 화면은 접히는 큰 제목, #971) |
 | `PassqlBrandBarScrollView` | 홈 탭 화면 틀: 로고 또는 `leading`(왼쪽)·trailing(오른쪽) 한 줄 고정 바, 내용이 밑으로 지나가면 글래스 + 헤어라인 (#530) |
 | `PassqlTabBar` / `PassqlTabIcon` (+`PassqlTabIconKind`) | 하단 탭 바: 아이콘 + 라벨, 하단 여백 기준 `PassqlTabBar.bottomPaddingOf`. 아이콘은 직접 그림(비선택 선, 선택은 같은 윤곽을 강조색으로 채우고 체크·말풍선 사이 틈·집게 둘레만 뚫음), 새로 선택될 때만 아이콘 일부가 움직임(동작 줄이기면 정지, #755) |
@@ -78,7 +78,7 @@ lib/presentation/design/
 | `PassqlQueryStatusLine` | SQL 실행 결과 한 줄(성공 ✓ 정답색·경고 ! 주황): 첫 문제 완료 `1행 수정됨`, 크레딧 소진 `0 rows` (#999) |
 | `PassqlMemoScope` / `PassqlMemoCanvas` / `PassqlMemoController` | 풀이 화면 메모 (#904): 틀(펜 버튼·도구 막대·켬 안내)은 문항 영역을, 층(Canvas)은 스크롤 내용을 감쌈. 켬이면 한 손가락 그리기·두 손가락 스크롤, 끔이면 메모는 흐리게 남고 터치는 전부 아래로. 컨트롤러는 화면 State 가 들고 응시 동안만 메모리에 (문항별 획·되돌리기). 틀 밖의 층은 내용만 그림 |
 | `PassqlCallout` (+`PassqlCalloutKind`) | 강조 상자: 옅은 의미색 바탕 + 둥근 모서리 > 색 라벨 > 내용 (원형 아이콘·왼쪽 막대 없음, #1158·#1181) (강조·주의·외울 것 3종). 화면당 최대 1개(규칙 테스트). 개념 학습 한 줄 핵심·자주 틀리는 점·시험 포인트 (#835), 꼭 외울 것 카드 (#876). 아이콘 인자 없음 (#1211) |
-| `PassqlBadge` (+`PassqlBadgeKind`) / `PassqlProgressBar` | 의미별 캡슐 태그(주제·보조·완료·주황·중요·AI·최신 경향·외울 것·정보): 옅은 바탕 + 글자색만(테두리 없음). 기본 아이콘은 AI(반짝임)·최신 경향(`latestTrend`, 불꽃)만 (#1181). 진행 막대(`height` 두께, `isFillAnimated: false` 면 쓰는 쪽이 차오름을 직접 맞춤) |
+| `PassqlBadge` (+`PassqlBadgeKind`) / `PassqlProgressBar` | 의미별 태그(주제·보조·완료·주황·중요·AI·최신 경향·외울 것·정보·프로): 1px 테두리 + 색 점 + 기본 글자색(주제·보조는 점 없음). 기본 아이콘은 AI(반짝임)·최신 경향(`latestTrend`, 불꽃)만 (#1181). 진행 막대(`height` 두께, `isFillAnimated: false` 면 쓰는 쪽이 차오름을 직접 맞춤) |
 | `PassqlSegmentedProgress` (+`PassqlProgressSegmentState`) / `showPassqlRewardCelebration` | 풀이 상단 칸 N개 진행 바(맞힘 correct·틀림 wrong·지금 칸 accent 숨쉬기, 채점 칸 한 번 튐, #999). 크레딧 보상 창: 동전 팝·빛·불꽃 > +N > 이유 > `UPDATE` 한 줄·실행 결과 > 오늘 크레딧 이전 > 이후 + 기본(accent)·보너스(correct) 게이지. 동작 줄이기면 마지막 모습만 |
 | `PassqlReveal` / `passqlRevealInOrder` | 처음 그려질 때 페이드 + 위로 8px, 순번별 지연(상한 8) (#495) |
 | `PassqlRevealColumn` | 짧은 화면의 묶음을 첫 진입에 차례로 보여 주는 열. `SingleChildScrollView` 안에서 씀 (lazy 목록은 스크롤 때 다시 재생) (#1302) |
@@ -91,7 +91,7 @@ lib/presentation/design/
 | `PassqlLogo` | 라이트/다크 워드마크 |
 | `PassqlAvatar` | 원형 프로필 사진: 이미지 주소 > 원형 자르기(표시 크기로 디코딩), 없음·불러오는 중·실패면 이름 첫 글자 원 (#908) |
 | `PassqlIconButton` | 상단 줄 아이콘 버튼 (닫기 버튼과 같은 크기, 잠금화면 설정 진입, #1269) |
-| `PassqlNotificationBellButton` | 홈 상단 종 아이콘(강조색) + 안 읽은 개수 배지(빨강 `countBadge`, 10 이상 9+, #756). 알림함 진입은 이 버튼으로만 (규칙 테스트) |
+| `PassqlNotificationBellButton` | 홈 상단 종 아이콘(기본 글자색) + 안 읽은 개수 배지(빨강 `countBadge`, 10 이상 9+, #756). 알림함 진입은 이 버튼으로만 (규칙 테스트) |
 | `PassqlLockedPreview` | 잠긴 기능 묶음: 흐린 가짜 미리보기 + 가운데 한 줄(해요체 문장) + 알약 `PRO로 보기`, 영역 전체 탭 > `onUnlock` (#576). 프로 안내 시트는 `widgets/pro/pro_offer_sheet.dart` 의 `showProOfferSheet` |
 | `PassqlPassTicket` (+`PassqlPassTicketTier`, `PassqlPassTicketField`) / `PassqlPassUsageGauge` | passQL PASS 탑승권 (#749): 본문(제목·경로·정보 칸·혜택 아이콘·footer) + 절취선 + 떼는 칸. 무료 회색·프로 그라데이션, 빛줄기·홀로그램·기울기 선택, 동작 줄이기면 효과 정지. 사용량 게이지는 빛이 지나감. 내 프로필·이용권 구매 시트·정보 시트가 쓴다 |
 | `PassqlCreditIcon` | 크레딧 아이콘 에셋(번개 동전, #971). 무료 한도 표시는 이 아이콘 + 숫자로만 (상단 알약 `RemainingSolvesPill`, 프로필 오늘 크레딧, 세트 보너스 줄) |
@@ -157,13 +157,14 @@ lib/presentation/design/
 - 고르는 카드(이용권)는 나란히 놓고 값(가격)을 가장 크게, 선택 표시는 오른쪽 위
 - 받는 방법 카드(크레딧 더 받기)는 아이콘 원 > 이름 > 수량 > 상태 한 줄. 받은 것은 초록, 지금 할 수 있는 것은 강조색
 - 한 시트 안 카드들은 같은 머리 구성(아이콘 타일 + 제목 + 한 줄 설명)을 쓴다
-- 흰 구간 면 위에 흰 카드를 또 얹지 않는다 (카드 안 카드 금지). 구간 면 위에서는 테두리·옅은 바탕으로만 묶는다
+- 구간 판 안에 카드를 또 얹지 않는다 (카드 안 카드 금지). 판 안에서는 옅은 바탕으로만 묶는다
+- 강조색(인디고)은 진행 막대·주 버튼·선택 탭과 선택 상태에만. 큰 숫자·링크·아이콘은 label 또는 secondaryLabel, 보조 버튼(tinted)은 1px 테두리
 - 왼쪽 세로 막대(한쪽 테두리) 상자 금지. 종류는 옅은 바탕·라벨 글자색으로 구분 (규칙 테스트, #1158)
 
 ### 5.6 공통 기준 (앱 전체 다듬기, 2026-11-29 #1181)
 - 문구: 사실을 짧은 명사구나 해요체 한 문장으로. 느낌표는 결과 연출(만점·첫 완료) 한 곳만. "~해 보세요/~볼까요/~드려요" 권유·응원 부연 금지. 화면 부제 기본 없음. 같은 뜻 버튼은 한 단어(나가기 = "닫기")
-- 배지: 행 하나에 최대 1개, 값의 오른쪽 끝. 옅은 바탕 + 글자색만(테두리 없음). 아이콘은 AI(반짝임)·최신 경향(불꽃)만. 이미 색으로 보인 값은 배지로 다시 적지 않음
-- 아이콘: 뜻 > 아이콘 사전 한 곳(`PassqlSemanticIcons`). 반짝임은 AI 전용, PRO 는 `PassqlProIcon` 젬. 목록 행 타일은 한 색(강조색, 설정류는 회색). 빨강·초록·주황은 상태 표시에만. 구간 제목에는 아이콘을 달지 않음
+- 배지: 행 하나에 최대 1개, 값의 오른쪽 끝. 1px 테두리 + 색 점 + 기본 글자색. 아이콘은 AI(반짝임)·최신 경향(불꽃)만. 이미 색으로 보인 값은 배지로 다시 적지 않음
+- 아이콘: 뜻 > 아이콘 사전 한 곳(`PassqlSemanticIcons`). 반짝임은 AI 전용, PRO 는 `PassqlProIcon` 젬. 목록 행 아이콘은 회색 선 아이콘 한 색. 빨강·초록·주황은 상태 표시에만. 구간 제목에는 아이콘을 달지 않음
 - 상자: 강조 상자(`PassqlCallout`)는 화면당 최대 1개. 안내는 목록 묶음 아래 회색 설명글이 기본. 카드 안 카드 금지. 바탕·테두리·그림자 중 하나만. 왼쪽 세로 선 상자 절대 금지
 - 연출: 화면당 등장 연출 1개(가장 중요한 숫자·결과). 목록·설정·본문·목차는 바로 그림
 - 화면 구성: "일러스트 + 제목 + 3줄 목록 + 버튼 2개" 템플릿 금지 > 그림 + 한 줄 + 버튼 하나

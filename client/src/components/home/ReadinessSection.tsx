@@ -41,7 +41,7 @@ export default function ReadinessSection({ progress, isLoading, isError, onRetry
       <section className={`bg-surface-card border border-border rounded-2xl p-4 sm:p-6 mb-4 ${staggerClassName}`}>
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm text-text-secondary">합격 준비도</h2>
-          <span className="text-h1 text-brand">
+          <span className="text-h1 text-text-primary">
             {Math.round(progress.readiness.score * 100)}%
           </span>
         </div>
@@ -74,11 +74,11 @@ export default function ReadinessSection({ progress, isLoading, isError, onRetry
     // readiness 없으면 간략 통계 카드
     <section className={`grid grid-cols-2 gap-3 mb-4 ${staggerClassName}`}>
       <div className="bg-surface-card border border-border rounded-2xl p-4 sm:p-6 flex flex-col items-start">
-        <span className="text-h1 text-brand">{solvedCount}</span>
+        <span className="text-h1 text-text-primary">{solvedCount}</span>
         <span className="text-sm text-text-secondary mt-1">푼 문제</span>
       </div>
       <div className="bg-surface-card border border-border rounded-2xl p-4 sm:p-6 flex flex-col items-start">
-        <span className="text-h1 text-brand">
+        <span className="text-h1 text-text-primary">
           {Math.round(correctRate * 100)}%
         </span>
         <span className="text-sm text-text-secondary mt-1">정답률</span>

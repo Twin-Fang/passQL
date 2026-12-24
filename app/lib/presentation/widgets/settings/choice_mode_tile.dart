@@ -31,8 +31,7 @@ class ChoiceModeTile extends ConsumerWidget {
 
     // 설정 그룹 안의 한 줄로 그린다(카드는 SettingsGroup 이 맡는다).
     return SettingsRow(
-      icon: CupertinoIcons.bolt_fill,
-      iconColor: colors.accent,
+      icon: CupertinoIcons.bolt,
       title: ChoiceGenerationModeDisplay.freshChoicesTitle,
       // 잠김이면 PRO 로 받는 기능(새 보기)을 설명
       subtitle:

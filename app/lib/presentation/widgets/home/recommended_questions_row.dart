@@ -29,10 +29,7 @@ class RecommendedQuestionsRow extends ConsumerWidget {
     return PassqlListRow(
       title: title,
       subtitle: '내 풀이 기록으로 고른 3문제',
-      leading: PassqlIconTile(
-        icon: CupertinoIcons.scope,
-        color: context.passqlColors.accent,
-      ),
+      leading: PassqlIconTile(icon: CupertinoIcons.scope),
       hasChevron: true,
       hasHorizontalPadding: hasHorizontalPadding,
       onTap: () => showPassqlSheet<void>(

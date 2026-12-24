@@ -52,7 +52,7 @@ export default function FreshChoicesToggleRow({ onModeSaved }: FreshChoicesToggl
   return (
     <div>
       <label className="flex items-center gap-3 px-4 py-3.5 cursor-pointer">
-        <SettingsIconTile icon={SETTINGS_ROW_ICONS.freshChoices} tone="brand" />
+        <SettingsIconTile icon={SETTINGS_ROW_ICONS.freshChoices} />
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-medium text-text-primary">{FRESH_CHOICES_TITLE}</span>
           <span className="block text-xs text-text-caption mt-0.5 break-keep">

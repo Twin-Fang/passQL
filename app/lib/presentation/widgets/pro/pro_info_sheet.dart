@@ -213,11 +213,7 @@ class _ProInfoSheetBodyState extends ConsumerState<_ProInfoSheetBody> {
               padding: const EdgeInsets.symmetric(vertical: PassqlSpacing.xxs),
               child: Row(
                 children: [
-                  PassqlIconTile(
-                    icon: benefit.icon,
-                    color: colors.accent,
-                    isCompact: true,
-                  ),
+                  PassqlIconTile(icon: benefit.icon, isCompact: true),
                   const SizedBox(width: PassqlSpacing.xs),
                   Expanded(
                     child: Text(

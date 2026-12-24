@@ -23,10 +23,7 @@ class StudyGuideEntryRow extends ConsumerWidget {
     return PassqlListRow(
       title: title,
       subtitle: _subtitleOf(stageProgresses),
-      leading: PassqlIconTile(
-        icon: PassqlSemanticIcons.studyGuide,
-        color: context.passqlColors.accent,
-      ),
+      leading: PassqlIconTile(icon: PassqlSemanticIcons.studyGuide),
       hasChevron: true,
       hasHorizontalPadding: hasHorizontalPadding,
       onTap: () => context.push(AppRoutes.studyGuide),

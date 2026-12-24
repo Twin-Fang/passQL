@@ -13,18 +13,18 @@ abstract final class PassqlSemanticIcons {
 
   // 반짝임은 AI 전용 (DEC-0059, design_system_rules_test 가 강제)
   static const IconData ai = CupertinoIcons.sparkles;
-  static const IconData latestTrend = CupertinoIcons.flame_fill;
+  static const IconData latestTrend = CupertinoIcons.flame;
 
   // PRO 전용 기능 잠김 (등급 표시는 PassqlProIcon)
   static const IconData proLocked = CupertinoIcons.lock_fill;
 
   // 공부 메뉴
-  static const IconData studyGuide = CupertinoIcons.map_fill;
-  static const IconData mockExam = CupertinoIcons.doc_text_fill;
-  static const IconData concept = CupertinoIcons.lightbulb_fill;
+  static const IconData studyGuide = CupertinoIcons.map;
+  static const IconData mockExam = CupertinoIcons.doc_text;
+  static const IconData concept = CupertinoIcons.lightbulb;
 
   // 앱 기능
-  static const IconData notification = CupertinoIcons.bell_fill;
+  static const IconData notification = CupertinoIcons.bell;
   static const IconData settings = CupertinoIcons.gear;
 
   // 계정·이용권 줄
@@ -33,7 +33,7 @@ abstract final class PassqlSemanticIcons {
       CupertinoIcons.person_crop_circle_badge_checkmark;
   static const IconData date = CupertinoIcons.calendar;
   static const IconData number = CupertinoIcons.number;
-  static const IconData pass = CupertinoIcons.ticket_fill;
+  static const IconData pass = CupertinoIcons.ticket;
   static const IconData passOffer = CupertinoIcons.tag;
   static const IconData purchaseHistory = CupertinoIcons.list_bullet;
   static const IconData purchaseRestore = CupertinoIcons.arrow_clockwise;

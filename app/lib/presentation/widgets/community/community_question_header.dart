@@ -61,7 +61,7 @@ class CommunityQuestionHeader extends ConsumerWidget {
                   child: Text(
                     '문제 보기 ›',
                     style: PassqlTypography.footnoteSemibold.copyWith(
-                      color: colors.accentText,
+                      color: colors.secondaryLabel,
                     ),
                   ),
                 ),

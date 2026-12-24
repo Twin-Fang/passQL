@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
+import 'passql_panel.dart';
 import 'passql_pressable.dart';
 
-/// 그림자 없이 배경 대비로만 구분되는 카드.
+/// 그림자 없이 배경 대비와 1px 선으로 구분되는 카드.
 class PassqlCard extends StatelessWidget {
   const PassqlCard({
     super.key,
@@ -36,10 +37,7 @@ class PassqlCard extends StatelessWidget {
     final body = Container(
       width: double.infinity,
       padding: padding,
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(PassqlRadius.lg),
-      ),
+      decoration: passqlPanelDecoration(colors),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

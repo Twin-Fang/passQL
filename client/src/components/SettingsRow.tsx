@@ -23,7 +23,7 @@ interface SettingsRowProps {
 }
 
 /**
- * 설정 row: 아이콘 타일 > 제목·값(안 들어가면 값이 아래 줄) > action, 구분선은 부모의 divide-y
+ * 설정 row: 아이콘 > 제목·값(안 들어가면 값이 아래 줄) > action, 구분선은 부모의 divide-y
  */
 export default function SettingsRow({
   icon,

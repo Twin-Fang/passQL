@@ -42,8 +42,8 @@ class HomePage extends ConsumerWidget {
     final homeAsync = ref.watch(homeDataProvider);
 
     return Scaffold(
-      // 구간 면(card) 위에 상단 바가 놓이고, 구간 사이 띠만 화면 배경색 (#701)
-      backgroundColor: context.passqlColors.card,
+      // 화면 배경 위에 상단 바와 구간 판이 놓임 (#701)
+      backgroundColor: context.passqlColors.background,
       // 새로고침 실패 시 이전 데이터 유지 (오류 화면은 첫 조회 실패에만)
       body: homeAsync.when(
         skipError: true,
@@ -122,8 +122,8 @@ class _HomeShell extends ConsumerWidget {
   }
 }
 
-/// 홈 구간 목록: 좌우 끝까지 닿는 구간 면 사이에 [PassqlSectionGap] 띠 (#701)
-/// 숨은 구간은 목록에서 빠져 띠가 연달아 생기지 않는다
+/// 홈 구간 목록: 구간 판 사이 [PassqlSectionGap] 간격 (#701)
+/// 숨은 구간은 목록에서 빠져 간격이 연달아 생기지 않는다
 class _HomeContent extends ConsumerWidget {
   final HomeData data;
 
@@ -162,14 +162,13 @@ class _HomeContent extends ConsumerWidget {
     // 위 구간들: 내 상태 > 오늘 할 일
     // 늘 보이는 구간 3개(첫 구간·오늘의 세트·더 풀기) + 조건부(가답안), 다른 탭에 있는 구간은 두지 않음 (#1198)
     final sections = <Widget>[
-      // 첫 구간: 인사·공지 > 합격 준비도 (위 여백은 상단 바가 가짐)
-      // 상태를 먼저 보여 주고, 오늘의 세트 버튼은 다음 구간으로 내려 엄지가 닿는 자리에 둔다
-      PassqlSection(
+      // 첫 자리: 인사·다음에 할 일·공지 (판 없이 바탕 위, 위 여백은 상단 바가 가짐)
+      Padding(
         padding: const EdgeInsets.fromLTRB(
           PassqlSpacing.md,
           PassqlSpacing.xs,
           PassqlSpacing.md,
-          PassqlSpacing.lg,
+          0,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -195,15 +194,12 @@ class _HomeContent extends ConsumerWidget {
                 onDismiss: () => dismissHomeNotice(ref, notice.noticeUuid),
               ),
             ],
-            // 인사 덩어리와 준비도를 확실히 떼어 놓는다
-            if (status != null) ...[
-              if (greeting != null || notice != null)
-                const SizedBox(height: PassqlSpacing.xxl),
-              status,
-            ],
           ],
         ),
       ),
+
+      // 합격 준비도(없으면 푼 문제·정답률) 판
+      if (status != null) PassqlSection(child: status),
 
       // 가답안·가채점 (#1075): 시험 직후 가장 궁금한 것이라 상태 구간 바로 다음
       if (examAnswerEntry != null)
@@ -265,7 +261,7 @@ class _HomeContent extends ConsumerWidget {
 
     final items = <Widget>[
       ..._withGaps(sections),
-      // 맨 아래 광고 구간: 광고가 뜬 뒤에만 자기 앞 띠와 면을 그림
+      // 맨 아래 광고 구간: 광고가 뜬 뒤에만 자기 앞 간격과 판을 그림
       const AdInlineCard(placement: AdPlacement.bannerHome, isSection: true),
     ];
 
@@ -276,7 +272,7 @@ class _HomeContent extends ConsumerWidget {
     );
   }
 
-  /// 구간 사이마다 띠
+  /// 구간 사이마다 간격
   static List<Widget> _withGaps(List<Widget> sections) => [
     for (var i = 0; i < sections.length; i++) ...[
       if (i > 0) const PassqlSectionGap(),

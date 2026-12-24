@@ -49,7 +49,7 @@ class ProfileTodayFreeUsage extends ConsumerWidget {
                 trailing: Text(
                   '$remaining / $limit',
                   style: PassqlTypography.headline.copyWith(
-                    color: context.passqlColors.accentText,
+                    color: context.passqlColors.label,
                     fontFeatures: PassqlTypography.tabular,
                   ),
                 ),

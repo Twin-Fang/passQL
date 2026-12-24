@@ -15,16 +15,12 @@ class WrongNotesShortcutRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.passqlColors;
     final isWrongNotesLocked = ref.watch(shouldShowProUiProvider);
     // 개수는 불러오기 전·실패·잠금이면 숨김 (잠금이면 Provider 가 요청 없이 null)
     final wrongCount = ref.watch(wrongQuestionTotalCountProvider).valueOrNull;
     return PassqlListRow(
       title: '오답 노트',
-      leading: PassqlIconTile(
-        icon: PassqlSemanticIcons.wrongAnswer,
-        color: colors.accent,
-      ),
+      leading: PassqlIconTile(icon: CupertinoIcons.xmark_circle),
       trailing: wrongCount == null ? null : Text('$wrongCount'),
       hasChevron: true,
       onTap: isWrongNotesLocked

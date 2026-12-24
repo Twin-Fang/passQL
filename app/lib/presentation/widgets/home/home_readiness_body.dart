@@ -104,7 +104,7 @@ class _ReadinessGuideRow extends StatelessWidget {
     final colors = context.passqlColors;
     final tapAction = onTap;
     if (tapAction == null) {
-      return Text(
+      return PassqlKeepAllText(
         message,
         style: PassqlTypography.subheadline.copyWith(
           color: colors.secondaryLabel,
@@ -171,7 +171,7 @@ class _RingCenterLabel extends StatelessWidget {
             Text(
               '$displayedPercent%',
               style: PassqlTypography.largeTitle.copyWith(
-                color: colors.accentText,
+                color: colors.label,
                 fontFeatures: PassqlTypography.tabular,
               ),
             ),
@@ -218,7 +218,7 @@ class _ReadinessMetricRow extends StatelessWidget {
             Text(
               valueText,
               style: PassqlTypography.headline.copyWith(
-                color: colors.accentText,
+                color: colors.label,
                 fontFeatures: PassqlTypography.tabular,
               ),
             ),

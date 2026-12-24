@@ -35,13 +35,13 @@ class PassqlSectionLink extends StatelessWidget {
             Text(
               label,
               style: PassqlTypography.subheadlineSemibold.copyWith(
-                color: colors.accentText,
+                color: colors.secondaryLabel,
               ),
             ),
             Icon(
               CupertinoIcons.chevron_forward,
               size: PassqlIconSize.md,
-              color: colors.accentText,
+              color: colors.secondaryLabel,
             ),
           ],
         ),

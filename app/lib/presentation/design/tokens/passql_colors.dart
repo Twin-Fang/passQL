@@ -38,6 +38,7 @@ class PassqlColors extends ThemeExtension<PassqlColors> {
     required this.figurePaper,
     required this.figureInk,
     required this.separator,
+    required this.outline,
     required this.fill,
     required this.glass,
     required this.imageViewerBackground,
@@ -110,6 +111,9 @@ class PassqlColors extends ThemeExtension<PassqlColors> {
   /// 문제 그림 위 선·아이콘 (흰 종이 위라 두 테마 모두 진한 검정, 생성기 LINE_COLOR 와 같음)
   final Color figureInk;
   final Color separator;
+
+  /// 배지·보조 버튼 테두리 (separator 보다 한 단 진하게)
+  final Color outline;
   final Color fill;
   final Color glass;
 
@@ -163,7 +167,8 @@ class PassqlColors extends ThemeExtension<PassqlColors> {
     cardElevated: Color(0xFFFFFFFF),
     figurePaper: Color(0xFFFFFFFF),
     figureInk: Color(0xFF1C1C1E),
-    separator: Color(0x4A3C3C43),
+    separator: Color(0xFFE3E3E8),
+    outline: Color(0xFFD1D1D6),
     fill: Color(0x1F787880),
     glass: Color(0xB3F9F9F9),
     imageViewerBackground: Color(0xFF000000),
@@ -204,14 +209,15 @@ class PassqlColors extends ThemeExtension<PassqlColors> {
     secondaryLabel: Color(0xFFAEAEB2),
     tertiaryLabel: Color(0x4DEBEBF5),
     iconSecondary: Color(0xFF8E8E93),
-    background: Color(0xFF000000),
-    card: Color(0xFF1C1C1E),
-    cardElevated: Color(0xFF2C2C2E),
+    background: Color(0xFF151515),
+    card: Color(0xFF1F1F1F),
+    cardElevated: Color(0xFF2A2A2A),
     figurePaper: Color(0xFFFFFFFF),
     figureInk: Color(0xFF1C1C1E),
-    separator: Color(0x99545458),
+    separator: Color(0xFF2C2C2C),
+    outline: Color(0xFF484848),
     fill: Color(0x3D787880),
-    glass: Color(0xB31D1D1D),
+    glass: Color(0xB3151515),
     imageViewerBackground: Color(0xFF000000),
     onImageViewer: Color(0xFFFFFFFF),
     // 탑승권: 다크는 그림자 대신 보라 빛 32% (65%는 너무 밝다는 시안 피드백)
@@ -254,6 +260,7 @@ class PassqlColors extends ThemeExtension<PassqlColors> {
     figurePaper: figurePaper,
     figureInk: figureInk,
     separator: separator,
+    outline: outline,
     fill: fill,
     glass: glass,
     imageViewerBackground: imageViewerBackground,
@@ -303,6 +310,7 @@ class PassqlColors extends ThemeExtension<PassqlColors> {
       figurePaper: lerpColor(figurePaper, other.figurePaper),
       figureInk: lerpColor(figureInk, other.figureInk),
       separator: lerpColor(separator, other.separator),
+      outline: lerpColor(outline, other.outline),
       fill: lerpColor(fill, other.fill),
       glass: lerpColor(glass, other.glass),
       imageViewerBackground: lerpColor(

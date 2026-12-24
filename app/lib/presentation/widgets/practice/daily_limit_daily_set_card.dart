@@ -29,10 +29,7 @@ class DailyLimitDailySetCard extends StatelessWidget {
           // 머리: 광고 카드와 같은 구성 (아이콘 타일 + 제목 + 한 줄 설명)
           Row(
             children: [
-              PassqlIconTile(
-                icon: CupertinoIcons.square_list_fill,
-                color: colors.accent,
-              ),
+              PassqlIconTile(icon: CupertinoIcons.square_list),
               const SizedBox(width: PassqlSpacing.sm),
               Expanded(
                 child: Column(
