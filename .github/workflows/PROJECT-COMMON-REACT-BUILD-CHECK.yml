@@ -6,11 +6,13 @@ on:
     paths:
       - 'client/**'
       - 'api-contract/**'
+      - 'docs/architecture/rules/**'
   pull_request:
     branches: [ main ]
     paths:
       - 'client/**'
       - 'api-contract/**'
+      - 'docs/architecture/rules/**'
 
 jobs:
   Build-Check:
@@ -37,6 +39,11 @@ jobs:
         run: |
           npm run gen:api
           git diff --exit-code -- src/types/generated/ || (echo "src/types/generated 가 계약과 다름: npm run gen:api 후 커밋" && exit 1)
+
+      # docs/architecture/rules 의 client- 동결 규칙 (#1367)
+      - name: 아키텍처 규칙 검사
+        working-directory: client
+        run: npm run test:architecture
 
       - name: 🔨 Build (TypeScript + Vite)
         working-directory: client
