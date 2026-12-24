@@ -302,13 +302,6 @@ jobs:
           python3 .github/scripts/ios_release.py precheck-version --mode release \
             --version "$VERSION" --bundle-id "$APP_IDENTIFIER"
 
-      # 최종 배포 모드 확정 (설정 파일이 올릴 수 있음): 심사 실행은 빌드 전에 새 소식이 있어야 함
-      - name: Resolve store deploy config
-        working-directory: ${{ github.workspace }}
-        env:
-          INPUT_DEPLOY_MODE: ${{ github.event.inputs.deploy_mode }}
-        run: python3 .github/scripts/store_deploy_config.py resolve --platform ios
-
       - name: 릴리즈 노트 생성
         id: release_notes
         working-directory: ${{ github.workspace }}   # CHANGELOG.json·changelog_manager.py·final_release_notes.txt(upload 짝)는 레포 루트 기준

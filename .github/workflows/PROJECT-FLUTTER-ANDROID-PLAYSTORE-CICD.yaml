@@ -179,13 +179,6 @@ jobs:
           echo "TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')" >> $GITHUB_ENV
           echo "PROJECT_TYPE=${{ env.PROJECT_TYPE }}" >> $GITHUB_ENV
 
-      # 최종 배포 모드 확정 (설정 파일이 올릴 수 있음): 심사 실행은 빌드 전에 새 소식이 있어야 함
-      - name: Resolve store deploy config
-        working-directory: ${{ github.workspace }}
-        env:
-          INPUT_DEPLOY_MODE: ${{ github.event.inputs.deploy_mode }}
-        run: python3 .github/scripts/store_deploy_config.py resolve --platform android
-
       # CHANGELOG.json에서 릴리즈 노트 추출 - changelog_manager.py 사용
       - name: 릴리즈 노트 생성
         id: release_notes
