@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
+import 'passql_keep_all_text.dart';
 import 'passql_semantic_button.dart';
 
 /// 세그먼트 한 칸: 값, 보이는 이름, (선택) 읽을 문구·오른쪽 부가 요소
@@ -214,10 +215,17 @@ class _SegmentCell<T> extends StatelessWidget {
                     style: PassqlTypography.subheadlineSemibold.copyWith(
                       color: isSelected ? colors.label : colors.secondaryLabel,
                     ),
-                    // 칸보다 긴 이름은 말줄임 대신 줄여서 전부 보임 (#1380)
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(segment.label, maxLines: 1),
+                    // 칸보다 긴 이름은 말줄임 대신 낱말 단위 두 줄 (#1380)
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: PassqlSegmentedControl._trackPadding,
+                      ),
+                      child: PassqlKeepAllText(
+                        segment.label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                 ),
