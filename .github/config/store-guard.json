@@ -1,0 +1,7 @@
+{
+  "health_urls": ["https://api.passql.suhsaechan.kr/actuator/health"],
+  "required_pages": [
+    {"file": "client/src/constants/siteUrls.ts", "constant": "PUBLIC_LEGAL_SITE_URL", "path": "/terms.html"},
+    {"file": "client/src/constants/siteUrls.ts", "constant": "PUBLIC_LEGAL_SITE_URL", "path": "/privacy.html"}
+  ]
+}
