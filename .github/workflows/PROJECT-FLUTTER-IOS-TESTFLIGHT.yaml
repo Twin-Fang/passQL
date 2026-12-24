@@ -288,7 +288,7 @@ jobs:
 
           if [ -f "CHANGELOG.json" ]; then
             python3 ./.github/scripts/changelog_manager.py generate-md
-            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store
+            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store --platform ios
 
             # 추출 결과가 비면 기본 문구로 대체
             if [ ! -s final_release_notes.txt ]; then
