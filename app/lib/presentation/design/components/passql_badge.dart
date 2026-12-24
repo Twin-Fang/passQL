@@ -66,10 +66,13 @@ class PassqlBadge extends StatelessWidget {
   static bool _hasDot(PassqlBadgeKind kind) =>
       kind != PassqlBadgeKind.topic && kind != PassqlBadgeKind.neutral;
 
+  static bool _isVerdict(PassqlBadgeKind kind) =>
+      kind == PassqlBadgeKind.success || kind == PassqlBadgeKind.important;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
-    final (dotColor, _) = tonesOf(kind, colors);
+    final (dotColor, textTone) = tonesOf(kind, colors);
     final badgeIcon = icon ?? _defaultIconOf(kind);
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -103,7 +106,8 @@ class PassqlBadge extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: PassqlTypography.captionSemibold.copyWith(
-                color: colors.label,
+                // 정답·오답(중요) 배지는 글자도 의미색 유지
+                color: _isVerdict(kind) ? textTone : colors.label,
               ),
             ),
           ),
