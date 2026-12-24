@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/word_wrap.dart';
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
 import 'passql_loading_indicator.dart';
@@ -76,8 +77,10 @@ class PassqlButton extends StatelessWidget {
                 const SizedBox(width: PassqlSpacing.xs),
               ],
               Flexible(
+                // 좁은 버튼에서 낱말 단위 줄바꿈 (#1380)
                 child: Text(
-                  label,
+                  keepWordsTogether(label),
+                  semanticsLabel: label,
                   style: labelStyle,
                   textAlign: TextAlign.center,
                 ),
