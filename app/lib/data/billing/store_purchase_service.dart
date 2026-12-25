@@ -48,6 +48,12 @@ abstract class StorePurchaseService implements ProPurchasePort {
   /// 결제 창 밖에서 확인된 구매로 프로가 됨 (지연 결제 완료 등)
   Stream<void> get backgroundProUnlocks => _backgroundUnlockController.stream;
 
+  @override
+  String? otherAccountNumber;
+
+  @protected
+  String? get memberUuidNow => _readMemberUuid();
+
   /// 결제 창이 열려 결과를 기다리는 중인가
   @protected
   bool get hasActivePurchase => _activePurchase != null;

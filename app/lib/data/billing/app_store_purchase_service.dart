@@ -54,12 +54,38 @@ class AppStorePurchaseService extends StorePurchaseService {
     );
     switch (errorCode) {
       case _duplicateTransactionErrorCode:
+        // 남은 거래가 다른 계정 것이면 서버가 받지 않음 > 어느 계정인지 알려 줌 (#1389)
+        otherAccountNumber = await _findOtherAccountNumber();
+        if (otherAccountNumber != null) {
+          completeActivePurchase(ProPurchaseOutcome.otherAccount);
+          return;
+        }
         await completeActivePurchaseFromServerPlan();
       case _productNotFoundErrorCode:
         completeActivePurchase(ProPurchaseOutcome.unavailable);
       default:
         completeActivePurchase(ProPurchaseOutcome.failed);
     }
+  }
+
+  /// 끝나지 않은 거래의 구매 계정이 지금 회원과 다르면 그 회원 번호 (값이 없거나 조회 실패면 null)
+  /// 거래는 지우지 않음: 결제한 계정으로 로그인하면 그대로 확인됨
+  Future<String?> _findOtherAccountNumber() async {
+    final memberUuid = memberUuidNow?.toLowerCase();
+    if (memberUuid == null) return null;
+    try {
+      for (final purchase in await loadUnverifiedPurchases()) {
+        final token = purchase is SK2PurchaseDetails
+            ? purchase.appAccountToken?.toLowerCase()
+            : null;
+        if (token != null && token.length >= 8 && token != memberUuid) {
+          return 'PQL-${token.substring(0, 8).toUpperCase()}';
+        }
+      }
+    } on Object catch (error) {
+      AppLogger.warn('billing', 'unfinished lookup failed : $error');
+    }
+    return null;
   }
 
   @override
