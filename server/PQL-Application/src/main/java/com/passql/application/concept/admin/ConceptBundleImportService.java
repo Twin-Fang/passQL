@@ -27,8 +27,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -70,11 +73,12 @@ public class ConceptBundleImportService {
 
         int createdCount = 0;
         int updatedCount = 0;
+        int reorderedCheckQuestionCount = 0;
         for (ConceptBundleItem item : bundle.concepts()) {
             boolean isNew = conceptTagRepository.findByTagKey(item.tagKey()).isEmpty();
             ConceptTag concept = saveConcept(item, topicByCode.get(item.topicCode()));
             saveDoc(concept, item);
-            replaceCheckQuestions(concept.getConceptTagUuid(), item.checkQuestions());
+            reorderedCheckQuestionCount += replaceCheckQuestions(concept.getConceptTagUuid(), item.checkQuestions());
             replaceRelatedQuestions(concept.getConceptTagUuid(), item.relatedQuestionUuids());
             if (isNew) {
                 createdCount++;
@@ -82,8 +86,9 @@ public class ConceptBundleImportService {
                 updatedCount++;
             }
         }
-        log.info("[concept learning] bundle imported : created={}, updated={}", createdCount, updatedCount);
-        return new ConceptBundleImportResult(createdCount, updatedCount);
+        log.info("[concept learning] bundle imported : created={}, updated={}, reordered={}",
+            createdCount, updatedCount, reorderedCheckQuestionCount);
+        return new ConceptBundleImportResult(createdCount, updatedCount, reorderedCheckQuestionCount);
     }
 
     /** 개념 행 생성·갱신 (새 개념 DRAFT, 기존 공개 상태 유지) */
@@ -119,11 +124,13 @@ public class ConceptBundleImportService {
         conceptDocRepository.save(doc);
     }
 
-    /** 확인 문제 교체: 같은 순서의 문제는 UUID 유지하고 내용만 갱신 (회원 진도가 UUID 기준) > 빠진 순서 삭제 */
-    private void replaceCheckQuestions(UUID conceptUuid, List<ConceptBundleCheckQuestion> questions) {
+    /** 확인 문제 교체: 같은 순서의 문제는 UUID 유지하고 내용만 갱신 (회원 진도가 UUID 기준) > 빠진 순서 삭제 > 순서가 바뀐 문제 수 */
+    private int replaceCheckQuestions(UUID conceptUuid, List<ConceptBundleCheckQuestion> questions) {
         Map<Integer, ConceptCheckQuestion> remainingByOrder = checkQuestionRepository
             .findByConceptTagUuidOrderBySortOrderAsc(conceptUuid).stream()
             .collect(Collectors.toMap(ConceptCheckQuestion::getSortOrder, Function.identity()));
+        // 내용 갱신 전에 셈 (아래에서 기존 문제의 지문이 바뀜)
+        int reorderedCount = countReordered(remainingByOrder.values(), questions);
         for (ConceptBundleCheckQuestion bundleQuestion : questions) {
             ConceptCheckQuestion question = remainingByOrder.remove(bundleQuestion.sortOrder());
             if (question == null) {
@@ -139,6 +146,20 @@ public class ConceptBundleImportService {
             replaceChoices(checkQuestionRepository.save(question).getConceptCheckQuestionUuid(), bundleQuestion.choices());
         }
         checkQuestionRepository.deleteAll(remainingByOrder.values());
+        return reorderedCount;
+    }
+
+    /** 같은 지문(본문 + SQL)이 저장된 순서와 다른 순서로 들어온 문제 수 */
+    private static int countReordered(Collection<ConceptCheckQuestion> stored, List<ConceptBundleCheckQuestion> incoming) {
+        Map<List<String>, Set<Integer>> storedOrdersByStem = stored.stream().collect(Collectors.groupingBy(
+            question -> Arrays.asList(question.getStem(), question.getStemSql()),
+            Collectors.mapping(ConceptCheckQuestion::getSortOrder, Collectors.toSet())));
+        return (int) incoming.stream()
+            .filter(question -> {
+                Set<Integer> storedOrders = storedOrdersByStem.get(Arrays.asList(question.stem(), question.stemSql()));
+                return storedOrders != null && !storedOrders.contains(question.sortOrder());
+            })
+            .count();
     }
 
     /** 보기 교체: 같은 키는 갱신 (키 유니크 제약) > 빠진 키 삭제 */
