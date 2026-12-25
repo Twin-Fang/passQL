@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/auth/auth_session.dart';
 import '../../core/auth/member_suspension_signal.dart';
@@ -94,7 +95,10 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
         _requestServerLogin(credential),
       );
       // 탈퇴 시 연결 해제 분기용 제공자 기록 (이전 계정 세션은 통째로 교체)
-      final session = result.session.withAuthProvider(credential.provider);
+      final session = result.session.withSignInDetails(
+        authProvider: credential.provider,
+        loginId: const Uuid().v4(),
+      );
       await ref.read(tokenStoreProvider).save(session);
       // 신규 가입은 이 응답에서만 알 수 있어 기록부터 한다. 세션 반영보다 먼저여야 라우터가 홈 대신 온보딩으로 보낸다.
       if (result.isNewMember) {
@@ -239,6 +243,8 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
     if (state.valueOrNull == null) return;
     ref.read(loginNoticeProvider.notifier).state = sessionExpiredNoticeMessage;
     state = const AsyncData(null);
+    // 회원 로그 파기 (다음 계정에 이전 로그가 첨부되지 않게, 다른 로그아웃 경로와 동일)
+    unawaited(AppLogger.clear());
   }
 
   // 세션 만료로 로그인 화면에 돌아왔을 때 안내

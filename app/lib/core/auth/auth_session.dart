@@ -28,6 +28,7 @@ class AuthSession {
     required this.memberUuid,
     required this.nickname,
     this.authProvider,
+    this.loginId,
   });
 
   final String accessToken;
@@ -38,6 +39,12 @@ class AuthSession {
   /// 로그인한 제공자 (탈퇴 시 연결 해제 분기 기준). 이전 버전에서 저장한 세션은 null
   final SocialProvider? authProvider;
 
+  /// 로그인 1회마다 새 값 (토큰 회전·닉네임 변경에도 유지). 이전 버전에서 저장한 세션은 null
+  final String? loginId;
+
+  /// 로그인 세션 구분값: 회원 + 로그인 1회 (같은 회원의 재로그인도 다른 값)
+  String get loginSessionKey => '$memberUuid/${loginId ?? ''}';
+
   /// 닉네임만 바뀌는 경우(변경, 재생성)에는 나머지 정보는 유지한다.
   AuthSession withNickname(String nickname) => AuthSession(
     accessToken: accessToken,
@@ -45,15 +52,20 @@ class AuthSession {
     memberUuid: memberUuid,
     nickname: nickname,
     authProvider: authProvider,
+    loginId: loginId,
   );
 
-  /// 로그인 요청에 쓴 제공자 기록 (로그인 응답에는 제공자가 없음)
-  AuthSession withAuthProvider(SocialProvider authProvider) => AuthSession(
+  /// 로그인 직후 1회: 요청에 쓴 제공자(로그인 응답에는 없음)와 이번 로그인 구분값 기록
+  AuthSession withSignInDetails({
+    required SocialProvider authProvider,
+    required String loginId,
+  }) => AuthSession(
     accessToken: accessToken,
     refreshToken: refreshToken,
     memberUuid: memberUuid,
     nickname: nickname,
     authProvider: authProvider,
+    loginId: loginId,
   );
 
   /// 재발급 시에는 토큰만 바뀌므로 나머지 정보는 유지한다.
@@ -66,6 +78,7 @@ class AuthSession {
     memberUuid: memberUuid,
     nickname: nickname,
     authProvider: authProvider,
+    loginId: loginId,
   );
 }
 

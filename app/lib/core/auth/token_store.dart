@@ -44,6 +44,7 @@ class TokenStore {
   static const String _memberField = 'memberUuid';
   static const String _nicknameField = 'nickname';
   static const String _providerField = 'authProvider';
+  static const String _loginIdField = 'loginId';
 
   // 옛 키 5개
   static const List<String> _legacyKeys = [
@@ -125,6 +126,7 @@ class TokenStore {
         authProvider: SocialProvider.fromServerValue(
           fields[_providerField] as String?,
         ),
+        loginId: fields[_loginIdField] as String?,
       );
     } catch (_) {
       return null;
@@ -204,6 +206,7 @@ class TokenStore {
         _memberField: session.memberUuid,
         _nicknameField: session.nickname,
         _providerField: session.authProvider?.serverValue,
+        _loginIdField: session.loginId,
       }),
       iOptions: _writeIosOptions,
     );
