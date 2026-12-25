@@ -147,7 +147,7 @@ public class QuestionController implements QuestionControllerDocs {
         // 프로 또는 오늘의 세트 문제만 실행 (문제 기준이라 어노테이션 잠금 대신 직접 판정, #992)
         questionFeatureAccessPolicy.requireFeature(loginMember.memberUuid(), ProFeature.SQL_EXECUTION, questionUuid);
         // questionUuid.toString()이 아닌 question의 sandboxDbName 기반으로 실행
-        return ResponseEntity.ok(questionExecutionService.executeChoice(questionUuid, request.sql()));
+        return ResponseEntity.ok(questionExecutionService.executeChoice(loginMember.memberUuid(), questionUuid, request.sql()));
     }
 
     @PostMapping(value = "/{questionUuid}/generate-choices", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
