@@ -14,6 +14,9 @@
     // 사유 코드 > 표시 이름 (StoreDisposalReason)
     const REASON_LABEL_BY_CODE = { REFUNDED: '환불됨', ACCOUNT_GONE: '계정 없음', ALREADY_APPLIED: '이미 반영' };
 
+    // 처리 대상이 아닌 상태 > 안내 (StoreDisposalSettlement)
+    const SETTLED_LABEL_BY_CODE = { GRANTED: '이미 지급됨', REFUNDED: '이미 환불됨' };
+
     const previousButton = document.getElementById('storeDisposalPreviousButton');
     const nextButton = document.getElementById('storeDisposalNextButton');
     const tableBody = document.getElementById('storeDisposalBody');
@@ -24,6 +27,10 @@
         if (row.handledAt) {
             return '<td class="text-xs whitespace-nowrap">' + escapeHtml(row.handledBy) + '<br>'
                 + escapeHtml(formatDateTime(row.handledAt)) + '</td>';
+        }
+        if (SETTLED_LABEL_BY_CODE[row.settlement]) {
+            return '<td class="text-xs text-base-content/50 whitespace-nowrap">'
+                + SETTLED_LABEL_BY_CODE[row.settlement] + ', 할 일 없음</td>';
         }
         if (!canWriteAdmin()) return '<td class="text-xs text-warning">미처리</td>';
         return '<td><button type="button" class="btn btn-xs" data-disposal-uuid="'
@@ -63,7 +70,8 @@
             loadDisposals(currentPage);
         } catch (error) {
             AdminUi.showError(error);
-            buttonElement.disabled = false;
+            // 그 사이 상태가 바뀐 경우(다른 관리자 표시·환불)를 다시 보여 줌
+            loadDisposals(currentPage);
         }
     }
 

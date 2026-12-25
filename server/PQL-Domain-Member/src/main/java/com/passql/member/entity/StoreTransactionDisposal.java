@@ -67,13 +67,4 @@ public class StoreTransactionDisposal extends BaseEntity {
     private LocalDateTime handledAt;
 
     private String handledBy;
-
-    /** 처리함 표시: 처음 한 번만 (먼저 표시한 사람·시각 유지) */
-    public void markHandled(String adminUsername, LocalDateTime now) {
-        if (handledAt != null) {
-            return;
-        }
-        this.handledAt = now;
-        this.handledBy = adminUsername;
-    }
 }

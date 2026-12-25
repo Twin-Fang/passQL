@@ -77,12 +77,12 @@ public interface AdminBillingManagementApiControllerDocs {
     @ApiLogs({
         @ApiLog(date = "2026.12.25", author = Author.SUHSAECHAN, issueNumber = 1389, description = "못 쓴 거래 목록 API 추가"),
     })
-    @Operation(summary = "못 쓴 거래 목록", description = "지급 없이 끝낸 App Store 거래, 정리 최신순: 거래 번호(가림)·상품·구매 시각·금액·사유·결제 계정·요청 계정·처리 표시")
+    @Operation(summary = "못 쓴 거래 목록", description = "지급 없이 끝낸 App Store 거래, 정리 최신순: 거래 번호(가림)·상품·구매 시각·금액·사유·결제 계정·요청 계정·지급/환불 상태(settlement)·처리 표시")
     ResponseEntity<AdminStoreDisposalPageResponse> getDisposals(int page, int size);
 
     @ApiLogs({
         @ApiLog(date = "2026.12.25", author = Author.SUHSAECHAN, issueNumber = 1389, description = "못 쓴 거래 처리 표시 API 추가"),
     })
-    @Operation(summary = "못 쓴 거래 처리함 표시", description = "표시한 관리자 아이디·시각 저장 (ADMIN). 이미 표시한 건은 처음 값 유지. 환불·지급은 하지 않음")
+    @Operation(summary = "못 쓴 거래 처리함 표시", description = "표시한 관리자 아이디·시각 저장 (ADMIN). 지급·환불된 거래는 400, 이미 표시한 건은 409. 환불·지급은 하지 않음")
     ResponseEntity<AdminStoreDisposalResponse> markDisposalHandled(UUID storeTransactionDisposalUuid);
 }
