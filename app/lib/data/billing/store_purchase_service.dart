@@ -10,7 +10,7 @@ import '../sources/billing_api.dart';
 
 /// 스토어 결제 어댑터 공통 (Play·App Store): 상품 조회·보관, 결제 창 결과 대기, 서버 확인 중복 합치기, 구매 처리 완료, 등급 갱신
 /// 스토어별 차이 4개만 하위 클래스: 결제 창 열기, 구매 갱신 해석, 미확인 구매 목록, 서버 확인 요청
-/// 구매 처리 완료(completePurchase)는 서버 확인 성공 뒤에만 (실패 구매는 스토어에 남겨 다음 재전송에서 다시)
+/// 구매 처리 완료(completePurchase)는 서버 확인 성공 또는 서버가 정리 기록한 경우에만 (그 외 실패 구매는 스토어에 남겨 다음 재전송에서 다시)
 abstract class StorePurchaseService implements ProPurchasePort {
   StorePurchaseService({
     required this.billingApi,

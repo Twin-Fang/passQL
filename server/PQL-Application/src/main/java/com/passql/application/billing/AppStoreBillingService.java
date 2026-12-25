@@ -128,7 +128,7 @@ public class AppStoreBillingService {
     }
 
     /** App Store 거래 > purchase_token 저장값 ("appstore:" + transactionId) */
-    static String toPurchaseToken(String transactionId) {
+    public static String toPurchaseToken(String transactionId) {
         return PURCHASE_TOKEN_PREFIX + transactionId;
     }
 
