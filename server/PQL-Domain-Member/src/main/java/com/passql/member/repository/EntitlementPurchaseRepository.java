@@ -28,7 +28,7 @@ public interface EntitlementPurchaseRepository extends JpaRepository<Entitlement
     /** 주문 번호로 이력 조회 (환불 알림 대응) */
     Optional<EntitlementPurchase> findByOrderId(String orderId);
 
-    /** 주문 번호로 잠금 조회 (같은 환불 취소 알림이 동시에 와도 한 번만 되살림) */
+    /** 주문 번호로 잠금 조회 (App Store 회수·환불 취소가 같은 구매를 동시에 바꾸지 않게) */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT purchase FROM EntitlementPurchase purchase WHERE purchase.orderId = :orderId")
     Optional<EntitlementPurchase> findForUpdateByOrderId(@Param("orderId") String orderId);
