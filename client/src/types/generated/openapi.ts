@@ -4147,6 +4147,11 @@ export interface components {
             topics: components["schemas"]["TopicResult"][];
             /** Format: int32 */
             totalScore: number;
+            /**
+             * Format: int32
+             * @description 마감 뒤에 도착해 반영하지 않은 답의 수 (제출 응답에만, 그 외 0)
+             */
+            unappliedAnswerCount: number;
         };
         MockExamRoundListResponse: {
             examRule: components["schemas"]["MockExamRuleResponse"];

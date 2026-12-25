@@ -56,8 +56,8 @@ public class MockExamService {
 
     /** 제출 > 결과 (멱등) */
     public MockExamResultResponse submit(UUID memberUuid, UUID attemptUuid, MockExamSubmitRequest request) {
-        attemptService.submit(memberUuid, attemptUuid, request);
-        return getResult(memberUuid, attemptUuid);
+        int unappliedAnswerCount = attemptService.submit(memberUuid, attemptUuid, request);
+        return getResult(memberUuid, attemptUuid).withUnappliedAnswerCount(unappliedAnswerCount);
     }
 
     /** 결과: 다음에 할 일 판정 > 무료면 프로 묶음 제거 (조회 시점 등급, 나중에 프로가 되면 그대로 열림) */
