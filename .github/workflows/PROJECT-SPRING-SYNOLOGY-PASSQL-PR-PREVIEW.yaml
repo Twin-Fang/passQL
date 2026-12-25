@@ -548,6 +548,8 @@ jobs:
 
       - name: 배포 완료 코멘트
         uses: actions/github-script@v7
+        env:
+          PR_REF: ${{ steps.pr.outputs.ref }}
         with:
           script: |
             const commentId = ${{ steps.progress.outputs.comment_id }};
@@ -579,7 +581,7 @@ jobs:
             envRows.push(`| **컨테이너** | \`${projectName}-pr-${prNumber}\` |`);
             envRows.push(`| **커밋** | \`${sha}\` |`);
 
-            const branchName = '${{ steps.pr.outputs.ref }}';
+            const branchName = process.env.PR_REF;
 
             const body = [
               '## ✅ PR Preview 배포 완료!',
@@ -816,9 +818,11 @@ jobs:
       - name: 브랜치 존재 확인
         id: check_branch
         uses: actions/github-script@v7
+        env:
+          GET_BRANCH_FROM_ISSUE_BRANCH_NAME: ${{ needs.get-branch-from-issue.outputs.branch_name }}
         with:
           script: |
-            const branchName = '${{ needs.get-branch-from-issue.outputs.branch_name }}';
+            const branchName = process.env.GET_BRANCH_FROM_ISSUE_BRANCH_NAME;
             const issueNumber = ${{ needs.get-branch-from-issue.outputs.issue_number }};
 
             console.log(`🔍 브랜치 존재 확인: ${branchName}`);
@@ -874,11 +878,13 @@ jobs:
       - name: Issue 정보 설정
         if: steps.check_branch.outputs.exists == 'true'
         id: issue
+        env:
+          GET_BRANCH_FROM_ISSUE_BRANCH_NAME: ${{ needs.get-branch-from-issue.outputs.branch_name }}
         run: |
-          echo "ref=${{ needs.get-branch-from-issue.outputs.branch_name }}" >> $GITHUB_OUTPUT
+          echo "ref=${GET_BRANCH_FROM_ISSUE_BRANCH_NAME}" >> $GITHUB_OUTPUT
           echo "issue_number=${{ needs.get-branch-from-issue.outputs.issue_number }}" >> $GITHUB_OUTPUT
           # 브랜치의 최신 커밋 SHA 가져오기
-          echo "sha=$(git ls-remote https://github.com/${{ github.repository }}.git refs/heads/${{ needs.get-branch-from-issue.outputs.branch_name }} | cut -c1-7)" >> $GITHUB_OUTPUT
+          echo "sha=$(git ls-remote https://github.com/${{ github.repository }}.git refs/heads/"${GET_BRANCH_FROM_ISSUE_BRANCH_NAME}" | cut -c1-7)" >> $GITHUB_OUTPUT
 
       # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
       # 진행 상황 댓글 시스템
@@ -887,10 +893,12 @@ jobs:
         if: steps.check_branch.outputs.exists == 'true'
         id: progress
         uses: actions/github-script@v7
+        env:
+          GET_BRANCH_FROM_ISSUE_BRANCH_NAME: ${{ needs.get-branch-from-issue.outputs.branch_name }}
         with:
           script: |
             const issueNumber = ${{ needs.get-branch-from-issue.outputs.issue_number }};
-            const branchName = '${{ needs.get-branch-from-issue.outputs.branch_name }}';
+            const branchName = process.env.GET_BRANCH_FROM_ISSUE_BRANCH_NAME;
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const startTime = Date.now();
 
@@ -962,10 +970,12 @@ jobs:
         if: steps.check_branch.outputs.exists == 'true'
         id: build_progress
         uses: actions/github-script@v7
+        env:
+          GET_BRANCH_FROM_ISSUE_BRANCH_NAME: ${{ needs.get-branch-from-issue.outputs.branch_name }}
         with:
           script: |
             const commentId = ${{ steps.progress.outputs.comment_id }};
-            const branchName = '${{ needs.get-branch-from-issue.outputs.branch_name }}';
+            const branchName = process.env.GET_BRANCH_FROM_ISSUE_BRANCH_NAME;
             const startTime = ${{ steps.progress.outputs.start_time }};
             const now = Date.now();
             const elapsed = now - startTime;
@@ -1027,10 +1037,12 @@ jobs:
         if: steps.check_branch.outputs.exists == 'true'
         id: docker_progress
         uses: actions/github-script@v7
+        env:
+          GET_BRANCH_FROM_ISSUE_BRANCH_NAME: ${{ needs.get-branch-from-issue.outputs.branch_name }}
         with:
           script: |
             const commentId = ${{ steps.progress.outputs.comment_id }};
-            const branchName = '${{ needs.get-branch-from-issue.outputs.branch_name }}';
+            const branchName = process.env.GET_BRANCH_FROM_ISSUE_BRANCH_NAME;
             const buildDuration = '${{ steps.build_progress.outputs.build_duration }}';
             const dockerStart = ${{ steps.build_progress.outputs.docker_start }};
             const now = Date.now();
@@ -1209,10 +1221,12 @@ jobs:
       - name: 배포 완료 코멘트
         if: steps.check_branch.outputs.exists == 'true'
         uses: actions/github-script@v7
+        env:
+          GET_BRANCH_FROM_ISSUE_BRANCH_NAME: ${{ needs.get-branch-from-issue.outputs.branch_name }}
         with:
           script: |
             const commentId = ${{ steps.progress.outputs.comment_id }};
-            const branchName = '${{ needs.get-branch-from-issue.outputs.branch_name }}';
+            const branchName = process.env.GET_BRANCH_FROM_ISSUE_BRANCH_NAME;
             const buildDuration = '${{ steps.docker_progress.outputs.build_duration }}';
             const dockerDuration = '${{ steps.docker_progress.outputs.docker_duration }}';
             const deployStart = ${{ steps.docker_progress.outputs.deploy_start }};
@@ -1290,12 +1304,14 @@ jobs:
       - name: 빌드/배포 실패 시 에러 코멘트
         if: failure() && steps.check_branch.outputs.exists == 'true'
         uses: actions/github-script@v7
+        env:
+          GET_BRANCH_FROM_ISSUE_BRANCH_NAME: ${{ needs.get-branch-from-issue.outputs.branch_name }}
         with:
           script: |
             const commentId = ${{ steps.progress.outputs.comment_id || 0 }};
             const projectName = '${{ env.PROJECT_NAME }}';
             const issueNumber = ${{ needs.get-branch-from-issue.outputs.issue_number }};
-            const branchName = '${{ needs.get-branch-from-issue.outputs.branch_name }}';
+            const branchName = process.env.GET_BRANCH_FROM_ISSUE_BRANCH_NAME;
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
 
             const buildDuration = '${{ steps.build_progress.outputs.build_duration }}';
@@ -1639,9 +1655,11 @@ jobs:
       - name: 브랜치 존재 여부 확인
         id: check_branch
         uses: actions/github-script@v7
+        env:
+          EXTRACT_BRANCH_NAME: ${{ steps.extract.outputs.branch_name }}
         with:
           script: |
-            const branchName = '${{ steps.extract.outputs.branch_name }}';
+            const branchName = process.env.EXTRACT_BRANCH_NAME;
             try {
               await github.rest.repos.getBranch({
                 owner: context.repo.owner,
@@ -1660,9 +1678,11 @@ jobs:
       - name: 브랜치 없음 에러 코멘트
         if: steps.check_branch.outputs.exists == 'false'
         uses: actions/github-script@v7
+        env:
+          EXTRACT_BRANCH_NAME: ${{ steps.extract.outputs.branch_name }}
         with:
           script: |
-            const branchName = '${{ steps.extract.outputs.branch_name }}';
+            const branchName = process.env.EXTRACT_BRANCH_NAME;
 
             const body = [
               '## ❌ 브랜치를 찾을 수 없습니다',
@@ -1704,11 +1724,13 @@ jobs:
         if: steps.check_branch.outputs.exists == 'true'
         id: progress
         uses: actions/github-script@v7
+        env:
+          EXTRACT_BRANCH_NAME: ${{ steps.extract.outputs.branch_name }}
         with:
           script: |
             const projectName = '${{ env.PROJECT_NAME }}';
             const containerSuffix = '${{ steps.extract.outputs.container_suffix }}';
-            const branchName = '${{ steps.extract.outputs.branch_name }}';
+            const branchName = process.env.EXTRACT_BRANCH_NAME;
             const sha = '${{ steps.commit.outputs.sha }}';
 
             const body = [
@@ -1769,11 +1791,13 @@ jobs:
         if: steps.check_branch.outputs.exists == 'true'
         id: build_progress
         uses: actions/github-script@v7
+        env:
+          EXTRACT_BRANCH_NAME: ${{ steps.extract.outputs.branch_name }}
         with:
           script: |
             const commentId = ${{ steps.progress.outputs.comment_id }};
             const projectName = '${{ env.PROJECT_NAME }}';
-            const branchName = '${{ steps.extract.outputs.branch_name }}';
+            const branchName = process.env.EXTRACT_BRANCH_NAME;
             const sha = '${{ steps.commit.outputs.sha }}';
             const buildDuration = '${{ steps.build.outputs.duration }}';
 
@@ -1827,11 +1851,13 @@ jobs:
         if: steps.check_branch.outputs.exists == 'true'
         id: docker_progress
         uses: actions/github-script@v7
+        env:
+          EXTRACT_BRANCH_NAME: ${{ steps.extract.outputs.branch_name }}
         with:
           script: |
             const commentId = ${{ steps.progress.outputs.comment_id }};
             const projectName = '${{ env.PROJECT_NAME }}';
-            const branchName = '${{ steps.extract.outputs.branch_name }}';
+            const branchName = process.env.EXTRACT_BRANCH_NAME;
             const sha = '${{ steps.commit.outputs.sha }}';
             const buildDuration = '${{ steps.build_progress.outputs.build_duration }}';
             const dockerDuration = '${{ steps.docker.outputs.duration }}';
@@ -1928,12 +1954,14 @@ jobs:
       - name: 배포 완료 코멘트
         if: steps.check_branch.outputs.exists == 'true'
         uses: actions/github-script@v7
+        env:
+          EXTRACT_BRANCH_NAME: ${{ steps.extract.outputs.branch_name }}
         with:
           script: |
             const commentId = ${{ steps.progress.outputs.comment_id }};
             const projectName = '${{ env.PROJECT_NAME }}';
             const containerSuffix = '${{ steps.extract.outputs.container_suffix }}';
-            const branchName = '${{ steps.extract.outputs.branch_name }}';
+            const branchName = process.env.EXTRACT_BRANCH_NAME;
             const sha = '${{ steps.commit.outputs.sha }}';
             const domainSuffix = '${{ env.PREVIEW_DOMAIN_SUFFIX }}';
             const previewPort = '${{ env.PREVIEW_PORT }}';
@@ -1994,11 +2022,13 @@ jobs:
       - name: 빌드/배포 실패 시 에러 코멘트
         if: failure() && steps.check_branch.outputs.exists == 'true'
         uses: actions/github-script@v7
+        env:
+          EXTRACT_BRANCH_NAME: ${{ steps.extract.outputs.branch_name }}
         with:
           script: |
             const commentId = ${{ steps.progress.outputs.comment_id || 0 }};
             const projectName = '${{ env.PROJECT_NAME }}';
-            const branchName = '${{ steps.extract.outputs.branch_name }}';
+            const branchName = process.env.EXTRACT_BRANCH_NAME;
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
 
             const buildDuration = '${{ steps.build_progress.outputs.build_duration }}';
@@ -2130,11 +2160,13 @@ jobs:
 
       - name: 삭제 확인 코멘트
         uses: actions/github-script@v7
+        env:
+          EXTRACT_BRANCH_NAME: ${{ steps.extract.outputs.branch_name }}
         with:
           script: |
             const projectName = '${{ env.PROJECT_NAME }}';
             const containerSuffix = '${{ steps.extract.outputs.container_suffix }}';
-            const branchName = '${{ steps.extract.outputs.branch_name }}';
+            const branchName = process.env.EXTRACT_BRANCH_NAME;
             const containerName = `${projectName}-${containerSuffix}`;
 
             const body = [
@@ -2210,11 +2242,13 @@ jobs:
 
       - name: 상태 코멘트 작성
         uses: actions/github-script@v7
+        env:
+          EXTRACT_BRANCH_NAME: ${{ steps.extract.outputs.branch_name }}
         with:
           script: |
             const projectName = '${{ env.PROJECT_NAME }}';
             const containerSuffix = '${{ steps.extract.outputs.container_suffix }}';
-            const branchName = '${{ steps.extract.outputs.branch_name }}';
+            const branchName = process.env.EXTRACT_BRANCH_NAME;
             const domainSuffix = '${{ env.PREVIEW_DOMAIN_SUFFIX }}';
             const previewPort = '${{ env.PREVIEW_PORT }}';
 
@@ -2398,10 +2432,12 @@ jobs:
       - name: 성공 댓글 작성
         if: steps.changes.outputs.server_changed == 'true' && success()
         uses: actions/github-script@v7
+        env:
+          PR_REF: ${{ steps.pr.outputs.ref }}
         with:
           script: |
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const ref = '${{ steps.pr.outputs.ref }}';
+            const ref = process.env.PR_REF;
             const sha = '${{ steps.pr.outputs.sha }}';
             const elapsed = '${{ steps.elapsed.outputs.elapsed }}';
             await github.rest.issues.createComment({
@@ -2431,10 +2467,12 @@ jobs:
       - name: 실패 댓글 작성
         if: steps.changes.outputs.server_changed == 'true' && failure()
         uses: actions/github-script@v7
+        env:
+          PR_REF: ${{ steps.pr.outputs.ref }}
         with:
           script: |
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const ref = '${{ steps.pr.outputs.ref }}';
+            const ref = process.env.PR_REF;
             const log = `${{ steps.tail_log.outputs.log }}`;
             const body = [
               '❌ **빌드 검증 실패 - Gradle 빌드 에러**',
@@ -2485,9 +2523,11 @@ jobs:
       - name: 브랜치 존재 여부 확인
         id: check_branch
         uses: actions/github-script@v7
+        env:
+          GET_BRANCH_FROM_ISSUE_BRANCH_NAME: ${{ needs.get-branch-from-issue.outputs.branch_name }}
         with:
           script: |
-            const branch = '${{ needs.get-branch-from-issue.outputs.branch_name }}';
+            const branch = process.env.GET_BRANCH_FROM_ISSUE_BRANCH_NAME;
             try {
               await github.rest.repos.getBranch({
                 owner: context.repo.owner,
@@ -2504,11 +2544,13 @@ jobs:
       - name: 브랜치 없음 에러 댓글
         if: steps.check_branch.outputs.exists != 'true'
         uses: actions/github-script@v7
+        env:
+          GET_BRANCH_FROM_ISSUE_BRANCH_NAME: ${{ needs.get-branch-from-issue.outputs.branch_name }}
         with:
           script: |
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const msg = '${{ steps.check_branch.outputs.errorMessage }}';
-            const branch = '${{ needs.get-branch-from-issue.outputs.branch_name }}';
+            const branch = process.env.GET_BRANCH_FROM_ISSUE_BRANCH_NAME;
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -2601,10 +2643,12 @@ jobs:
       - name: 성공 댓글
         if: steps.check_branch.outputs.exists == 'true' && success()
         uses: actions/github-script@v7
+        env:
+          CHECK_BRANCH_REF: ${{ steps.check_branch.outputs.ref }}
         with:
           script: |
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const ref = '${{ steps.check_branch.outputs.ref }}';
+            const ref = process.env.CHECK_BRANCH_REF;
             const elapsed = '${{ steps.elapsed.outputs.elapsed }}';
             await github.rest.issues.createComment({
               owner: context.repo.owner,
@@ -2632,10 +2676,12 @@ jobs:
       - name: 실패 댓글
         if: steps.check_branch.outputs.exists == 'true' && failure()
         uses: actions/github-script@v7
+        env:
+          CHECK_BRANCH_REF: ${{ steps.check_branch.outputs.ref }}
         with:
           script: |
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const ref = '${{ steps.check_branch.outputs.ref }}';
+            const ref = process.env.CHECK_BRANCH_REF;
             const log = `${{ steps.tail_log.outputs.log }}`;
             await github.rest.issues.createComment({
               owner: context.repo.owner,
@@ -2793,10 +2839,12 @@ jobs:
       - name: 성공 댓글
         if: steps.check_branch.outputs.exists == 'true' && success()
         uses: actions/github-script@v7
+        env:
+          CHECK_BRANCH_REF: ${{ steps.check_branch.outputs.ref }}
         with:
           script: |
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const ref = '${{ steps.check_branch.outputs.ref }}';
+            const ref = process.env.CHECK_BRANCH_REF;
             const elapsed = '${{ steps.elapsed.outputs.elapsed }}';
             await github.rest.issues.createComment({
               owner: context.repo.owner,
@@ -2824,10 +2872,12 @@ jobs:
       - name: 실패 댓글
         if: steps.check_branch.outputs.exists == 'true' && failure()
         uses: actions/github-script@v7
+        env:
+          CHECK_BRANCH_REF: ${{ steps.check_branch.outputs.ref }}
         with:
           script: |
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const ref = '${{ steps.check_branch.outputs.ref }}';
+            const ref = process.env.CHECK_BRANCH_REF;
             const log = `${{ steps.tail_log.outputs.log }}`;
             await github.rest.issues.createComment({
               owner: context.repo.owner,
