@@ -59,6 +59,12 @@ public class AppStoreNotificationService {
             recordSafely(null, AppStoreNotificationResult.VERIFICATION_FAILED);
             throw exception;
         }
+        // 환불 취소는 처리와 수신 기록이 한 트랜잭션 (기록 실패 > 500 > Apple 재전송으로 다시 처리)
+        if (REFUND_REVERSED_NOTIFICATION_TYPE.equals(notification.notificationType())
+            && notification.transaction() != null) {
+            appStoreRefundReversalService.reverseRefund(notification);
+            return;
+        }
         recordSafely(notification, handleVerifiedNotification(notification));
     }
 
@@ -68,8 +74,7 @@ public class AppStoreNotificationService {
         if (CONSUMPTION_REQUEST_NOTIFICATION_TYPE.equals(notificationType)) {
             return appStoreConsumptionResponder.respond(notification.transaction());
         }
-        boolean isReversal = REFUND_REVERSED_NOTIFICATION_TYPE.equals(notificationType);
-        if (!isReversal && !REVOKING_NOTIFICATION_TYPES.contains(notificationType)) {
+        if (!REVOKING_NOTIFICATION_TYPES.contains(notificationType)) {
             log.info("[billing] app store notification ignored : type={}, subtype={}, notification={}",
                 notificationType, notification.subtype(), notification.notificationUuid());
             return AppStoreNotificationResult.IGNORED;
@@ -80,9 +85,6 @@ public class AppStoreNotificationService {
             return AppStoreNotificationResult.IGNORED;
         }
         String transactionId = notification.transaction().transactionId();
-        if (isReversal) {
-            return appStoreRefundReversalService.reverseRefund(transactionId);
-        }
         if (appStoreBillingService.revokeVerifiedPurchase(transactionId, notification.transaction().revokedAt())) {
             return AppStoreNotificationResult.REVOKED;
         }

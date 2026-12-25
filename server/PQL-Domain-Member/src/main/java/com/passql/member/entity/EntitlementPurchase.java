@@ -1,6 +1,7 @@
 package com.passql.member.entity;
 
 import com.passql.common.entity.BaseEntity;
+import com.passql.member.constant.PurchaseRevokeSource;
 import com.passql.member.constant.PurchaseStatus;
 import com.passql.member.constant.PurchaseStore;
 import jakarta.persistence.Column;
@@ -85,6 +86,11 @@ public class EntitlementPurchase extends BaseEntity {
     // 회수(REVOKED) 시각 (환불 알림·환불 점검·관리자 회수 공통, 회수 전 null, #1032)
     private LocalDateTime revokedAt;
 
+    // 회수 경로 (회수 전·되살린 뒤·이 칸이 생기기 전 회수는 null, #1405)
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private PurchaseRevokeSource revokeSource;
+
     /** 검증 완료 구매 생성 (소모 전 상태, grantedDays 는 옛 회차 패스면 null) */
     public static EntitlementPurchase verified(UUID memberUuid, PurchaseStore store, String productId, String orderId,
                                                String purchaseToken, LocalDateTime purchasedAt,
@@ -120,12 +126,14 @@ public class EntitlementPurchase extends BaseEntity {
     public void restore(LocalDateTime reversedAt, int days) {
         this.status = PurchaseStatus.VERIFIED;
         this.revokedAt = null;
+        this.revokeSource = null;
         this.refundReversedAt = reversedAt;
         this.restoredDays = days;
     }
 
-    /** 환불 등으로 회수 표시 + 회수 시각 */
-    public void markRevoked(LocalDateTime revokedAt) {
+    /** 환불 등으로 회수 표시 + 회수 시각·경로 */
+    public void markRevoked(LocalDateTime revokedAt, PurchaseRevokeSource source) {
+        this.revokeSource = source;
         this.status = PurchaseStatus.REVOKED;
         this.revokedAt = revokedAt;
     }

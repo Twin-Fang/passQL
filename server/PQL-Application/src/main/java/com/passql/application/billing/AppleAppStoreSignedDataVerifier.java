@@ -67,7 +67,8 @@ public class AppleAppStoreSignedDataVerifier implements AppStoreSignedDataVerifi
                 ? toAppStoreTransaction(verifier.verifyAndDecodeTransaction(data.getSignedTransactionInfo()))
                 : null;
             return new AppStoreNotification(payload.getNotificationUUID(), payload.getRawNotificationType(),
-                payload.getRawSubtype(), transaction);
+                payload.getRawSubtype(), transaction,
+                payload.getSignedDate() == null ? null : Instant.ofEpochMilli(payload.getSignedDate()));
         });
     }
 

@@ -24,6 +24,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -125,6 +126,8 @@ public class AdminStoreDisposalService {
     /** 거래 ID별 환불 알림 상태(true 환불, false 환불 취소, 없음 null): 수신순 마지막 환불 관련 알림 기준 */
     private Map<String, Boolean> findRefundNotifications(Set<String> transactionIds) {
         Map<String, Boolean> isRefundedByTransactionId = new HashMap<>();
+        // 재전송된 환불 취소는 첫 수신만 반영
+        Set<String> seenReversalUuids = new HashSet<>();
         for (AppStoreNotificationLog notificationLog : appStoreNotificationLogRepository
             .findByTransactionIdInOrderByReceivedAtAsc(transactionIds)) {
             String notificationType = notificationLog.getNotificationType();
@@ -133,7 +136,8 @@ public class AdminStoreDisposalService {
             }
             if (REFUNDING_NOTIFICATION_TYPES.contains(notificationType)) {
                 isRefundedByTransactionId.put(notificationLog.getTransactionId(), true);
-            } else if (REFUND_REVERSED_NOTIFICATION_TYPE.equals(notificationType)) {
+            } else if (REFUND_REVERSED_NOTIFICATION_TYPE.equals(notificationType)
+                && seenReversalUuids.add(notificationLog.getNotificationUuid())) {
                 isRefundedByTransactionId.put(notificationLog.getTransactionId(), false);
             }
         }

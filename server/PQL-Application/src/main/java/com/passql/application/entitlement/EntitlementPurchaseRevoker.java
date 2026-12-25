@@ -2,6 +2,7 @@ package com.passql.application.entitlement;
 
 import com.passql.member.constant.EntitlementSource;
 import com.passql.member.constant.MemberPlan;
+import com.passql.member.constant.PurchaseRevokeSource;
 import com.passql.member.constant.PurchaseStatus;
 import com.passql.member.entity.EntitlementPurchase;
 import com.passql.member.entity.MemberEntitlement;
@@ -47,10 +48,11 @@ public class EntitlementPurchaseRevoker {
 
     /**
      * 구매 회수: REVOKED 표시 > 관리자 부여 > 그대로, 남은 VERIFIED 구매 재생 만료일이 미래 > 그 날짜로, 아니면 FREE
-     * now: 회수 시각이자 재생 결과의 유효 판정 기준 시각 (KST)
+     * source: 회수 경로, now: 회수 시각이자 재생 결과의 유효 판정 기준 시각 (KST)
      */
-    public RevocationResult revokeAndRecalculate(EntitlementPurchase purchase, LocalDateTime now) {
-        purchase.markRevoked(now);
+    public RevocationResult revokeAndRecalculate(EntitlementPurchase purchase, PurchaseRevokeSource source,
+                                                  LocalDateTime now) {
+        purchase.markRevoked(now, source);
 
         Optional<MemberEntitlement> entitlementOptional =
             memberEntitlementRepository.findForUpdateByMemberUuid(purchase.getMemberUuid());

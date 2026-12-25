@@ -10,6 +10,7 @@ import com.passql.common.exception.CustomException;
 import com.passql.common.exception.constant.ErrorCode;
 import com.passql.common.util.ServiceTimeZone;
 import com.passql.member.constant.PassProduct;
+import com.passql.member.constant.PurchaseRevokeSource;
 import com.passql.member.constant.PurchaseStatus;
 import com.passql.member.constant.PurchaseStore;
 import com.passql.member.entity.EntitlementPurchase;
@@ -215,7 +216,8 @@ public class AppStoreBillingService {
             log.info("[billing] app store revoke skipped : transaction={}, refund already reversed", transactionId);
             return false;
         }
-        RevocationResult revocationResult = entitlementPurchaseRevoker.revokeAndRecalculate(purchase, LocalDateTime.now(clock));
+        RevocationResult revocationResult = entitlementPurchaseRevoker.revokeAndRecalculate(purchase,
+            PurchaseRevokeSource.APP_STORE_REFUND, LocalDateTime.now(clock));
         // 재계산 종류별 로그 (등급 행 없음, 관리자 부여 유지, 만료일 변경)
         switch (revocationResult.kind()) {
             case NO_ENTITLEMENT -> log.info("[billing] app store revoked : member={}, transaction={}, no entitlement",
