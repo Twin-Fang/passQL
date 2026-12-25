@@ -39,17 +39,44 @@ function validateConceptBundle() {
         .catch(error => AdminUi.showError(error));
 }
 
-function importConceptBundle() {
+// 확인 창에 보여 줄 순서 변경 최대 줄 수, 지문 앞부분 글자 수
+const REORDER_PREVIEW_LINE_COUNT = 15;
+const REORDER_STEM_PREVIEW_LENGTH = 40;
+
+/** 순서 변경 목록 > 확인 창 문구 (개념 · 전후 순서 · 지문 앞부분) */
+function toReorderMessage(reorderedQuestions) {
+    const lines = reorderedQuestions.slice(0, REORDER_PREVIEW_LINE_COUNT).map(question => {
+        const stem = question.stem.length > REORDER_STEM_PREVIEW_LENGTH
+            ? question.stem.slice(0, REORDER_STEM_PREVIEW_LENGTH) + '…' : question.stem;
+        return '· ' + question.conceptTitle + ' ' + question.storedSortOrder + '번 → '
+            + question.incomingSortOrder + '번: ' + stem;
+    });
+    const hiddenCount = reorderedQuestions.length - lines.length;
+    if (hiddenCount > 0) lines.push('· 외 ' + hiddenCount + '개');
+    return '저장하면 회원이 이미 고른 답은 순서 위치를 따라가 다른 문제에 붙습니다. 되돌릴 수 없습니다.\n\n'
+        + lines.join('\n');
+}
+
+/** 순서 변경 확인(저장 없음) > 바뀌면 확인 창 > 저장 */
+async function importConceptBundle() {
     const bundle = readConceptBundle();
     if (!bundle) return;
-    AdminApi.post('/admin/concepts/learning/import', bundle)
-        .then(result => {
-            // 순서가 바뀌면 회원이 고른 답은 순서 위치를 따라감 > 올린 사람에게 알림
-            const reorderedNotice = result.reorderedCheckQuestionCount > 0
-                ? ' 순서가 바뀐 확인 문제 ' + result.reorderedCheckQuestionCount + '개가 있습니다.' : '';
-            AdminUi.reloadWithToast('새 개념 ' + result.createdCount + '개, 갱신 ' + result.updatedCount + '개를 저장했습니다.' + reorderedNotice);
-        })
-        .catch(error => AdminUi.showError(error));
+    try {
+        const reorderedQuestions = await AdminApi.post('/admin/concepts/learning/import/reorder-check', bundle);
+        let confirmQuery = '';
+        if (reorderedQuestions.length > 0) {
+            const isConfirmed = await AdminUi.confirmDanger(toReorderMessage(reorderedQuestions), {
+                title: '확인 문제 ' + reorderedQuestions.length + '개의 순서가 바뀝니다',
+                confirmLabel: '그래도 저장'
+            });
+            if (!isConfirmed) return;
+            confirmQuery = '?confirmedReorderCount=' + reorderedQuestions.length;
+        }
+        const result = await AdminApi.post('/admin/concepts/learning/import' + confirmQuery, bundle);
+        AdminUi.reloadWithToast('새 개념 ' + result.createdCount + '개, 갱신 ' + result.updatedCount + '개를 저장했습니다.');
+    } catch (error) {
+        AdminUi.showError(error);
+    }
 }
 
 function changeConceptStatus(conceptUuid, status) {

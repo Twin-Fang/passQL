@@ -1,5 +1,5 @@
 /**
- * 관리자 결제 관리 > 못 쓴 거래 (#1389): 정리 기록 목록(페이지), 확인 창 > 처리함 표시(ADMIN)
+ * 관리자 결제 관리 > 못 쓴 거래 (#1389): 정리 기록 목록(페이지), 확인 창 > 내가 맡기(ADMIN)
  * API: GET /admin/api/subscriptions/disposals, POST /admin/api/subscriptions/disposals/{uuid}/handle
  */
 (function () {
@@ -37,7 +37,7 @@
         }
         if (!canWriteAdmin()) return cell('미처리', 'text-warning');
         return cell('<button type="button" class="btn btn-xs" data-disposal-uuid="'
-            + escapeHtml(row.storeTransactionDisposalUuid) + '">처리함</button>');
+            + escapeHtml(row.storeTransactionDisposalUuid) + '">내가 맡기</button>');
     }
 
     function toRow(row) {
@@ -68,7 +68,7 @@
     async function markHandled(buttonElement) {
         const isConfirmed = await AdminUi.confirmDanger(
             '이 거래를 내가 맡았다고 표시합니다.\n표시에 성공하면 그때 지급이나 환불을 해 주세요.\n표시는 되돌릴 수 없습니다.',
-            { title: '처리함으로 표시', confirmLabel: '처리함' });
+            { title: '내가 맡기', confirmLabel: '내가 맡기' });
         if (!isConfirmed) return;
         buttonElement.disabled = true;
         try {
