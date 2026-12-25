@@ -43,7 +43,12 @@ function importConceptBundle() {
     const bundle = readConceptBundle();
     if (!bundle) return;
     AdminApi.post('/admin/concepts/learning/import', bundle)
-        .then(result => AdminUi.reloadWithToast('새 개념 ' + result.createdCount + '개, 갱신 ' + result.updatedCount + '개를 저장했습니다.'))
+        .then(result => {
+            // 순서가 바뀌면 회원이 고른 답은 순서 위치를 따라감 > 올린 사람에게 알림
+            const reorderedNotice = result.reorderedCheckQuestionCount > 0
+                ? ' 순서가 바뀐 확인 문제 ' + result.reorderedCheckQuestionCount + '개가 있습니다.' : '';
+            AdminUi.reloadWithToast('새 개념 ' + result.createdCount + '개, 갱신 ' + result.updatedCount + '개를 저장했습니다.' + reorderedNotice);
+        })
         .catch(error => AdminUi.showError(error));
 }
 
