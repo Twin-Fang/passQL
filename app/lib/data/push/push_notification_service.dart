@@ -23,8 +23,7 @@ class PushSettingException implements Exception {
 
 /// 이미 거부돼 앱에서 다시 물을 수 없는 알림 권한 (기기 설정으로 안내해야 함)
 class PushPermissionDeniedException extends PushSettingException {
-  const PushPermissionDeniedException()
-    : super('기기 설정에서 passQL 알림을 허용해 주세요');
+  const PushPermissionDeniedException() : super('기기 설정에서 passQL 알림을 허용해 주세요');
 }
 
 /// 푸시 공통 지점: 권한 확인(요청은 사용자가 고른 뒤에만), 토큰 서버 등록·갱신 재등록, 수신 동의 변경, 로그아웃 삭제, 수신·탭 스트림
@@ -109,6 +108,14 @@ class PushNotificationService {
     } on DioException {
       // 다음 로그인 회원이 같은 토큰을 등록하면 서버가 소유자를 옮김
     }
+  }
+
+  /// 로그아웃 상태가 된 뒤 (만료·이용 제한은 서버 삭제 요청을 못 보냄): 갱신 구독 해제 > 기기 토큰 폐기
+  Future<void> discardDeviceToken() async {
+    await _tokenRefreshSubscription?.cancel();
+    _tokenRefreshSubscription = null;
+    _registeredToken = null;
+    await _messagingClient.deleteToken();
   }
 
   Future<PushTokenResponse> _registerToken(

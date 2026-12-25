@@ -55,6 +55,9 @@ class DevSimulatedPushMessagingClient extends PushMessagingClient {
   Future<String?> fetchToken() => _delegate.fetchToken();
 
   @override
+  Future<void> deleteToken() => _delegate.deleteToken();
+
+  @override
   Stream<String> get tokenRefreshes => _delegate.tokenRefreshes;
 
   @override

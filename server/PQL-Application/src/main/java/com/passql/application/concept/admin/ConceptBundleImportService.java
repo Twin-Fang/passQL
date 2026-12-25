@@ -34,7 +34,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 개념 묶음 저장: 검증 > tagKey 기준 생성·갱신 > 본문 > 확인 문제 교체 > 관련 문제 연결 교체 (한 트랜잭션)
+ * 개념 묶음 저장: 검증 > tagKey 기준 생성·갱신 > 본문 > 확인 문제 교체(같은 순서는 UUID 유지) > 관련 문제 연결 교체 (한 트랜잭션)
  * 새 개념은 초안, 기존 공개 개념은 공개 유지. 회원 진행 기록은 건드리지 않음
  */
 @Slf4j
@@ -119,32 +119,49 @@ public class ConceptBundleImportService {
         conceptDocRepository.save(doc);
     }
 
-    /** 확인 문제 교체: 기존 삭제(보기는 FK CASCADE) > 문제·보기 새로 저장 */
+    /** 확인 문제 교체: 같은 순서의 문제는 UUID 유지하고 내용만 갱신 (회원 진도가 UUID 기준) > 빠진 순서 삭제 */
     private void replaceCheckQuestions(UUID conceptUuid, List<ConceptBundleCheckQuestion> questions) {
-        checkQuestionRepository.deleteByConceptTagUuid(conceptUuid);
-        checkQuestionRepository.flush();
+        Map<Integer, ConceptCheckQuestion> remainingByOrder = checkQuestionRepository
+            .findByConceptTagUuidOrderBySortOrderAsc(conceptUuid).stream()
+            .collect(Collectors.toMap(ConceptCheckQuestion::getSortOrder, Function.identity()));
         for (ConceptBundleCheckQuestion bundleQuestion : questions) {
-            ConceptCheckQuestion question = checkQuestionRepository.save(ConceptCheckQuestion.builder()
-                .conceptTagUuid(conceptUuid)
-                .sortOrder(bundleQuestion.sortOrder())
-                .stem(bundleQuestion.stem())
-                .stemSql(bundleQuestion.stemSql())
-                .explanation(bundleQuestion.explanation())
-                .rereadAnchor(bundleQuestion.rereadAnchor())
-                .build());
-            List<ConceptBundleChoice> choices = bundleQuestion.choices();
-            for (int index = 0; index < choices.size(); index++) {
-                ConceptBundleChoice choice = choices.get(index);
-                checkChoiceRepository.save(ConceptCheckChoice.builder()
-                    .conceptCheckQuestionUuid(question.getConceptCheckQuestionUuid())
-                    .choiceKey(choice.choiceKey())
-                    .body(choice.body())
-                    .isCorrect(Boolean.TRUE.equals(choice.isCorrect()))
-                    .rationale(choice.rationale())
-                    .sortOrder(index + 1)
-                    .build());
+            ConceptCheckQuestion question = remainingByOrder.remove(bundleQuestion.sortOrder());
+            if (question == null) {
+                question = ConceptCheckQuestion.builder()
+                    .conceptTagUuid(conceptUuid)
+                    .sortOrder(bundleQuestion.sortOrder())
+                    .build();
             }
+            question.setStem(bundleQuestion.stem());
+            question.setStemSql(bundleQuestion.stemSql());
+            question.setExplanation(bundleQuestion.explanation());
+            question.setRereadAnchor(bundleQuestion.rereadAnchor());
+            replaceChoices(checkQuestionRepository.save(question).getConceptCheckQuestionUuid(), bundleQuestion.choices());
         }
+        checkQuestionRepository.deleteAll(remainingByOrder.values());
+    }
+
+    /** 보기 교체: 같은 키는 갱신 (키 유니크 제약) > 빠진 키 삭제 */
+    private void replaceChoices(UUID questionUuid, List<ConceptBundleChoice> choices) {
+        Map<String, ConceptCheckChoice> remainingByKey = checkChoiceRepository
+            .findByConceptCheckQuestionUuidInOrderBySortOrderAsc(List.of(questionUuid)).stream()
+            .collect(Collectors.toMap(ConceptCheckChoice::getChoiceKey, Function.identity()));
+        for (int index = 0; index < choices.size(); index++) {
+            ConceptBundleChoice bundleChoice = choices.get(index);
+            ConceptCheckChoice choice = remainingByKey.remove(bundleChoice.choiceKey());
+            if (choice == null) {
+                choice = ConceptCheckChoice.builder()
+                    .conceptCheckQuestionUuid(questionUuid)
+                    .choiceKey(bundleChoice.choiceKey())
+                    .build();
+            }
+            choice.setBody(bundleChoice.body());
+            choice.setIsCorrect(Boolean.TRUE.equals(bundleChoice.isCorrect()));
+            choice.setRationale(bundleChoice.rationale());
+            choice.setSortOrder(index + 1);
+            checkChoiceRepository.save(choice);
+        }
+        checkChoiceRepository.deleteAll(remainingByKey.values());
     }
 
     /** 관련 문제 연결 교체 (question_concept_tag) */
