@@ -64,12 +64,12 @@ class AppStoreRefundCheckServiceTest {
             .thenReturn(Optional.of(transaction(REFUNDED_TRANSACTION_ID, Instant.parse("2026-11-12T01:00:00Z"))));
         when(appStoreServerApiClient.findTransaction(ACTIVE_TRANSACTION_ID, true))
             .thenReturn(Optional.of(transaction(ACTIVE_TRANSACTION_ID, null)));
-        when(appStoreBillingService.revokeVerifiedPurchase(REFUNDED_TRANSACTION_ID)).thenReturn(true);
+        when(appStoreBillingService.revokeVerifiedPurchase(eq(REFUNDED_TRANSACTION_ID), any())).thenReturn(true);
 
         RefundCheckRunResponse runResponse = appStoreRefundCheckService.runRefundCheck(RefundCheckTriggerType.ADMIN);
 
-        verify(appStoreBillingService).revokeVerifiedPurchase(REFUNDED_TRANSACTION_ID);
-        verify(appStoreBillingService, never()).revokeVerifiedPurchase(ACTIVE_TRANSACTION_ID);
+        verify(appStoreBillingService).revokeVerifiedPurchase(eq(REFUNDED_TRANSACTION_ID), any());
+        verify(appStoreBillingService, never()).revokeVerifiedPurchase(eq(ACTIVE_TRANSACTION_ID), any());
         BillingRefundCheckRun savedRun = captureSavedRun();
         assertThat(savedRun.getCheckedOrderCount()).isEqualTo(2);
         assertThat(savedRun.getRefundedOrderCount()).isEqualTo(1);

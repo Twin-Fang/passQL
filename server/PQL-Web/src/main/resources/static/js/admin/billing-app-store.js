@@ -19,7 +19,11 @@
         REVOKED: 'text-error font-bold',
         VERIFICATION_FAILED: 'text-error',
         CONSUMPTION_FAILED: 'text-error',
-        IGNORED: 'text-base-content/50'
+        IGNORED: 'text-base-content/50',
+        RESTORED_NO_MEMBER: 'text-warning font-bold',
+        REVERSAL_ADMIN_REVOKED: 'text-warning font-bold',
+        REVERSAL_UNKNOWN_SOURCE: 'text-warning font-bold',
+        REVERSAL_OUTDATED: 'text-warning font-bold'
     };
 
     const notificationPreviousButton = document.getElementById('appStoreNotificationPreviousButton');

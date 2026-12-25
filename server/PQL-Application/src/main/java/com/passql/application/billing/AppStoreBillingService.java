@@ -10,6 +10,7 @@ import com.passql.common.exception.CustomException;
 import com.passql.common.exception.constant.ErrorCode;
 import com.passql.common.util.ServiceTimeZone;
 import com.passql.member.constant.PassProduct;
+import com.passql.member.constant.PurchaseRevokeSource;
 import com.passql.member.constant.PurchaseStatus;
 import com.passql.member.constant.PurchaseStore;
 import com.passql.member.entity.EntitlementPurchase;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -121,9 +123,10 @@ public class AppStoreBillingService {
     /**
      * 환불·회수 거래 1건 회수 (서버 알림 REFUND·REVOKE, App Store 환불 점검 공통, #1032)
      * App Store 검증 상태 구매만 회수 > 등급 재계산, 기록 없음·이미 회수면 false (반복 실행 안전)
+     * 환불 취소보다 먼저인 환불 시각(revokedAt)은 지난 환불 > 회수하지 않음 (#1405)
      */
-    public boolean revokeVerifiedPurchase(String transactionId) {
-        Boolean isRevoked = transactionTemplate.execute(status -> revokePurchaseIfVerified(transactionId));
+    public boolean revokeVerifiedPurchase(String transactionId, Instant revokedAt) {
+        Boolean isRevoked = transactionTemplate.execute(status -> revokePurchaseIfVerified(transactionId, revokedAt));
         return Boolean.TRUE.equals(isRevoked);
     }
 
@@ -201,7 +204,7 @@ public class AppStoreBillingService {
     }
 
     /** 환불 거래 1건: App Store 검증 상태 구매만 회수 > 회원 등급 재계산(공통 회수기), 회수했으면 true */
-    private boolean revokePurchaseIfVerified(String transactionId) {
+    private boolean revokePurchaseIfVerified(String transactionId, Instant revokedAt) {
         Optional<EntitlementPurchase> verifiedPurchase = entitlementPurchaseRepository.findByOrderId(transactionId)
             .filter(purchase -> purchase.getStore() == PurchaseStore.APP_STORE)
             .filter(purchase -> purchase.getStatus() == PurchaseStatus.VERIFIED);
@@ -209,7 +212,12 @@ public class AppStoreBillingService {
             return false;
         }
         EntitlementPurchase purchase = verifiedPurchase.get();
-        RevocationResult revocationResult = entitlementPurchaseRevoker.revokeAndRecalculate(purchase, LocalDateTime.now(clock));
+        if (isBeforeRefundReversal(purchase, revokedAt)) {
+            log.info("[billing] app store revoke skipped : transaction={}, refund already reversed", transactionId);
+            return false;
+        }
+        RevocationResult revocationResult = entitlementPurchaseRevoker.revokeAndRecalculate(purchase,
+            PurchaseRevokeSource.APP_STORE_REFUND, LocalDateTime.now(clock));
         // 재계산 종류별 로그 (등급 행 없음, 관리자 부여 유지, 만료일 변경)
         switch (revocationResult.kind()) {
             case NO_ENTITLEMENT -> log.info("[billing] app store revoked : member={}, transaction={}, no entitlement",
@@ -221,5 +229,11 @@ public class AppStoreBillingService {
                 revocationResult.afterExpiresAt());
         }
         return true;
+    }
+
+    /** 환불 시각이 환불 취소 수신보다 앞섬 > 이미 되돌린 환불 (시각 비교는 서비스 시간대) */
+    private static boolean isBeforeRefundReversal(EntitlementPurchase purchase, Instant revokedAt) {
+        return purchase.getRefundReversedAt() != null && revokedAt != null
+            && !LocalDateTime.ofInstant(revokedAt, ServiceTimeZone.ZONE).isAfter(purchase.getRefundReversedAt());
     }
 }

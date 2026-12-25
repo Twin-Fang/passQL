@@ -59,6 +59,11 @@ public class AppStoreNotificationLog extends BaseEntity {
     @Column(length = 30, nullable = false)
     private AppStoreNotificationResult handlingResult;
 
+    // 환불 취소 결과 (이 때 handling_result 는 IGNORED: 옛 서버가 모르는 값을 읽지 않게, #1405)
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private AppStoreNotificationResult reversalResult;
+
     @Column(nullable = false)
     private LocalDateTime receivedAt;
 
@@ -72,8 +77,15 @@ public class AppStoreNotificationLog extends BaseEntity {
         notificationLog.subtype = subtype;
         notificationLog.transactionId = transactionId;
         notificationLog.environment = environment;
-        notificationLog.handlingResult = handlingResult;
+        boolean isRefundReversal = handlingResult.isRefundReversal();
+        notificationLog.handlingResult = isRefundReversal ? AppStoreNotificationResult.IGNORED : handlingResult;
+        notificationLog.reversalResult = isRefundReversal ? handlingResult : null;
         notificationLog.receivedAt = receivedAt;
         return notificationLog;
+    }
+
+    /** 처리 결과: 환불 취소 결과가 있으면 그 값 */
+    public AppStoreNotificationResult getHandlingResult() {
+        return reversalResult != null ? reversalResult : handlingResult;
     }
 }

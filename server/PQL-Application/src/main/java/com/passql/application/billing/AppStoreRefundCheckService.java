@@ -132,7 +132,7 @@ public class AppStoreRefundCheckService {
                     continue;
                 }
                 refundedCount++;
-                if (appStoreBillingService.revokeVerifiedPurchase(transactionId)) {
+                if (appStoreBillingService.revokeVerifiedPurchase(transactionId, transaction.get().revokedAt())) {
                     revokedCount++;
                 }
             } catch (RuntimeException exception) {

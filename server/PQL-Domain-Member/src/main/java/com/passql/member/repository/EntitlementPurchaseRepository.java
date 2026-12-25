@@ -4,7 +4,9 @@ import com.passql.member.constant.PurchaseStatus;
 import com.passql.member.constant.PurchaseStore;
 import com.passql.member.entity.EntitlementPurchase;
 import org.springframework.data.domain.Sort;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,6 +27,11 @@ public interface EntitlementPurchaseRepository extends JpaRepository<Entitlement
 
     /** 주문 번호로 이력 조회 (환불 알림 대응) */
     Optional<EntitlementPurchase> findByOrderId(String orderId);
+
+    /** 주문 번호로 잠금 조회 (같은 환불 취소 알림이 동시에 와도 한 번만 되살림) */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT purchase FROM EntitlementPurchase purchase WHERE purchase.orderId = :orderId")
+    Optional<EntitlementPurchase> findForUpdateByOrderId(@Param("orderId") String orderId);
 
     /**
      * 검증 완료 구매 저장 (토큰·주문 번호·PK 충돌 시 무시, 저장 건수 1 또는 0)
