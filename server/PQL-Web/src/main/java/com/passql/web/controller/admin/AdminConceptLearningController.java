@@ -5,6 +5,7 @@ import com.passql.application.concept.admin.ConceptBundleImportService;
 import com.passql.application.concept.admin.dto.ConceptBundle;
 import com.passql.application.concept.admin.dto.ConceptBundleImportResult;
 import com.passql.application.concept.admin.dto.ConceptBundleValidationResult;
+import com.passql.application.concept.admin.dto.ConceptReorderedQuestion;
 import com.passql.application.concept.admin.dto.ConceptContentUpdateRequest;
 import com.passql.application.concept.admin.dto.ConceptPublishStatusRequest;
 import com.passql.meta.constant.ConceptPublishStatus;
@@ -21,8 +22,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -61,11 +64,20 @@ public class AdminConceptLearningController {
         return ResponseEntity.ok(conceptBundleImportService.validate(bundle));
     }
 
-    /** 묶음 가져오기 (검증 실패면 400, 아무것도 저장 안 함) */
+    // 저장 전 확인: 순서가 바뀌어 저장될 확인 문제 (저장 없음)
+    @PostMapping("/import/reorder-check")
+    @ResponseBody
+    public ResponseEntity<List<ConceptReorderedQuestion>> findReorderedQuestions(@RequestBody ConceptBundle bundle) {
+        return ResponseEntity.ok(conceptBundleImportService.findReorderedQuestions(bundle));
+    }
+
+    /** 묶음 가져오기 (검증 실패·확인 안 한 순서 변경이면 400, 아무것도 저장 안 함) */
     @PostMapping("/import")
     @ResponseBody
-    public ResponseEntity<ConceptBundleImportResult> importBundle(@RequestBody ConceptBundle bundle) {
-        return ResponseEntity.ok(conceptAdminService.importBundle(bundle));
+    public ResponseEntity<ConceptBundleImportResult> importBundle(
+            @RequestBody ConceptBundle bundle,
+            @RequestParam(required = false) Integer confirmedReorderCount) {
+        return ResponseEntity.ok(conceptAdminService.importBundle(bundle, confirmedReorderCount));
     }
 
     /** 공개 상태 변경 (JSON body: { "status": "PUBLISHED" | "DRAFT" }) */
