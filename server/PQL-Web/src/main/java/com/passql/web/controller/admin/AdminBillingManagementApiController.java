@@ -7,6 +7,9 @@ import com.passql.application.billing.management.AdminPurchaseListService;
 import com.passql.application.billing.management.AdminPurchasePageResponse;
 import com.passql.application.billing.management.AdminPurchaseRevokeRequest;
 import com.passql.application.billing.management.AdminPurchaseSearchCondition;
+import com.passql.application.billing.management.AdminStoreDisposalPageResponse;
+import com.passql.application.billing.management.AdminStoreDisposalResponse;
+import com.passql.application.billing.management.AdminStoreDisposalService;
 import com.passql.application.billing.management.AppStoreNotificationLogPageResponse;
 import com.passql.application.billing.management.BillingPayoutResponse;
 import com.passql.application.billing.management.BillingPayoutService;
@@ -44,10 +47,13 @@ public class AdminBillingManagementApiController implements AdminBillingManageme
 
     // 알림 기록 정렬 기준 (수신 시각 최신순)
     private static final String NOTIFICATION_RECEIVED_AT_FIELD = "receivedAt";
+    // 못 쓴 거래 정렬 기준 (정리 시각 최신순)
+    private static final String DISPOSAL_CREATED_AT_FIELD = "createdAt";
 
     private final BillingPayoutService billingPayoutService;
     private final AdminPurchaseListService adminPurchaseListService;
     private final AppStoreRefundCheckService appStoreRefundCheckService;
+    private final AdminStoreDisposalService adminStoreDisposalService;
 
     @GetMapping("/payout")
     public ResponseEntity<BillingPayoutResponse> getPayout(
@@ -106,5 +112,18 @@ public class AdminBillingManagementApiController implements AdminBillingManageme
             @RequestParam(defaultValue = AdminPageRequest.DEFAULT_PAGE_SIZE) int size) {
         return ResponseEntity.ok(adminPurchaseListService.getNotificationLogPage(
                 AdminPageRequest.newestFirstBy(page, size, NOTIFICATION_RECEIVED_AT_FIELD)));
+    }
+
+    @GetMapping("/disposals")
+    public ResponseEntity<AdminStoreDisposalPageResponse> getDisposals(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = AdminPageRequest.DEFAULT_PAGE_SIZE) int size) {
+        return ResponseEntity.ok(adminStoreDisposalService.getDisposalPage(
+                AdminPageRequest.newestFirstBy(page, size, DISPOSAL_CREATED_AT_FIELD)));
+    }
+
+    @PostMapping("/disposals/{storeTransactionDisposalUuid}/handle")
+    public ResponseEntity<AdminStoreDisposalResponse> markDisposalHandled(@PathVariable UUID storeTransactionDisposalUuid) {
+        return ResponseEntity.ok(adminStoreDisposalService.markHandled(storeTransactionDisposalUuid));
     }
 }

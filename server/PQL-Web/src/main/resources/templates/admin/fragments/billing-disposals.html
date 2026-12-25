@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- 결제 관리 > 못 쓴 거래 탭 (#1389): 지급 없이 끝낸 App Store 거래, 동작은 static/js/admin/billing-disposals.js -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="disposals-panel">
+<section id="storeDisposalBlock" data-tab-panel="disposals" hidden class="card bg-base-100 shadow-sm">
+    <div class="card-body p-4 gap-3">
+        <h2 class="font-bold">못 쓴 거래
+            <span class="text-xs font-normal text-base-content/50">앱에서 끝낸 App Store 거래</span>
+        </h2>
+        <ol class="text-xs text-base-content/70 list-decimal pl-4 space-y-0.5">
+            <li>"처리함"을 먼저 눌러 내가 맡았음을 표시합니다.</li>
+            <li>표시에 성공한 사람만 지급·환불합니다.</li>
+        </ol>
+        <p class="text-xs text-base-content/50">표시는 되돌릴 수 없습니다. 이미 지급·환불된 거래는 할 일이 없습니다.</p>
+        <div class="overflow-x-auto">
+            <table class="table table-sm [&_th]:whitespace-nowrap">
+                <thead><tr>
+                    <th>정리 시각</th><th>거래 번호</th><th>상품</th><th>산 때</th><th class="text-right">금액</th><th>사유</th><th>결제 계정</th><th>요청 계정</th><th class="sticky right-0 bg-base-100">처리</th>
+                </tr></thead>
+                <tbody id="storeDisposalBody"></tbody>
+            </table>
+        </div>
+        <div class="flex items-center justify-between text-xs text-base-content/60">
+            <span id="storeDisposalPageInfo">-</span>
+            <div class="join">
+                <button type="button" id="storeDisposalPreviousButton" class="btn btn-xs join-item">이전</button>
+                <button type="button" id="storeDisposalNextButton" class="btn btn-xs join-item">다음</button>
+            </div>
+        </div>
+    </div>
+</section>
+</th:block>
+</html>

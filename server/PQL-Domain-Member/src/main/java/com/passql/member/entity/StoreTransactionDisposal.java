@@ -62,4 +62,9 @@ public class StoreTransactionDisposal extends BaseEntity {
     // 거래 환경 (Production, Sandbox)
     @Column(length = 20)
     private String environment;
+
+    // 관리자가 "처리함"을 표시한 시각·아이디 (표시 전 null)
+    private LocalDateTime handledAt;
+
+    private String handledBy;
 }

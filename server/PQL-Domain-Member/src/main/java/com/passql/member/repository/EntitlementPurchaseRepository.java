@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,6 +19,9 @@ public interface EntitlementPurchaseRepository extends JpaRepository<Entitlement
 
     /** 구매 토큰으로 이력 조회 (재검증 시 중복 반영 확인) */
     Optional<EntitlementPurchase> findByPurchaseToken(String purchaseToken);
+
+    /** 구매 토큰 여러 개의 이력 (관리자 못 쓴 거래의 지급·환불 상태) */
+    List<EntitlementPurchase> findByPurchaseTokenIn(Collection<String> purchaseTokens);
 
     /** 주문 번호로 이력 조회 (환불 알림 대응) */
     Optional<EntitlementPurchase> findByOrderId(String orderId);
