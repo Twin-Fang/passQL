@@ -210,7 +210,7 @@ class MockExamSessionNotifier
       );
       if (closedResult.unappliedAnswerCount > 0 && !_isDisposed) {
         ref.read(mockExamUnappliedCountProvider(_attemptUuid).notifier).state =
-            result.unappliedAnswerCount;
+            closedResult.unappliedAnswerCount;
       }
     } catch (error) {
       AppLogger.warn(

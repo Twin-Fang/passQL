@@ -172,7 +172,7 @@ public class SubmissionService {
             QuestionChoiceSet choiceSet,
             boolean isRepeat) {}
 
-    /** 세트 조회·문제 대조 > 선택지 조회 > 정답 판정 > 세트 소비 시각 > 제출 저장 */
+    /** 세트 조회·문제 대조 > 선택지 조회 > 정답 판정 > 세트 소비 시각 > 제출 저장(재전송이면 기존 것) */
     private GradedSubmission gradeAndRecord(UUID memberUuid, UUID questionUuid, UUID choiceSetId,
                                             String selectedChoiceKey, UUID sessionUuid) {
         // 1. ChoiceSet 조회
