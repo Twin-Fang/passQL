@@ -85,11 +85,13 @@ jobs:
         run: ./gradlew :PQL-Web:test --tests 'architecture.*'
 
       - name: 빌드 검증 완료
+        env:
+          BRANCH_REF: ${{ github.ref_name }}
         run: |
           echo "✅ Gradle 빌드 검증이 성공적으로 완료되었습니다!"
           echo ""
           echo "📋 빌드 정보:"
           echo "  🎯 프로젝트: passql-back"
-          echo "  🌿 브랜치: ${{ github.ref_name }}"
+          echo "  🌿 브랜치: ${BRANCH_REF}"
           echo "  📝 커밋: ${{ github.sha }}"
           echo "  ⏰ 검증 시간: $(date '+%Y-%m-%d %H:%M:%S')"
