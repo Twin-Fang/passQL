@@ -31,22 +31,23 @@ public class QuestionExecutionService {
     private final CachedSandboxExecutor cachedSandboxExecutor;
     private final SubmissionService submissionService;
     private final QuestionChoiceRepository questionChoiceRepository;
+    private final MemberSqlExecutionSlots memberSqlExecutionSlots;
 
     /**
      * 선택지·실습 SQL 실행: 실행형 문제 확인 > 안전 검사 > 결과 캐시 우선 실행 (#727)
      * 영구 sandbox DB 가 있으면 그 DB, 없으면 임시 DB(DDL+샘플 적용 후 drop)에서 실행
      */
-    public ExecuteResult executeChoice(UUID questionUuid, String sql) {
-        return executeChoice(questionService.getQuestionEntity(questionUuid), sql);
+    public ExecuteResult executeChoice(UUID memberUuid, UUID questionUuid, String sql) {
+        return executeChoice(memberUuid, questionService.getQuestionEntity(questionUuid), sql);
     }
 
     /** 이미 조회한 문제로 실행 (오류 해설이 서버 실행 오류를 얻을 때 재조회 없이) */
-    public ExecuteResult executeChoice(Question question, String sql) {
+    public ExecuteResult executeChoice(UUID memberUuid, Question question, String sql) {
         if (question.getExecutionMode() != ExecutionMode.EXECUTABLE) {
             throw new CustomException(ErrorCode.INVALID_EXECUTION_MODE);
         }
         sqlSafetyValidator.validate(sql);
-        return cachedSandboxExecutor.execute(question, sql);
+        return memberSqlExecutionSlots.run(memberUuid, () -> cachedSandboxExecutor.execute(question, sql));
     }
 
     /**
