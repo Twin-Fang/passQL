@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,8 @@ public class AdminStoreDisposalService {
     // 환불 상태를 바꾸는 알림 유형: REFUND·REVOKE 환불·회수, REFUND_REVERSED 환불 취소
     private static final Set<String> REFUNDING_NOTIFICATION_TYPES = Set.of("REFUND", "REVOKE");
     private static final String REFUND_REVERSED_NOTIFICATION_TYPE = "REFUND_REVERSED";
+
+    private static final DateTimeFormatter HANDLED_AT_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final StoreTransactionDisposalRepository storeTransactionDisposalRepository;
     private final EntitlementPurchaseRepository entitlementPurchaseRepository;
@@ -85,7 +88,10 @@ public class AdminStoreDisposalService {
         int updatedCount = storeTransactionDisposalRepository.markHandledIfUnhandled(
             storeTransactionDisposalUuid, LocalDateTime.now(clock), adminUsername);
         if (updatedCount == 0) {
-            throw new CustomException(ErrorCode.DATA_INTEGRITY_VIOLATION, "이미 처리함으로 표시된 거래입니다");
+            // 먼저 맡은 사람·시각 안내 (갱신 쿼리가 영속성 컨텍스트를 비워 최신 값을 읽음)
+            StoreTransactionDisposal handled = findDisposal(storeTransactionDisposalUuid);
+            throw new CustomException(ErrorCode.DATA_INTEGRITY_VIOLATION, "%s 님이 %s 에 이미 맡은 거래입니다"
+                .formatted(handled.getHandledBy(), HANDLED_AT_FORMATTER.format(handled.getHandledAt())));
         }
         log.info("[billing] store disposal handled : disposal={}, admin={}", storeTransactionDisposalUuid, adminUsername);
         return toResponses(List.of(findDisposal(storeTransactionDisposalUuid))).getFirst();

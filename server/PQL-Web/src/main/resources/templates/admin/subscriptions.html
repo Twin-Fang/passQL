@@ -9,7 +9,7 @@
 <!-- 결제 관리 (#619, #1032): 탭 6개 (실수령액·결제 목록·환불 점검·알림 기록·못 쓴 거래·판매 현황), 탭 전환은 billing-management.js -->
 <div id="billingManagementPage" class="space-y-5 max-w-[1400px]" th:data-can-write-admin="${canWriteAdmin == true}">
 
-    <div role="tablist" class="tabs tabs-border" id="billingTabList">
+    <div role="tablist" class="tabs tabs-border flex-nowrap overflow-x-auto whitespace-nowrap" id="billingTabList">
         <button type="button" role="tab" class="tab tab-active" data-tab="payout">실수령액</button>
         <button type="button" role="tab" class="tab" data-tab="purchases">결제 목록</button>
         <button type="button" role="tab" class="tab" data-tab="refund-checks">환불 점검</button>
