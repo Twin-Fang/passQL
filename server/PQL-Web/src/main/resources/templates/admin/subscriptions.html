@@ -6,7 +6,7 @@
 <th:block layout:fragment="title">결제 관리</th:block>
 
 <th:block layout:fragment="content">
-<!-- 결제 관리 (#619, #1032): 탭 5개 (실수령액·결제 목록·환불 점검·알림 기록·판매 현황), 탭 전환은 billing-management.js -->
+<!-- 결제 관리 (#619, #1032): 탭 6개 (실수령액·결제 목록·환불 점검·알림 기록·못 쓴 거래·판매 현황), 탭 전환은 billing-management.js -->
 <div id="billingManagementPage" class="space-y-5 max-w-[1400px]" th:data-can-write-admin="${canWriteAdmin == true}">
 
     <div role="tablist" class="tabs tabs-border" id="billingTabList">
@@ -14,6 +14,7 @@
         <button type="button" role="tab" class="tab" data-tab="purchases">결제 목록</button>
         <button type="button" role="tab" class="tab" data-tab="refund-checks">환불 점검</button>
         <button type="button" role="tab" class="tab" data-tab="notifications">알림 기록</button>
+        <button type="button" role="tab" class="tab" data-tab="disposals">못 쓴 거래</button>
         <button type="button" role="tab" class="tab" data-tab="summary">판매 현황</button>
     </div>
 
@@ -21,6 +22,7 @@
     <th:block th:replace="~{admin/fragments/billing-purchases :: purchases-panel}"></th:block>
     <th:block th:replace="~{admin/fragments/billing-refund-checks :: app-store-refund-check-panel}"></th:block>
     <th:block th:replace="~{admin/fragments/billing-notifications :: notifications-panel}"></th:block>
+    <th:block th:replace="~{admin/fragments/billing-disposals :: disposals-panel}"></th:block>
 
     <!-- 판매 현황 (#619): subscriptions.js 가 /admin/api/subscriptions/summary 를 기간별로 불러옴 -->
     <div data-tab-panel="summary" hidden class="space-y-5">
@@ -140,5 +142,6 @@
     <script th:src="@{/js/admin/billing-payout.js}"></script>
     <script th:src="@{/js/admin/billing-purchases.js}"></script>
     <script th:src="@{/js/admin/billing-app-store.js}"></script>
+    <script th:src="@{/js/admin/billing-disposals.js}"></script>
 </th:block>
 </html>

@@ -62,4 +62,18 @@ public class StoreTransactionDisposal extends BaseEntity {
     // 거래 환경 (Production, Sandbox)
     @Column(length = 20)
     private String environment;
+
+    // 관리자가 "처리함"을 표시한 시각·아이디 (표시 전 null)
+    private LocalDateTime handledAt;
+
+    private String handledBy;
+
+    /** 처리함 표시: 처음 한 번만 (먼저 표시한 사람·시각 유지) */
+    public void markHandled(String adminUsername, LocalDateTime now) {
+        if (handledAt != null) {
+            return;
+        }
+        this.handledAt = now;
+        this.handledBy = adminUsername;
+    }
 }
