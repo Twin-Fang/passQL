@@ -9,7 +9,7 @@ part 'question_detail.g.dart';
 /// EXECUTABLE: SQL 실행 + 스키마 표시
 /// CONCEPT_ONLY: 텍스트 선택지만 표시
 @freezed
-class QuestionDetail with _$QuestionDetail {
+abstract class QuestionDetail with _$QuestionDetail {
   const factory QuestionDetail({
     required String questionUuid,
     String? topicName,

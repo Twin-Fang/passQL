@@ -6,12 +6,10 @@ part of 'lock_screen_question_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$LockScreenQuestionResponseImpl _$$LockScreenQuestionResponseImplFromJson(
+_LockScreenQuestionResponse _$LockScreenQuestionResponseFromJson(
   Map<String, dynamic> json,
-) => _$LockScreenQuestionResponseImpl(
-  questionUuid: json['questionUuid'] as String,
-);
+) => _LockScreenQuestionResponse(questionUuid: json['questionUuid'] as String);
 
-Map<String, dynamic> _$$LockScreenQuestionResponseImplToJson(
-  _$LockScreenQuestionResponseImpl instance,
+Map<String, dynamic> _$LockScreenQuestionResponseToJson(
+  _LockScreenQuestionResponse instance,
 ) => <String, dynamic>{'questionUuid': instance.questionUuid};

@@ -6,9 +6,9 @@ part of 'purchase_history_entry_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$PurchaseHistoryEntryResponseImpl _$$PurchaseHistoryEntryResponseImplFromJson(
+_PurchaseHistoryEntryResponse _$PurchaseHistoryEntryResponseFromJson(
   Map<String, dynamic> json,
-) => _$PurchaseHistoryEntryResponseImpl(
+) => _PurchaseHistoryEntryResponse(
   kind:
       $enumDecodeNullable(
         _$PurchaseHistoryKindEnumMap,
@@ -28,8 +28,8 @@ _$PurchaseHistoryEntryResponseImpl _$$PurchaseHistoryEntryResponseImplFromJson(
   currencyCode: json['currencyCode'] as String?,
 );
 
-Map<String, dynamic> _$$PurchaseHistoryEntryResponseImplToJson(
-  _$PurchaseHistoryEntryResponseImpl instance,
+Map<String, dynamic> _$PurchaseHistoryEntryResponseToJson(
+  _PurchaseHistoryEntryResponse instance,
 ) => <String, dynamic>{
   'kind': _$PurchaseHistoryKindEnumMap[instance.kind]!,
   'purchasedAt': instance.purchasedAt.toIso8601String(),

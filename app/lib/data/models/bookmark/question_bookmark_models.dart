@@ -9,7 +9,7 @@ part 'question_bookmark_models.g.dart';
 
 /// 즐겨찾기 목록 항목 (#1082): 지문 50자 미리보기, 토픽, 과목, 추가 시각
 @freezed
-class QuestionBookmarkItem with _$QuestionBookmarkItem {
+abstract class QuestionBookmarkItem with _$QuestionBookmarkItem {
   const factory QuestionBookmarkItem({
     required String questionUuid,
     required String stemPreview,
@@ -26,7 +26,7 @@ class QuestionBookmarkItem with _$QuestionBookmarkItem {
 
 /// GET /bookmarks 응답 한 페이지 (최근 추가 순)
 @freezed
-class QuestionBookmarksResponse with _$QuestionBookmarksResponse {
+abstract class QuestionBookmarksResponse with _$QuestionBookmarksResponse {
   const factory QuestionBookmarksResponse({
     @Default([]) List<QuestionBookmarkItem> items,
     @Default(0) int totalCount,
@@ -40,7 +40,7 @@ class QuestionBookmarksResponse with _$QuestionBookmarksResponse {
 
 /// PUT·DELETE /questions/{uuid}/bookmark 응답: 요청 뒤 상태
 @freezed
-class QuestionBookmarkStatusResponse with _$QuestionBookmarkStatusResponse {
+abstract class QuestionBookmarkStatusResponse with _$QuestionBookmarkStatusResponse {
   const factory QuestionBookmarkStatusResponse({
     required String questionUuid,
     @Default(false) bool isBookmarked,
@@ -52,7 +52,7 @@ class QuestionBookmarkStatusResponse with _$QuestionBookmarkStatusResponse {
 
 /// GET /bookmarks/practice-set 응답: 즐겨찾기 문제 무작위 최대 10개
 @freezed
-class QuestionBookmarkPracticeSetResponse
+abstract class QuestionBookmarkPracticeSetResponse
     with _$QuestionBookmarkPracticeSetResponse {
   const factory QuestionBookmarkPracticeSetResponse({
     @Default([]) List<String> questionUuids,

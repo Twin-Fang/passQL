@@ -4,7 +4,7 @@ part 'submit_request.freezed.dart';
 part 'submit_request.g.dart';
 
 @freezed
-class SubmitRequest with _$SubmitRequest {
+abstract class SubmitRequest with _$SubmitRequest {
   const factory SubmitRequest({
     required String choiceSetId,
     required String selectedChoiceKey,

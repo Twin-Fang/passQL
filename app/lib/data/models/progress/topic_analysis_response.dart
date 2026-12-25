@@ -6,7 +6,7 @@ part 'topic_analysis_response.g.dart';
 
 /// GET /progress/topic-analysis 응답.
 @freezed
-class TopicAnalysisResponse with _$TopicAnalysisResponse {
+abstract class TopicAnalysisResponse with _$TopicAnalysisResponse {
   const factory TopicAnalysisResponse({
     @Default([]) List<TopicStat> topicStats,
   }) = _TopicAnalysisResponse;

@@ -9,7 +9,7 @@ part 'member_me_response.g.dart';
 
 /// GET /members/me 응답.
 @freezed
-class MemberMeResponse with _$MemberMeResponse {
+abstract class MemberMeResponse with _$MemberMeResponse {
   const factory MemberMeResponse({
     required String memberUuid,
     required String nickname,

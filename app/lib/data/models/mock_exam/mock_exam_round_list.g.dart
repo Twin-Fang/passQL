@@ -6,9 +6,9 @@ part of 'mock_exam_round_list.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$MockExamRoundListResponseImpl _$$MockExamRoundListResponseImplFromJson(
+_MockExamRoundListResponse _$MockExamRoundListResponseFromJson(
   Map<String, dynamic> json,
-) => _$MockExamRoundListResponseImpl(
+) => _MockExamRoundListResponse(
   examRule: MockExamRule.fromJson(json['examRule'] as Map<String, dynamic>),
   inProgressAttempt: json['inProgressAttempt'] == null
       ? null
@@ -22,16 +22,16 @@ _$MockExamRoundListResponseImpl _$$MockExamRoundListResponseImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$MockExamRoundListResponseImplToJson(
-  _$MockExamRoundListResponseImpl instance,
+Map<String, dynamic> _$MockExamRoundListResponseToJson(
+  _MockExamRoundListResponse instance,
 ) => <String, dynamic>{
   'examRule': instance.examRule,
   'inProgressAttempt': instance.inProgressAttempt,
   'rounds': instance.rounds,
 };
 
-_$MockExamRuleImpl _$$MockExamRuleImplFromJson(Map<String, dynamic> json) =>
-    _$MockExamRuleImpl(
+_MockExamRule _$MockExamRuleFromJson(Map<String, dynamic> json) =>
+    _MockExamRule(
       questionCount: (json['questionCount'] as num).toInt(),
       durationMinutes: (json['durationMinutes'] as num).toInt(),
       maxScore: (json['maxScore'] as num).toInt(),
@@ -46,7 +46,7 @@ _$MockExamRuleImpl _$$MockExamRuleImplFromJson(Map<String, dynamic> json) =>
           const [],
     );
 
-Map<String, dynamic> _$$MockExamRuleImplToJson(_$MockExamRuleImpl instance) =>
+Map<String, dynamic> _$MockExamRuleToJson(_MockExamRule instance) =>
     <String, dynamic>{
       'questionCount': instance.questionCount,
       'durationMinutes': instance.durationMinutes,
@@ -56,22 +56,21 @@ Map<String, dynamic> _$$MockExamRuleImplToJson(_$MockExamRuleImpl instance) =>
       'subjects': instance.subjects,
     };
 
-_$MockExamSubjectRuleImpl _$$MockExamSubjectRuleImplFromJson(
-  Map<String, dynamic> json,
-) => _$MockExamSubjectRuleImpl(
-  subject: $enumDecode(
-    _$MockExamSubjectEnumMap,
-    json['subject'],
-    unknownValue: MockExamSubject.unknown,
-  ),
-  name: json['name'] as String,
-  questionCount: (json['questionCount'] as num).toInt(),
-  maxScore: (json['maxScore'] as num).toInt(),
-  failBelowScore: (json['failBelowScore'] as num).toInt(),
-);
+_MockExamSubjectRule _$MockExamSubjectRuleFromJson(Map<String, dynamic> json) =>
+    _MockExamSubjectRule(
+      subject: $enumDecode(
+        _$MockExamSubjectEnumMap,
+        json['subject'],
+        unknownValue: MockExamSubject.unknown,
+      ),
+      name: json['name'] as String,
+      questionCount: (json['questionCount'] as num).toInt(),
+      maxScore: (json['maxScore'] as num).toInt(),
+      failBelowScore: (json['failBelowScore'] as num).toInt(),
+    );
 
-Map<String, dynamic> _$$MockExamSubjectRuleImplToJson(
-  _$MockExamSubjectRuleImpl instance,
+Map<String, dynamic> _$MockExamSubjectRuleToJson(
+  _MockExamSubjectRule instance,
 ) => <String, dynamic>{
   'subject': _$MockExamSubjectEnumMap[instance.subject]!,
   'name': instance.name,
@@ -86,9 +85,9 @@ const _$MockExamSubjectEnumMap = {
   MockExamSubject.unknown: 'unknown',
 };
 
-_$MockExamInProgressAttemptImpl _$$MockExamInProgressAttemptImplFromJson(
+_MockExamInProgressAttempt _$MockExamInProgressAttemptFromJson(
   Map<String, dynamic> json,
-) => _$MockExamInProgressAttemptImpl(
+) => _MockExamInProgressAttempt(
   attemptUuid: json['attemptUuid'] as String,
   roundUuid: json['roundUuid'] as String,
   roundNumber: (json['roundNumber'] as num).toInt(),
@@ -97,8 +96,8 @@ _$MockExamInProgressAttemptImpl _$$MockExamInProgressAttemptImplFromJson(
   answeredCount: (json['answeredCount'] as num).toInt(),
 );
 
-Map<String, dynamic> _$$MockExamInProgressAttemptImplToJson(
-  _$MockExamInProgressAttemptImpl instance,
+Map<String, dynamic> _$MockExamInProgressAttemptToJson(
+  _MockExamInProgressAttempt instance,
 ) => <String, dynamic>{
   'attemptUuid': instance.attemptUuid,
   'roundUuid': instance.roundUuid,
@@ -108,9 +107,9 @@ Map<String, dynamic> _$$MockExamInProgressAttemptImplToJson(
   'answeredCount': instance.answeredCount,
 };
 
-_$MockExamRoundSummaryImpl _$$MockExamRoundSummaryImplFromJson(
+_MockExamRoundSummary _$MockExamRoundSummaryFromJson(
   Map<String, dynamic> json,
-) => _$MockExamRoundSummaryImpl(
+) => _MockExamRoundSummary(
   roundUuid: json['roundUuid'] as String,
   roundNumber: (json['roundNumber'] as num).toInt(),
   title: json['title'] as String,
@@ -149,8 +148,8 @@ _$MockExamRoundSummaryImpl _$$MockExamRoundSummaryImplFromJson(
   hasExamAnswerKey: json['hasExamAnswerKey'] as bool? ?? false,
 );
 
-Map<String, dynamic> _$$MockExamRoundSummaryImplToJson(
-  _$MockExamRoundSummaryImpl instance,
+Map<String, dynamic> _$MockExamRoundSummaryToJson(
+  _MockExamRoundSummary instance,
 ) => <String, dynamic>{
   'roundUuid': instance.roundUuid,
   'roundNumber': instance.roundNumber,
@@ -195,22 +194,21 @@ const _$MockExamFailReasonEnumMap = {
   MockExamFailReason.unknown: 'unknown',
 };
 
-_$MockExamLastAttemptImpl _$$MockExamLastAttemptImplFromJson(
-  Map<String, dynamic> json,
-) => _$MockExamLastAttemptImpl(
-  attemptUuid: json['attemptUuid'] as String,
-  status: $enumDecode(
-    _$MockExamAttemptStatusEnumMap,
-    json['status'],
-    unknownValue: MockExamAttemptStatus.unknown,
-  ),
-  totalScore: (json['totalScore'] as num?)?.toInt(),
-  isPassed: json['isPassed'] as bool?,
-  submittedAt: json['submittedAt'] as String?,
-);
+_MockExamLastAttempt _$MockExamLastAttemptFromJson(Map<String, dynamic> json) =>
+    _MockExamLastAttempt(
+      attemptUuid: json['attemptUuid'] as String,
+      status: $enumDecode(
+        _$MockExamAttemptStatusEnumMap,
+        json['status'],
+        unknownValue: MockExamAttemptStatus.unknown,
+      ),
+      totalScore: (json['totalScore'] as num?)?.toInt(),
+      isPassed: json['isPassed'] as bool?,
+      submittedAt: json['submittedAt'] as String?,
+    );
 
-Map<String, dynamic> _$$MockExamLastAttemptImplToJson(
-  _$MockExamLastAttemptImpl instance,
+Map<String, dynamic> _$MockExamLastAttemptToJson(
+  _MockExamLastAttempt instance,
 ) => <String, dynamic>{
   'attemptUuid': instance.attemptUuid,
   'status': _$MockExamAttemptStatusEnumMap[instance.status]!,

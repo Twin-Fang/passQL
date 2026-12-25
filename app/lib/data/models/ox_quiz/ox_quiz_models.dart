@@ -5,7 +5,7 @@ part 'ox_quiz_models.g.dart';
 
 /// OX 카드 1장 (#1083): 개념 바로 확인 문장 + 정답·이유 (앱이 바로 채점)
 @freezed
-class OxCardItem with _$OxCardItem {
+abstract class OxCardItem with _$OxCardItem {
   const factory OxCardItem({
     required String cardKey,
     @Default('') String conceptUuid,
@@ -25,7 +25,7 @@ class OxCardItem with _$OxCardItem {
 
 /// GET /ox/cards 응답: 기한 지난 복습 카드 먼저 > 새 카드, 오늘 진행 함께
 @freezed
-class OxCardSetResponse with _$OxCardSetResponse {
+abstract class OxCardSetResponse with _$OxCardSetResponse {
   const factory OxCardSetResponse({
     @Default([]) List<OxCardItem> cards,
     @Default(0) int dueCardCount,
@@ -43,7 +43,7 @@ class OxCardSetResponse with _$OxCardSetResponse {
 
 /// POST /ox/answers 요청: 카드 키 + 맞혔는지
 @freezed
-class OxAnswerRequest with _$OxAnswerRequest {
+abstract class OxAnswerRequest with _$OxAnswerRequest {
   const factory OxAnswerRequest({
     required String cardKey,
     required bool isCorrect,
@@ -55,7 +55,7 @@ class OxAnswerRequest with _$OxAnswerRequest {
 
 /// POST /ox/answers 응답: 갱신된 칸·다음 출제일·오늘 푼 수
 @freezed
-class OxAnswerResponse with _$OxAnswerResponse {
+abstract class OxAnswerResponse with _$OxAnswerResponse {
   const factory OxAnswerResponse({
     required String cardKey,
     @Default(1) int box,

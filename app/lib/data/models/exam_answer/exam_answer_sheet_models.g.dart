@@ -6,25 +6,25 @@ part of 'exam_answer_sheet_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ExamAnswerSheetSubmitRequestImpl _$$ExamAnswerSheetSubmitRequestImplFromJson(
+_ExamAnswerSheetSubmitRequest _$ExamAnswerSheetSubmitRequestFromJson(
   Map<String, dynamic> json,
-) => _$ExamAnswerSheetSubmitRequestImpl(
+) => _ExamAnswerSheetSubmitRequest(
   clientToken: json['clientToken'] as String,
   answers: json['answers'] as String,
   source: json['source'] as String,
 );
 
-Map<String, dynamic> _$$ExamAnswerSheetSubmitRequestImplToJson(
-  _$ExamAnswerSheetSubmitRequestImpl instance,
+Map<String, dynamic> _$ExamAnswerSheetSubmitRequestToJson(
+  _ExamAnswerSheetSubmitRequest instance,
 ) => <String, dynamic>{
   'clientToken': instance.clientToken,
   'answers': instance.answers,
   'source': instance.source,
 };
 
-_$ExamAnswerSheetResponseImpl _$$ExamAnswerSheetResponseImplFromJson(
+_ExamAnswerSheetResponse _$ExamAnswerSheetResponseFromJson(
   Map<String, dynamic> json,
-) => _$ExamAnswerSheetResponseImpl(
+) => _ExamAnswerSheetResponse(
   certType: json['certType'] as String,
   roundNumber: (json['roundNumber'] as num).toInt(),
   answers: json['answers'] as String,
@@ -39,8 +39,8 @@ _$ExamAnswerSheetResponseImpl _$$ExamAnswerSheetResponseImplFromJson(
         ),
 );
 
-Map<String, dynamic> _$$ExamAnswerSheetResponseImplToJson(
-  _$ExamAnswerSheetResponseImpl instance,
+Map<String, dynamic> _$ExamAnswerSheetResponseToJson(
+  _ExamAnswerSheetResponse instance,
 ) => <String, dynamic>{
   'certType': instance.certType,
   'roundNumber': instance.roundNumber,
@@ -50,9 +50,9 @@ Map<String, dynamic> _$$ExamAnswerSheetResponseImplToJson(
   'result': instance.result,
 };
 
-_$ExamAnswerGradingResponseImpl _$$ExamAnswerGradingResponseImplFromJson(
+_ExamAnswerGradingResponse _$ExamAnswerGradingResponseFromJson(
   Map<String, dynamic> json,
-) => _$ExamAnswerGradingResponseImpl(
+) => _ExamAnswerGradingResponse(
   subject1: ExamAnswerSubjectScoreResponse.fromJson(
     json['subject1'] as Map<String, dynamic>,
   ),
@@ -84,8 +84,8 @@ _$ExamAnswerGradingResponseImpl _$$ExamAnswerGradingResponseImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$ExamAnswerGradingResponseImplToJson(
-  _$ExamAnswerGradingResponseImpl instance,
+Map<String, dynamic> _$ExamAnswerGradingResponseToJson(
+  _ExamAnswerGradingResponse instance,
 ) => <String, dynamic>{
   'subject1': instance.subject1,
   'subject2': instance.subject2,
@@ -103,44 +103,44 @@ const _$ExamAnswerPassStatusValueEnumMap = {
   ExamAnswerPassStatusValue.unknown: 'unknown',
 };
 
-_$ExamAnswerSubjectScoreResponseImpl
-_$$ExamAnswerSubjectScoreResponseImplFromJson(Map<String, dynamic> json) =>
-    _$ExamAnswerSubjectScoreResponseImpl(
-      score: (json['score'] as num).toInt(),
-      max: (json['max'] as num).toInt(),
-      isFailCut: json['isFailCut'] as bool? ?? false,
-    );
+_ExamAnswerSubjectScoreResponse _$ExamAnswerSubjectScoreResponseFromJson(
+  Map<String, dynamic> json,
+) => _ExamAnswerSubjectScoreResponse(
+  score: (json['score'] as num).toInt(),
+  max: (json['max'] as num).toInt(),
+  isFailCut: json['isFailCut'] as bool? ?? false,
+);
 
-Map<String, dynamic> _$$ExamAnswerSubjectScoreResponseImplToJson(
-  _$ExamAnswerSubjectScoreResponseImpl instance,
+Map<String, dynamic> _$ExamAnswerSubjectScoreResponseToJson(
+  _ExamAnswerSubjectScoreResponse instance,
 ) => <String, dynamic>{
   'score': instance.score,
   'max': instance.max,
   'isFailCut': instance.isFailCut,
 };
 
-_$ExamAnswerScoreRangeResponseImpl _$$ExamAnswerScoreRangeResponseImplFromJson(
+_ExamAnswerScoreRangeResponse _$ExamAnswerScoreRangeResponseFromJson(
   Map<String, dynamic> json,
-) => _$ExamAnswerScoreRangeResponseImpl(
+) => _ExamAnswerScoreRangeResponse(
   min: (json['min'] as num).toInt(),
   max: (json['max'] as num).toInt(),
 );
 
-Map<String, dynamic> _$$ExamAnswerScoreRangeResponseImplToJson(
-  _$ExamAnswerScoreRangeResponseImpl instance,
+Map<String, dynamic> _$ExamAnswerScoreRangeResponseToJson(
+  _ExamAnswerScoreRangeResponse instance,
 ) => <String, dynamic>{'min': instance.min, 'max': instance.max};
 
-_$ExamAnswerQuestionResultResponseImpl
-_$$ExamAnswerQuestionResultResponseImplFromJson(Map<String, dynamic> json) =>
-    _$ExamAnswerQuestionResultResponseImpl(
-      questionNo: (json['questionNo'] as num).toInt(),
-      myAnswer: (json['myAnswer'] as num?)?.toInt() ?? 0,
-      answer: (json['answer'] as num?)?.toInt(),
-      isCorrect: json['isCorrect'] as bool?,
-    );
+_ExamAnswerQuestionResultResponse _$ExamAnswerQuestionResultResponseFromJson(
+  Map<String, dynamic> json,
+) => _ExamAnswerQuestionResultResponse(
+  questionNo: (json['questionNo'] as num).toInt(),
+  myAnswer: (json['myAnswer'] as num?)?.toInt() ?? 0,
+  answer: (json['answer'] as num?)?.toInt(),
+  isCorrect: json['isCorrect'] as bool?,
+);
 
-Map<String, dynamic> _$$ExamAnswerQuestionResultResponseImplToJson(
-  _$ExamAnswerQuestionResultResponseImpl instance,
+Map<String, dynamic> _$ExamAnswerQuestionResultResponseToJson(
+  _ExamAnswerQuestionResultResponse instance,
 ) => <String, dynamic>{
   'questionNo': instance.questionNo,
   'myAnswer': instance.myAnswer,

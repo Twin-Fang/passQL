@@ -9,7 +9,7 @@ part 'hardest_questions_response.g.dart';
 
 /// 오답률 TOP 항목 (#1080): 회원별 첫 제출 기준 오답률
 @freezed
-class HardestQuestionItem with _$HardestQuestionItem {
+abstract class HardestQuestionItem with _$HardestQuestionItem {
   const factory HardestQuestionItem({
     required int rank,
     required String questionUuid,
@@ -30,7 +30,7 @@ class HardestQuestionItem with _$HardestQuestionItem {
 
 /// GET /questions/hardest 응답 (서버 1시간 집계)
 @freezed
-class HardestQuestionsResponse with _$HardestQuestionsResponse {
+abstract class HardestQuestionsResponse with _$HardestQuestionsResponse {
   const factory HardestQuestionsResponse({
     @Default([]) List<HardestQuestionItem> items,
     DateTime? aggregatedAt,

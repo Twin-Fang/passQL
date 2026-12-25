@@ -5,7 +5,7 @@ part 'topic_tree.g.dart';
 
 /// 서브토픽 항목.
 @freezed
-class SubtopicItem with _$SubtopicItem {
+abstract class SubtopicItem with _$SubtopicItem {
   const factory SubtopicItem({
     required String code,
     required String displayName,
@@ -19,7 +19,7 @@ class SubtopicItem with _$SubtopicItem {
 
 /// 토픽 트리. isActive=true인 항목만 화면에 표시.
 @freezed
-class TopicTree with _$TopicTree {
+abstract class TopicTree with _$TopicTree {
   const factory TopicTree({
     required String topicUuid,
     required String code,

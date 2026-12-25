@@ -6,9 +6,9 @@ part of 'question_bookmark_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$QuestionBookmarkItemImpl _$$QuestionBookmarkItemImplFromJson(
+_QuestionBookmarkItem _$QuestionBookmarkItemFromJson(
   Map<String, dynamic> json,
-) => _$QuestionBookmarkItemImpl(
+) => _QuestionBookmarkItem(
   questionUuid: json['questionUuid'] as String,
   stemPreview: json['stemPreview'] as String,
   topicName: json['topicName'] as String?,
@@ -24,8 +24,8 @@ _$QuestionBookmarkItemImpl _$$QuestionBookmarkItemImplFromJson(
       : DateTime.parse(json['bookmarkedAt'] as String),
 );
 
-Map<String, dynamic> _$$QuestionBookmarkItemImplToJson(
-  _$QuestionBookmarkItemImpl instance,
+Map<String, dynamic> _$QuestionBookmarkItemToJson(
+  _QuestionBookmarkItem instance,
 ) => <String, dynamic>{
   'questionUuid': instance.questionUuid,
   'stemPreview': instance.stemPreview,
@@ -40,9 +40,9 @@ const _$MockExamSubjectEnumMap = {
   MockExamSubject.unknown: 'unknown',
 };
 
-_$QuestionBookmarksResponseImpl _$$QuestionBookmarksResponseImplFromJson(
+_QuestionBookmarksResponse _$QuestionBookmarksResponseFromJson(
   Map<String, dynamic> json,
-) => _$QuestionBookmarksResponseImpl(
+) => _QuestionBookmarksResponse(
   items:
       (json['items'] as List<dynamic>?)
           ?.map((e) => QuestionBookmarkItem.fromJson(e as Map<String, dynamic>))
@@ -53,8 +53,8 @@ _$QuestionBookmarksResponseImpl _$$QuestionBookmarksResponseImplFromJson(
   hasNext: json['hasNext'] as bool? ?? false,
 );
 
-Map<String, dynamic> _$$QuestionBookmarksResponseImplToJson(
-  _$QuestionBookmarksResponseImpl instance,
+Map<String, dynamic> _$QuestionBookmarksResponseToJson(
+  _QuestionBookmarksResponse instance,
 ) => <String, dynamic>{
   'items': instance.items,
   'totalCount': instance.totalCount,
@@ -62,23 +62,23 @@ Map<String, dynamic> _$$QuestionBookmarksResponseImplToJson(
   'hasNext': instance.hasNext,
 };
 
-_$QuestionBookmarkStatusResponseImpl
-_$$QuestionBookmarkStatusResponseImplFromJson(Map<String, dynamic> json) =>
-    _$QuestionBookmarkStatusResponseImpl(
-      questionUuid: json['questionUuid'] as String,
-      isBookmarked: json['isBookmarked'] as bool? ?? false,
-    );
+_QuestionBookmarkStatusResponse _$QuestionBookmarkStatusResponseFromJson(
+  Map<String, dynamic> json,
+) => _QuestionBookmarkStatusResponse(
+  questionUuid: json['questionUuid'] as String,
+  isBookmarked: json['isBookmarked'] as bool? ?? false,
+);
 
-Map<String, dynamic> _$$QuestionBookmarkStatusResponseImplToJson(
-  _$QuestionBookmarkStatusResponseImpl instance,
+Map<String, dynamic> _$QuestionBookmarkStatusResponseToJson(
+  _QuestionBookmarkStatusResponse instance,
 ) => <String, dynamic>{
   'questionUuid': instance.questionUuid,
   'isBookmarked': instance.isBookmarked,
 };
 
-_$QuestionBookmarkPracticeSetResponseImpl
-_$$QuestionBookmarkPracticeSetResponseImplFromJson(Map<String, dynamic> json) =>
-    _$QuestionBookmarkPracticeSetResponseImpl(
+_QuestionBookmarkPracticeSetResponse
+_$QuestionBookmarkPracticeSetResponseFromJson(Map<String, dynamic> json) =>
+    _QuestionBookmarkPracticeSetResponse(
       questionUuids:
           (json['questionUuids'] as List<dynamic>?)
               ?.map((e) => e as String)
@@ -86,6 +86,6 @@ _$$QuestionBookmarkPracticeSetResponseImplFromJson(Map<String, dynamic> json) =>
           const [],
     );
 
-Map<String, dynamic> _$$QuestionBookmarkPracticeSetResponseImplToJson(
-  _$QuestionBookmarkPracticeSetResponseImpl instance,
+Map<String, dynamic> _$QuestionBookmarkPracticeSetResponseToJson(
+  _QuestionBookmarkPracticeSetResponse instance,
 ) => <String, dynamic>{'questionUuids': instance.questionUuids};

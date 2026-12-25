@@ -7,7 +7,7 @@ part 'sqld_exam_schedule_overview_response.g.dart';
 
 /// GET /exam-schedules/sqld 응답 (#991): 그해 회차·다음 시험·마지막 수집 시각·공식 페이지
 @freezed
-class SqldExamScheduleOverviewResponse with _$SqldExamScheduleOverviewResponse {
+abstract class SqldExamScheduleOverviewResponse with _$SqldExamScheduleOverviewResponse {
   const factory SqldExamScheduleOverviewResponse({
     required int year,
     // 그해 회차 (회차 오름차순)

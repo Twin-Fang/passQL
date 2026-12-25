@@ -6,9 +6,9 @@ part of 'submit_result.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$SubmitResultImpl _$$SubmitResultImplFromJson(
+_SubmitResult _$SubmitResultFromJson(
   Map<String, dynamic> json,
-) => _$SubmitResultImpl(
+) => _SubmitResult(
   isCorrect: json['isCorrect'] as bool,
   correctKey: json['correctKey'] as String?,
   rationale: json['rationale'] as String?,
@@ -40,7 +40,7 @@ _$SubmitResultImpl _$$SubmitResultImplFromJson(
         ),
 );
 
-Map<String, dynamic> _$$SubmitResultImplToJson(_$SubmitResultImpl instance) =>
+Map<String, dynamic> _$SubmitResultToJson(_SubmitResult instance) =>
     <String, dynamic>{
       'isCorrect': instance.isCorrect,
       'correctKey': instance.correctKey,

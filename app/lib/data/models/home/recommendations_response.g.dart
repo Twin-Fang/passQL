@@ -6,9 +6,9 @@ part of 'recommendations_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$RecommendationsResponseImpl _$$RecommendationsResponseImplFromJson(
+_RecommendationsResponse _$RecommendationsResponseFromJson(
   Map<String, dynamic> json,
-) => _$RecommendationsResponseImpl(
+) => _RecommendationsResponse(
   questions:
       (json['questions'] as List<dynamic>?)
           ?.map((e) => QuestionSummary.fromJson(e as Map<String, dynamic>))
@@ -16,6 +16,6 @@ _$RecommendationsResponseImpl _$$RecommendationsResponseImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$RecommendationsResponseImplToJson(
-  _$RecommendationsResponseImpl instance,
+Map<String, dynamic> _$RecommendationsResponseToJson(
+  _RecommendationsResponse instance,
 ) => <String, dynamic>{'questions': instance.questions};

@@ -6,9 +6,9 @@ part of 'sqld_exam_guide.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$SqldExamGuideImpl _$$SqldExamGuideImplFromJson(
+_SqldExamGuide _$SqldExamGuideFromJson(
   Map<String, dynamic> json,
-) => _$SqldExamGuideImpl(
+) => _SqldExamGuide(
   oneLineDefinition: json['oneLineDefinition'] as String,
   organizerName: json['organizerName'] as String,
   certificationNumber: json['certificationNumber'] as String,
@@ -60,7 +60,7 @@ _$SqldExamGuideImpl _$$SqldExamGuideImplFromJson(
       const <SqldExamSource>[],
 );
 
-Map<String, dynamic> _$$SqldExamGuideImplToJson(_$SqldExamGuideImpl instance) =>
+Map<String, dynamic> _$SqldExamGuideToJson(_SqldExamGuide instance) =>
     <String, dynamic>{
       'oneLineDefinition': instance.oneLineDefinition,
       'organizerName': instance.organizerName,
@@ -80,43 +80,39 @@ Map<String, dynamic> _$$SqldExamGuideImplToJson(_$SqldExamGuideImpl instance) =>
       'sources': instance.sources,
     };
 
-_$SqldExamSubjectImpl _$$SqldExamSubjectImplFromJson(
-  Map<String, dynamic> json,
-) => _$SqldExamSubjectImpl(
-  name: json['name'] as String,
-  questionCount: (json['questionCount'] as num).toInt(),
-  points: (json['points'] as num).toInt(),
-);
-
-Map<String, dynamic> _$$SqldExamSubjectImplToJson(
-  _$SqldExamSubjectImpl instance,
-) => <String, dynamic>{
-  'name': instance.name,
-  'questionCount': instance.questionCount,
-  'points': instance.points,
-};
-
-_$SqldExamFaqImpl _$$SqldExamFaqImplFromJson(Map<String, dynamic> json) =>
-    _$SqldExamFaqImpl(
-      question: json['question'] as String,
-      answer: json['answer'] as String,
+_SqldExamSubject _$SqldExamSubjectFromJson(Map<String, dynamic> json) =>
+    _SqldExamSubject(
+      name: json['name'] as String,
+      questionCount: (json['questionCount'] as num).toInt(),
+      points: (json['points'] as num).toInt(),
     );
 
-Map<String, dynamic> _$$SqldExamFaqImplToJson(_$SqldExamFaqImpl instance) =>
-    <String, dynamic>{'question': instance.question, 'answer': instance.answer};
+Map<String, dynamic> _$SqldExamSubjectToJson(_SqldExamSubject instance) =>
+    <String, dynamic>{
+      'name': instance.name,
+      'questionCount': instance.questionCount,
+      'points': instance.points,
+    };
 
-_$SqldYearlyStatisticImpl _$$SqldYearlyStatisticImplFromJson(
-  Map<String, dynamic> json,
-) => _$SqldYearlyStatisticImpl(
-  year: (json['year'] as num).toInt(),
-  applicantCount: (json['applicantCount'] as num).toInt(),
-  examineeCount: (json['examineeCount'] as num).toInt(),
-  passerCount: (json['passerCount'] as num).toInt(),
-  passRatePercent: (json['passRatePercent'] as num).toDouble(),
+_SqldExamFaq _$SqldExamFaqFromJson(Map<String, dynamic> json) => _SqldExamFaq(
+  question: json['question'] as String,
+  answer: json['answer'] as String,
 );
 
-Map<String, dynamic> _$$SqldYearlyStatisticImplToJson(
-  _$SqldYearlyStatisticImpl instance,
+Map<String, dynamic> _$SqldExamFaqToJson(_SqldExamFaq instance) =>
+    <String, dynamic>{'question': instance.question, 'answer': instance.answer};
+
+_SqldYearlyStatistic _$SqldYearlyStatisticFromJson(Map<String, dynamic> json) =>
+    _SqldYearlyStatistic(
+      year: (json['year'] as num).toInt(),
+      applicantCount: (json['applicantCount'] as num).toInt(),
+      examineeCount: (json['examineeCount'] as num).toInt(),
+      passerCount: (json['passerCount'] as num).toInt(),
+      passRatePercent: (json['passRatePercent'] as num).toDouble(),
+    );
+
+Map<String, dynamic> _$SqldYearlyStatisticToJson(
+  _SqldYearlyStatistic instance,
 ) => <String, dynamic>{
   'year': instance.year,
   'applicantCount': instance.applicantCount,
@@ -125,8 +121,8 @@ Map<String, dynamic> _$$SqldYearlyStatisticImplToJson(
   'passRatePercent': instance.passRatePercent,
 };
 
-_$SqldRoundNoteImpl _$$SqldRoundNoteImplFromJson(Map<String, dynamic> json) =>
-    _$SqldRoundNoteImpl(
+_SqldRoundNote _$SqldRoundNoteFromJson(Map<String, dynamic> json) =>
+    _SqldRoundNote(
       round: (json['round'] as num).toInt(),
       examDate: json['examDate'] as String,
       difficultyNote: json['difficultyNote'] as String,
@@ -135,7 +131,7 @@ _$SqldRoundNoteImpl _$$SqldRoundNoteImplFromJson(Map<String, dynamic> json) =>
       isOfficial: json['isOfficial'] as bool? ?? false,
     );
 
-Map<String, dynamic> _$$SqldRoundNoteImplToJson(_$SqldRoundNoteImpl instance) =>
+Map<String, dynamic> _$SqldRoundNoteToJson(_SqldRoundNote instance) =>
     <String, dynamic>{
       'round': instance.round,
       'examDate': instance.examDate,
@@ -145,53 +141,51 @@ Map<String, dynamic> _$$SqldRoundNoteImplToJson(_$SqldRoundNoteImpl instance) =>
       'isOfficial': instance.isOfficial,
     };
 
-_$SqldCertificationComparisonImpl _$$SqldCertificationComparisonImplFromJson(
+_SqldCertificationComparison _$SqldCertificationComparisonFromJson(
   Map<String, dynamic> json,
-) => _$SqldCertificationComparisonImpl(
+) => _SqldCertificationComparison(
   certificationName: json['certificationName'] as String,
   year: (json['year'] as num).toInt(),
   passRatePercent: (json['passRatePercent'] as num).toDouble(),
 );
 
-Map<String, dynamic> _$$SqldCertificationComparisonImplToJson(
-  _$SqldCertificationComparisonImpl instance,
+Map<String, dynamic> _$SqldCertificationComparisonToJson(
+  _SqldCertificationComparison instance,
 ) => <String, dynamic>{
   'certificationName': instance.certificationName,
   'year': instance.year,
   'passRatePercent': instance.passRatePercent,
 };
 
-_$SqldExamInsightsImpl _$$SqldExamInsightsImplFromJson(
-  Map<String, dynamic> json,
-) => _$SqldExamInsightsImpl(
-  latestYear: (json['latestYear'] as num).toInt(),
-  previousYear: (json['previousYear'] as num).toInt(),
-  growthBaseYear: (json['growthBaseYear'] as num).toInt(),
-  examineeGrowthMultiple: (json['examineeGrowthMultiple'] as num).toDouble(),
-  passRateChangePoints: (json['passRateChangePoints'] as num).toDouble(),
-);
+_SqldExamInsights _$SqldExamInsightsFromJson(Map<String, dynamic> json) =>
+    _SqldExamInsights(
+      latestYear: (json['latestYear'] as num).toInt(),
+      previousYear: (json['previousYear'] as num).toInt(),
+      growthBaseYear: (json['growthBaseYear'] as num).toInt(),
+      examineeGrowthMultiple: (json['examineeGrowthMultiple'] as num)
+          .toDouble(),
+      passRateChangePoints: (json['passRateChangePoints'] as num).toDouble(),
+    );
 
-Map<String, dynamic> _$$SqldExamInsightsImplToJson(
-  _$SqldExamInsightsImpl instance,
-) => <String, dynamic>{
-  'latestYear': instance.latestYear,
-  'previousYear': instance.previousYear,
-  'growthBaseYear': instance.growthBaseYear,
-  'examineeGrowthMultiple': instance.examineeGrowthMultiple,
-  'passRateChangePoints': instance.passRateChangePoints,
-};
+Map<String, dynamic> _$SqldExamInsightsToJson(_SqldExamInsights instance) =>
+    <String, dynamic>{
+      'latestYear': instance.latestYear,
+      'previousYear': instance.previousYear,
+      'growthBaseYear': instance.growthBaseYear,
+      'examineeGrowthMultiple': instance.examineeGrowthMultiple,
+      'passRateChangePoints': instance.passRateChangePoints,
+    };
 
-_$SqldExamSourceImpl _$$SqldExamSourceImplFromJson(Map<String, dynamic> json) =>
-    _$SqldExamSourceImpl(
+_SqldExamSource _$SqldExamSourceFromJson(Map<String, dynamic> json) =>
+    _SqldExamSource(
       name: json['name'] as String,
       url: json['url'] as String?,
       checkedDate: json['checkedDate'] as String,
     );
 
-Map<String, dynamic> _$$SqldExamSourceImplToJson(
-  _$SqldExamSourceImpl instance,
-) => <String, dynamic>{
-  'name': instance.name,
-  'url': instance.url,
-  'checkedDate': instance.checkedDate,
-};
+Map<String, dynamic> _$SqldExamSourceToJson(_SqldExamSource instance) =>
+    <String, dynamic>{
+      'name': instance.name,
+      'url': instance.url,
+      'checkedDate': instance.checkedDate,
+    };

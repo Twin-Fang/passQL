@@ -6,7 +6,7 @@ part 'credit_history_response.g.dart';
 /// GET /members/me/credit-history 응답 (#974): 날짜별 크레딧 내역, 오늘 먼저
 /// 결제 꺼짐·프로 회원이면 빈 목록
 @freezed
-class CreditHistoryResponse with _$CreditHistoryResponse {
+abstract class CreditHistoryResponse with _$CreditHistoryResponse {
   const factory CreditHistoryResponse({
     @Default(<CreditHistoryDayResponse>[]) List<CreditHistoryDayResponse> days,
   }) = _CreditHistoryResponse;
@@ -18,7 +18,7 @@ class CreditHistoryResponse with _$CreditHistoryResponse {
 /// 하루치 크레딧 내역: 받은 수(기본·세트 보너스 2종·광고) > 쓴 수 > 남은 수
 /// 크레딧 1개 = 랜덤 풀기 1문제
 @freezed
-class CreditHistoryDayResponse with _$CreditHistoryDayResponse {
+abstract class CreditHistoryDayResponse with _$CreditHistoryDayResponse {
   const factory CreditHistoryDayResponse({
     // 날짜 (KST, yyyy-MM-dd)
     required DateTime date,

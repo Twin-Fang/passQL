@@ -6,17 +6,16 @@ part of 'choice_item.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ChoiceItemImpl _$$ChoiceItemImplFromJson(Map<String, dynamic> json) =>
-    _$ChoiceItemImpl(
-      key: json['key'] as String,
-      kind: json['kind'] as String,
-      body: json['body'] as String,
-      isCorrect: json['isCorrect'] as bool?,
-      rationale: json['rationale'] as String?,
-      sortOrder: (json['sortOrder'] as num?)?.toInt(),
-    );
+_ChoiceItem _$ChoiceItemFromJson(Map<String, dynamic> json) => _ChoiceItem(
+  key: json['key'] as String,
+  kind: json['kind'] as String,
+  body: json['body'] as String,
+  isCorrect: json['isCorrect'] as bool?,
+  rationale: json['rationale'] as String?,
+  sortOrder: (json['sortOrder'] as num?)?.toInt(),
+);
 
-Map<String, dynamic> _$$ChoiceItemImplToJson(_$ChoiceItemImpl instance) =>
+Map<String, dynamic> _$ChoiceItemToJson(_ChoiceItem instance) =>
     <String, dynamic>{
       'key': instance.key,
       'kind': instance.kind,

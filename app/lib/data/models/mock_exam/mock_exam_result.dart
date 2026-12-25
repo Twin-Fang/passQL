@@ -13,7 +13,7 @@ part 'mock_exam_result.g.dart';
 /// 모의고사 결과 (#866): 총점·합격·불합격 이유·정오 번호판은 모두 공개
 /// 과목·토픽·문항 해설은 프로 전용 (무료는 빈 값 + lockedSections), 다음에 할 일은 무료면 무료 처방 (#1184)
 @freezed
-class MockExamResultResponse with _$MockExamResultResponse {
+abstract class MockExamResultResponse with _$MockExamResultResponse {
   const factory MockExamResultResponse({
     required String attemptUuid,
     required String roundUuid,
@@ -56,7 +56,7 @@ class MockExamResultResponse with _$MockExamResultResponse {
 
 /// 회차 순위 (#1041): 회원별 그 회차 첫 응시 점수 분포에서 이번 점수 위치
 @freezed
-class MockExamRanking with _$MockExamRanking {
+abstract class MockExamRanking with _$MockExamRanking {
   const factory MockExamRanking({
     // 내 순위 (1부터, 동점은 같은 순위)
     required int rankPosition,
@@ -72,7 +72,7 @@ class MockExamRanking with _$MockExamRanking {
 
 /// 과목 점수: 과락 기준(미만이면 과락)
 @freezed
-class MockExamSubjectResult with _$MockExamSubjectResult {
+abstract class MockExamSubjectResult with _$MockExamSubjectResult {
   const factory MockExamSubjectResult({
     @JsonKey(unknownEnumValue: MockExamSubject.unknown)
     required MockExamSubject subject,
@@ -93,7 +93,7 @@ class MockExamSubjectResult with _$MockExamSubjectResult {
 
 /// 토픽별 이번 시험 정답 수 (정답률 낮은 순)
 @freezed
-class MockExamTopicResult with _$MockExamTopicResult {
+abstract class MockExamTopicResult with _$MockExamTopicResult {
   const factory MockExamTopicResult({
     required String topicUuid,
     String? topicName,
@@ -109,7 +109,7 @@ class MockExamTopicResult with _$MockExamTopicResult {
 
 /// 문항 정오 (번호판)
 @freezed
-class MockExamQuestionMark with _$MockExamQuestionMark {
+abstract class MockExamQuestionMark with _$MockExamQuestionMark {
   const factory MockExamQuestionMark({
     required int questionNumber,
     @JsonKey(unknownEnumValue: MockExamSubject.unknown)
@@ -125,7 +125,7 @@ class MockExamQuestionMark with _$MockExamQuestionMark {
 
 /// 문항 해설: 보기(정답·근거) + 내 답 + 요약 해설 (미리 저장된 내용)
 @freezed
-class MockExamQuestionReview with _$MockExamQuestionReview {
+abstract class MockExamQuestionReview with _$MockExamQuestionReview {
   const factory MockExamQuestionReview({
     required int questionNumber,
     @JsonKey(unknownEnumValue: MockExamSubject.unknown)
@@ -152,7 +152,7 @@ class MockExamQuestionReview with _$MockExamQuestionReview {
 
 /// 다음에 할 일 (서버 판정): 제목 한 줄, 이유 한 줄, 버튼 (통계 AI 분석 버튼과 같은 모양)
 @freezed
-class MockExamNextStep with _$MockExamNextStep {
+abstract class MockExamNextStep with _$MockExamNextStep {
   const factory MockExamNextStep({
     required String headline,
     required String message,
@@ -165,7 +165,7 @@ class MockExamNextStep with _$MockExamNextStep {
 
 /// 점수 추이 (프로): 채점된 응시 제출 시간순
 @freezed
-class MockExamHistoryResponse with _$MockExamHistoryResponse {
+abstract class MockExamHistoryResponse with _$MockExamHistoryResponse {
   const factory MockExamHistoryResponse({
     required int passScore,
     @Default([]) List<MockExamHistoryEntry> attempts,
@@ -177,7 +177,7 @@ class MockExamHistoryResponse with _$MockExamHistoryResponse {
 
 /// 추이 1칸
 @freezed
-class MockExamHistoryEntry with _$MockExamHistoryEntry {
+abstract class MockExamHistoryEntry with _$MockExamHistoryEntry {
   const factory MockExamHistoryEntry({
     required String attemptUuid,
     required int roundNumber,

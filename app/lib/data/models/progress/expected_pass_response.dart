@@ -9,7 +9,7 @@ part 'expected_pass_response.g.dart';
 
 /// 예상 합격률 과목별 평균 (#1086)
 @freezed
-class ExpectedPassSubjectAverage with _$ExpectedPassSubjectAverage {
+abstract class ExpectedPassSubjectAverage with _$ExpectedPassSubjectAverage {
   const factory ExpectedPassSubjectAverage({
     @JsonKey(unknownEnumValue: MockExamSubject.unknown)
     @Default(MockExamSubject.unknown)
@@ -30,7 +30,7 @@ class ExpectedPassSubjectAverage with _$ExpectedPassSubjectAverage {
 
 /// GET /progress/expected-pass 응답: 최근 모의고사 최대 5회 기준 (응시 0회면 비율·평균 null)
 @freezed
-class ExpectedPassResponse with _$ExpectedPassResponse {
+abstract class ExpectedPassResponse with _$ExpectedPassResponse {
   const ExpectedPassResponse._();
 
   const factory ExpectedPassResponse({

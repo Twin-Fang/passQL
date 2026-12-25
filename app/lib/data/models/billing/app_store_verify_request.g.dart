@@ -6,15 +6,15 @@ part of 'app_store_verify_request.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$AppStoreVerifyRequestImpl _$$AppStoreVerifyRequestImplFromJson(
+_AppStoreVerifyRequest _$AppStoreVerifyRequestFromJson(
   Map<String, dynamic> json,
-) => _$AppStoreVerifyRequestImpl(
+) => _AppStoreVerifyRequest(
   productId: json['productId'] as String,
   signedTransaction: json['signedTransaction'] as String,
 );
 
-Map<String, dynamic> _$$AppStoreVerifyRequestImplToJson(
-  _$AppStoreVerifyRequestImpl instance,
+Map<String, dynamic> _$AppStoreVerifyRequestToJson(
+  _AppStoreVerifyRequest instance,
 ) => <String, dynamic>{
   'productId': instance.productId,
   'signedTransaction': instance.signedTransaction,

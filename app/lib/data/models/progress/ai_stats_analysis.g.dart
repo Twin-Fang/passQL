@@ -6,9 +6,9 @@ part of 'ai_stats_analysis.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$AiStatsAnalysisImpl _$$AiStatsAnalysisImplFromJson(
+_AiStatsAnalysis _$AiStatsAnalysisFromJson(
   Map<String, dynamic> json,
-) => _$AiStatsAnalysisImpl(
+) => _AiStatsAnalysis(
   headline: json['headline'] as String? ?? '',
   findings:
       (json['findings'] as List<dynamic>?)
@@ -43,54 +43,51 @@ _$AiStatsAnalysisImpl _$$AiStatsAnalysisImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$AiStatsAnalysisImplToJson(
-  _$AiStatsAnalysisImpl instance,
-) => <String, dynamic>{
-  'headline': instance.headline,
-  'findings': instance.findings,
-  'trend': instance.trend,
-  'strength': instance.strength,
-  'actions': instance.actions,
-  'periodLabel': instance.periodLabel,
-  'forecast': instance.forecast,
-  'forecastHint': instance.forecastHint,
-  'repeatedWrong': instance.repeatedWrong,
-  'readiness': instance.readiness,
-  'nextGoal': instance.nextGoal,
-  'scoreGainTopics': instance.scoreGainTopics,
-};
+Map<String, dynamic> _$AiStatsAnalysisToJson(_AiStatsAnalysis instance) =>
+    <String, dynamic>{
+      'headline': instance.headline,
+      'findings': instance.findings,
+      'trend': instance.trend,
+      'strength': instance.strength,
+      'actions': instance.actions,
+      'periodLabel': instance.periodLabel,
+      'forecast': instance.forecast,
+      'forecastHint': instance.forecastHint,
+      'repeatedWrong': instance.repeatedWrong,
+      'readiness': instance.readiness,
+      'nextGoal': instance.nextGoal,
+      'scoreGainTopics': instance.scoreGainTopics,
+    };
 
-_$AiAnalysisFindingImpl _$$AiAnalysisFindingImplFromJson(
-  Map<String, dynamic> json,
-) => _$AiAnalysisFindingImpl(
-  topicUuid: json['topicUuid'] as String? ?? '',
-  topicName: json['topicName'] as String? ?? '',
-  kind:
-      $enumDecodeNullable(
-        _$AiFindingKindEnumMap,
-        json['kind'],
-        unknownValue: AiFindingKind.unknown,
-      ) ??
-      AiFindingKind.unknown,
-  solvedCount: (json['solvedCount'] as num?)?.toInt() ?? 0,
-  correctRatePercent: (json['correctRatePercent'] as num?)?.toInt() ?? 0,
-  evidence: json['evidence'] as String? ?? '',
-  insight: json['insight'] as String?,
-  conceptTopicUuid: json['conceptTopicUuid'] as String?,
-);
+_AiAnalysisFinding _$AiAnalysisFindingFromJson(Map<String, dynamic> json) =>
+    _AiAnalysisFinding(
+      topicUuid: json['topicUuid'] as String? ?? '',
+      topicName: json['topicName'] as String? ?? '',
+      kind:
+          $enumDecodeNullable(
+            _$AiFindingKindEnumMap,
+            json['kind'],
+            unknownValue: AiFindingKind.unknown,
+          ) ??
+          AiFindingKind.unknown,
+      solvedCount: (json['solvedCount'] as num?)?.toInt() ?? 0,
+      correctRatePercent: (json['correctRatePercent'] as num?)?.toInt() ?? 0,
+      evidence: json['evidence'] as String? ?? '',
+      insight: json['insight'] as String?,
+      conceptTopicUuid: json['conceptTopicUuid'] as String?,
+    );
 
-Map<String, dynamic> _$$AiAnalysisFindingImplToJson(
-  _$AiAnalysisFindingImpl instance,
-) => <String, dynamic>{
-  'topicUuid': instance.topicUuid,
-  'topicName': instance.topicName,
-  'kind': _$AiFindingKindEnumMap[instance.kind]!,
-  'solvedCount': instance.solvedCount,
-  'correctRatePercent': instance.correctRatePercent,
-  'evidence': instance.evidence,
-  'insight': instance.insight,
-  'conceptTopicUuid': instance.conceptTopicUuid,
-};
+Map<String, dynamic> _$AiAnalysisFindingToJson(_AiAnalysisFinding instance) =>
+    <String, dynamic>{
+      'topicUuid': instance.topicUuid,
+      'topicName': instance.topicName,
+      'kind': _$AiFindingKindEnumMap[instance.kind]!,
+      'solvedCount': instance.solvedCount,
+      'correctRatePercent': instance.correctRatePercent,
+      'evidence': instance.evidence,
+      'insight': instance.insight,
+      'conceptTopicUuid': instance.conceptTopicUuid,
+    };
 
 const _$AiFindingKindEnumMap = {
   AiFindingKind.weak: 'WEAK',
@@ -99,70 +96,64 @@ const _$AiFindingKindEnumMap = {
   AiFindingKind.unknown: 'unknown',
 };
 
-_$AiScoreGainTopicImpl _$$AiScoreGainTopicImplFromJson(
-  Map<String, dynamic> json,
-) => _$AiScoreGainTopicImpl(
-  topicUuid: json['topicUuid'] as String? ?? '',
-  topicName: json['topicName'] as String? ?? '',
-  correctRatePercent: (json['correctRatePercent'] as num?)?.toInt() ?? 0,
-  targetCorrectRatePercent:
-      (json['targetCorrectRatePercent'] as num?)?.toInt() ?? 0,
-  examQuestionCount: (json['examQuestionCount'] as num?)?.toInt() ?? 0,
-  expectedGainScore: (json['expectedGainScore'] as num?)?.toDouble() ?? 0,
-);
+_AiScoreGainTopic _$AiScoreGainTopicFromJson(Map<String, dynamic> json) =>
+    _AiScoreGainTopic(
+      topicUuid: json['topicUuid'] as String? ?? '',
+      topicName: json['topicName'] as String? ?? '',
+      correctRatePercent: (json['correctRatePercent'] as num?)?.toInt() ?? 0,
+      targetCorrectRatePercent:
+          (json['targetCorrectRatePercent'] as num?)?.toInt() ?? 0,
+      examQuestionCount: (json['examQuestionCount'] as num?)?.toInt() ?? 0,
+      expectedGainScore: (json['expectedGainScore'] as num?)?.toDouble() ?? 0,
+    );
 
-Map<String, dynamic> _$$AiScoreGainTopicImplToJson(
-  _$AiScoreGainTopicImpl instance,
-) => <String, dynamic>{
-  'topicUuid': instance.topicUuid,
-  'topicName': instance.topicName,
-  'correctRatePercent': instance.correctRatePercent,
-  'targetCorrectRatePercent': instance.targetCorrectRatePercent,
-  'examQuestionCount': instance.examQuestionCount,
-  'expectedGainScore': instance.expectedGainScore,
-};
+Map<String, dynamic> _$AiScoreGainTopicToJson(_AiScoreGainTopic instance) =>
+    <String, dynamic>{
+      'topicUuid': instance.topicUuid,
+      'topicName': instance.topicName,
+      'correctRatePercent': instance.correctRatePercent,
+      'targetCorrectRatePercent': instance.targetCorrectRatePercent,
+      'examQuestionCount': instance.examQuestionCount,
+      'expectedGainScore': instance.expectedGainScore,
+    };
 
-_$AiAnalysisStrengthImpl _$$AiAnalysisStrengthImplFromJson(
-  Map<String, dynamic> json,
-) => _$AiAnalysisStrengthImpl(
-  topicUuid: json['topicUuid'] as String? ?? '',
-  topicName: json['topicName'] as String? ?? '',
-  correctRatePercent: (json['correctRatePercent'] as num?)?.toInt() ?? 0,
-);
+_AiAnalysisStrength _$AiAnalysisStrengthFromJson(Map<String, dynamic> json) =>
+    _AiAnalysisStrength(
+      topicUuid: json['topicUuid'] as String? ?? '',
+      topicName: json['topicName'] as String? ?? '',
+      correctRatePercent: (json['correctRatePercent'] as num?)?.toInt() ?? 0,
+    );
 
-Map<String, dynamic> _$$AiAnalysisStrengthImplToJson(
-  _$AiAnalysisStrengthImpl instance,
-) => <String, dynamic>{
-  'topicUuid': instance.topicUuid,
-  'topicName': instance.topicName,
-  'correctRatePercent': instance.correctRatePercent,
-};
+Map<String, dynamic> _$AiAnalysisStrengthToJson(_AiAnalysisStrength instance) =>
+    <String, dynamic>{
+      'topicUuid': instance.topicUuid,
+      'topicName': instance.topicName,
+      'correctRatePercent': instance.correctRatePercent,
+    };
 
-_$AiAnalysisActionImpl _$$AiAnalysisActionImplFromJson(
-  Map<String, dynamic> json,
-) => _$AiAnalysisActionImpl(
-  type:
-      $enumDecodeNullable(
-        _$AiAnalysisActionTypeEnumMap,
-        json['type'],
-        unknownValue: AiAnalysisActionType.unknown,
-      ) ??
-      AiAnalysisActionType.unknown,
-  topicUuid: json['topicUuid'] as String?,
-  topicName: json['topicName'] as String?,
-  count: (json['count'] as num?)?.toInt() ?? 0,
-  label: json['label'] as String? ?? '',
-);
+_AiAnalysisAction _$AiAnalysisActionFromJson(Map<String, dynamic> json) =>
+    _AiAnalysisAction(
+      type:
+          $enumDecodeNullable(
+            _$AiAnalysisActionTypeEnumMap,
+            json['type'],
+            unknownValue: AiAnalysisActionType.unknown,
+          ) ??
+          AiAnalysisActionType.unknown,
+      topicUuid: json['topicUuid'] as String?,
+      topicName: json['topicName'] as String?,
+      count: (json['count'] as num?)?.toInt() ?? 0,
+      label: json['label'] as String? ?? '',
+    );
 
-Map<String, dynamic> _$$AiAnalysisActionImplToJson(
-  _$AiAnalysisActionImpl instance,
-) => <String, dynamic>{
-  'type': _$AiAnalysisActionTypeEnumMap[instance.type]!,
-  'topicUuid': instance.topicUuid,
-  'topicName': instance.topicName,
-  'count': instance.count,
-  'label': instance.label,
-};
+Map<String, dynamic> _$AiAnalysisActionToJson(_AiAnalysisAction instance) =>
+    <String, dynamic>{
+      'type': _$AiAnalysisActionTypeEnumMap[instance.type]!,
+      'topicUuid': instance.topicUuid,
+      'topicName': instance.topicName,
+      'count': instance.count,
+      'label': instance.label,
+    };
 
 const _$AiAnalysisActionTypeEnumMap = {
   AiAnalysisActionType.practiceTopic: 'PRACTICE_TOPIC',
@@ -173,8 +164,8 @@ const _$AiAnalysisActionTypeEnumMap = {
   AiAnalysisActionType.unknown: 'unknown',
 };
 
-_$AiExamForecastImpl _$$AiExamForecastImplFromJson(Map<String, dynamic> json) =>
-    _$AiExamForecastImpl(
+_AiExamForecast _$AiExamForecastFromJson(Map<String, dynamic> json) =>
+    _AiExamForecast(
       expectedScore: (json['expectedScore'] as num?)?.toInt() ?? 0,
       subjectOneExpectedCount:
           (json['subjectOneExpectedCount'] as num?)?.toInt() ?? 0,
@@ -198,21 +189,20 @@ _$AiExamForecastImpl _$$AiExamForecastImplFromJson(Map<String, dynamic> json) =>
       detail: json['detail'] as String? ?? '',
     );
 
-Map<String, dynamic> _$$AiExamForecastImplToJson(
-  _$AiExamForecastImpl instance,
-) => <String, dynamic>{
-  'expectedScore': instance.expectedScore,
-  'subjectOneExpectedCount': instance.subjectOneExpectedCount,
-  'subjectOneQuestionCount': instance.subjectOneQuestionCount,
-  'isSubjectOneFailRisk': instance.isSubjectOneFailRisk,
-  'subjectTwoExpectedCount': instance.subjectTwoExpectedCount,
-  'subjectTwoQuestionCount': instance.subjectTwoQuestionCount,
-  'isSubjectTwoFailRisk': instance.isSubjectTwoFailRisk,
-  'verdict': _$AiForecastVerdictEnumMap[instance.verdict]!,
-  'verdictLabel': instance.verdictLabel,
-  'summary': instance.summary,
-  'detail': instance.detail,
-};
+Map<String, dynamic> _$AiExamForecastToJson(_AiExamForecast instance) =>
+    <String, dynamic>{
+      'expectedScore': instance.expectedScore,
+      'subjectOneExpectedCount': instance.subjectOneExpectedCount,
+      'subjectOneQuestionCount': instance.subjectOneQuestionCount,
+      'isSubjectOneFailRisk': instance.isSubjectOneFailRisk,
+      'subjectTwoExpectedCount': instance.subjectTwoExpectedCount,
+      'subjectTwoQuestionCount': instance.subjectTwoQuestionCount,
+      'isSubjectTwoFailRisk': instance.isSubjectTwoFailRisk,
+      'verdict': _$AiForecastVerdictEnumMap[instance.verdict]!,
+      'verdictLabel': instance.verdictLabel,
+      'summary': instance.summary,
+      'detail': instance.detail,
+    };
 
 const _$AiForecastVerdictEnumMap = {
   AiForecastVerdict.subjectFailRisk: 'SUBJECT_FAIL_RISK',
@@ -222,33 +212,30 @@ const _$AiForecastVerdictEnumMap = {
   AiForecastVerdict.unknown: 'unknown',
 };
 
-_$AiRepeatedWrongImpl _$$AiRepeatedWrongImplFromJson(
-  Map<String, dynamic> json,
-) => _$AiRepeatedWrongImpl(
-  questionCount: (json['questionCount'] as num?)?.toInt() ?? 0,
-  unresolvedCount: (json['unresolvedCount'] as num?)?.toInt() ?? 0,
-  text: json['text'] as String? ?? '',
-);
+_AiRepeatedWrong _$AiRepeatedWrongFromJson(Map<String, dynamic> json) =>
+    _AiRepeatedWrong(
+      questionCount: (json['questionCount'] as num?)?.toInt() ?? 0,
+      unresolvedCount: (json['unresolvedCount'] as num?)?.toInt() ?? 0,
+      text: json['text'] as String? ?? '',
+    );
 
-Map<String, dynamic> _$$AiRepeatedWrongImplToJson(
-  _$AiRepeatedWrongImpl instance,
-) => <String, dynamic>{
-  'questionCount': instance.questionCount,
-  'unresolvedCount': instance.unresolvedCount,
-  'text': instance.text,
-};
+Map<String, dynamic> _$AiRepeatedWrongToJson(_AiRepeatedWrong instance) =>
+    <String, dynamic>{
+      'questionCount': instance.questionCount,
+      'unresolvedCount': instance.unresolvedCount,
+      'text': instance.text,
+    };
 
-_$AiAnalysisReadinessImpl _$$AiAnalysisReadinessImplFromJson(
-  Map<String, dynamic> json,
-) => _$AiAnalysisReadinessImpl(
-  message: json['message'] as String? ?? '',
-  topicName: json['topicName'] as String?,
-  solvedCount: (json['solvedCount'] as num?)?.toInt() ?? 0,
-  targetCount: (json['targetCount'] as num?)?.toInt() ?? 0,
-);
+_AiAnalysisReadiness _$AiAnalysisReadinessFromJson(Map<String, dynamic> json) =>
+    _AiAnalysisReadiness(
+      message: json['message'] as String? ?? '',
+      topicName: json['topicName'] as String?,
+      solvedCount: (json['solvedCount'] as num?)?.toInt() ?? 0,
+      targetCount: (json['targetCount'] as num?)?.toInt() ?? 0,
+    );
 
-Map<String, dynamic> _$$AiAnalysisReadinessImplToJson(
-  _$AiAnalysisReadinessImpl instance,
+Map<String, dynamic> _$AiAnalysisReadinessToJson(
+  _AiAnalysisReadiness instance,
 ) => <String, dynamic>{
   'message': instance.message,
   'topicName': instance.topicName,

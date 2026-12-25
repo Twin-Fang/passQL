@@ -6,9 +6,9 @@ part of 'exam_trend_report_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ExamTrendReportResponseImpl _$$ExamTrendReportResponseImplFromJson(
+_ExamTrendReportResponse _$ExamTrendReportResponseFromJson(
   Map<String, dynamic> json,
-) => _$ExamTrendReportResponseImpl(
+) => _ExamTrendReportResponse(
   title: json['title'] as String,
   basisDescription: json['basisDescription'] as String,
   updatedDate: json['updatedDate'] as String,
@@ -44,8 +44,8 @@ _$ExamTrendReportResponseImpl _$$ExamTrendReportResponseImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$ExamTrendReportResponseImplToJson(
-  _$ExamTrendReportResponseImpl instance,
+Map<String, dynamic> _$ExamTrendReportResponseToJson(
+  _ExamTrendReportResponse instance,
 ) => <String, dynamic>{
   'title': instance.title,
   'basisDescription': instance.basisDescription,
@@ -59,17 +59,17 @@ Map<String, dynamic> _$$ExamTrendReportResponseImplToJson(
   'latestTrendTopics': instance.latestTrendTopics,
 };
 
-_$ExamTrendSubjectShareImpl _$$ExamTrendSubjectShareImplFromJson(
+_ExamTrendSubjectShare _$ExamTrendSubjectShareFromJson(
   Map<String, dynamic> json,
-) => _$ExamTrendSubjectShareImpl(
+) => _ExamTrendSubjectShare(
   subjectName: json['subjectName'] as String,
   questionCount: (json['questionCount'] as num).toInt(),
   percent: (json['percent'] as num).toInt(),
   description: json['description'] as String,
 );
 
-Map<String, dynamic> _$$ExamTrendSubjectShareImplToJson(
-  _$ExamTrendSubjectShareImpl instance,
+Map<String, dynamic> _$ExamTrendSubjectShareToJson(
+  _ExamTrendSubjectShare instance,
 ) => <String, dynamic>{
   'subjectName': instance.subjectName,
   'questionCount': instance.questionCount,
@@ -77,65 +77,61 @@ Map<String, dynamic> _$$ExamTrendSubjectShareImplToJson(
   'description': instance.description,
 };
 
-_$ExamTrendPatternImpl _$$ExamTrendPatternImplFromJson(
+_ExamTrendPattern _$ExamTrendPatternFromJson(Map<String, dynamic> json) =>
+    _ExamTrendPattern(
+      title: json['title'] as String,
+      description: json['description'] as String,
+      examRoundsText: json['examRoundsText'] as String,
+      topicCode: json['topicCode'] as String,
+      topicName: json['topicName'] as String?,
+      latestTrendQuestionCount:
+          (json['latestTrendQuestionCount'] as num?)?.toInt() ?? 0,
+    );
+
+Map<String, dynamic> _$ExamTrendPatternToJson(_ExamTrendPattern instance) =>
+    <String, dynamic>{
+      'title': instance.title,
+      'description': instance.description,
+      'examRoundsText': instance.examRoundsText,
+      'topicCode': instance.topicCode,
+      'topicName': instance.topicName,
+      'latestTrendQuestionCount': instance.latestTrendQuestionCount,
+    };
+
+_ExamTrendConcept _$ExamTrendConceptFromJson(Map<String, dynamic> json) =>
+    _ExamTrendConcept(
+      rank: (json['rank'] as num).toInt(),
+      name: json['name'] as String,
+      description: json['description'] as String,
+      frequencyText: json['frequencyText'] as String,
+      topicCode: json['topicCode'] as String,
+      topicName: json['topicName'] as String?,
+      latestTrendQuestionCount:
+          (json['latestTrendQuestionCount'] as num?)?.toInt() ?? 0,
+    );
+
+Map<String, dynamic> _$ExamTrendConceptToJson(_ExamTrendConcept instance) =>
+    <String, dynamic>{
+      'rank': instance.rank,
+      'name': instance.name,
+      'description': instance.description,
+      'frequencyText': instance.frequencyText,
+      'topicCode': instance.topicCode,
+      'topicName': instance.topicName,
+      'latestTrendQuestionCount': instance.latestTrendQuestionCount,
+    };
+
+_LatestTrendTopicCount _$LatestTrendTopicCountFromJson(
   Map<String, dynamic> json,
-) => _$ExamTrendPatternImpl(
-  title: json['title'] as String,
-  description: json['description'] as String,
-  examRoundsText: json['examRoundsText'] as String,
-  topicCode: json['topicCode'] as String,
-  topicName: json['topicName'] as String?,
-  latestTrendQuestionCount:
-      (json['latestTrendQuestionCount'] as num?)?.toInt() ?? 0,
-);
-
-Map<String, dynamic> _$$ExamTrendPatternImplToJson(
-  _$ExamTrendPatternImpl instance,
-) => <String, dynamic>{
-  'title': instance.title,
-  'description': instance.description,
-  'examRoundsText': instance.examRoundsText,
-  'topicCode': instance.topicCode,
-  'topicName': instance.topicName,
-  'latestTrendQuestionCount': instance.latestTrendQuestionCount,
-};
-
-_$ExamTrendConceptImpl _$$ExamTrendConceptImplFromJson(
-  Map<String, dynamic> json,
-) => _$ExamTrendConceptImpl(
-  rank: (json['rank'] as num).toInt(),
-  name: json['name'] as String,
-  description: json['description'] as String,
-  frequencyText: json['frequencyText'] as String,
-  topicCode: json['topicCode'] as String,
-  topicName: json['topicName'] as String?,
-  latestTrendQuestionCount:
-      (json['latestTrendQuestionCount'] as num?)?.toInt() ?? 0,
-);
-
-Map<String, dynamic> _$$ExamTrendConceptImplToJson(
-  _$ExamTrendConceptImpl instance,
-) => <String, dynamic>{
-  'rank': instance.rank,
-  'name': instance.name,
-  'description': instance.description,
-  'frequencyText': instance.frequencyText,
-  'topicCode': instance.topicCode,
-  'topicName': instance.topicName,
-  'latestTrendQuestionCount': instance.latestTrendQuestionCount,
-};
-
-_$LatestTrendTopicCountImpl _$$LatestTrendTopicCountImplFromJson(
-  Map<String, dynamic> json,
-) => _$LatestTrendTopicCountImpl(
+) => _LatestTrendTopicCount(
   topicCode: json['topicCode'] as String,
   topicName: json['topicName'] as String,
   latestTrendQuestionCount:
       (json['latestTrendQuestionCount'] as num?)?.toInt() ?? 0,
 );
 
-Map<String, dynamic> _$$LatestTrendTopicCountImplToJson(
-  _$LatestTrendTopicCountImpl instance,
+Map<String, dynamic> _$LatestTrendTopicCountToJson(
+  _LatestTrendTopicCount instance,
 ) => <String, dynamic>{
   'topicCode': instance.topicCode,
   'topicName': instance.topicName,

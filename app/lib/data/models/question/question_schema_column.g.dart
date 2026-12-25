@@ -6,17 +6,17 @@ part of 'question_schema_column.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$QuestionSchemaColumnImpl _$$QuestionSchemaColumnImplFromJson(
+_QuestionSchemaColumn _$QuestionSchemaColumnFromJson(
   Map<String, dynamic> json,
-) => _$QuestionSchemaColumnImpl(
+) => _QuestionSchemaColumn(
   name: json['name'] as String,
   type: json['type'] as String? ?? '',
   isPrimaryKey: json['isPrimaryKey'] as bool? ?? false,
   isForeignKey: json['isForeignKey'] as bool? ?? false,
 );
 
-Map<String, dynamic> _$$QuestionSchemaColumnImplToJson(
-  _$QuestionSchemaColumnImpl instance,
+Map<String, dynamic> _$QuestionSchemaColumnToJson(
+  _QuestionSchemaColumn instance,
 ) => <String, dynamic>{
   'name': instance.name,
   'type': instance.type,
