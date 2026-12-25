@@ -36,6 +36,14 @@ Future<void> refreshPlanIfPurchased(
   await container.read(planProvider.notifier).refreshAfterPurchase();
 }
 
+/// 남은 결제를 정리한 뒤 알림: 무엇이 정리됐는지 + 못 쓴 이용권 문의
+String proCleanupMessageOf(StoreCleanupReason reason) => switch (reason) {
+  StoreCleanupReason.accountGone => '지난 계정의 결제가 정리됐어요. 못 쓴 이용권은 문의해 주세요',
+  StoreCleanupReason.refunded => '환불된 결제가 정리됐어요. 궁금한 점은 문의해 주세요',
+  StoreCleanupReason.alreadyApplied =>
+    '이미 반영된 결제가 정리됐어요. 못 쓴 이용권이 있으면 문의해 주세요',
+};
+
 /// 다른 계정의 결제가 남은 경우: 로그인할 계정의 회원 번호 안내 (탈퇴 계정은 되살릴 수 없어 문의로)
 String otherAccountPurchaseMessage(String? accountNumber) =>
     '다른 계정${accountNumber == null ? '' : '($accountNumber)'}에서 결제한 이용권이 남아 있어요. '
@@ -53,5 +61,7 @@ String? proPurchaseStatusMessageOf(
   ProPurchaseOutcome.failed => _purchaseFailedMessage,
   ProPurchaseOutcome.nothingToRestore => _nothingToRestoreMessage,
   ProPurchaseOutcome.unavailable => proPurchaseUnavailableMessage,
-  ProPurchaseOutcome.success || ProPurchaseOutcome.cancelled => null,
+  ProPurchaseOutcome.success ||
+  ProPurchaseOutcome.cancelled ||
+  ProPurchaseOutcome.cleared => null,
 };
