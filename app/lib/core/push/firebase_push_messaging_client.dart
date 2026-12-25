@@ -59,6 +59,15 @@ class FirebasePushMessagingClient extends PushMessagingClient {
   }
 
   @override
+  Future<void> deleteToken() async {
+    try {
+      await _messaging.deleteToken();
+    } catch (error) {
+      AppLogger.warn('push', 'token delete failed : $error');
+    }
+  }
+
+  @override
   Stream<String> get tokenRefreshes => _messaging.onTokenRefresh;
 
   @override
