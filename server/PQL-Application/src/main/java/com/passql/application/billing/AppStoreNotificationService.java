@@ -68,7 +68,7 @@ public class AppStoreNotificationService {
         recordSafely(notification, handleVerifiedNotification(notification));
     }
 
-    /** 유형별 처리 결과: 회수 유형 > 회수, 환불 요청 > 접수·소비 정보, 그 외 무시 */
+    /** 유형별 처리 결과: 회수 유형 > 회수, 환불 요청 > 접수·소비 정보, 그 외 무시 (환불 취소는 AppStoreRefundReversalService) */
     private AppStoreNotificationResult handleVerifiedNotification(AppStoreNotification notification) {
         String notificationType = notification.notificationType();
         if (CONSUMPTION_REQUEST_NOTIFICATION_TYPE.equals(notificationType)) {

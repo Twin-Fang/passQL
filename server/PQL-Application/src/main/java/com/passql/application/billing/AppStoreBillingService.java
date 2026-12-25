@@ -205,7 +205,7 @@ public class AppStoreBillingService {
 
     /** 환불 거래 1건: App Store 검증 상태 구매만 회수 > 회원 등급 재계산(공통 회수기), 회수했으면 true */
     private boolean revokePurchaseIfVerified(String transactionId, Instant revokedAt) {
-        Optional<EntitlementPurchase> verifiedPurchase = entitlementPurchaseRepository.findByOrderId(transactionId)
+        Optional<EntitlementPurchase> verifiedPurchase = entitlementPurchaseRepository.findForUpdateByOrderId(transactionId)
             .filter(purchase -> purchase.getStore() == PurchaseStore.APP_STORE)
             .filter(purchase -> purchase.getStatus() == PurchaseStatus.VERIFIED);
         if (verifiedPurchase.isEmpty()) {
