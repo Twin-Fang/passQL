@@ -1,6 +1,7 @@
 package com.passql.application.entitlement;
 
 import com.passql.member.constant.EntitlementSource;
+import com.passql.member.constant.MemberPlan;
 import com.passql.member.constant.PurchaseStatus;
 import com.passql.member.entity.EntitlementPurchase;
 import com.passql.member.entity.MemberEntitlement;
@@ -16,6 +17,7 @@ import java.util.Optional;
 
 /**
  * 구매 1건 회수 공통 (Play 환불 작업·App Store 환불 알림·관리자 구매 회수): REVOKED 표시 > 회원 등급 재계산
+ * App Store 환불 취소는 되살린 구매를 넣어 같은 재생으로 다시 계산 (#1405)
  * 호출자 트랜잭션 안에서 실행 (등급 행 잠금 조회), 로그는 호출자가 결과로 남김
  */
 @Component
@@ -76,23 +78,61 @@ public class EntitlementPurchaseRevoker {
     }
 
     /**
+     * 환불 취소로 되살린 구매까지 재생해 등급에 반영: 관리자 부여는 그대로, 지금보다 짧아지지는 않음
+     * 등급 행이 없으면 만듦
+     */
+    public RevocationResult recalculateAfterRestore(EntitlementPurchase purchase, LocalDateTime now) {
+        Optional<MemberEntitlement> entitlementOptional =
+            memberEntitlementRepository.findForUpdateByMemberUuid(purchase.getMemberUuid());
+        LocalDateTime beforeExpiresAt = entitlementOptional.map(MemberEntitlement::getExpiresAt).orElse(null);
+        if (entitlementOptional.map(entitlement -> entitlement.getSource() == EntitlementSource.ADMIN_GRANT).orElse(false)) {
+            return new RevocationResult(RecalculationKind.ADMIN_GRANT_KEPT, beforeExpiresAt, beforeExpiresAt);
+        }
+
+        List<EntitlementPurchase> purchases = entitlementPurchaseRepository
+            .findByMemberUuidAndStatus(purchase.getMemberUuid(), PurchaseStatus.VERIFIED);
+        Optional<LocalDateTime> replayedExpiresAt = replayExpiresAt(purchases)
+            .filter(expiresAt -> expiresAt.isAfter(now))
+            .filter(expiresAt -> beforeExpiresAt == null || expiresAt.isAfter(beforeExpiresAt));
+        if (replayedExpiresAt.isEmpty()) {
+            return new RevocationResult(RecalculationKind.RECALCULATED, beforeExpiresAt, beforeExpiresAt);
+        }
+        EntitlementSource source = resolveLatestPurchaseSource(purchases);
+        if (entitlementOptional.isPresent()) {
+            entitlementOptional.get().extendTo(replayedExpiresAt.get(), source);
+        } else {
+            memberEntitlementRepository.save(MemberEntitlement.of(
+                purchase.getMemberUuid(), MemberPlan.PRO, replayedExpiresAt.get(), source));
+        }
+        return new RevocationResult(RecalculationKind.RECALCULATED, beforeExpiresAt, replayedExpiresAt.get());
+    }
+
+    /**
      * 구매 시각 순 재생: 일수 있으면 max(구매 시각, 누적 만료일) + 일수, 없으면(옛 회차 패스) max(누적, 부여 만료일)
+     * 환불 취소로 되살린 구매는 환불 취소 시각부터 되살린 일수만
      * 관리자 부여 위에 이어 붙인 구매가 환불되면 관리자 부여분은 재생에 없어 사라짐 (관리자가 다시 부여)
      */
     private Optional<LocalDateTime> replayExpiresAt(List<EntitlementPurchase> remainingPurchases) {
         LocalDateTime runningExpiresAt = null;
         List<EntitlementPurchase> purchasesInOrder = remainingPurchases.stream()
-            .sorted(Comparator.comparing(EntitlementPurchase::getPurchasedAt))
+            .sorted(Comparator.comparing(EntitlementPurchaseRevoker::startOf))
             .toList();
         for (EntitlementPurchase remainingPurchase : purchasesInOrder) {
-            if (remainingPurchase.getGrantedDays() != null) {
+            Integer days = remainingPurchase.getRestoredDays() != null
+                ? remainingPurchase.getRestoredDays() : remainingPurchase.getGrantedDays();
+            if (days != null) {
                 runningExpiresAt = passExpiryCalculator.calculateExpiresAt(
-                    remainingPurchase.getPurchasedAt(), runningExpiresAt, remainingPurchase.getGrantedDays());
+                    startOf(remainingPurchase), runningExpiresAt, days);
             } else {
                 runningExpiresAt = laterOf(runningExpiresAt, remainingPurchase.getGrantedExpiresAt());
             }
         }
         return Optional.ofNullable(runningExpiresAt);
+    }
+
+    /** 이용 시작 기준: 되살린 구매는 환불 취소 시각, 그 외 구매 시각 */
+    private static LocalDateTime startOf(EntitlementPurchase purchase) {
+        return purchase.getRestoredDays() != null ? purchase.getRefundReversedAt() : purchase.getPurchasedAt();
     }
 
     /** 남은 구매 중 가장 최근 구매의 스토어 > 등급 경로 (Play·App Store 구매가 섞인 회원 대비) */

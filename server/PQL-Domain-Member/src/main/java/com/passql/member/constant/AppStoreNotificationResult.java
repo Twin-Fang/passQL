@@ -12,7 +12,10 @@ public enum AppStoreNotificationResult {
     VERIFICATION_FAILED("서명 검증 실패"),
     REFUND_REQUESTED("환불 요청 접수"),
     CONSUMPTION_SENT("환불 요청 접수 · 소비 정보 보냄"),
-    CONSUMPTION_FAILED("환불 요청 접수 · 소비 정보 실패");
+    CONSUMPTION_FAILED("환불 요청 접수 · 소비 정보 실패"),
+    RESTORED("환불 취소 · 이용권 복원"),
+    REVERSAL_RECORDED("환불 취소 · 되살릴 것 없음"),
+    RESTORED_NO_MEMBER("환불 취소 · 탈퇴 회원 (확인 필요)");
 
     // 화면 표시 이름
     private final String label;

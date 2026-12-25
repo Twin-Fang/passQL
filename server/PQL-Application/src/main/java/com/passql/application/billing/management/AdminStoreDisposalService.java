@@ -118,11 +118,11 @@ public class AdminStoreDisposalService {
 
         return disposals.stream().map(disposal -> AdminStoreDisposalResponse.from(disposal, toSettlement(disposal,
                 purchaseByToken.get(AppStoreBillingService.toPurchaseToken(disposal.getTransactionId())),
-                isRefundNotifiedByTransactionId.getOrDefault(disposal.getTransactionId(), false))))
+                isRefundNotifiedByTransactionId.get(disposal.getTransactionId()))))
             .toList();
     }
 
-    /** 거래 ID별 환불 알림 여부: 수신순 마지막 환불 관련 알림 기준 */
+    /** 거래 ID별 환불 알림 상태(true 환불, false 환불 취소, 없음 null): 수신순 마지막 환불 관련 알림 기준 */
     private Map<String, Boolean> findRefundNotifications(Set<String> transactionIds) {
         Map<String, Boolean> isRefundedByTransactionId = new HashMap<>();
         for (AppStoreNotificationLog notificationLog : appStoreNotificationLogRepository
@@ -142,8 +142,10 @@ public class AdminStoreDisposalService {
 
     /** 환불(정리 사유·구매 기록·알림) > 지급(구매 기록·정리 사유) > 그 외 OPEN */
     private static StoreDisposalSettlement toSettlement(StoreTransactionDisposal disposal, EntitlementPurchase purchase,
-                                                        boolean isRefundNotified) {
-        boolean isRefunded = disposal.getReason() == StoreDisposalReason.REFUNDED || isRefundNotified
+                                                        Boolean isRefundNotified) {
+        // 정리 사유가 환불이어도 이후 환불 취소 알림이 있으면 환불 아님 (#1405)
+        boolean isRefunded = Boolean.TRUE.equals(isRefundNotified)
+            || (disposal.getReason() == StoreDisposalReason.REFUNDED && !Boolean.FALSE.equals(isRefundNotified))
             || (purchase != null && purchase.getStatus() == PurchaseStatus.REVOKED);
         if (isRefunded) {
             return StoreDisposalSettlement.REFUNDED;
