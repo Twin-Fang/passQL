@@ -1559,6 +1559,9 @@ class _ShotPurchasePort implements ProPurchasePort {
   const _ShotPurchasePort();
 
   @override
+  String? get otherAccountNumber => null;
+
+  @override
   Future<Map<String, PassPrice>> loadPassPrices(List<String> productIds) async => const {
     'pro_pass_3m': PassPrice(
       displayPrice: '9,900원',
