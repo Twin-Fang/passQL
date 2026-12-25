@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/error/app_exception.dart';
 import '../../core/error/error_code.dart';
+import '../../core/logging/app_logger.dart';
 import '../../core/mock_exam/mock_exam_pending_answer_store.dart';
 import '../../data/models/mock_exam/mock_exam_enums.dart';
 import '../../data/models/mock_exam/mock_exam_sheet.dart';
@@ -67,7 +68,7 @@ class MockExamSessionNotifier
     final serverAnswers = answersFromSheet(sheet);
     if (memberUuid == null) return serverAnswers;
     if (isFinished) {
-      await MockExamPendingAnswerStore.clear(memberUuid, _attemptUuid);
+      await _clearPendingAnswers(memberUuid);
       return serverAnswers;
     }
     final pendingAnswers = await MockExamPendingAnswerStore.read(
@@ -160,7 +161,7 @@ class MockExamSessionNotifier
       final latest = state.valueOrNull ?? current;
       await _mockExamApi.submit(
         _attemptUuid,
-        MockExamSubmitRequest(answers: _toAnswerEntries(latest)),
+        MockExamSubmitRequest(answers: _toAnswerEntries(latest.answerByNumber)),
       );
       await _clearPendingAnswers(_memberUuid);
       _finish();
@@ -189,10 +190,36 @@ class MockExamSessionNotifier
     ref.invalidate(expectedPassProvider);
   }
 
+  /// 닫힌 응시의 남은 답 정리: 못 보낸 답이 있으면 반영 안 된 수 확인 > 삭제 (확인 실패면 남겨 다음에 다시)
   Future<void> _clearPendingAnswers(String? memberUuid) async {
-    if (memberUuid != null) {
-      await MockExamPendingAnswerStore.clear(memberUuid, _attemptUuid);
+    if (memberUuid == null) return;
+    final pendingAnswers = await MockExamPendingAnswerStore.read(
+      memberUuid,
+      _attemptUuid,
+    );
+    if (pendingAnswers.isEmpty) return;
+    try {
+      // 제출은 멱등: 닫힌 응시에는 저장본과 다른 답의 수만 돌아옴
+      final closedResult = await _mockExamApi.submit(
+        _attemptUuid,
+        MockExamSubmitRequest(
+          answers: _toAnswerEntries(
+            overlayPendingAnswers(const {}, pendingAnswers),
+          ),
+        ),
+      );
+      if (closedResult.unappliedAnswerCount > 0 && !_isDisposed) {
+        ref.read(mockExamUnappliedCountProvider(_attemptUuid).notifier).state =
+            closedResult.unappliedAnswerCount;
+      }
+    } catch (error) {
+      AppLogger.warn(
+        'mock exam',
+        'unapplied check failed: ${error.runtimeType}',
+      );
+      return;
     }
+    await MockExamPendingAnswerStore.clear(memberUuid, _attemptUuid);
   }
 
   void _updateAnswer(int questionNumber, MockExamLocalAnswer answer) {
@@ -296,9 +323,9 @@ class MockExamSessionNotifier
   }
 
   static List<MockExamAnswerEntry> _toAnswerEntries(
-    MockExamSessionState state,
+    Map<int, MockExamLocalAnswer> answerByNumber,
   ) => [
-    for (final entry in state.answerByNumber.entries)
+    for (final entry in answerByNumber.entries)
       // 저장 못 한 해제도 보냄 (빼면 서버에 남은 옛 답이 채점됨, #1340)
       if (entry.value.isAnswered ||
           entry.value.isFlagged ||

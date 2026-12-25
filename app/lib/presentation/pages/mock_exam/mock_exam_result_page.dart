@@ -86,6 +86,9 @@ class _ResultBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.passqlColors;
     final nextStep = examResult.nextStep;
+    final unappliedAnswerCount = ref.watch(
+      mockExamUnappliedCountProvider(attemptUuid),
+    );
     final lockedSection = _lockedSectionOf(examResult);
     final nextStepCard = nextStep == null
         ? null
@@ -109,6 +112,12 @@ class _ResultBody extends ConsumerWidget {
           );
     final sections = <Widget>[
       MockExamScoreHero(examResult: examResult),
+      if (unappliedAnswerCount > 0)
+        PassqlCallout(
+          kind: PassqlCalloutKind.accent,
+          label: '시간 종료',
+          child: Text('$unappliedAnswerCount문제의 답은 시험 시간이 끝난 뒤라 반영되지 않았어요'),
+        ),
       // 무료: 다음에 할 일 > 잠금 자리, 프로: 과목·토픽 > 다음에 할 일
       if (examResult.isSubjectDetailLocked) ...[
         ?nextStepCard,
