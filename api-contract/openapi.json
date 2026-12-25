@@ -468,6 +468,29 @@
         "required" : [ "minimumVersion", "recommendedVersion", "storeUrl" ],
         "type" : "object"
       },
+      "AppStoreDisposeRequest" : {
+        "properties" : {
+          "signedTransaction" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "signedTransaction" ],
+        "type" : "object"
+      },
+      "AppStoreDisposeResponse" : {
+        "properties" : {
+          "isFinishable" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "enum" : [ "REFUNDED", "ACCOUNT_GONE", "ALREADY_APPLIED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "isFinishable", "reason" ],
+        "type" : "object"
+      },
       "AppStoreNotificationRequest" : {
         "properties" : {
           "signedPayload" : {
@@ -5102,6 +5125,36 @@
           }
         },
         "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/billing/app-store/dispose" : {
+      "post" : {
+        "description" : "## 인증(JWT): **필요**\n\n서버 확인이 실패해 남은 거래를 앱이 `transaction.finish()` 해도 되는지 묻는다. 이용권은 지급하지 않는다.\n`isFinishable` 이 true 면 거래 기록이 서버에 저장된 상태다.\n\n## 요청 바디 (AppStoreDisposeRequest)\n- **`signedTransaction`**: StoreKit 2 `Transaction.jwsRepresentation` (필수)\n\n## 반환값 (AppStoreDisposeResponse)\n- **`isFinishable`**: 끝내도 되는지\n- **`reason`**: `REFUNDED`(서명 거래에 환불·회수 시각), `ACCOUNT_GONE`(appAccountToken 의 회원이 탈퇴·없음), `ALREADY_APPLIED`(이미 이용권 반영), 안 되면 null\n\n## 에러\n- 400 `INVALID_INPUT_VALUE`: 서명·번들 ID·환경 검증 실패, 알 수 없는 상품·유형\n- 429 `RATE_LIMITED`: 회원당 분당 10회 초과\n",
+        "operationId" : "disposeAppStoreTransaction",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AppStoreDisposeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppStoreDisposeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "App Store 거래 정리 문의",
+        "tags" : [ "Billing" ]
       }
     },
     "/api/billing/app-store/notifications" : {
