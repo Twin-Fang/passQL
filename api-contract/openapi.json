@@ -2939,9 +2939,14 @@
           "totalScore" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "unappliedAnswerCount" : {
+            "description" : "마감 뒤에 도착해 반영하지 않은 답의 수 (제출 응답에만, 그 외 0)",
+            "format" : "int32",
+            "type" : "integer"
           }
         },
-        "required" : [ "attemptUuid", "correctCount", "elapsedSeconds", "failReason", "isPassed", "lockedSections", "maxScore", "nextStep", "passMarginText", "passScore", "questionCount", "questionMarks", "ranking", "reviews", "roundNumber", "roundType", "roundUuid", "startedAt", "subjects", "submitReason", "submittedAt", "title", "topics", "totalScore" ],
+        "required" : [ "attemptUuid", "correctCount", "elapsedSeconds", "failReason", "isPassed", "lockedSections", "maxScore", "nextStep", "passMarginText", "passScore", "questionCount", "questionMarks", "ranking", "reviews", "roundNumber", "roundType", "roundUuid", "startedAt", "subjects", "submitReason", "submittedAt", "title", "topics", "totalScore", "unappliedAnswerCount" ],
         "type" : "object"
       },
       "MockExamRoundListResponse" : {

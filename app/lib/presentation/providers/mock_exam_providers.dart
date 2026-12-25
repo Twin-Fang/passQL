@@ -78,3 +78,8 @@ Future<String> startOrResumeMockExam(WidgetRef ref, String roundUuid) async {
   ref.invalidate(mockExamRoundsProvider);
   return sheet.attemptUuid;
 }
+
+/// 응시별: 마감 뒤라 반영되지 않은 답의 수 (결과 화면 안내, 앱을 다시 켜면 0)
+final mockExamUnappliedCountProvider = StateProvider.family<int, String>(
+  (ref, attemptUuid) => 0,
+);

@@ -46,6 +46,8 @@ class MockExamResultResponse with _$MockExamResultResponse {
     @Default([]) List<MockExamQuestionReview> reviews,
     MockExamNextStep? nextStep,
     @Default([]) List<String> lockedSections,
+    // 마감 뒤에 도착해 반영되지 않은 답의 수 (제출 응답에만)
+    @Default(0) int unappliedAnswerCount,
   }) = _MockExamResultResponse;
 
   factory MockExamResultResponse.fromJson(Map<String, dynamic> json) =>

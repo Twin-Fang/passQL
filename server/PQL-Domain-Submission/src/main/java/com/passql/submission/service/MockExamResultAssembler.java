@@ -68,7 +68,8 @@ public final class MockExamResultAssembler {
             questionMarks,
             reviews,
             null,
-            List.of());
+            List.of(),
+            0);
     }
 
     /** 과목 2개: 저장된 채점과 같은 규칙(MockExamGrader)으로 다시 계산 (문항 정오는 저장값) */

@@ -1,5 +1,9 @@
 package com.passql.submission.service;
 
+import java.util.Optional;
+import java.util.Objects;
+import java.util.HashMap;
+import java.time.Duration;
 import com.passql.common.exception.CustomException;
 import com.passql.common.exception.constant.ErrorCode;
 import com.passql.common.util.MemberActivityLogger;
@@ -41,6 +45,10 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class SubmissionService {
+    // 이 시간 안의 같은 제출은 기록 1개 (앱 대기 25초 + 다시 누르는 시간)
+    private static final Duration REPEAT_WINDOW = Duration.ofMinutes(2);
+    private static final ExecuteResult EXECUTION_UNAVAILABLE = new ExecuteResult("ERROR", List.of(), List.of(), 0, 0,
+            "실행 실패", "SQL 실행 환경에 일시적인 문제가 있어요. 채점 결과는 저장됐어요.");
     private final SubmissionRepository submissionRepository;
     private final QuestionChoiceSetRepository choiceSetRepository;
     private final QuestionChoiceSetItemRepository choiceSetItemRepository;
@@ -84,8 +92,7 @@ public class SubmissionService {
 
             if (shouldRunSandbox) {
                 // 결과 캐시 우선, 빠진 SQL만 영구 DB 또는 임시 DB 1회에서 실행 (#727)
-                Map<String, ExecuteResult> resultBySql =
-                        cachedSandboxExecutor.executeAll(question, Arrays.asList(selectedSql, correctSql));
+                Map<String, ExecuteResult> resultBySql = executeForResult(question, selectedSql, correctSql);
                 selectedResult = selectedSql != null ? resultBySql.get(selectedSql) : null;
                 correctResult = correctSql != null ? resultBySql.get(correctSql) : null;
             }
@@ -98,7 +105,9 @@ public class SubmissionService {
         ChoiceExplanation structuredExplanation =
                 ChoiceExplanationComposer.composeOrNull(graded.choiceSet().getExplanationJson(), selectedChoiceKey);
 
-        MemberActivityLogger.recordAnswerSubmitted(memberUuid, questionUuid, isCorrect);
+        if (!graded.isRepeat()) {
+            MemberActivityLogger.recordAnswerSubmitted(memberUuid, questionUuid, isCorrect);
+        }
         return new SubmitResult(
                 isCorrect,
                 correct != null ? correct.getChoiceKey() : null,
@@ -113,6 +122,30 @@ public class SubmissionService {
                 structuredExplanation != null ? ChoiceExplanationComposer.toMarkdown(structuredExplanation) : selected.getExplanation(),
                 structuredExplanation
         );
+    }
+
+    /** 실행 결과: 실행 환경이 실패해도 채점은 이미 저장됨 > 실행 결과 자리에 안내만 담음 */
+    private Map<String, ExecuteResult> executeForResult(Question question, String selectedSql, String correctSql) {
+        try {
+            return cachedSandboxExecutor.executeAll(question, Arrays.asList(selectedSql, correctSql));
+        } catch (RuntimeException e) {
+            log.warn("[question submit] graded without execution result : question={}, cause={}",
+                    question.getQuestionUuid(), e.getClass().getSimpleName());
+            Map<String, ExecuteResult> unavailableBySql = new HashMap<>();
+            if (selectedSql != null) unavailableBySql.put(selectedSql, EXECUTION_UNAVAILABLE);
+            if (correctSql != null) unavailableBySql.put(correctSql, EXECUTION_UNAVAILABLE);
+            return unavailableBySql;
+        }
+    }
+
+    /** 같은 제출의 재전송인지: 같은 세트의 마지막 제출과 보기·세션이 같고 2분 안 (실패로 보인 화면에서 다시 누름) */
+    private Optional<Submission> findRepeatedSubmission(UUID memberUuid, UUID questionUuid, UUID choiceSetId,
+                                                        String selectedChoiceKey, UUID sessionUuid, LocalDateTime now) {
+        return submissionRepository
+                .findFirstByMemberUuidAndQuestionUuidAndChoiceSetUuidOrderBySubmittedAtDesc(memberUuid, questionUuid, choiceSetId)
+                .filter(last -> last.getSelectedChoiceKey().equals(selectedChoiceKey)
+                        && Objects.equals(last.getSessionUuid(), sessionUuid)
+                        && last.getSubmittedAt().isAfter(now.minus(REPEAT_WINDOW)));
     }
 
     /** 정답 SQL: SQL 보기면 보기 본문, 결과 표(TEXT) 보기면 문제의 정답 SQL, 없으면 null */
@@ -136,7 +169,8 @@ public class SubmissionService {
             QuestionChoiceSetItem correct,
             boolean isCorrect,
             Submission submission,
-            QuestionChoiceSet choiceSet) {}
+            QuestionChoiceSet choiceSet,
+            boolean isRepeat) {}
 
     /** 세트 조회·문제 대조 > 선택지 조회 > 정답 판정 > 세트 소비 시각 > 제출 저장 */
     private GradedSubmission gradeAndRecord(UUID memberUuid, UUID questionUuid, UUID choiceSetId,
@@ -184,7 +218,13 @@ public class SubmissionService {
             choiceSetRepository.save(choiceSet);
         }
 
-        // 5. Submission 저장 (sessionUuid 포함 — AI 코멘트 세션 집계에 사용)
+        // 5. 재전송이면 먼저 저장한 제출 그대로, 아니면 저장 (sessionUuid 포함 — AI 코멘트 세션 집계에 사용)
+        LocalDateTime now = LocalDateTime.now();
+        Optional<Submission> repeated = findRepeatedSubmission(
+                memberUuid, questionUuid, choiceSetId, selectedChoiceKey, sessionUuid, now);
+        if (repeated.isPresent()) {
+            return new GradedSubmission(selected, correct, isCorrect, repeated.get(), choiceSet, true);
+        }
         Submission submission = submissionRepository.save(Submission.builder()
                 .memberUuid(memberUuid)
                 .questionUuid(questionUuid)
@@ -192,10 +232,10 @@ public class SubmissionService {
                 .selectedChoiceKey(selectedChoiceKey)
                 .isCorrect(isCorrect)
                 .sessionUuid(sessionUuid)
-                .submittedAt(LocalDateTime.now())
+                .submittedAt(now)
                 .build());
         memberProgressCache.evictAfterCommit(memberUuid);
-        return new GradedSubmission(selected, correct, isCorrect, submission, choiceSet);
+        return new GradedSubmission(selected, correct, isCorrect, submission, choiceSet, false);
     }
 
     public List<Submission> getSubmissionsByMember(UUID memberUuid) {
