@@ -34,6 +34,8 @@ abstract class StorePurchaseService implements ProPurchasePort {
 
   final StreamController<void> _backgroundUnlockController =
       StreamController<void>.broadcast();
+  final StreamController<StoreCleanupReason> _cleanupController =
+      StreamController<StoreCleanupReason>.broadcast();
   StreamSubscription<List<PurchaseDetails>>? _purchaseSubscription;
 
   /// 조회한 상품 {상품 ID: 상품} (못 읽은 상품은 다음 호출에서 다시 조회)
@@ -47,6 +49,13 @@ abstract class StorePurchaseService implements ProPurchasePort {
 
   /// 결제 창 밖에서 확인된 구매로 프로가 됨 (지연 결제 완료 등)
   Stream<void> get backgroundProUnlocks => _backgroundUnlockController.stream;
+
+  /// 남은 결제를 지급 없이 끝낸 사건 (돈이 걸린 일이라 화면이 반드시 알림)
+  Stream<StoreCleanupReason> get clearedPurchases => _cleanupController.stream;
+
+  @protected
+  void notifyPurchaseCleared(StoreCleanupReason reason) =>
+      _cleanupController.add(reason);
 
   @override
   String? otherAccountNumber;
@@ -84,6 +93,10 @@ abstract class StorePurchaseService implements ProPurchasePort {
   Future<MemberPlanResponse> requestServerVerification(
     PurchaseDetails purchase,
   );
+
+  /// 서버 확인 실패 뒤처리 (기본: 없음, 거래는 남아 다음 재전송에서 다시)
+  @protected
+  Future<void> onVerificationFailed(PurchaseDetails purchase) async {}
 
   /// 서버 확인 중복 합치기 키 (기본: 서버 확인 값)
   @protected
@@ -185,6 +198,12 @@ abstract class StorePurchaseService implements ProPurchasePort {
     activePurchase.complete(outcome);
   }
 
+  /// 남은 구매를 한 번 더 확인 (실패분은 [onVerificationFailed] 를 거침)
+  @protected
+  Future<void> recheckUnverifiedPurchases() async {
+    await _resendAndCheckPro();
+  }
+
   /// 미확인 구매 재전송 > 프로 확인됐으면 true, 아니면 서버 등급 재조회로 판정
   Future<bool> _isProAfterResendOrServerPlan() async =>
       await _resendAndCheckPro() || await _refreshPlanSafely();
@@ -256,6 +275,7 @@ abstract class StorePurchaseService implements ProPurchasePort {
     } on Object catch (error) {
       // 구매 토큰·서명 거래는 로그에 넣지 않음
       AppLogger.warn('billing', 'verify failed : ${error.runtimeType}');
+      await onVerificationFailed(purchase);
       return null;
     }
   }
@@ -283,5 +303,6 @@ abstract class StorePurchaseService implements ProPurchasePort {
   void dispose() {
     unawaited(_purchaseSubscription?.cancel());
     unawaited(_backgroundUnlockController.close());
+    unawaited(_cleanupController.close());
   }
 }

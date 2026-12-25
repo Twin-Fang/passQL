@@ -1,5 +1,7 @@
 package com.passql.web.controller;
 
+import com.passql.application.billing.AppStoreDisposeRequest;
+import com.passql.application.billing.AppStoreDisposeResponse;
 import com.passql.application.billing.AppStoreNotificationRequest;
 import com.passql.application.billing.AppStoreVerifyRequest;
 import com.passql.application.billing.PlayVerifyRequest;
@@ -86,6 +88,34 @@ public interface BillingControllerDocs {
     MemberPlanResponse verifyAppStorePurchase(
         @AuthMember LoginMember loginMember,
         @Valid @RequestBody AppStoreVerifyRequest request
+    );
+
+    @ApiLogs({
+        @ApiLog(date = "2026.12.25", author = Author.SUHSAECHAN, issueNumber = 1389, description = "끝낼 수 없는 App Store 거래 정리 문의 API 추가"),
+    })
+    @Operation(
+        summary = "App Store 거래 정리 문의",
+        description = """
+            ## 인증(JWT): **필요**
+
+            서버 확인이 실패해 남은 거래를 앱이 `transaction.finish()` 해도 되는지 묻는다. 이용권은 지급하지 않는다.
+            `isFinishable` 이 true 면 거래 기록이 서버에 저장된 상태다.
+
+            ## 요청 바디 (AppStoreDisposeRequest)
+            - **`signedTransaction`**: StoreKit 2 `Transaction.jwsRepresentation` (필수)
+
+            ## 반환값 (AppStoreDisposeResponse)
+            - **`isFinishable`**: 끝내도 되는지
+            - **`reason`**: `REFUNDED`(서명 거래에 환불·회수 시각), `ACCOUNT_GONE`(appAccountToken 의 회원이 탈퇴·없음), `ALREADY_APPLIED`(이미 이용권 반영), 안 되면 null
+
+            ## 에러
+            - 400 `INVALID_INPUT_VALUE`: 서명·번들 ID·환경 검증 실패, 알 수 없는 상품·유형
+            - 429 `RATE_LIMITED`: 회원당 분당 10회 초과
+            """
+    )
+    AppStoreDisposeResponse disposeAppStoreTransaction(
+        @AuthMember LoginMember loginMember,
+        @Valid @RequestBody AppStoreDisposeRequest request
     );
 
     @ApiLogs({

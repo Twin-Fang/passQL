@@ -5,6 +5,7 @@ import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 
 import '../../core/billing/pro_purchase_port.dart';
 import '../../core/logging/app_logger.dart';
+import '../models/billing/app_store_dispose_request.dart';
 import '../models/billing/app_store_verify_request.dart';
 import '../models/member/member_plan_response.dart';
 import 'store_purchase_service.dart';
@@ -57,7 +58,14 @@ class AppStorePurchaseService extends StorePurchaseService {
         // 남은 거래가 다른 계정 것이면 서버가 받지 않음 > 어느 계정인지 알려 줌 (#1389)
         otherAccountNumber = await _findOtherAccountNumber();
         if (otherAccountNumber != null) {
-          completeActivePurchase(ProPurchaseOutcome.otherAccount);
+          // 탈퇴 계정 등 끝내도 되는 거래면 확인 실패 처리에서 정리됨 > 다시 조회
+          await recheckUnverifiedPurchases();
+          otherAccountNumber = await _findOtherAccountNumber();
+          completeActivePurchase(
+            otherAccountNumber == null
+                ? ProPurchaseOutcome.cleared
+                : ProPurchaseOutcome.otherAccount,
+          );
           return;
         }
         await completeActivePurchaseFromServerPlan();
@@ -86,6 +94,33 @@ class AppStorePurchaseService extends StorePurchaseService {
       AppLogger.warn('billing', 'unfinished lookup failed : $error');
     }
     return null;
+  }
+
+  // 서버 정리 사유 > 앱 값 (모르는 값은 끝내지 않음)
+  static const Map<String, StoreCleanupReason> _cleanupReasonByServerValue = {
+    'REFUNDED': StoreCleanupReason.refunded,
+    'ACCOUNT_GONE': StoreCleanupReason.accountGone,
+    'ALREADY_APPLIED': StoreCleanupReason.alreadyApplied,
+  };
+
+  /// 확인 실패 거래: 서버에 끝내도 되는지 문의 > 분명한 "됨"일 때만 finish > 알림 (#1389)
+  /// 옛 서버(404)·네트워크 오류·"안 됨"이면 거래를 그대로 둠
+  @override
+  Future<void> onVerificationFailed(PurchaseDetails purchase) async {
+    try {
+      final response = await billingApi.disposeAppStoreTransaction(
+        AppStoreDisposeRequest(
+          signedTransaction: purchase.verificationData.serverVerificationData,
+        ),
+      );
+      final reason = _cleanupReasonByServerValue[response.reason];
+      if (!response.isFinishable || reason == null) return;
+      await store.completePurchase(purchase);
+      AppLogger.info('billing', 'purchase cleared : ${reason.name}');
+      notifyPurchaseCleared(reason);
+    } on Object catch (error) {
+      AppLogger.warn('billing', 'dispose failed : ${error.runtimeType}');
+    }
   }
 
   @override

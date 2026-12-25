@@ -144,7 +144,7 @@ public class AppStoreBillingService {
     }
 
     /** 거래 불일치 사유 (일치하면 null) */
-    private static String findTransactionMismatchReason(PassProduct passProduct, AppStoreTransaction transaction) {
+    static String findTransactionMismatchReason(PassProduct passProduct, AppStoreTransaction transaction) {
         if (!AppleAppStoreSignedDataVerifier.BUNDLE_ID.equals(transaction.bundleId())) {
             return "bundle mismatch";
         }

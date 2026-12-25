@@ -32,6 +32,8 @@ public enum MemberApiRateLimitRule {
     CHOICE_EXPLANATION_READ(HttpMethod.GET, "/api/ai/choice-explanation", 120, 60, false),
     // AI 학습 코멘트 (회원당 분당 10회, 캐시 밖 요청은 LLM 호출, #879)
     AI_COMMENT(HttpMethod.GET, "/api/progress/ai-comment", 10, 60, false),
+    // App Store 거래 정리 문의 (회원당 분당 10회, 서명 검증·기록 저장, #1389)
+    APP_STORE_DISPOSE(HttpMethod.POST, "/api/billing/app-store/dispose", 10, 60, false),
     // 샌드박스 SQL 실행 (회원당 분당 60회)
     SQL_EXECUTION(HttpMethod.POST, "/api/questions/*/execute", 60, 60, false),
     // 문제 신고 (회원당 분당 10회, #1296)
