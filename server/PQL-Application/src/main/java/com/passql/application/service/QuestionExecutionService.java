@@ -34,7 +34,7 @@ public class QuestionExecutionService {
     private final MemberSqlExecutionSlots memberSqlExecutionSlots;
 
     /**
-     * 선택지·실습 SQL 실행: 실행형 문제 확인 > 안전 검사 > 결과 캐시 우선 실행 (#727)
+     * 선택지·실습 SQL 실행: 실행형 문제 확인 > 안전 검사 > 회원당 동시 실행 확인 > 결과 캐시 우선 실행 (#727)
      * 영구 sandbox DB 가 있으면 그 DB, 없으면 임시 DB(DDL+샘플 적용 후 drop)에서 실행
      */
     public ExecuteResult executeChoice(UUID memberUuid, UUID questionUuid, String sql) {
