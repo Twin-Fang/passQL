@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,6 +37,18 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
         .suspensionNotices
         .listen(endSessionBySuspension);
     ref.onDispose(suspensionSubscription.cancel);
+    // 로그인 > 로그아웃 (어느 경로든): 이전 회원 알림이 오지 않게 기기 토큰 폐기 (#1389)
+    listenSelf((previous, next) {
+      final isSignedOut =
+          previous?.valueOrNull != null &&
+          next is AsyncData<AuthSession?> &&
+          next.value == null;
+      if (isSignedOut) {
+        unawaited(
+          ref.read(pushNotificationServiceProvider).discardDeviceToken(),
+        );
+      }
+    });
     return ref.read(tokenStoreProvider).read();
   }
 
