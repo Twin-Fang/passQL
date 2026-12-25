@@ -200,7 +200,7 @@ class MockExamSessionNotifier
     if (pendingAnswers.isEmpty) return;
     try {
       // 제출은 멱등: 닫힌 응시에는 저장본과 다른 답의 수만 돌아옴
-      final result = await _mockExamApi.submit(
+      final closedResult = await _mockExamApi.submit(
         _attemptUuid,
         MockExamSubmitRequest(
           answers: _toAnswerEntries(
@@ -208,7 +208,7 @@ class MockExamSessionNotifier
           ),
         ),
       );
-      if (result.unappliedAnswerCount > 0 && !_isDisposed) {
+      if (closedResult.unappliedAnswerCount > 0 && !_isDisposed) {
         ref.read(mockExamUnappliedCountProvider(_attemptUuid).notifier).state =
             result.unappliedAnswerCount;
       }

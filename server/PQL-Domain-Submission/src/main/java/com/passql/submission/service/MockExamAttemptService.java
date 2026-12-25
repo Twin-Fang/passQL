@@ -153,12 +153,7 @@ public class MockExamAttemptService {
         return new MockExamAnswerSaveResponse(questionNumber, MockExamTimer.remainingSeconds(attempt.getDeadlineAt(), now));
     }
 
-    /**
-     * 제출 (멱등): 이미 채점됐으면 그대로, 기기 답 묶음은 마감 + 유예 안 도착분만 반영 > 채점
-     * 마감이 지난 뒤 도착하면 이유는 시간 끝
-     *
-     * @return 반영하지 않은 답의 수 (마감 뒤이거나 이미 채점된 응시에 온, 저장본과 다른 답)
-     */
+    /** 제출 (멱등): 마감 + 유예 안의 답만 반영 > 채점, 반환 = 반영하지 않은 답의 수 (시간 끝·이미 채점) */
     @Transactional
     public int submit(UUID memberUuid, UUID attemptUuid, MockExamSubmitRequest request) {
         MockExamAttempt attempt = lockOwnedAttempt(memberUuid, attemptUuid);
