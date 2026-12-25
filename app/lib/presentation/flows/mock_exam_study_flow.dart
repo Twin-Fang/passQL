@@ -7,6 +7,7 @@ import '../../core/monitoring/app_analytics.dart';
 import '../../router/app_routes.dart';
 import '../providers/chapter_providers.dart';
 import '../providers/mock_exam_providers.dart';
+import '../providers/session_reset.dart';
 import '../providers/study_guide_providers.dart';
 import 'question_flow.dart';
 
@@ -35,9 +36,13 @@ class MockExamStudyFlow extends QuestionFlow {
   @override
   Future<ChapterStart> loadStart(WidgetRef ref) async {
     final questionUuids = await loadQuestionUuids(ref);
-    final savedCorrectness = await MockExamStudyProgressStore.readCorrectness(
-      roundUuid,
-    );
+    final memberUuid = ref.read(currentMemberUuidProvider);
+    final savedCorrectness = memberUuid == null
+        ? const <bool>[]
+        : await MockExamStudyProgressStore.readCorrectness(
+            memberUuid,
+            roundUuid,
+          );
     final resumableCount = savedCorrectness.length.clamp(
       0,
       questionUuids.isEmpty ? 0 : questionUuids.length - 1,
@@ -51,7 +56,13 @@ class MockExamStudyFlow extends QuestionFlow {
   /// 진도 저장 > 회차 행 진도 다시 읽기
   @override
   Future<void> onQuestionAnswered(WidgetRef ref, List<bool> correctness) async {
-    await MockExamStudyProgressStore.saveCorrectness(roundUuid, correctness);
+    final memberUuid = ref.read(currentMemberUuidProvider);
+    if (memberUuid == null) return;
+    await MockExamStudyProgressStore.saveCorrectness(
+      memberUuid,
+      roundUuid,
+      correctness,
+    );
     ref.invalidate(mockExamStudyProgressProvider(roundUuid));
   }
 
@@ -62,7 +73,10 @@ class MockExamStudyFlow extends QuestionFlow {
     ChapterSummary summary,
     String sessionUuid,
   ) async {
-    await MockExamStudyProgressStore.markCompleted(roundUuid);
+    final memberUuid = ref.read(currentMemberUuidProvider);
+    if (memberUuid != null) {
+      await MockExamStudyProgressStore.markCompleted(memberUuid, roundUuid);
+    }
     // 회차 행·로드맵 단계 진행 바로 반영
     ref
       ..invalidate(mockExamStudyProgressProvider(roundUuid))

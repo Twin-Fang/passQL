@@ -23,8 +23,7 @@ class PushSettingException implements Exception {
 
 /// 이미 거부돼 앱에서 다시 물을 수 없는 알림 권한 (기기 설정으로 안내해야 함)
 class PushPermissionDeniedException extends PushSettingException {
-  const PushPermissionDeniedException()
-    : super('기기 설정에서 passQL 알림을 허용해 주세요');
+  const PushPermissionDeniedException() : super('기기 설정에서 passQL 알림을 허용해 주세요');
 }
 
 /// 푸시 공통 지점: 권한 확인(요청은 사용자가 고른 뒤에만), 토큰 서버 등록·갱신 재등록, 수신 동의 변경, 로그아웃 삭제, 수신·탭 스트림
@@ -42,6 +41,11 @@ class PushNotificationService {
   // 서버에 등록한 이 기기 토큰 (로그아웃 삭제·수신 동의 변경에 사용)
   String? _registeredToken;
   StreamSubscription<String>? _tokenRefreshSubscription;
+  // 마지막으로 시작한 기기 토큰 폐기 (등록은 이것이 끝난 뒤, #1389)
+  Future<void>? _pendingDiscard;
+
+  /// 등록이 토큰 폐기를 기다리는 상한
+  static const Duration discardWaitLimit = Duration(seconds: 5);
 
   Stream<ReceivedPushMessage> get foregroundMessages =>
       _messagingClient.foregroundMessages;
@@ -63,6 +67,7 @@ class PushNotificationService {
   Future<bool?> registerDeviceForSignedInMember() async {
     final permissionStatus = await _messagingClient.readPermissionStatus();
     if (permissionStatus != PushPermissionStatus.granted) return null;
+    await _waitForPendingDiscard();
     final token = await _messagingClient.fetchToken();
     if (token == null) return null;
     _listenTokenRefreshes();
@@ -82,6 +87,7 @@ class PushNotificationService {
             PushPermissionStatus.granted) {
       throw const PushPermissionDeniedException();
     }
+    await _waitForPendingDiscard();
     final token = _registeredToken ?? await _messagingClient.fetchToken();
     if (token == null) {
       throw const PushSettingException('이 기기에서는 알림을 받을 수 없어요');
@@ -110,6 +116,36 @@ class PushNotificationService {
       // 다음 로그인 회원이 같은 토큰을 등록하면 서버가 소유자를 옮김
     }
   }
+
+  /// 로그아웃 상태가 된 뒤 (만료·이용 제한은 서버 삭제 요청을 못 보냄): 갱신 구독 해제 > 기기 토큰 폐기
+  Future<void> discardDeviceToken() {
+    final subscription = _tokenRefreshSubscription;
+    // 상태는 바로 비움: 뒤에 시작한 등록의 값을 지우지 않게
+    _tokenRefreshSubscription = null;
+    _registeredToken = null;
+    return _pendingDiscard = _discard(subscription);
+  }
+
+  Future<void> _discard(StreamSubscription<String>? subscription) async {
+    await subscription?.cancel();
+    await _messagingClient.deleteToken();
+    // 대기 상한을 넘겨 늦게 끝난 경우: 그 사이 등록한 토큰이 지워짐 > 새 토큰 다시 등록
+    if (_registeredToken != null) await _registerFreshToken();
+  }
+
+  Future<void> _registerFreshToken() async {
+    final token = await _messagingClient.fetchToken();
+    if (token == null) return;
+    try {
+      await _registerToken(token);
+    } on DioException {
+      // 다음 실행·토큰 갱신 때 다시 등록
+    }
+  }
+
+  /// 진행 중인 폐기 대기 (상한을 넘기면 등록 먼저)
+  Future<void> _waitForPendingDiscard() async =>
+      await _pendingDiscard?.timeout(discardWaitLimit, onTimeout: () {});
 
   Future<PushTokenResponse> _registerToken(
     String token, {

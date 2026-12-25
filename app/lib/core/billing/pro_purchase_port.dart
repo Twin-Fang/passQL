@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// 이용권 결제·복원 결과 6종 (화면은 이 값으로 안내 문구만 고름)
+/// 이용권 결제·복원 결과 7종 (화면은 이 값으로 안내 문구만 고름)
 enum ProPurchaseOutcome {
   success, // 서버 확인까지 끝나 프로가 됨
   pending, // 결제 확인 대기 (지연 결제)
@@ -8,6 +8,7 @@ enum ProPurchaseOutcome {
   failed, // 결제·서버 확인 실패
   nothingToRestore, // 복원할 구매 없음
   unavailable, // 결제를 쓸 수 없는 환경 (상품·스토어 없음)
+  otherAccount, // 다른 계정의 끝나지 않은 결제가 남아 새로 살 수 없음
 }
 
 /// 원화 통화 코드 (ISO 4217)
@@ -42,6 +43,9 @@ abstract interface class ProPurchasePort {
 
   /// 스토어 보유 조회 > 서버 확인
   Future<ProPurchaseOutcome> restorePurchases();
+
+  /// [ProPurchaseOutcome.otherAccount] 일 때 그 결제를 한 계정의 회원 번호 (PQL-XXXXXXXX)
+  String? get otherAccountNumber;
 }
 
 /// 결제 어댑터가 없을 때의 기본 구현: 가격 없음, 모든 동작 unavailable
@@ -56,6 +60,9 @@ class UnavailableProPurchasePort implements ProPurchasePort {
   @override
   Future<ProPurchaseOutcome> purchasePass(String productId) async =>
       ProPurchaseOutcome.unavailable;
+
+  @override
+  String? get otherAccountNumber => null;
 
   @override
   Future<ProPurchaseOutcome> restorePurchases() async =>
