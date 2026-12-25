@@ -42,7 +42,7 @@ export default function DailySetCard({ dailySet, isLoading, isError, onRetry }: 
           {dailySet.correctCount !== null ? `${dailySet.correctCount} / ${dailySet.questions.length} 정답` : ""}
         </p>
         <Link to="/leaderboard" className="mt-auto">
-          <span className="text-xs text-brand font-semibold">순위 확인하기 →</span>
+          <span className="text-xs text-text-secondary font-semibold">순위 확인하기 →</span>
         </Link>
       </div>
     );

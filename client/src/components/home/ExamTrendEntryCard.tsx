@@ -13,8 +13,8 @@ export default function ExamTrendEntryCard({ className = "" }: ExamTrendEntryCar
   return (
     <Link to="/exam-trend" className={`block mb-4 ${className}`}>
       <div className="bg-surface-card border border-border rounded-2xl p-4 sm:p-5 flex items-center gap-3 cursor-pointer hover:-translate-y-0.5 hover:border-brand transition-all duration-200">
-        <div className="w-10 h-10 rounded-xl bg-brand-light flex items-center justify-center shrink-0">
-          <Flame size={20} fill="currentColor" className="text-brand" aria-hidden="true" />
+        <div className="w-10 h-10 flex items-center justify-center shrink-0">
+          <Flame size={20} className="text-text-secondary" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">

@@ -14,10 +14,7 @@ class HardestQuestionsEntryRow extends StatelessWidget {
     return PassqlListRow(
       title: '오답률 TOP $hardestQuestionLimit',
       subtitle: '다른 수험생이 처음에 많이 틀린 문제',
-      leading: PassqlIconTile(
-        icon: CupertinoIcons.chart_bar_fill,
-        color: context.passqlColors.accent,
-      ),
+      leading: PassqlIconTile(icon: CupertinoIcons.chart_bar),
       hasChevron: true,
       onTap: () => context.push(AppRoutes.hardestQuestions),
     );

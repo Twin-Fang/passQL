@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
 
-/// 구간 사이 띠: 화면 배경색 md 높이 (TDS Border height16 과 같은 역할)
+/// 구간 판 사이 간격: 화면 배경색 8
 class PassqlSectionGap extends StatelessWidget {
   const PassqlSectionGap({super.key});
 
@@ -11,7 +11,7 @@ class PassqlSectionGap extends StatelessWidget {
   Widget build(BuildContext context) {
     return ColoredBox(
       color: context.passqlColors.background,
-      child: const SizedBox(height: PassqlSpacing.md, width: double.infinity),
+      child: const SizedBox(height: PassqlSpacing.xs, width: double.infinity),
     );
   }
 }

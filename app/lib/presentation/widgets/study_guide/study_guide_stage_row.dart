@@ -29,15 +29,11 @@ class StudyGuideStageRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.passqlColors;
     final isNotReady = progress.status == StudyGuideStageStatus.notReady;
     return PassqlListRow(
       title: title,
       subtitle: isNotReady ? notReadyText : '$description | $_progressText',
-      leading: PassqlIconTile(
-        icon: icon,
-        color: isNotReady ? colors.secondaryLabel : colors.accent,
-      ),
+      leading: PassqlIconTile(icon: icon),
       trailing: _statusBadge,
       hasChevron: !isNotReady,
       onTap: isNotReady ? null : onTap,

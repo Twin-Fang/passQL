@@ -101,17 +101,14 @@ class HomeNextStepCard extends ConsumerWidget {
     };
     final card = Container(
       padding: const EdgeInsets.all(PassqlSpacing.md),
-      decoration: BoxDecoration(
-        color: colors.accentTint,
-        borderRadius: BorderRadius.circular(PassqlRadius.lg),
-      ),
+      decoration: passqlPanelDecoration(colors),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             '다음에 할 일',
             style: PassqlTypography.captionSemibold.copyWith(
-              color: colors.accentText,
+              color: colors.secondaryLabel,
             ),
           ),
           const SizedBox(height: PassqlSpacing.xxs),

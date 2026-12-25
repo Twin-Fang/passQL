@@ -56,10 +56,7 @@ class CommunityFeedCardTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PassqlIconTile(
-                icon: topicIconFor(topicCode),
-                color: topicColorFor(topicCode, context.themeBrightness),
-              ),
+              PassqlIconTile(icon: topicIconFor(topicCode)),
               const SizedBox(width: PassqlSpacing.sm),
               Expanded(
                 child: Column(
@@ -100,7 +97,7 @@ class CommunityFeedCardTile extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: PassqlTypography.footnoteSemibold
-                                      .copyWith(color: colors.accentText),
+                                      .copyWith(color: colors.secondaryLabel),
                                 ),
                               ),
                             ],

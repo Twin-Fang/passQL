@@ -4,7 +4,7 @@ import '../passql_semantic_icons.dart';
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
 
-/// 태그 의미 9종 > 색·아이콘 (화면은 의미만 고른다, 아이콘은 AI·최신 경향만)
+/// 태그 의미 10종 > 색·아이콘 (화면은 의미만 고른다, 아이콘은 AI·최신 경향만)
 enum PassqlBadgeKind {
   topic, // 주제·분류 (강조색, 아이콘 없음)
   neutral, // 보조 정보 (회색)
@@ -15,9 +15,10 @@ enum PassqlBadgeKind {
   memorize, // 꼭 외울 것 (#876)
   info, // 정보·우세 (파랑, 가답안 #1075)
   latestTrend, // 최신 출제 경향 (주황 + 불꽃)
+  pro, // 프로 등급 (보라 점)
 }
 
-/// 작은 캡슐 태그: 옅은 배경 + 글자색 (테두리 없음, 아이콘은 AI·최신 경향만, #1181)
+/// 작은 태그: 1px 테두리 + 색 점 + 기본 글자 (아이콘 있는 AI·최신 경향은 점 대신 아이콘, #1181)
 class PassqlBadge extends StatelessWidget {
   const PassqlBadge({
     super.key,
@@ -34,7 +35,7 @@ class PassqlBadge extends StatelessWidget {
 
   /// 캡션 글자 위아래 여백 (캡슐이 글자에 붙지 않을 만큼만)
   static const double _verticalPadding = 3;
-  // 배경 진하기 (대비 테스트가 같은 값으로 계산)
+  // 옅은 채움 진하기 (callout 등 배지 색을 빌리는 판)
   static const double backgroundAlpha = 0.12;
 
   /// 의미 > (채움 색, 글자·아이콘 색). 채움은 옅게 깔고 글자는 대비 4.5 이상인 글자 토큰
@@ -51,6 +52,7 @@ class PassqlBadge extends StatelessWidget {
     PassqlBadgeKind.important => (colors.wrong, colors.wrongText),
     PassqlBadgeKind.memorize => (colors.memorize, colors.memorizeText),
     PassqlBadgeKind.info => (colors.info, colors.infoText),
+    PassqlBadgeKind.pro => (colors.accent, colors.accentText),
   };
 
   /// 의미 > 기본 아이콘 (AI·최신 경향만, 나머지는 색과 글자로 충분)
@@ -60,9 +62,17 @@ class PassqlBadge extends StatelessWidget {
     _ => null,
   };
 
+  /// 색 점 없이 글자만 두는 종류 (분류·보조 정보)
+  static bool _hasDot(PassqlBadgeKind kind) =>
+      kind != PassqlBadgeKind.topic && kind != PassqlBadgeKind.neutral;
+
+  static bool _isVerdict(PassqlBadgeKind kind) =>
+      kind == PassqlBadgeKind.success || kind == PassqlBadgeKind.important;
+
   @override
   Widget build(BuildContext context) {
-    final (fillTone, textTone) = tonesOf(kind, context.passqlColors);
+    final colors = context.passqlColors;
+    final (dotColor, textTone) = tonesOf(kind, colors);
     final badgeIcon = icon ?? _defaultIconOf(kind);
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -70,14 +80,24 @@ class PassqlBadge extends StatelessWidget {
         vertical: _verticalPadding,
       ),
       decoration: BoxDecoration(
-        color: fillTone.withValues(alpha: backgroundAlpha),
-        borderRadius: BorderRadius.circular(PassqlRadius.capsule),
+        border: Border.all(color: colors.outline, width: PassqlSize.hairline),
+        borderRadius: BorderRadius.circular(PassqlRadius.sm),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (badgeIcon != null) ...[
-            Icon(badgeIcon, size: PassqlIconSize.xxs, color: textTone),
+            Icon(badgeIcon, size: PassqlIconSize.xxs, color: dotColor),
+            const SizedBox(width: PassqlSpacing.xxs),
+          ] else if (_hasDot(kind)) ...[
+            Container(
+              width: PassqlSize.badgeDot,
+              height: PassqlSize.badgeDot,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
             const SizedBox(width: PassqlSpacing.xxs),
           ],
           Flexible(
@@ -85,7 +105,10 @@ class PassqlBadge extends StatelessWidget {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: PassqlTypography.captionSemibold.copyWith(color: textTone),
+              style: PassqlTypography.captionSemibold.copyWith(
+                // 정답·오답(중요) 배지는 글자도 의미색 유지
+                color: _isVerdict(kind) ? textTone : colors.label,
+              ),
             ),
           ),
         ],

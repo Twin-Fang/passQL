@@ -6,6 +6,7 @@ import '../../design/design.dart';
 import '../../providers/pro_ui_providers.dart';
 import '../../providers/plan_providers.dart';
 import '../common/app_toast.dart';
+import '../settings/settings_group.dart';
 
 // 코드 입력 시작 실패 안내 (스토어 화면을 열지 못함·쓸 수 없는 환경)
 const String _openFailedMessage = '코드 입력 화면을 열지 못했어요';
@@ -59,8 +60,8 @@ class _PromoCodeSectionState extends ConsumerState<PromoCodeSection> {
     final isCodeEntryInApp = ref
         .watch(promoCodeRedemptionPortProvider)
         .isCodeEntryInApp;
-    return PassqlGroupedSection(
-      header: '프로모션 코드',
+    return SettingsGroup(
+      title: '프로모션 코드',
       footer: isIos
           ? 'App Store 코드 입력 화면이 열려요'
           : '받은 코드를 넣으면 Google Play 코드 입력 화면이 열려요',
@@ -72,9 +73,9 @@ class _PromoCodeSectionState extends ConsumerState<PromoCodeSection> {
             onApply: _startRedemption,
           )
         else
-          PassqlListRow(
+          SettingsRow(
+            icon: PassqlSemanticIcons.promoCode,
             title: '코드 입력하기',
-            hasChevron: true,
             onTap: _isOpening ? null : _startRedemption,
           ),
       ],

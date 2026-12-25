@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/utils/word_wrap.dart';
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
 import 'passql_loading_indicator.dart';
@@ -42,8 +43,8 @@ class PassqlButton extends StatelessWidget {
     ),
     _ when !isEnabled => (Colors.transparent, colors.tertiaryLabel),
     PassqlButtonVariant.filled => (colors.accent, colors.onAccent),
-    PassqlButtonVariant.tinted => (colors.accentTint, colors.accentText),
-    PassqlButtonVariant.plain => (Colors.transparent, colors.accentText),
+    PassqlButtonVariant.tinted => (Colors.transparent, colors.label),
+    PassqlButtonVariant.plain => (Colors.transparent, colors.label),
     PassqlButtonVariant.destructive => (colors.wrongTint, colors.wrongText),
   };
 
@@ -76,8 +77,10 @@ class PassqlButton extends StatelessWidget {
                 const SizedBox(width: PassqlSpacing.xs),
               ],
               Flexible(
+                // 좁은 버튼에서 낱말 단위 줄바꿈 (#1380)
                 child: Text(
-                  label,
+                  keepWordsTogether(label),
+                  semanticsLabel: label,
                   style: labelStyle,
                   textAlign: TextAlign.center,
                 ),
@@ -101,6 +104,9 @@ class PassqlButton extends StatelessWidget {
           curve: PassqlMotion.curve,
           decoration: BoxDecoration(
             color: backgroundColor,
+            border: variant == PassqlButtonVariant.tinted && isEnabled
+                ? Border.all(color: colors.outline, width: PassqlSize.hairline)
+                : null,
             borderRadius: BorderRadius.circular(
               size == PassqlButtonSize.small
                   ? PassqlRadius.capsule
@@ -119,10 +125,7 @@ class PassqlButton extends StatelessWidget {
               // 라벨 <-> 로딩 표시 교체
               child: AnimatedSwitcher(
                 duration: PassqlMotion.durationOf(context, PassqlMotion.fast),
-                child: KeyedSubtree(
-                  key: ValueKey(isLoading),
-                  child: content,
-                ),
+                child: KeyedSubtree(key: ValueKey(isLoading), child: content),
               ),
             ),
           ),

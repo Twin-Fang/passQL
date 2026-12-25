@@ -34,7 +34,7 @@
   --color-text-inverse-secondary: #AEAEB2;
 
   /* ── 테두리 (앱 separator) ── */
-  --color-border: rgb(60 60 67 / 0.29);
+  --color-border: #E3E3E8;
 
   /* ── 의미 색 (앱 correct·wrong·warning, 연한 배경 = 앱 tint 비율) ── */
   --color-semantic-success: #34C759;

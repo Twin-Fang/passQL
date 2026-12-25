@@ -29,7 +29,6 @@ class MockExamEntryRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.passqlColors;
     final rounds = ref.watch(mockExamRoundsProvider).valueOrNull;
     final inProgressAttempt = rounds?.inProgressAttempt;
     final rule = rounds?.examRule;
@@ -60,10 +59,7 @@ class MockExamEntryRow extends ConsumerWidget {
     return PassqlListRow(
       title: title,
       subtitle: subtitle,
-      leading: PassqlIconTile(
-        icon: PassqlSemanticIcons.mockExam,
-        color: colors.accent,
-      ),
+      leading: PassqlIconTile(icon: PassqlSemanticIcons.mockExam),
       trailing: inProgressAttempt != null
           ? const PassqlBadge(text: '풀이 중', kind: PassqlBadgeKind.warning)
           : hasFreeTrial

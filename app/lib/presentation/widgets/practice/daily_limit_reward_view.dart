@@ -231,10 +231,7 @@ class _AdBonusCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              PassqlIconTile(
-                icon: CupertinoIcons.play_fill,
-                color: colors.accent,
-              ),
+              PassqlIconTile(icon: CupertinoIcons.play_fill),
               const SizedBox(width: PassqlSpacing.sm),
               Expanded(
                 child: Column(

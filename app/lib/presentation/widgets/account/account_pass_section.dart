@@ -11,6 +11,7 @@ import '../../providers/pro_ui_providers.dart';
 import '../../providers/purchase_history_providers.dart';
 import '../pro/pro_offer_sheet.dart';
 import '../pro/pro_restore_action.dart';
+import '../settings/settings_group.dart';
 import 'purchase_history_labels.dart';
 
 /// 계정 화면 `이용권` 묶음 (#816): 지금 등급(프로면 남은 날), 만료일, 구매 내역(스토어 구매·운영 지급), 구매 복원
@@ -25,27 +26,35 @@ class AccountPassSection extends ConsumerWidget {
     final isProBillingTarget = ref.watch(shouldShowProBadgeProvider);
     final plan = ref.watch(knownPlanProvider);
     final expiresAt = isProBillingTarget ? plan?.proExpiresAt : null;
-    return PassqlGroupedSection(
-      header: '이용권',
+    return SettingsGroup(
+      title: '이용권',
       children: [
-        PassqlListRow(
+        SettingsRow(
+          icon: PassqlSemanticIcons.pass,
           title: '지금 등급',
+          canWrapTrailing: true,
+          shouldShowChevron: false,
           trailing: _PlanBadge(expiresAt: expiresAt, isPro: isProBillingTarget),
         ),
         if (expiresAt != null)
-          PassqlListRow(
+          SettingsRow(
+            icon: PassqlSemanticIcons.date,
             title: '만료일',
+            canWrapTrailing: true,
+            shouldShowChevron: false,
             trailing: Text(formatDottedDateTime(expiresAt)),
           ),
         if (isFreeBillingTarget)
-          PassqlListRow(
+          SettingsRow(
+            icon: PassqlSemanticIcons.passOffer,
             title: '이용권 보기',
-            hasChevron: true,
             onTap: () => showProOfferSheet(context, ref),
           ),
         _PurchaseHistoryRows(plan: plan),
-        PassqlListRow(
+        SettingsRow(
+          icon: PassqlSemanticIcons.purchaseRestore,
           title: '구매 복원',
+          shouldShowChevron: false,
           onTap: () => restoreProPurchasesWithFeedback(context, ref),
         ),
       ],
@@ -53,7 +62,7 @@ class AccountPassSection extends ConsumerWidget {
   }
 }
 
-/// 지금 등급 칩: 프로 = 강조색 `PRO · 83일 남음`, 무료 = 회색 FREE
+/// 지금 등급 칩: 프로 = `PRO | 83일 남음`, 무료 = FREE
 class _PlanBadge extends StatelessWidget {
   const _PlanBadge({required this.expiresAt, required this.isPro});
 
@@ -62,27 +71,14 @@ class _PlanBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.passqlColors;
     final expiresAt = this.expiresAt;
     if (!isPro) return const PassqlPlanChip(isPro: false);
     final daysLeft = expiresAt == null ? null : daysUntilDate(expiresAt);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: PassqlSpacing.xs,
-        vertical: PassqlSpacing.xxs,
-      ),
-      decoration: BoxDecoration(
-        color: colors.accent,
-        borderRadius: BorderRadius.circular(PassqlRadius.capsule),
-      ),
-      child: Text(
-        daysLeft == null
-            ? PassqlPlanChip.proLabel
-            : '${PassqlPlanChip.proLabel} | $daysLeft일 남음',
-        style: PassqlTypography.captionSemibold.copyWith(
-          color: colors.onAccent,
-        ),
-      ),
+    return PassqlBadge(
+      text: daysLeft == null
+          ? PassqlPlanChip.proLabel
+          : '${PassqlPlanChip.proLabel} | $daysLeft일 남음',
+      kind: PassqlBadgeKind.pro,
     );
   }
 }
@@ -132,22 +128,24 @@ class _PurchaseHistoryRows extends ConsumerWidget {
         ],
       );
     }
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: PassqlSpacing.md,
-        vertical: PassqlSpacing.sm,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            '구매 내역',
-            style: PassqlTypography.body.copyWith(color: colors.label),
+    // 제목 줄 + 그 아래 내역 (제목 시작선에 맞춤)
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SettingsRow(
+          icon: PassqlSemanticIcons.purchaseHistory,
+          title: '구매 내역',
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            SettingsRow.titleIndent,
+            0,
+            PassqlSpacing.md,
+            PassqlSpacing.sm,
           ),
-          const SizedBox(height: PassqlSpacing.xxs),
-          body,
-        ],
-      ),
+          child: body,
+        ),
+      ],
     );
   }
 }

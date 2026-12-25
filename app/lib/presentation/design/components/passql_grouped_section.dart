@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
+import 'passql_panel.dart';
 
 /// iOS 설정 앱의 inset grouped 목록 묶음.
 class PassqlGroupedSection extends StatelessWidget {
@@ -75,15 +76,15 @@ class PassqlGroupedSection extends StatelessWidget {
               ],
             ),
           ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(PassqlRadius.lg),
-          child: ColoredBox(
-            color: colors.card,
-            // 행은 카드 폭을 꽉 채움 (글자만 쌓은 행이 가운데로 몰리지 않게, #1158)
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: rows,
-            ),
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: passqlPanelDecoration(colors),
+          // 선 두께만큼 안쪽 (행 눌림 배경이 테두리를 덮지 않게)
+          padding: const EdgeInsets.all(PassqlSize.hairline),
+          // 행은 카드 폭을 꽉 채움 (글자만 쌓은 행이 가운데로 몰리지 않게, #1158)
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rows,
           ),
         ),
         if (footer != null)

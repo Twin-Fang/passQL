@@ -99,7 +99,6 @@ class DailySetSection extends StatelessWidget {
         // 홈의 채운 버튼은 「다음에 할 일」 카드 하나라 여기는 보조 모양 (#975)
         if (completed || available || shouldShowBrowseButton)
           PassqlButton(
-            variant: PassqlButtonVariant.tinted,
             label: completed
                 ? '결과 보기'
                 : available

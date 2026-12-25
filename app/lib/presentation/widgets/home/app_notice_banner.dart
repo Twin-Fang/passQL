@@ -35,10 +35,7 @@ class AppNoticeBanner extends StatelessWidget {
           0,
           PassqlSpacing.sm,
         ),
-        decoration: BoxDecoration(
-          color: colors.background,
-          borderRadius: BorderRadius.circular(PassqlRadius.lg),
-        ),
+        decoration: passqlPanelDecoration(colors),
         // 닫기 버튼 누르는 영역(44)이 글자 묶음보다 커서, 위 정렬이면 남는 높이가 아래에만 붙는다 > 가운데로 위아래 여백을 같게
         child: Row(
           children: [
@@ -53,7 +50,9 @@ class AppNoticeBanner extends StatelessWidget {
                         WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
                           child: Padding(
-                            padding: const EdgeInsets.only(right: PassqlSpacing.xxs),
+                            padding: const EdgeInsets.only(
+                              right: PassqlSpacing.xxs,
+                            ),
                             child: Icon(
                               CupertinoIcons.speaker_2_fill,
                               size: PassqlIconSize.xs,

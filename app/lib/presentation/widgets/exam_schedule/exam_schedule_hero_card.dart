@@ -66,7 +66,7 @@ class ExamScheduleHeroCard extends StatelessWidget {
               Text(
                 dday,
                 style: PassqlTypography.title1.copyWith(
-                  color: colors.accentText,
+                  color: colors.label,
                   fontFeatures: PassqlTypography.tabular,
                 ),
               ),

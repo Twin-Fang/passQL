@@ -49,10 +49,7 @@ class RandomPracticeRow extends ConsumerWidget {
         remainingCredits: remainingCredits,
         dailyBonus: ref.watch(knownPlanProvider)?.dailyBonus,
       ),
-      leading: PassqlIconTile(
-        icon: CupertinoIcons.shuffle,
-        color: context.passqlColors.accent,
-      ),
+      leading: PassqlIconTile(icon: CupertinoIcons.shuffle),
       hasChevron: remainingCredits != 0,
       hasHorizontalPadding: hasHorizontalPadding,
       onTap: () => openRandomPractice(context, ref),

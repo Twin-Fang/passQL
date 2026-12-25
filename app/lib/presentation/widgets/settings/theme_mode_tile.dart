@@ -25,7 +25,6 @@ class ThemeModeTile extends ConsumerWidget {
       children: [
         SettingsRow(
           icon: CupertinoIcons.circle_lefthalf_fill,
-          iconColor: context.passqlColors.accent,
           title: '화면 모드',
           shouldShowChevron: false,
         ),

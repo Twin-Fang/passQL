@@ -22,7 +22,6 @@ class PushNotificationTile extends ConsumerWidget {
 
     return SettingsRow(
       icon: PassqlSemanticIcons.notification,
-      iconColor: colors.accent,
       title: '알림 받기',
       subtitle: isEnabled ? '오늘의 세트, 새 소식' : '알림을 보내지 않아요',
       shouldShowChevron: false,

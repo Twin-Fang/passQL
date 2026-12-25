@@ -40,8 +40,7 @@ class LockScreenSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
     return SettingsRow(
-      icon: CupertinoIcons.lock_fill,
-      iconColor: colors.accent,
+      icon: CupertinoIcons.lock,
       title: '잠금화면 문제',
       subtitle: subtitle,
       shouldShowChevron: false,

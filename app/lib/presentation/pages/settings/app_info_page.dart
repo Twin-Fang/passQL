@@ -18,10 +18,7 @@ class AppInfoPage extends ConsumerWidget {
     final buildNumber = ref.watch(currentAppBuildNumberProvider).valueOrNull;
     final hasBusinessInfo = ref.watch(hasBusinessInfoProvider);
     return Scaffold(
-      appBar: const PassqlNavBar(
-        title: '앱 정보',
-        leading: PassqlNavLeading.back,
-      ),
+      appBar: const PassqlNavBar(title: '앱 정보', leading: PassqlNavLeading.back),
       body: SafeArea(
         child: ListView(
           // 설정 화면과 같은 여백
@@ -37,7 +34,7 @@ class AppInfoPage extends ConsumerWidget {
                   shouldShowChevron: false,
                 ),
                 SettingsRow(
-                  icon: CupertinoIcons.number,
+                  icon: PassqlSemanticIcons.number,
                   title: '빌드 번호',
                   trailing: Text(buildNumber ?? '-'),
                   shouldShowChevron: false,

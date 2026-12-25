@@ -101,6 +101,7 @@ permissions:
   # GITHUB_TOKEN 으로는 읽기만 한다. 명시해 두면 레포 기본값이 나중에 write 로 바뀌어도
   # 이 워크플로우가 필요 이상의 권한을 갖지 않는다 (#595).
   contents: read
+  pull-requests: read # 새 소식 원본(배포 PR 본문) 읽기
 
 # ============================================
 # 🔧 프로젝트별 설정 (아래 값들을 수정하세요)
@@ -304,20 +305,23 @@ jobs:
       - name: 릴리즈 노트 생성
         id: release_notes
         working-directory: ${{ github.workspace }}   # CHANGELOG.json·changelog_manager.py·final_release_notes.txt(upload 짝)는 레포 루트 기준
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_WHATS_NEW_OVERRIDE: ${{ github.event.inputs.whats_new_override }}
         run: |
           VERSION="${{ steps.current_version.outputs.version }}"
 
+          # 새 소식 순서: 이번 버전 CHANGELOG 항목 > 배포 PR 릴리스 노트. 둘 다 없는 심사 실행은 여기서 실패
+          python3 ./.github/scripts/changelog_manager.py release-pr-body --output "$RUNNER_TEMP/release_pr_body.md"
+          STORE_NOTES_FLAGS="--summary-file $RUNNER_TEMP/release_pr_body.md --require-user-notes"
           if [ -f "CHANGELOG.json" ]; then
             python3 ./.github/scripts/changelog_manager.py generate-md
-            python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store --platform ios
-
-            # 추출 결과가 비면 기본 문구로 대체
-            if [ ! -s final_release_notes.txt ]; then
-              echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
-            fi
-          else
+          fi
+          python3 ./.github/scripts/changelog_manager.py export --version $VERSION --output final_release_notes.txt --store --platform ios $STORE_NOTES_FLAGS
+          if [ ! -s final_release_notes.txt ]; then
             echo "버그를 수정하고 안정성을 개선했습니다." > final_release_notes.txt
           fi
+          cat final_release_notes.txt
 
       - name: Upload release notes
         uses: actions/upload-artifact@v4

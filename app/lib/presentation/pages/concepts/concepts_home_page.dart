@@ -157,8 +157,9 @@ class _ContinueStudyBand extends StatelessWidget {
       onTap: () => context.push(AppRoutes.conceptTopic(topic.topicUuid)),
       child: Container(
         padding: const EdgeInsets.all(PassqlSpacing.sm),
+        // 구간 판 안이라 테두리 없이 채움만
         decoration: BoxDecoration(
-          color: colors.accentTint,
+          color: colors.fill,
           borderRadius: BorderRadius.circular(PassqlRadius.lg),
         ),
         child: Row(
@@ -170,7 +171,7 @@ class _ContinueStudyBand extends StatelessWidget {
                   Text(
                     '이어서 학습',
                     style: PassqlTypography.footnoteSemibold.copyWith(
-                      color: colors.accentText,
+                      color: colors.secondaryLabel,
                     ),
                   ),
                   const SizedBox(height: PassqlSpacing.hairlineGap),
@@ -188,7 +189,7 @@ class _ContinueStudyBand extends StatelessWidget {
             Icon(
               CupertinoIcons.chevron_forward,
               size: PassqlIconSize.md,
-              color: colors.accentText,
+              color: colors.secondaryLabel,
             ),
           ],
         ),

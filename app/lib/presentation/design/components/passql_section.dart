@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../passql_theme.dart';
 import '../tokens/passql_tokens.dart';
+import 'passql_panel.dart';
 import 'passql_section_header.dart';
 
-/// 홈식 구간 면: 좌우 끝까지 닿는 card 배경. 구간 사이는 [PassqlSectionGap] 띠로 나눈다.
-/// 카드처럼 띄우지 않고 면과 띠의 밝기 차이로만 구분한다 (TDS 구간 나누기).
+/// 홈식 구간 판: 좌우 여백 16 안의 1px 선 판. 구간 사이는 [PassqlSectionGap] 간격으로 나눈다.
 class PassqlSection extends StatelessWidget {
   const PassqlSection({
     super.key,
@@ -47,7 +47,8 @@ class PassqlSection extends StatelessWidget {
           );
     return Container(
       width: double.infinity,
-      color: colors.card,
+      margin: const EdgeInsets.symmetric(horizontal: PassqlSpacing.md),
+      decoration: passqlPanelDecoration(colors),
       padding: effectivePadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

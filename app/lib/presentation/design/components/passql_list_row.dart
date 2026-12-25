@@ -15,6 +15,7 @@ class PassqlListRow extends StatelessWidget {
     this.hasChevron = false,
     this.isDestructive = false,
     this.hasHorizontalPadding = true,
+    this.canWrapTrailing = false,
     this.isCentered = false,
     this.titleMaxLines,
     this.titleContent,
@@ -31,6 +32,10 @@ class PassqlListRow extends StatelessWidget {
 
   /// false: 좌우 여백 없음 (이미 좌우 md 여백이 있는 구간 면 안에 놓일 때)
   final bool hasHorizontalPadding;
+
+  /// true: 제목과 [trailing] 값이 한 줄에 안 들어가면 값을 아래 줄로 내림
+  /// (긴 값이 제목을 낱글자로 쪼개는 것 방지, 큰 글자·좁은 화면). subtitle 과 함께 쓰지 않음
+  final bool canWrapTrailing;
 
   /// true: 제목·부제를 가운데 정렬 (iOS 액션 시트처럼 동작만 고르는 메뉴 시트용, #741)
   final bool isCentered;
@@ -65,46 +70,36 @@ class PassqlListRow extends StatelessWidget {
               const SizedBox(width: PassqlSpacing.sm),
             ],
             Expanded(
-              child: Column(
-                crossAxisAlignment: isCentered
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // 제목·부제 단어 단위 줄바꿈 (큰 글자에서 '써 / 요' 방지, #646)
-                  titleContent ??
-                      PassqlKeepAllText(
-                        title,
-                        maxLines: titleMaxLines,
-                        overflow: titleMaxLines == null
-                            ? null
-                            : TextOverflow.ellipsis,
-                        textAlign: isCentered ? TextAlign.center : null,
-                        style: PassqlTypography.body.copyWith(
-                          color: isDestructive
-                              ? colors.wrongText
-                              : colors.label,
-                        ),
-                      ),
-                  if (subtitle != null)
-                    PassqlKeepAllText(
-                      subtitle!,
-                      textAlign: isCentered ? TextAlign.center : null,
-                      style: PassqlTypography.footnote.copyWith(
-                        color: colors.secondaryLabel,
-                      ),
+              child: canWrapTrailing && trailing != null
+                  ? Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: PassqlSpacing.xs,
+                      runSpacing: PassqlSpacing.xxs,
+                      children: [_buildTitle(colors), _buildTrailing(colors)],
+                    )
+                  : Column(
+                      crossAxisAlignment: isCentered
+                          ? CrossAxisAlignment.center
+                          : CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // 제목·부제 단어 단위 줄바꿈 (큰 글자에서 '써 / 요' 방지, #646)
+                        _buildTitle(colors),
+                        if (subtitle != null)
+                          PassqlKeepAllText(
+                            subtitle!,
+                            textAlign: isCentered ? TextAlign.center : null,
+                            style: PassqlTypography.footnote.copyWith(
+                              color: colors.secondaryLabel,
+                            ),
+                          ),
+                      ],
                     ),
-                ],
-              ),
             ),
-            if (trailing != null) ...[
+            if (trailing != null && !canWrapTrailing) ...[
               const SizedBox(width: PassqlSpacing.xs),
-              DefaultTextStyle(
-                style: PassqlTypography.body.copyWith(
-                  color: colors.secondaryLabel,
-                ),
-                child: trailing!,
-              ),
+              _buildTrailing(colors),
             ],
             if (hasChevron) ...[
               const SizedBox(width: PassqlSpacing.xs),
@@ -127,4 +122,21 @@ class PassqlListRow extends StatelessWidget {
             child: row,
           );
   }
+
+  Widget _buildTitle(PassqlColors colors) =>
+      titleContent ??
+      PassqlKeepAllText(
+        title,
+        maxLines: titleMaxLines,
+        overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
+        textAlign: isCentered ? TextAlign.center : null,
+        style: PassqlTypography.body.copyWith(
+          color: isDestructive ? colors.wrongText : colors.label,
+        ),
+      );
+
+  Widget _buildTrailing(PassqlColors colors) => DefaultTextStyle(
+    style: PassqlTypography.body.copyWith(color: colors.secondaryLabel),
+    child: trailing!,
+  );
 }

@@ -42,6 +42,7 @@ export 'components/passql_memo_scope.dart';
 export 'components/passql_message_slot.dart';
 export 'components/passql_nav_bar.dart';
 export 'components/passql_page_dots.dart';
+export 'components/passql_panel.dart';
 export 'components/passql_pass_ticket.dart';
 export 'components/passql_pass_usage_gauge.dart';
 export 'components/passql_page_slide_switcher.dart';

@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 // Settings는 마이페이지 톱니바퀴·프로필 카드로 진입하는 서브페이지 — 내 계정(닉네임·로그인 방법, #908)·문제풀이 모드·이용안내·앱 정보(버전, 사업자 정보 화면으로)·약관·계정(로그아웃/탈퇴)을 다룸
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, LogOut, ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
+import { SETTINGS_ROW_ICONS } from "../constants/settingsRowIcons";
 import { withdraw } from "../api/members";
 import ConfirmModal from "../components/ConfirmModal";
 import { useAppLinks } from "../hooks/useAppLinks";
@@ -22,6 +23,12 @@ import type { LegalType } from "../types/api";
 import { IS_GOOGLE_PLAY_PUBLIC } from "../constants/appStoreRelease";
 import { useMember } from "../hooks/useMember";
 import FreshChoicesToggleRow from "../components/choiceMode/FreshChoicesToggleRow";
+
+// 약관 종류 > 줄 아이콘
+const LEGAL_ROW_ICONS = {
+  TERMS_OF_SERVICE: SETTINGS_ROW_ICONS.termsOfService,
+  PRIVACY_POLICY: SETTINGS_ROW_ICONS.privacyPolicy,
+} as const;
 
 // 탈퇴 중단 사유 > 안내 문구 (Apple 연결 해제 실패·취소, Apple·Google 계정 불일치)
 const WITHDRAW_STOPPED_MESSAGE: Readonly<Record<Exclude<SocialRevokeResult, "READY_TO_WITHDRAW">, string>> = {
@@ -125,6 +132,7 @@ export default function Settings() {
         <SettingsSection label="이용안내">
           <div className="bg-surface-card border-y border-border divide-y divide-border">
             <SettingsRow
+              icon={SETTINGS_ROW_ICONS.feedback}
               label="건의사항"
               value={<p className="text-sm text-text-secondary">의견 남기기</p>}
               action={<ChevronRight size={16} className="text-text-caption" />}
@@ -140,6 +148,7 @@ export default function Settings() {
           <div className="bg-surface-card border-y border-border divide-y divide-border">
             {/* 앱 정보 (#658): 버전 표시, 누르면 사업자 정보까지 */}
             <SettingsRow
+              icon={SETTINGS_ROW_ICONS.appInfo}
               label="앱 정보"
               value={<p className="text-sm text-text-caption">{__APP_VERSION__}</p>}
               action={<ChevronRight size={16} className="text-text-caption" />}
@@ -149,6 +158,7 @@ export default function Settings() {
             {/* Play 비공개 중엔 홈 배너와 같이 "출시 준비 중" 비활성 (#531, #658) */}
             {hasAppLinks && androidUrl && IS_GOOGLE_PLAY_PUBLIC && (
               <SettingsRow
+                icon={SETTINGS_ROW_ICONS.appDownload}
                 label="Android 앱 받기"
                 value={<p className="text-sm text-text-secondary">Google Play</p>}
                 action={<ExternalLink size={16} className="text-text-caption" />}
@@ -157,12 +167,14 @@ export default function Settings() {
             )}
             {hasAppLinks && androidUrl && !IS_GOOGLE_PLAY_PUBLIC && (
               <SettingsRow
+                icon={SETTINGS_ROW_ICONS.appDownload}
                 label="Android 앱 받기"
                 value={<p className="text-sm text-text-caption">출시 준비 중</p>}
               />
             )}
             {hasAppLinks && iosUrl && (
               <SettingsRow
+                icon={SETTINGS_ROW_ICONS.appDownload}
                 label="iPhone 앱 받기"
                 value={<p className="text-sm text-text-secondary">App Store</p>}
                 action={<ExternalLink size={16} className="text-text-caption" />}
@@ -180,8 +192,8 @@ export default function Settings() {
             {(["TERMS_OF_SERVICE", "PRIVACY_POLICY"] as const).map((legalType) => (
               <SettingsRow
                 key={legalType}
+                icon={LEGAL_ROW_ICONS[legalType]}
                 label={LEGAL_TITLE[legalType]}
-                value={null}
                 action={<ChevronRight size={16} className="text-text-caption" />}
                 onClick={() => setOpenedLegalType(legalType)}
               />
@@ -194,37 +206,33 @@ export default function Settings() {
       <section className={s4.className}>
         <SettingsSection label="계정 관리">
           <div className="bg-surface-card border-y border-border divide-y divide-border">
-            <button
-              type="button"
-              disabled={isLoggingOut || isWithdrawing}
+            <SettingsRow
+              icon={SETTINGS_ROW_ICONS.logout}
+              label={isLoggingOut ? "로그아웃 중..." : "로그아웃"}
+              labelTone="error"
+              isDisabled={isLoggingOut || isWithdrawing}
+              action={
+                isLoggingOut && (
+                  <span className="w-4 h-4 inline-block border-2 border-semantic-error border-t-transparent rounded-full animate-spin" />
+                )
+              }
               onClick={handleLogout}
-              className="flex items-center justify-between px-4 py-3.5 w-full text-left cursor-pointer hover:bg-surface active:bg-surface transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span className="text-sm font-medium text-semantic-error">
-                {isLoggingOut ? "로그아웃 중..." : "로그아웃"}
-              </span>
-              {isLoggingOut ? (
-                <span className="w-4 h-4 inline-block border-2 border-semantic-error border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <LogOut size={16} className="text-semantic-error" />
-              )}
-            </button>
+            />
             {/* 회원 탈퇴 — 되돌릴 수 없으므로 확인 모달을 거친다 */}
-            <button
-              type="button"
-              disabled={isLoggingOut || isWithdrawing}
+            <SettingsRow
+              icon={SETTINGS_ROW_ICONS.withdraw}
+              label={isWithdrawing ? "탈퇴 처리 중..." : "회원 탈퇴"}
+              labelTone="muted"
+              isDisabled={isLoggingOut || isWithdrawing}
+              action={
+                isWithdrawing ? (
+                  <span className="w-4 h-4 inline-block border-2 border-text-caption border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <ChevronRight size={16} className="text-text-caption" />
+                )
+              }
               onClick={() => setIsWithdrawModalOpen(true)}
-              className="flex items-center justify-between px-4 py-3.5 w-full text-left cursor-pointer hover:bg-surface active:bg-surface transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span className="text-sm font-medium text-text-caption">
-                {isWithdrawing ? "탈퇴 처리 중..." : "회원 탈퇴"}
-              </span>
-              {isWithdrawing ? (
-                <span className="w-4 h-4 inline-block border-2 border-text-caption border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <ChevronRight size={16} className="text-text-caption" />
-              )}
-            </button>
+            />
           </div>
           {withdrawError && (
             <p role="alert" className="px-4 pt-2 text-xs text-semantic-error">

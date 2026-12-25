@@ -1,6 +1,7 @@
 import type { BusinessInfo } from "../types/api";
 
 export type BusinessInfoLine = {
+  readonly kind: "companyName" | "representativeName" | "registrationNumber" | "mailOrderSalesNumber";
   readonly label: string;
   readonly value: string;
 };
@@ -11,13 +12,13 @@ export type BusinessInfoLine = {
  */
 export function toBusinessInfoLines(businessInfo: BusinessInfo | null | undefined): readonly BusinessInfoLine[] {
   if (!businessInfo?.companyName) return [];
-  const candidateLines: readonly (readonly [string, string | null])[] = [
-    ["상호", businessInfo.companyName],
-    ["대표자", businessInfo.representativeName],
-    ["사업자등록번호", businessInfo.registrationNumber],
-    ["통신판매업 신고번호", businessInfo.mailOrderSalesNumber],
+  const candidateLines: readonly (readonly [BusinessInfoLine["kind"], string, string | null])[] = [
+    ["companyName", "상호", businessInfo.companyName],
+    ["representativeName", "대표자", businessInfo.representativeName],
+    ["registrationNumber", "사업자등록번호", businessInfo.registrationNumber],
+    ["mailOrderSalesNumber", "통신판매업 신고번호", businessInfo.mailOrderSalesNumber],
   ];
   return candidateLines
-    .filter((line): line is readonly [string, string] => Boolean(line[1]?.trim()))
-    .map(([label, value]) => ({ label, value: value.trim() }));
+    .filter((line): line is readonly [BusinessInfoLine["kind"], string, string] => Boolean(line[2]?.trim()))
+    .map(([kind, label, value]) => ({ kind, label, value: value.trim() }));
 }
