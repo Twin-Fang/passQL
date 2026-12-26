@@ -528,12 +528,17 @@ def cmd_release_pr_body(output_path: str) -> int:
             pulls = [pull for pull in json.load(response) if pull.get("merged_at")]
         # The release branch may have any name: the PR into the running branch wins, any PR with notes is next
         pulls.sort(key=lambda pull: pull["base"]["ref"] != os.environ.get("GITHUB_REF_NAME"))
-        body = next((pull["body"] for pull in pulls if release_notes.read(pull.get("body"))), "")
+        body = next((pull["body"] for pull in pulls if _has_written_notes(pull.get("body"))), "")
     except Exception as e:
         print(f"[warn] Could not read the release PR body: {e}", file=sys.stderr)
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(body)
     return 0
+
+
+def _has_written_notes(body: str | None) -> bool:
+    found = release_notes.read(body)
+    return bool(found) and found[0] in release_notes.WRITTEN_AS_NOTES
 
 
 def read_release_summary(summary_file: str | None) -> str:
@@ -544,7 +549,8 @@ def read_release_summary(summary_file: str | None) -> str:
         body, _ = extract_store_notes(f.read())
     found = release_notes.read(body)
     # 앱 사용자에게 나가는 글이라 링크·이름 제거
-    return release_notes.public_notes(found[1], should_drop_links=True) if found else ""
+    is_written = bool(found) and found[0] in release_notes.WRITTEN_AS_NOTES
+    return release_notes.public_notes(found[1], should_drop_links=True) if is_written else ""
 
 
 def _is_store_text_optional() -> bool:
