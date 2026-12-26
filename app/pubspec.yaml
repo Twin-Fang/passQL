@@ -1,7 +1,7 @@
 name: passql_app
 description: "passQL - SQL 학습 앱"
 publish_to: none
-version: 1.172.2+709
+version: 1.172.3+710
 environment:
   sdk: ^3.9.2
 dependencies:
