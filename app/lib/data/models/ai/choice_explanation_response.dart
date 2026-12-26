@@ -20,7 +20,7 @@ enum ChoiceExplanationStatus {
 
 /// GET /ai/choice-explanation 응답 (기다리지 않음, #521)
 @freezed
-class ChoiceExplanationResponse with _$ChoiceExplanationResponse {
+abstract class ChoiceExplanationResponse with _$ChoiceExplanationResponse {
   const factory ChoiceExplanationResponse({
     @Default('') String choiceSetUuid,
     @Default('') String selectedChoiceKey,

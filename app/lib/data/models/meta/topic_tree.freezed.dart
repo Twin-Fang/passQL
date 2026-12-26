@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,507 +9,562 @@ part of 'topic_tree.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
-SubtopicItem _$SubtopicItemFromJson(Map<String, dynamic> json) {
-  return _SubtopicItem.fromJson(json);
-}
 
 /// @nodoc
 mixin _$SubtopicItem {
-  String get code => throw _privateConstructorUsedError;
-  String get displayName => throw _privateConstructorUsedError;
-  int? get sortOrder => throw _privateConstructorUsedError;
-  bool? get isActive => throw _privateConstructorUsedError;
+
+ String get code; String get displayName; int? get sortOrder; bool? get isActive;
+/// Create a copy of SubtopicItem
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SubtopicItemCopyWith<SubtopicItem> get copyWith => _$SubtopicItemCopyWithImpl<SubtopicItem>(this as SubtopicItem, _$identity);
 
   /// Serializes this SubtopicItem to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of SubtopicItem
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $SubtopicItemCopyWith<SubtopicItem> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubtopicItem&&(identical(other.code, code) || other.code == code)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isActive, isActive) || other.isActive == isActive));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,code,displayName,sortOrder,isActive);
+
+@override
+String toString() {
+  return 'SubtopicItem(code: $code, displayName: $displayName, sortOrder: $sortOrder, isActive: $isActive)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $SubtopicItemCopyWith<$Res> {
-  factory $SubtopicItemCopyWith(
-    SubtopicItem value,
-    $Res Function(SubtopicItem) then,
-  ) = _$SubtopicItemCopyWithImpl<$Res, SubtopicItem>;
-  @useResult
-  $Res call({String code, String displayName, int? sortOrder, bool? isActive});
-}
+abstract mixin class $SubtopicItemCopyWith<$Res>  {
+  factory $SubtopicItemCopyWith(SubtopicItem value, $Res Function(SubtopicItem) _then) = _$SubtopicItemCopyWithImpl;
+@useResult
+$Res call({
+ String code, String displayName, int? sortOrder, bool? isActive
+});
 
+
+
+
+}
 /// @nodoc
-class _$SubtopicItemCopyWithImpl<$Res, $Val extends SubtopicItem>
+class _$SubtopicItemCopyWithImpl<$Res>
     implements $SubtopicItemCopyWith<$Res> {
-  _$SubtopicItemCopyWithImpl(this._value, this._then);
+  _$SubtopicItemCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final SubtopicItem _self;
+  final $Res Function(SubtopicItem) _then;
 
-  /// Create a copy of SubtopicItem
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? code = null,
-    Object? displayName = null,
-    Object? sortOrder = freezed,
-    Object? isActive = freezed,
-  }) {
-    return _then(
-      _value.copyWith(
-            code: null == code
-                ? _value.code
-                : code // ignore: cast_nullable_to_non_nullable
-                      as String,
-            displayName: null == displayName
-                ? _value.displayName
-                : displayName // ignore: cast_nullable_to_non_nullable
-                      as String,
-            sortOrder: freezed == sortOrder
-                ? _value.sortOrder
-                : sortOrder // ignore: cast_nullable_to_non_nullable
-                      as int?,
-            isActive: freezed == isActive
-                ? _value.isActive
-                : isActive // ignore: cast_nullable_to_non_nullable
-                      as bool?,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of SubtopicItem
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? displayName = null,Object? sortOrder = freezed,Object? isActive = freezed,}) {
+  return _then(_self.copyWith(
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,sortOrder: freezed == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as int?,isActive: freezed == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
+as bool?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$SubtopicItemImplCopyWith<$Res>
-    implements $SubtopicItemCopyWith<$Res> {
-  factory _$$SubtopicItemImplCopyWith(
-    _$SubtopicItemImpl value,
-    $Res Function(_$SubtopicItemImpl) then,
-  ) = __$$SubtopicItemImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String code, String displayName, int? sortOrder, bool? isActive});
 }
 
-/// @nodoc
-class __$$SubtopicItemImplCopyWithImpl<$Res>
-    extends _$SubtopicItemCopyWithImpl<$Res, _$SubtopicItemImpl>
-    implements _$$SubtopicItemImplCopyWith<$Res> {
-  __$$SubtopicItemImplCopyWithImpl(
-    _$SubtopicItemImpl _value,
-    $Res Function(_$SubtopicItemImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of SubtopicItem
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? code = null,
-    Object? displayName = null,
-    Object? sortOrder = freezed,
-    Object? isActive = freezed,
-  }) {
-    return _then(
-      _$SubtopicItemImpl(
-        code: null == code
-            ? _value.code
-            : code // ignore: cast_nullable_to_non_nullable
-                  as String,
-        displayName: null == displayName
-            ? _value.displayName
-            : displayName // ignore: cast_nullable_to_non_nullable
-                  as String,
-        sortOrder: freezed == sortOrder
-            ? _value.sortOrder
-            : sortOrder // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        isActive: freezed == isActive
-            ? _value.isActive
-            : isActive // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [SubtopicItem].
+extension SubtopicItemPatterns on SubtopicItem {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SubtopicItem value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SubtopicItem() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SubtopicItem value)  $default,){
+final _that = this;
+switch (_that) {
+case _SubtopicItem():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SubtopicItem value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SubtopicItem() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String code,  String displayName,  int? sortOrder,  bool? isActive)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SubtopicItem() when $default != null:
+return $default(_that.code,_that.displayName,_that.sortOrder,_that.isActive);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String code,  String displayName,  int? sortOrder,  bool? isActive)  $default,) {final _that = this;
+switch (_that) {
+case _SubtopicItem():
+return $default(_that.code,_that.displayName,_that.sortOrder,_that.isActive);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String code,  String displayName,  int? sortOrder,  bool? isActive)?  $default,) {final _that = this;
+switch (_that) {
+case _SubtopicItem() when $default != null:
+return $default(_that.code,_that.displayName,_that.sortOrder,_that.isActive);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$SubtopicItemImpl implements _SubtopicItem {
-  const _$SubtopicItemImpl({
-    required this.code,
-    required this.displayName,
-    this.sortOrder,
-    this.isActive,
-  });
 
-  factory _$SubtopicItemImpl.fromJson(Map<String, dynamic> json) =>
-      _$$SubtopicItemImplFromJson(json);
+class _SubtopicItem implements SubtopicItem {
+  const _SubtopicItem({required this.code, required this.displayName, this.sortOrder, this.isActive});
+  factory _SubtopicItem.fromJson(Map<String, dynamic> json) => _$SubtopicItemFromJson(json);
 
-  @override
-  final String code;
-  @override
-  final String displayName;
-  @override
-  final int? sortOrder;
-  @override
-  final bool? isActive;
+@override final  String code;
+@override final  String displayName;
+@override final  int? sortOrder;
+@override final  bool? isActive;
 
-  @override
-  String toString() {
-    return 'SubtopicItem(code: $code, displayName: $displayName, sortOrder: $sortOrder, isActive: $isActive)';
-  }
+/// Create a copy of SubtopicItem
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SubtopicItemCopyWith<_SubtopicItem> get copyWith => __$SubtopicItemCopyWithImpl<_SubtopicItem>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$SubtopicItemImpl &&
-            (identical(other.code, code) || other.code == code) &&
-            (identical(other.displayName, displayName) ||
-                other.displayName == displayName) &&
-            (identical(other.sortOrder, sortOrder) ||
-                other.sortOrder == sortOrder) &&
-            (identical(other.isActive, isActive) ||
-                other.isActive == isActive));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode =>
-      Object.hash(runtimeType, code, displayName, sortOrder, isActive);
-
-  /// Create a copy of SubtopicItem
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$SubtopicItemImplCopyWith<_$SubtopicItemImpl> get copyWith =>
-      __$$SubtopicItemImplCopyWithImpl<_$SubtopicItemImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$SubtopicItemImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$SubtopicItemToJson(this, );
 }
 
-abstract class _SubtopicItem implements SubtopicItem {
-  const factory _SubtopicItem({
-    required final String code,
-    required final String displayName,
-    final int? sortOrder,
-    final bool? isActive,
-  }) = _$SubtopicItemImpl;
-
-  factory _SubtopicItem.fromJson(Map<String, dynamic> json) =
-      _$SubtopicItemImpl.fromJson;
-
-  @override
-  String get code;
-  @override
-  String get displayName;
-  @override
-  int? get sortOrder;
-  @override
-  bool? get isActive;
-
-  /// Create a copy of SubtopicItem
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$SubtopicItemImplCopyWith<_$SubtopicItemImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubtopicItem&&(identical(other.code, code) || other.code == code)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isActive, isActive) || other.isActive == isActive));
 }
 
-TopicTree _$TopicTreeFromJson(Map<String, dynamic> json) {
-  return _TopicTree.fromJson(json);
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,code,displayName,sortOrder,isActive);
+
+@override
+String toString() {
+  return 'SubtopicItem(code: $code, displayName: $displayName, sortOrder: $sortOrder, isActive: $isActive)';
 }
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SubtopicItemCopyWith<$Res> implements $SubtopicItemCopyWith<$Res> {
+  factory _$SubtopicItemCopyWith(_SubtopicItem value, $Res Function(_SubtopicItem) _then) = __$SubtopicItemCopyWithImpl;
+@override @useResult
+$Res call({
+ String code, String displayName, int? sortOrder, bool? isActive
+});
+
+
+
+
+}
+/// @nodoc
+class __$SubtopicItemCopyWithImpl<$Res>
+    implements _$SubtopicItemCopyWith<$Res> {
+  __$SubtopicItemCopyWithImpl(this._self, this._then);
+
+  final _SubtopicItem _self;
+  final $Res Function(_SubtopicItem) _then;
+
+/// Create a copy of SubtopicItem
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? displayName = null,Object? sortOrder = freezed,Object? isActive = freezed,}) {
+  return _then(_SubtopicItem(
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,sortOrder: freezed == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as int?,isActive: freezed == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
+as bool?,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$TopicTree {
-  String get topicUuid => throw _privateConstructorUsedError;
-  String get code => throw _privateConstructorUsedError;
-  String get displayName => throw _privateConstructorUsedError;
-  int? get sortOrder => throw _privateConstructorUsedError;
-  bool? get isActive => throw _privateConstructorUsedError;
-  List<SubtopicItem> get subtopics => throw _privateConstructorUsedError;
+
+ String get topicUuid; String get code; String get displayName; int? get sortOrder; bool? get isActive; List<SubtopicItem> get subtopics;
+/// Create a copy of TopicTree
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TopicTreeCopyWith<TopicTree> get copyWith => _$TopicTreeCopyWithImpl<TopicTree>(this as TopicTree, _$identity);
 
   /// Serializes this TopicTree to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of TopicTree
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $TopicTreeCopyWith<TopicTree> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TopicTree&&(identical(other.topicUuid, topicUuid) || other.topicUuid == topicUuid)&&(identical(other.code, code) || other.code == code)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&const DeepCollectionEquality().equals(other.subtopics, subtopics));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,topicUuid,code,displayName,sortOrder,isActive,const DeepCollectionEquality().hash(subtopics));
+
+@override
+String toString() {
+  return 'TopicTree(topicUuid: $topicUuid, code: $code, displayName: $displayName, sortOrder: $sortOrder, isActive: $isActive, subtopics: $subtopics)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $TopicTreeCopyWith<$Res> {
-  factory $TopicTreeCopyWith(TopicTree value, $Res Function(TopicTree) then) =
-      _$TopicTreeCopyWithImpl<$Res, TopicTree>;
-  @useResult
-  $Res call({
-    String topicUuid,
-    String code,
-    String displayName,
-    int? sortOrder,
-    bool? isActive,
-    List<SubtopicItem> subtopics,
-  });
-}
+abstract mixin class $TopicTreeCopyWith<$Res>  {
+  factory $TopicTreeCopyWith(TopicTree value, $Res Function(TopicTree) _then) = _$TopicTreeCopyWithImpl;
+@useResult
+$Res call({
+ String topicUuid, String code, String displayName, int? sortOrder, bool? isActive, List<SubtopicItem> subtopics
+});
 
+
+
+
+}
 /// @nodoc
-class _$TopicTreeCopyWithImpl<$Res, $Val extends TopicTree>
+class _$TopicTreeCopyWithImpl<$Res>
     implements $TopicTreeCopyWith<$Res> {
-  _$TopicTreeCopyWithImpl(this._value, this._then);
+  _$TopicTreeCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final TopicTree _self;
+  final $Res Function(TopicTree) _then;
 
-  /// Create a copy of TopicTree
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? topicUuid = null,
-    Object? code = null,
-    Object? displayName = null,
-    Object? sortOrder = freezed,
-    Object? isActive = freezed,
-    Object? subtopics = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            topicUuid: null == topicUuid
-                ? _value.topicUuid
-                : topicUuid // ignore: cast_nullable_to_non_nullable
-                      as String,
-            code: null == code
-                ? _value.code
-                : code // ignore: cast_nullable_to_non_nullable
-                      as String,
-            displayName: null == displayName
-                ? _value.displayName
-                : displayName // ignore: cast_nullable_to_non_nullable
-                      as String,
-            sortOrder: freezed == sortOrder
-                ? _value.sortOrder
-                : sortOrder // ignore: cast_nullable_to_non_nullable
-                      as int?,
-            isActive: freezed == isActive
-                ? _value.isActive
-                : isActive // ignore: cast_nullable_to_non_nullable
-                      as bool?,
-            subtopics: null == subtopics
-                ? _value.subtopics
-                : subtopics // ignore: cast_nullable_to_non_nullable
-                      as List<SubtopicItem>,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of TopicTree
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? topicUuid = null,Object? code = null,Object? displayName = null,Object? sortOrder = freezed,Object? isActive = freezed,Object? subtopics = null,}) {
+  return _then(_self.copyWith(
+topicUuid: null == topicUuid ? _self.topicUuid : topicUuid // ignore: cast_nullable_to_non_nullable
+as String,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,sortOrder: freezed == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as int?,isActive: freezed == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
+as bool?,subtopics: null == subtopics ? _self.subtopics : subtopics // ignore: cast_nullable_to_non_nullable
+as List<SubtopicItem>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$TopicTreeImplCopyWith<$Res>
-    implements $TopicTreeCopyWith<$Res> {
-  factory _$$TopicTreeImplCopyWith(
-    _$TopicTreeImpl value,
-    $Res Function(_$TopicTreeImpl) then,
-  ) = __$$TopicTreeImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    String topicUuid,
-    String code,
-    String displayName,
-    int? sortOrder,
-    bool? isActive,
-    List<SubtopicItem> subtopics,
-  });
 }
 
-/// @nodoc
-class __$$TopicTreeImplCopyWithImpl<$Res>
-    extends _$TopicTreeCopyWithImpl<$Res, _$TopicTreeImpl>
-    implements _$$TopicTreeImplCopyWith<$Res> {
-  __$$TopicTreeImplCopyWithImpl(
-    _$TopicTreeImpl _value,
-    $Res Function(_$TopicTreeImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of TopicTree
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? topicUuid = null,
-    Object? code = null,
-    Object? displayName = null,
-    Object? sortOrder = freezed,
-    Object? isActive = freezed,
-    Object? subtopics = null,
-  }) {
-    return _then(
-      _$TopicTreeImpl(
-        topicUuid: null == topicUuid
-            ? _value.topicUuid
-            : topicUuid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        code: null == code
-            ? _value.code
-            : code // ignore: cast_nullable_to_non_nullable
-                  as String,
-        displayName: null == displayName
-            ? _value.displayName
-            : displayName // ignore: cast_nullable_to_non_nullable
-                  as String,
-        sortOrder: freezed == sortOrder
-            ? _value.sortOrder
-            : sortOrder // ignore: cast_nullable_to_non_nullable
-                  as int?,
-        isActive: freezed == isActive
-            ? _value.isActive
-            : isActive // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        subtopics: null == subtopics
-            ? _value._subtopics
-            : subtopics // ignore: cast_nullable_to_non_nullable
-                  as List<SubtopicItem>,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [TopicTree].
+extension TopicTreePatterns on TopicTree {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TopicTree value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TopicTree() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TopicTree value)  $default,){
+final _that = this;
+switch (_that) {
+case _TopicTree():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TopicTree value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TopicTree() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String topicUuid,  String code,  String displayName,  int? sortOrder,  bool? isActive,  List<SubtopicItem> subtopics)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TopicTree() when $default != null:
+return $default(_that.topicUuid,_that.code,_that.displayName,_that.sortOrder,_that.isActive,_that.subtopics);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String topicUuid,  String code,  String displayName,  int? sortOrder,  bool? isActive,  List<SubtopicItem> subtopics)  $default,) {final _that = this;
+switch (_that) {
+case _TopicTree():
+return $default(_that.topicUuid,_that.code,_that.displayName,_that.sortOrder,_that.isActive,_that.subtopics);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String topicUuid,  String code,  String displayName,  int? sortOrder,  bool? isActive,  List<SubtopicItem> subtopics)?  $default,) {final _that = this;
+switch (_that) {
+case _TopicTree() when $default != null:
+return $default(_that.topicUuid,_that.code,_that.displayName,_that.sortOrder,_that.isActive,_that.subtopics);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$TopicTreeImpl implements _TopicTree {
-  const _$TopicTreeImpl({
-    required this.topicUuid,
-    required this.code,
-    required this.displayName,
-    this.sortOrder,
-    this.isActive,
-    final List<SubtopicItem> subtopics = const [],
-  }) : _subtopics = subtopics;
 
-  factory _$TopicTreeImpl.fromJson(Map<String, dynamic> json) =>
-      _$$TopicTreeImplFromJson(json);
+class _TopicTree implements TopicTree {
+  const _TopicTree({required this.topicUuid, required this.code, required this.displayName, this.sortOrder, this.isActive, final  List<SubtopicItem> subtopics = const []}): _subtopics = subtopics;
+  factory _TopicTree.fromJson(Map<String, dynamic> json) => _$TopicTreeFromJson(json);
 
-  @override
-  final String topicUuid;
-  @override
-  final String code;
-  @override
-  final String displayName;
-  @override
-  final int? sortOrder;
-  @override
-  final bool? isActive;
-  final List<SubtopicItem> _subtopics;
-  @override
-  @JsonKey()
-  List<SubtopicItem> get subtopics {
-    if (_subtopics is EqualUnmodifiableListView) return _subtopics;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_subtopics);
-  }
-
-  @override
-  String toString() {
-    return 'TopicTree(topicUuid: $topicUuid, code: $code, displayName: $displayName, sortOrder: $sortOrder, isActive: $isActive, subtopics: $subtopics)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$TopicTreeImpl &&
-            (identical(other.topicUuid, topicUuid) ||
-                other.topicUuid == topicUuid) &&
-            (identical(other.code, code) || other.code == code) &&
-            (identical(other.displayName, displayName) ||
-                other.displayName == displayName) &&
-            (identical(other.sortOrder, sortOrder) ||
-                other.sortOrder == sortOrder) &&
-            (identical(other.isActive, isActive) ||
-                other.isActive == isActive) &&
-            const DeepCollectionEquality().equals(
-              other._subtopics,
-              _subtopics,
-            ));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    topicUuid,
-    code,
-    displayName,
-    sortOrder,
-    isActive,
-    const DeepCollectionEquality().hash(_subtopics),
-  );
-
-  /// Create a copy of TopicTree
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$TopicTreeImplCopyWith<_$TopicTreeImpl> get copyWith =>
-      __$$TopicTreeImplCopyWithImpl<_$TopicTreeImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$TopicTreeImplToJson(this);
-  }
+@override final  String topicUuid;
+@override final  String code;
+@override final  String displayName;
+@override final  int? sortOrder;
+@override final  bool? isActive;
+ final  List<SubtopicItem> _subtopics;
+@override@JsonKey() List<SubtopicItem> get subtopics {
+  if (_subtopics is EqualUnmodifiableListView) return _subtopics;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_subtopics);
 }
 
-abstract class _TopicTree implements TopicTree {
-  const factory _TopicTree({
-    required final String topicUuid,
-    required final String code,
-    required final String displayName,
-    final int? sortOrder,
-    final bool? isActive,
-    final List<SubtopicItem> subtopics,
-  }) = _$TopicTreeImpl;
 
-  factory _TopicTree.fromJson(Map<String, dynamic> json) =
-      _$TopicTreeImpl.fromJson;
+/// Create a copy of TopicTree
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TopicTreeCopyWith<_TopicTree> get copyWith => __$TopicTreeCopyWithImpl<_TopicTree>(this, _$identity);
 
-  @override
-  String get topicUuid;
-  @override
-  String get code;
-  @override
-  String get displayName;
-  @override
-  int? get sortOrder;
-  @override
-  bool? get isActive;
-  @override
-  List<SubtopicItem> get subtopics;
-
-  /// Create a copy of TopicTree
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$TopicTreeImplCopyWith<_$TopicTreeImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$TopicTreeToJson(this, );
 }
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TopicTree&&(identical(other.topicUuid, topicUuid) || other.topicUuid == topicUuid)&&(identical(other.code, code) || other.code == code)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&const DeepCollectionEquality().equals(other._subtopics, _subtopics));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,topicUuid,code,displayName,sortOrder,isActive,const DeepCollectionEquality().hash(_subtopics));
+
+@override
+String toString() {
+  return 'TopicTree(topicUuid: $topicUuid, code: $code, displayName: $displayName, sortOrder: $sortOrder, isActive: $isActive, subtopics: $subtopics)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TopicTreeCopyWith<$Res> implements $TopicTreeCopyWith<$Res> {
+  factory _$TopicTreeCopyWith(_TopicTree value, $Res Function(_TopicTree) _then) = __$TopicTreeCopyWithImpl;
+@override @useResult
+$Res call({
+ String topicUuid, String code, String displayName, int? sortOrder, bool? isActive, List<SubtopicItem> subtopics
+});
+
+
+
+
+}
+/// @nodoc
+class __$TopicTreeCopyWithImpl<$Res>
+    implements _$TopicTreeCopyWith<$Res> {
+  __$TopicTreeCopyWithImpl(this._self, this._then);
+
+  final _TopicTree _self;
+  final $Res Function(_TopicTree) _then;
+
+/// Create a copy of TopicTree
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? topicUuid = null,Object? code = null,Object? displayName = null,Object? sortOrder = freezed,Object? isActive = freezed,Object? subtopics = null,}) {
+  return _then(_TopicTree(
+topicUuid: null == topicUuid ? _self.topicUuid : topicUuid // ignore: cast_nullable_to_non_nullable
+as String,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,sortOrder: freezed == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as int?,isActive: freezed == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
+as bool?,subtopics: null == subtopics ? _self._subtopics : subtopics // ignore: cast_nullable_to_non_nullable
+as List<SubtopicItem>,
+  ));
+}
+
+
+}
+
+// dart format on

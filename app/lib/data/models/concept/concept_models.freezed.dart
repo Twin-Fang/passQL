@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,2908 +9,3061 @@ part of 'concept_models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
-ConceptTopicListResponse _$ConceptTopicListResponseFromJson(
-  Map<String, dynamic> json,
-) {
-  return _ConceptTopicListResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$ConceptTopicListResponse {
-  bool get isAvailable => throw _privateConstructorUsedError;
-  int get freeTopicCount => throw _privateConstructorUsedError;
-  List<ConceptTopicSummary> get topics => throw _privateConstructorUsedError;
+
+ bool get isAvailable; int get freeTopicCount; List<ConceptTopicSummary> get topics;
+/// Create a copy of ConceptTopicListResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptTopicListResponseCopyWith<ConceptTopicListResponse> get copyWith => _$ConceptTopicListResponseCopyWithImpl<ConceptTopicListResponse>(this as ConceptTopicListResponse, _$identity);
 
   /// Serializes this ConceptTopicListResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptTopicListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptTopicListResponseCopyWith<ConceptTopicListResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptTopicListResponse&&(identical(other.isAvailable, isAvailable) || other.isAvailable == isAvailable)&&(identical(other.freeTopicCount, freeTopicCount) || other.freeTopicCount == freeTopicCount)&&const DeepCollectionEquality().equals(other.topics, topics));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,isAvailable,freeTopicCount,const DeepCollectionEquality().hash(topics));
+
+@override
+String toString() {
+  return 'ConceptTopicListResponse(isAvailable: $isAvailable, freeTopicCount: $freeTopicCount, topics: $topics)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptTopicListResponseCopyWith<$Res> {
-  factory $ConceptTopicListResponseCopyWith(
-    ConceptTopicListResponse value,
-    $Res Function(ConceptTopicListResponse) then,
-  ) = _$ConceptTopicListResponseCopyWithImpl<$Res, ConceptTopicListResponse>;
-  @useResult
-  $Res call({
-    bool isAvailable,
-    int freeTopicCount,
-    List<ConceptTopicSummary> topics,
-  });
-}
+abstract mixin class $ConceptTopicListResponseCopyWith<$Res>  {
+  factory $ConceptTopicListResponseCopyWith(ConceptTopicListResponse value, $Res Function(ConceptTopicListResponse) _then) = _$ConceptTopicListResponseCopyWithImpl;
+@useResult
+$Res call({
+ bool isAvailable, int freeTopicCount, List<ConceptTopicSummary> topics
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptTopicListResponseCopyWithImpl<
-  $Res,
-  $Val extends ConceptTopicListResponse
->
+class _$ConceptTopicListResponseCopyWithImpl<$Res>
     implements $ConceptTopicListResponseCopyWith<$Res> {
-  _$ConceptTopicListResponseCopyWithImpl(this._value, this._then);
+  _$ConceptTopicListResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptTopicListResponse _self;
+  final $Res Function(ConceptTopicListResponse) _then;
 
-  /// Create a copy of ConceptTopicListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isAvailable = null,
-    Object? freeTopicCount = null,
-    Object? topics = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            isAvailable: null == isAvailable
-                ? _value.isAvailable
-                : isAvailable // ignore: cast_nullable_to_non_nullable
-                      as bool,
-            freeTopicCount: null == freeTopicCount
-                ? _value.freeTopicCount
-                : freeTopicCount // ignore: cast_nullable_to_non_nullable
-                      as int,
-            topics: null == topics
-                ? _value.topics
-                : topics // ignore: cast_nullable_to_non_nullable
-                      as List<ConceptTopicSummary>,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptTopicListResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? isAvailable = null,Object? freeTopicCount = null,Object? topics = null,}) {
+  return _then(_self.copyWith(
+isAvailable: null == isAvailable ? _self.isAvailable : isAvailable // ignore: cast_nullable_to_non_nullable
+as bool,freeTopicCount: null == freeTopicCount ? _self.freeTopicCount : freeTopicCount // ignore: cast_nullable_to_non_nullable
+as int,topics: null == topics ? _self.topics : topics // ignore: cast_nullable_to_non_nullable
+as List<ConceptTopicSummary>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptTopicListResponseImplCopyWith<$Res>
-    implements $ConceptTopicListResponseCopyWith<$Res> {
-  factory _$$ConceptTopicListResponseImplCopyWith(
-    _$ConceptTopicListResponseImpl value,
-    $Res Function(_$ConceptTopicListResponseImpl) then,
-  ) = __$$ConceptTopicListResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    bool isAvailable,
-    int freeTopicCount,
-    List<ConceptTopicSummary> topics,
-  });
 }
 
-/// @nodoc
-class __$$ConceptTopicListResponseImplCopyWithImpl<$Res>
-    extends
-        _$ConceptTopicListResponseCopyWithImpl<
-          $Res,
-          _$ConceptTopicListResponseImpl
-        >
-    implements _$$ConceptTopicListResponseImplCopyWith<$Res> {
-  __$$ConceptTopicListResponseImplCopyWithImpl(
-    _$ConceptTopicListResponseImpl _value,
-    $Res Function(_$ConceptTopicListResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptTopicListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isAvailable = null,
-    Object? freeTopicCount = null,
-    Object? topics = null,
-  }) {
-    return _then(
-      _$ConceptTopicListResponseImpl(
-        isAvailable: null == isAvailable
-            ? _value.isAvailable
-            : isAvailable // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        freeTopicCount: null == freeTopicCount
-            ? _value.freeTopicCount
-            : freeTopicCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        topics: null == topics
-            ? _value._topics
-            : topics // ignore: cast_nullable_to_non_nullable
-                  as List<ConceptTopicSummary>,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptTopicListResponse].
+extension ConceptTopicListResponsePatterns on ConceptTopicListResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptTopicListResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptTopicListResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptTopicListResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptTopicListResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptTopicListResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptTopicListResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isAvailable,  int freeTopicCount,  List<ConceptTopicSummary> topics)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptTopicListResponse() when $default != null:
+return $default(_that.isAvailable,_that.freeTopicCount,_that.topics);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isAvailable,  int freeTopicCount,  List<ConceptTopicSummary> topics)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptTopicListResponse():
+return $default(_that.isAvailable,_that.freeTopicCount,_that.topics);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isAvailable,  int freeTopicCount,  List<ConceptTopicSummary> topics)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptTopicListResponse() when $default != null:
+return $default(_that.isAvailable,_that.freeTopicCount,_that.topics);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptTopicListResponseImpl implements _ConceptTopicListResponse {
-  const _$ConceptTopicListResponseImpl({
-    this.isAvailable = false,
-    this.freeTopicCount = 2,
-    final List<ConceptTopicSummary> topics = const [],
-  }) : _topics = topics;
 
-  factory _$ConceptTopicListResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ConceptTopicListResponseImplFromJson(json);
+class _ConceptTopicListResponse implements ConceptTopicListResponse {
+  const _ConceptTopicListResponse({this.isAvailable = false, this.freeTopicCount = 2, final  List<ConceptTopicSummary> topics = const []}): _topics = topics;
+  factory _ConceptTopicListResponse.fromJson(Map<String, dynamic> json) => _$ConceptTopicListResponseFromJson(json);
 
-  @override
-  @JsonKey()
-  final bool isAvailable;
-  @override
-  @JsonKey()
-  final int freeTopicCount;
-  final List<ConceptTopicSummary> _topics;
-  @override
-  @JsonKey()
-  List<ConceptTopicSummary> get topics {
-    if (_topics is EqualUnmodifiableListView) return _topics;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_topics);
-  }
-
-  @override
-  String toString() {
-    return 'ConceptTopicListResponse(isAvailable: $isAvailable, freeTopicCount: $freeTopicCount, topics: $topics)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptTopicListResponseImpl &&
-            (identical(other.isAvailable, isAvailable) ||
-                other.isAvailable == isAvailable) &&
-            (identical(other.freeTopicCount, freeTopicCount) ||
-                other.freeTopicCount == freeTopicCount) &&
-            const DeepCollectionEquality().equals(other._topics, _topics));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    isAvailable,
-    freeTopicCount,
-    const DeepCollectionEquality().hash(_topics),
-  );
-
-  /// Create a copy of ConceptTopicListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptTopicListResponseImplCopyWith<_$ConceptTopicListResponseImpl>
-  get copyWith =>
-      __$$ConceptTopicListResponseImplCopyWithImpl<
-        _$ConceptTopicListResponseImpl
-      >(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptTopicListResponseImplToJson(this);
-  }
+@override@JsonKey() final  bool isAvailable;
+@override@JsonKey() final  int freeTopicCount;
+ final  List<ConceptTopicSummary> _topics;
+@override@JsonKey() List<ConceptTopicSummary> get topics {
+  if (_topics is EqualUnmodifiableListView) return _topics;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_topics);
 }
 
-abstract class _ConceptTopicListResponse implements ConceptTopicListResponse {
-  const factory _ConceptTopicListResponse({
-    final bool isAvailable,
-    final int freeTopicCount,
-    final List<ConceptTopicSummary> topics,
-  }) = _$ConceptTopicListResponseImpl;
 
-  factory _ConceptTopicListResponse.fromJson(Map<String, dynamic> json) =
-      _$ConceptTopicListResponseImpl.fromJson;
+/// Create a copy of ConceptTopicListResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptTopicListResponseCopyWith<_ConceptTopicListResponse> get copyWith => __$ConceptTopicListResponseCopyWithImpl<_ConceptTopicListResponse>(this, _$identity);
 
-  @override
-  bool get isAvailable;
-  @override
-  int get freeTopicCount;
-  @override
-  List<ConceptTopicSummary> get topics;
-
-  /// Create a copy of ConceptTopicListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptTopicListResponseImplCopyWith<_$ConceptTopicListResponseImpl>
-  get copyWith => throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptTopicListResponseToJson(this, );
 }
 
-ConceptTopicSummary _$ConceptTopicSummaryFromJson(Map<String, dynamic> json) {
-  return _ConceptTopicSummary.fromJson(json);
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptTopicListResponse&&(identical(other.isAvailable, isAvailable) || other.isAvailable == isAvailable)&&(identical(other.freeTopicCount, freeTopicCount) || other.freeTopicCount == freeTopicCount)&&const DeepCollectionEquality().equals(other._topics, _topics));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,isAvailable,freeTopicCount,const DeepCollectionEquality().hash(_topics));
+
+@override
+String toString() {
+  return 'ConceptTopicListResponse(isAvailable: $isAvailable, freeTopicCount: $freeTopicCount, topics: $topics)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptTopicListResponseCopyWith<$Res> implements $ConceptTopicListResponseCopyWith<$Res> {
+  factory _$ConceptTopicListResponseCopyWith(_ConceptTopicListResponse value, $Res Function(_ConceptTopicListResponse) _then) = __$ConceptTopicListResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ bool isAvailable, int freeTopicCount, List<ConceptTopicSummary> topics
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptTopicListResponseCopyWithImpl<$Res>
+    implements _$ConceptTopicListResponseCopyWith<$Res> {
+  __$ConceptTopicListResponseCopyWithImpl(this._self, this._then);
+
+  final _ConceptTopicListResponse _self;
+  final $Res Function(_ConceptTopicListResponse) _then;
+
+/// Create a copy of ConceptTopicListResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? isAvailable = null,Object? freeTopicCount = null,Object? topics = null,}) {
+  return _then(_ConceptTopicListResponse(
+isAvailable: null == isAvailable ? _self.isAvailable : isAvailable // ignore: cast_nullable_to_non_nullable
+as bool,freeTopicCount: null == freeTopicCount ? _self.freeTopicCount : freeTopicCount // ignore: cast_nullable_to_non_nullable
+as int,topics: null == topics ? _self._topics : topics // ignore: cast_nullable_to_non_nullable
+as List<ConceptTopicSummary>,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$ConceptTopicSummary {
-  String get topicUuid => throw _privateConstructorUsedError;
-  String get displayName => throw _privateConstructorUsedError;
-  int get orderIndex => throw _privateConstructorUsedError;
-  int get conceptCount => throw _privateConstructorUsedError;
-  int get completedCount => throw _privateConstructorUsedError;
-  bool get isLocked => throw _privateConstructorUsedError;
+
+ String get topicUuid; String get displayName; int get orderIndex; int get conceptCount; int get completedCount; bool get isLocked;
+/// Create a copy of ConceptTopicSummary
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptTopicSummaryCopyWith<ConceptTopicSummary> get copyWith => _$ConceptTopicSummaryCopyWithImpl<ConceptTopicSummary>(this as ConceptTopicSummary, _$identity);
 
   /// Serializes this ConceptTopicSummary to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptTopicSummary
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptTopicSummaryCopyWith<ConceptTopicSummary> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptTopicSummary&&(identical(other.topicUuid, topicUuid) || other.topicUuid == topicUuid)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.orderIndex, orderIndex) || other.orderIndex == orderIndex)&&(identical(other.conceptCount, conceptCount) || other.conceptCount == conceptCount)&&(identical(other.completedCount, completedCount) || other.completedCount == completedCount)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,topicUuid,displayName,orderIndex,conceptCount,completedCount,isLocked);
+
+@override
+String toString() {
+  return 'ConceptTopicSummary(topicUuid: $topicUuid, displayName: $displayName, orderIndex: $orderIndex, conceptCount: $conceptCount, completedCount: $completedCount, isLocked: $isLocked)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptTopicSummaryCopyWith<$Res> {
-  factory $ConceptTopicSummaryCopyWith(
-    ConceptTopicSummary value,
-    $Res Function(ConceptTopicSummary) then,
-  ) = _$ConceptTopicSummaryCopyWithImpl<$Res, ConceptTopicSummary>;
-  @useResult
-  $Res call({
-    String topicUuid,
-    String displayName,
-    int orderIndex,
-    int conceptCount,
-    int completedCount,
-    bool isLocked,
-  });
-}
+abstract mixin class $ConceptTopicSummaryCopyWith<$Res>  {
+  factory $ConceptTopicSummaryCopyWith(ConceptTopicSummary value, $Res Function(ConceptTopicSummary) _then) = _$ConceptTopicSummaryCopyWithImpl;
+@useResult
+$Res call({
+ String topicUuid, String displayName, int orderIndex, int conceptCount, int completedCount, bool isLocked
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptTopicSummaryCopyWithImpl<$Res, $Val extends ConceptTopicSummary>
+class _$ConceptTopicSummaryCopyWithImpl<$Res>
     implements $ConceptTopicSummaryCopyWith<$Res> {
-  _$ConceptTopicSummaryCopyWithImpl(this._value, this._then);
+  _$ConceptTopicSummaryCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptTopicSummary _self;
+  final $Res Function(ConceptTopicSummary) _then;
 
-  /// Create a copy of ConceptTopicSummary
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? topicUuid = null,
-    Object? displayName = null,
-    Object? orderIndex = null,
-    Object? conceptCount = null,
-    Object? completedCount = null,
-    Object? isLocked = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            topicUuid: null == topicUuid
-                ? _value.topicUuid
-                : topicUuid // ignore: cast_nullable_to_non_nullable
-                      as String,
-            displayName: null == displayName
-                ? _value.displayName
-                : displayName // ignore: cast_nullable_to_non_nullable
-                      as String,
-            orderIndex: null == orderIndex
-                ? _value.orderIndex
-                : orderIndex // ignore: cast_nullable_to_non_nullable
-                      as int,
-            conceptCount: null == conceptCount
-                ? _value.conceptCount
-                : conceptCount // ignore: cast_nullable_to_non_nullable
-                      as int,
-            completedCount: null == completedCount
-                ? _value.completedCount
-                : completedCount // ignore: cast_nullable_to_non_nullable
-                      as int,
-            isLocked: null == isLocked
-                ? _value.isLocked
-                : isLocked // ignore: cast_nullable_to_non_nullable
-                      as bool,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptTopicSummary
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? topicUuid = null,Object? displayName = null,Object? orderIndex = null,Object? conceptCount = null,Object? completedCount = null,Object? isLocked = null,}) {
+  return _then(_self.copyWith(
+topicUuid: null == topicUuid ? _self.topicUuid : topicUuid // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,orderIndex: null == orderIndex ? _self.orderIndex : orderIndex // ignore: cast_nullable_to_non_nullable
+as int,conceptCount: null == conceptCount ? _self.conceptCount : conceptCount // ignore: cast_nullable_to_non_nullable
+as int,completedCount: null == completedCount ? _self.completedCount : completedCount // ignore: cast_nullable_to_non_nullable
+as int,isLocked: null == isLocked ? _self.isLocked : isLocked // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptTopicSummaryImplCopyWith<$Res>
-    implements $ConceptTopicSummaryCopyWith<$Res> {
-  factory _$$ConceptTopicSummaryImplCopyWith(
-    _$ConceptTopicSummaryImpl value,
-    $Res Function(_$ConceptTopicSummaryImpl) then,
-  ) = __$$ConceptTopicSummaryImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    String topicUuid,
-    String displayName,
-    int orderIndex,
-    int conceptCount,
-    int completedCount,
-    bool isLocked,
-  });
 }
 
-/// @nodoc
-class __$$ConceptTopicSummaryImplCopyWithImpl<$Res>
-    extends _$ConceptTopicSummaryCopyWithImpl<$Res, _$ConceptTopicSummaryImpl>
-    implements _$$ConceptTopicSummaryImplCopyWith<$Res> {
-  __$$ConceptTopicSummaryImplCopyWithImpl(
-    _$ConceptTopicSummaryImpl _value,
-    $Res Function(_$ConceptTopicSummaryImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptTopicSummary
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? topicUuid = null,
-    Object? displayName = null,
-    Object? orderIndex = null,
-    Object? conceptCount = null,
-    Object? completedCount = null,
-    Object? isLocked = null,
-  }) {
-    return _then(
-      _$ConceptTopicSummaryImpl(
-        topicUuid: null == topicUuid
-            ? _value.topicUuid
-            : topicUuid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        displayName: null == displayName
-            ? _value.displayName
-            : displayName // ignore: cast_nullable_to_non_nullable
-                  as String,
-        orderIndex: null == orderIndex
-            ? _value.orderIndex
-            : orderIndex // ignore: cast_nullable_to_non_nullable
-                  as int,
-        conceptCount: null == conceptCount
-            ? _value.conceptCount
-            : conceptCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        completedCount: null == completedCount
-            ? _value.completedCount
-            : completedCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        isLocked: null == isLocked
-            ? _value.isLocked
-            : isLocked // ignore: cast_nullable_to_non_nullable
-                  as bool,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptTopicSummary].
+extension ConceptTopicSummaryPatterns on ConceptTopicSummary {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptTopicSummary value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptTopicSummary() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptTopicSummary value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptTopicSummary():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptTopicSummary value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptTopicSummary() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String topicUuid,  String displayName,  int orderIndex,  int conceptCount,  int completedCount,  bool isLocked)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptTopicSummary() when $default != null:
+return $default(_that.topicUuid,_that.displayName,_that.orderIndex,_that.conceptCount,_that.completedCount,_that.isLocked);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String topicUuid,  String displayName,  int orderIndex,  int conceptCount,  int completedCount,  bool isLocked)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptTopicSummary():
+return $default(_that.topicUuid,_that.displayName,_that.orderIndex,_that.conceptCount,_that.completedCount,_that.isLocked);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String topicUuid,  String displayName,  int orderIndex,  int conceptCount,  int completedCount,  bool isLocked)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptTopicSummary() when $default != null:
+return $default(_that.topicUuid,_that.displayName,_that.orderIndex,_that.conceptCount,_that.completedCount,_that.isLocked);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptTopicSummaryImpl implements _ConceptTopicSummary {
-  const _$ConceptTopicSummaryImpl({
-    required this.topicUuid,
-    required this.displayName,
-    this.orderIndex = 0,
-    this.conceptCount = 0,
-    this.completedCount = 0,
-    this.isLocked = false,
-  });
 
-  factory _$ConceptTopicSummaryImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ConceptTopicSummaryImplFromJson(json);
+class _ConceptTopicSummary implements ConceptTopicSummary {
+  const _ConceptTopicSummary({required this.topicUuid, required this.displayName, this.orderIndex = 0, this.conceptCount = 0, this.completedCount = 0, this.isLocked = false});
+  factory _ConceptTopicSummary.fromJson(Map<String, dynamic> json) => _$ConceptTopicSummaryFromJson(json);
 
-  @override
-  final String topicUuid;
-  @override
-  final String displayName;
-  @override
-  @JsonKey()
-  final int orderIndex;
-  @override
-  @JsonKey()
-  final int conceptCount;
-  @override
-  @JsonKey()
-  final int completedCount;
-  @override
-  @JsonKey()
-  final bool isLocked;
+@override final  String topicUuid;
+@override final  String displayName;
+@override@JsonKey() final  int orderIndex;
+@override@JsonKey() final  int conceptCount;
+@override@JsonKey() final  int completedCount;
+@override@JsonKey() final  bool isLocked;
 
-  @override
-  String toString() {
-    return 'ConceptTopicSummary(topicUuid: $topicUuid, displayName: $displayName, orderIndex: $orderIndex, conceptCount: $conceptCount, completedCount: $completedCount, isLocked: $isLocked)';
-  }
+/// Create a copy of ConceptTopicSummary
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptTopicSummaryCopyWith<_ConceptTopicSummary> get copyWith => __$ConceptTopicSummaryCopyWithImpl<_ConceptTopicSummary>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptTopicSummaryImpl &&
-            (identical(other.topicUuid, topicUuid) ||
-                other.topicUuid == topicUuid) &&
-            (identical(other.displayName, displayName) ||
-                other.displayName == displayName) &&
-            (identical(other.orderIndex, orderIndex) ||
-                other.orderIndex == orderIndex) &&
-            (identical(other.conceptCount, conceptCount) ||
-                other.conceptCount == conceptCount) &&
-            (identical(other.completedCount, completedCount) ||
-                other.completedCount == completedCount) &&
-            (identical(other.isLocked, isLocked) ||
-                other.isLocked == isLocked));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    topicUuid,
-    displayName,
-    orderIndex,
-    conceptCount,
-    completedCount,
-    isLocked,
-  );
-
-  /// Create a copy of ConceptTopicSummary
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptTopicSummaryImplCopyWith<_$ConceptTopicSummaryImpl> get copyWith =>
-      __$$ConceptTopicSummaryImplCopyWithImpl<_$ConceptTopicSummaryImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptTopicSummaryImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptTopicSummaryToJson(this, );
 }
 
-abstract class _ConceptTopicSummary implements ConceptTopicSummary {
-  const factory _ConceptTopicSummary({
-    required final String topicUuid,
-    required final String displayName,
-    final int orderIndex,
-    final int conceptCount,
-    final int completedCount,
-    final bool isLocked,
-  }) = _$ConceptTopicSummaryImpl;
-
-  factory _ConceptTopicSummary.fromJson(Map<String, dynamic> json) =
-      _$ConceptTopicSummaryImpl.fromJson;
-
-  @override
-  String get topicUuid;
-  @override
-  String get displayName;
-  @override
-  int get orderIndex;
-  @override
-  int get conceptCount;
-  @override
-  int get completedCount;
-  @override
-  bool get isLocked;
-
-  /// Create a copy of ConceptTopicSummary
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptTopicSummaryImplCopyWith<_$ConceptTopicSummaryImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptTopicSummary&&(identical(other.topicUuid, topicUuid) || other.topicUuid == topicUuid)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.orderIndex, orderIndex) || other.orderIndex == orderIndex)&&(identical(other.conceptCount, conceptCount) || other.conceptCount == conceptCount)&&(identical(other.completedCount, completedCount) || other.completedCount == completedCount)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked));
 }
 
-ConceptListResponse _$ConceptListResponseFromJson(Map<String, dynamic> json) {
-  return _ConceptListResponse.fromJson(json);
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,topicUuid,displayName,orderIndex,conceptCount,completedCount,isLocked);
+
+@override
+String toString() {
+  return 'ConceptTopicSummary(topicUuid: $topicUuid, displayName: $displayName, orderIndex: $orderIndex, conceptCount: $conceptCount, completedCount: $completedCount, isLocked: $isLocked)';
 }
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptTopicSummaryCopyWith<$Res> implements $ConceptTopicSummaryCopyWith<$Res> {
+  factory _$ConceptTopicSummaryCopyWith(_ConceptTopicSummary value, $Res Function(_ConceptTopicSummary) _then) = __$ConceptTopicSummaryCopyWithImpl;
+@override @useResult
+$Res call({
+ String topicUuid, String displayName, int orderIndex, int conceptCount, int completedCount, bool isLocked
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptTopicSummaryCopyWithImpl<$Res>
+    implements _$ConceptTopicSummaryCopyWith<$Res> {
+  __$ConceptTopicSummaryCopyWithImpl(this._self, this._then);
+
+  final _ConceptTopicSummary _self;
+  final $Res Function(_ConceptTopicSummary) _then;
+
+/// Create a copy of ConceptTopicSummary
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? topicUuid = null,Object? displayName = null,Object? orderIndex = null,Object? conceptCount = null,Object? completedCount = null,Object? isLocked = null,}) {
+  return _then(_ConceptTopicSummary(
+topicUuid: null == topicUuid ? _self.topicUuid : topicUuid // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,orderIndex: null == orderIndex ? _self.orderIndex : orderIndex // ignore: cast_nullable_to_non_nullable
+as int,conceptCount: null == conceptCount ? _self.conceptCount : conceptCount // ignore: cast_nullable_to_non_nullable
+as int,completedCount: null == completedCount ? _self.completedCount : completedCount // ignore: cast_nullable_to_non_nullable
+as int,isLocked: null == isLocked ? _self.isLocked : isLocked // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$ConceptListResponse {
-  String get topicUuid => throw _privateConstructorUsedError;
-  String get displayName => throw _privateConstructorUsedError;
-  bool get isLocked => throw _privateConstructorUsedError;
-  List<ConceptSummary> get concepts => throw _privateConstructorUsedError;
+
+ String get topicUuid; String get displayName; bool get isLocked; List<ConceptSummary> get concepts;
+/// Create a copy of ConceptListResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptListResponseCopyWith<ConceptListResponse> get copyWith => _$ConceptListResponseCopyWithImpl<ConceptListResponse>(this as ConceptListResponse, _$identity);
 
   /// Serializes this ConceptListResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptListResponseCopyWith<ConceptListResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptListResponse&&(identical(other.topicUuid, topicUuid) || other.topicUuid == topicUuid)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&const DeepCollectionEquality().equals(other.concepts, concepts));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,topicUuid,displayName,isLocked,const DeepCollectionEquality().hash(concepts));
+
+@override
+String toString() {
+  return 'ConceptListResponse(topicUuid: $topicUuid, displayName: $displayName, isLocked: $isLocked, concepts: $concepts)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptListResponseCopyWith<$Res> {
-  factory $ConceptListResponseCopyWith(
-    ConceptListResponse value,
-    $Res Function(ConceptListResponse) then,
-  ) = _$ConceptListResponseCopyWithImpl<$Res, ConceptListResponse>;
-  @useResult
-  $Res call({
-    String topicUuid,
-    String displayName,
-    bool isLocked,
-    List<ConceptSummary> concepts,
-  });
-}
+abstract mixin class $ConceptListResponseCopyWith<$Res>  {
+  factory $ConceptListResponseCopyWith(ConceptListResponse value, $Res Function(ConceptListResponse) _then) = _$ConceptListResponseCopyWithImpl;
+@useResult
+$Res call({
+ String topicUuid, String displayName, bool isLocked, List<ConceptSummary> concepts
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptListResponseCopyWithImpl<$Res, $Val extends ConceptListResponse>
+class _$ConceptListResponseCopyWithImpl<$Res>
     implements $ConceptListResponseCopyWith<$Res> {
-  _$ConceptListResponseCopyWithImpl(this._value, this._then);
+  _$ConceptListResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptListResponse _self;
+  final $Res Function(ConceptListResponse) _then;
 
-  /// Create a copy of ConceptListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? topicUuid = null,
-    Object? displayName = null,
-    Object? isLocked = null,
-    Object? concepts = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            topicUuid: null == topicUuid
-                ? _value.topicUuid
-                : topicUuid // ignore: cast_nullable_to_non_nullable
-                      as String,
-            displayName: null == displayName
-                ? _value.displayName
-                : displayName // ignore: cast_nullable_to_non_nullable
-                      as String,
-            isLocked: null == isLocked
-                ? _value.isLocked
-                : isLocked // ignore: cast_nullable_to_non_nullable
-                      as bool,
-            concepts: null == concepts
-                ? _value.concepts
-                : concepts // ignore: cast_nullable_to_non_nullable
-                      as List<ConceptSummary>,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptListResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? topicUuid = null,Object? displayName = null,Object? isLocked = null,Object? concepts = null,}) {
+  return _then(_self.copyWith(
+topicUuid: null == topicUuid ? _self.topicUuid : topicUuid // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,isLocked: null == isLocked ? _self.isLocked : isLocked // ignore: cast_nullable_to_non_nullable
+as bool,concepts: null == concepts ? _self.concepts : concepts // ignore: cast_nullable_to_non_nullable
+as List<ConceptSummary>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptListResponseImplCopyWith<$Res>
-    implements $ConceptListResponseCopyWith<$Res> {
-  factory _$$ConceptListResponseImplCopyWith(
-    _$ConceptListResponseImpl value,
-    $Res Function(_$ConceptListResponseImpl) then,
-  ) = __$$ConceptListResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    String topicUuid,
-    String displayName,
-    bool isLocked,
-    List<ConceptSummary> concepts,
-  });
 }
 
-/// @nodoc
-class __$$ConceptListResponseImplCopyWithImpl<$Res>
-    extends _$ConceptListResponseCopyWithImpl<$Res, _$ConceptListResponseImpl>
-    implements _$$ConceptListResponseImplCopyWith<$Res> {
-  __$$ConceptListResponseImplCopyWithImpl(
-    _$ConceptListResponseImpl _value,
-    $Res Function(_$ConceptListResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? topicUuid = null,
-    Object? displayName = null,
-    Object? isLocked = null,
-    Object? concepts = null,
-  }) {
-    return _then(
-      _$ConceptListResponseImpl(
-        topicUuid: null == topicUuid
-            ? _value.topicUuid
-            : topicUuid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        displayName: null == displayName
-            ? _value.displayName
-            : displayName // ignore: cast_nullable_to_non_nullable
-                  as String,
-        isLocked: null == isLocked
-            ? _value.isLocked
-            : isLocked // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        concepts: null == concepts
-            ? _value._concepts
-            : concepts // ignore: cast_nullable_to_non_nullable
-                  as List<ConceptSummary>,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptListResponse].
+extension ConceptListResponsePatterns on ConceptListResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptListResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptListResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptListResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptListResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptListResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptListResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String topicUuid,  String displayName,  bool isLocked,  List<ConceptSummary> concepts)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptListResponse() when $default != null:
+return $default(_that.topicUuid,_that.displayName,_that.isLocked,_that.concepts);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String topicUuid,  String displayName,  bool isLocked,  List<ConceptSummary> concepts)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptListResponse():
+return $default(_that.topicUuid,_that.displayName,_that.isLocked,_that.concepts);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String topicUuid,  String displayName,  bool isLocked,  List<ConceptSummary> concepts)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptListResponse() when $default != null:
+return $default(_that.topicUuid,_that.displayName,_that.isLocked,_that.concepts);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptListResponseImpl implements _ConceptListResponse {
-  const _$ConceptListResponseImpl({
-    required this.topicUuid,
-    required this.displayName,
-    this.isLocked = false,
-    final List<ConceptSummary> concepts = const [],
-  }) : _concepts = concepts;
 
-  factory _$ConceptListResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ConceptListResponseImplFromJson(json);
+class _ConceptListResponse implements ConceptListResponse {
+  const _ConceptListResponse({required this.topicUuid, required this.displayName, this.isLocked = false, final  List<ConceptSummary> concepts = const []}): _concepts = concepts;
+  factory _ConceptListResponse.fromJson(Map<String, dynamic> json) => _$ConceptListResponseFromJson(json);
 
-  @override
-  final String topicUuid;
-  @override
-  final String displayName;
-  @override
-  @JsonKey()
-  final bool isLocked;
-  final List<ConceptSummary> _concepts;
-  @override
-  @JsonKey()
-  List<ConceptSummary> get concepts {
-    if (_concepts is EqualUnmodifiableListView) return _concepts;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_concepts);
-  }
-
-  @override
-  String toString() {
-    return 'ConceptListResponse(topicUuid: $topicUuid, displayName: $displayName, isLocked: $isLocked, concepts: $concepts)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptListResponseImpl &&
-            (identical(other.topicUuid, topicUuid) ||
-                other.topicUuid == topicUuid) &&
-            (identical(other.displayName, displayName) ||
-                other.displayName == displayName) &&
-            (identical(other.isLocked, isLocked) ||
-                other.isLocked == isLocked) &&
-            const DeepCollectionEquality().equals(other._concepts, _concepts));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    topicUuid,
-    displayName,
-    isLocked,
-    const DeepCollectionEquality().hash(_concepts),
-  );
-
-  /// Create a copy of ConceptListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptListResponseImplCopyWith<_$ConceptListResponseImpl> get copyWith =>
-      __$$ConceptListResponseImplCopyWithImpl<_$ConceptListResponseImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptListResponseImplToJson(this);
-  }
+@override final  String topicUuid;
+@override final  String displayName;
+@override@JsonKey() final  bool isLocked;
+ final  List<ConceptSummary> _concepts;
+@override@JsonKey() List<ConceptSummary> get concepts {
+  if (_concepts is EqualUnmodifiableListView) return _concepts;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_concepts);
 }
 
-abstract class _ConceptListResponse implements ConceptListResponse {
-  const factory _ConceptListResponse({
-    required final String topicUuid,
-    required final String displayName,
-    final bool isLocked,
-    final List<ConceptSummary> concepts,
-  }) = _$ConceptListResponseImpl;
 
-  factory _ConceptListResponse.fromJson(Map<String, dynamic> json) =
-      _$ConceptListResponseImpl.fromJson;
+/// Create a copy of ConceptListResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptListResponseCopyWith<_ConceptListResponse> get copyWith => __$ConceptListResponseCopyWithImpl<_ConceptListResponse>(this, _$identity);
 
-  @override
-  String get topicUuid;
-  @override
-  String get displayName;
-  @override
-  bool get isLocked;
-  @override
-  List<ConceptSummary> get concepts;
-
-  /// Create a copy of ConceptListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptListResponseImplCopyWith<_$ConceptListResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptListResponseToJson(this, );
 }
 
-ConceptSummary _$ConceptSummaryFromJson(Map<String, dynamic> json) {
-  return _ConceptSummary.fromJson(json);
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptListResponse&&(identical(other.topicUuid, topicUuid) || other.topicUuid == topicUuid)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&const DeepCollectionEquality().equals(other._concepts, _concepts));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,topicUuid,displayName,isLocked,const DeepCollectionEquality().hash(_concepts));
+
+@override
+String toString() {
+  return 'ConceptListResponse(topicUuid: $topicUuid, displayName: $displayName, isLocked: $isLocked, concepts: $concepts)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptListResponseCopyWith<$Res> implements $ConceptListResponseCopyWith<$Res> {
+  factory _$ConceptListResponseCopyWith(_ConceptListResponse value, $Res Function(_ConceptListResponse) _then) = __$ConceptListResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String topicUuid, String displayName, bool isLocked, List<ConceptSummary> concepts
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptListResponseCopyWithImpl<$Res>
+    implements _$ConceptListResponseCopyWith<$Res> {
+  __$ConceptListResponseCopyWithImpl(this._self, this._then);
+
+  final _ConceptListResponse _self;
+  final $Res Function(_ConceptListResponse) _then;
+
+/// Create a copy of ConceptListResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? topicUuid = null,Object? displayName = null,Object? isLocked = null,Object? concepts = null,}) {
+  return _then(_ConceptListResponse(
+topicUuid: null == topicUuid ? _self.topicUuid : topicUuid // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,isLocked: null == isLocked ? _self.isLocked : isLocked // ignore: cast_nullable_to_non_nullable
+as bool,concepts: null == concepts ? _self._concepts : concepts // ignore: cast_nullable_to_non_nullable
+as List<ConceptSummary>,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$ConceptSummary {
-  String get conceptUuid => throw _privateConstructorUsedError;
-  String get title => throw _privateConstructorUsedError;
-  String? get summary => throw _privateConstructorUsedError;
-  @JsonKey(unknownEnumValue: ConceptStatus.notStarted)
-  ConceptStatus get status => throw _privateConstructorUsedError;
-  int get checkCorrectCount => throw _privateConstructorUsedError;
-  int get checkQuestionCount => throw _privateConstructorUsedError;
+
+ String get conceptUuid; String get title; String? get summary;@JsonKey(unknownEnumValue: ConceptStatus.notStarted) ConceptStatus get status; int get checkCorrectCount; int get checkQuestionCount;
+/// Create a copy of ConceptSummary
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptSummaryCopyWith<ConceptSummary> get copyWith => _$ConceptSummaryCopyWithImpl<ConceptSummary>(this as ConceptSummary, _$identity);
 
   /// Serializes this ConceptSummary to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptSummary
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptSummaryCopyWith<ConceptSummary> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptSummary&&(identical(other.conceptUuid, conceptUuid) || other.conceptUuid == conceptUuid)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.status, status) || other.status == status)&&(identical(other.checkCorrectCount, checkCorrectCount) || other.checkCorrectCount == checkCorrectCount)&&(identical(other.checkQuestionCount, checkQuestionCount) || other.checkQuestionCount == checkQuestionCount));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,conceptUuid,title,summary,status,checkCorrectCount,checkQuestionCount);
+
+@override
+String toString() {
+  return 'ConceptSummary(conceptUuid: $conceptUuid, title: $title, summary: $summary, status: $status, checkCorrectCount: $checkCorrectCount, checkQuestionCount: $checkQuestionCount)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptSummaryCopyWith<$Res> {
-  factory $ConceptSummaryCopyWith(
-    ConceptSummary value,
-    $Res Function(ConceptSummary) then,
-  ) = _$ConceptSummaryCopyWithImpl<$Res, ConceptSummary>;
-  @useResult
-  $Res call({
-    String conceptUuid,
-    String title,
-    String? summary,
-    @JsonKey(unknownEnumValue: ConceptStatus.notStarted) ConceptStatus status,
-    int checkCorrectCount,
-    int checkQuestionCount,
-  });
-}
+abstract mixin class $ConceptSummaryCopyWith<$Res>  {
+  factory $ConceptSummaryCopyWith(ConceptSummary value, $Res Function(ConceptSummary) _then) = _$ConceptSummaryCopyWithImpl;
+@useResult
+$Res call({
+ String conceptUuid, String title, String? summary,@JsonKey(unknownEnumValue: ConceptStatus.notStarted) ConceptStatus status, int checkCorrectCount, int checkQuestionCount
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptSummaryCopyWithImpl<$Res, $Val extends ConceptSummary>
+class _$ConceptSummaryCopyWithImpl<$Res>
     implements $ConceptSummaryCopyWith<$Res> {
-  _$ConceptSummaryCopyWithImpl(this._value, this._then);
+  _$ConceptSummaryCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptSummary _self;
+  final $Res Function(ConceptSummary) _then;
 
-  /// Create a copy of ConceptSummary
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? conceptUuid = null,
-    Object? title = null,
-    Object? summary = freezed,
-    Object? status = null,
-    Object? checkCorrectCount = null,
-    Object? checkQuestionCount = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            conceptUuid: null == conceptUuid
-                ? _value.conceptUuid
-                : conceptUuid // ignore: cast_nullable_to_non_nullable
-                      as String,
-            title: null == title
-                ? _value.title
-                : title // ignore: cast_nullable_to_non_nullable
-                      as String,
-            summary: freezed == summary
-                ? _value.summary
-                : summary // ignore: cast_nullable_to_non_nullable
-                      as String?,
-            status: null == status
-                ? _value.status
-                : status // ignore: cast_nullable_to_non_nullable
-                      as ConceptStatus,
-            checkCorrectCount: null == checkCorrectCount
-                ? _value.checkCorrectCount
-                : checkCorrectCount // ignore: cast_nullable_to_non_nullable
-                      as int,
-            checkQuestionCount: null == checkQuestionCount
-                ? _value.checkQuestionCount
-                : checkQuestionCount // ignore: cast_nullable_to_non_nullable
-                      as int,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptSummary
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? conceptUuid = null,Object? title = null,Object? summary = freezed,Object? status = null,Object? checkCorrectCount = null,Object? checkQuestionCount = null,}) {
+  return _then(_self.copyWith(
+conceptUuid: null == conceptUuid ? _self.conceptUuid : conceptUuid // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as ConceptStatus,checkCorrectCount: null == checkCorrectCount ? _self.checkCorrectCount : checkCorrectCount // ignore: cast_nullable_to_non_nullable
+as int,checkQuestionCount: null == checkQuestionCount ? _self.checkQuestionCount : checkQuestionCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptSummaryImplCopyWith<$Res>
-    implements $ConceptSummaryCopyWith<$Res> {
-  factory _$$ConceptSummaryImplCopyWith(
-    _$ConceptSummaryImpl value,
-    $Res Function(_$ConceptSummaryImpl) then,
-  ) = __$$ConceptSummaryImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    String conceptUuid,
-    String title,
-    String? summary,
-    @JsonKey(unknownEnumValue: ConceptStatus.notStarted) ConceptStatus status,
-    int checkCorrectCount,
-    int checkQuestionCount,
-  });
 }
 
-/// @nodoc
-class __$$ConceptSummaryImplCopyWithImpl<$Res>
-    extends _$ConceptSummaryCopyWithImpl<$Res, _$ConceptSummaryImpl>
-    implements _$$ConceptSummaryImplCopyWith<$Res> {
-  __$$ConceptSummaryImplCopyWithImpl(
-    _$ConceptSummaryImpl _value,
-    $Res Function(_$ConceptSummaryImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptSummary
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? conceptUuid = null,
-    Object? title = null,
-    Object? summary = freezed,
-    Object? status = null,
-    Object? checkCorrectCount = null,
-    Object? checkQuestionCount = null,
-  }) {
-    return _then(
-      _$ConceptSummaryImpl(
-        conceptUuid: null == conceptUuid
-            ? _value.conceptUuid
-            : conceptUuid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        title: null == title
-            ? _value.title
-            : title // ignore: cast_nullable_to_non_nullable
-                  as String,
-        summary: freezed == summary
-            ? _value.summary
-            : summary // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        status: null == status
-            ? _value.status
-            : status // ignore: cast_nullable_to_non_nullable
-                  as ConceptStatus,
-        checkCorrectCount: null == checkCorrectCount
-            ? _value.checkCorrectCount
-            : checkCorrectCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        checkQuestionCount: null == checkQuestionCount
-            ? _value.checkQuestionCount
-            : checkQuestionCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptSummary].
+extension ConceptSummaryPatterns on ConceptSummary {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptSummary value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptSummary() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptSummary value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptSummary():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptSummary value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptSummary() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String conceptUuid,  String title,  String? summary, @JsonKey(unknownEnumValue: ConceptStatus.notStarted)  ConceptStatus status,  int checkCorrectCount,  int checkQuestionCount)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptSummary() when $default != null:
+return $default(_that.conceptUuid,_that.title,_that.summary,_that.status,_that.checkCorrectCount,_that.checkQuestionCount);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String conceptUuid,  String title,  String? summary, @JsonKey(unknownEnumValue: ConceptStatus.notStarted)  ConceptStatus status,  int checkCorrectCount,  int checkQuestionCount)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptSummary():
+return $default(_that.conceptUuid,_that.title,_that.summary,_that.status,_that.checkCorrectCount,_that.checkQuestionCount);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String conceptUuid,  String title,  String? summary, @JsonKey(unknownEnumValue: ConceptStatus.notStarted)  ConceptStatus status,  int checkCorrectCount,  int checkQuestionCount)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptSummary() when $default != null:
+return $default(_that.conceptUuid,_that.title,_that.summary,_that.status,_that.checkCorrectCount,_that.checkQuestionCount);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptSummaryImpl implements _ConceptSummary {
-  const _$ConceptSummaryImpl({
-    required this.conceptUuid,
-    required this.title,
-    this.summary,
-    @JsonKey(unknownEnumValue: ConceptStatus.notStarted)
-    this.status = ConceptStatus.notStarted,
-    this.checkCorrectCount = 0,
-    this.checkQuestionCount = 0,
-  });
 
-  factory _$ConceptSummaryImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ConceptSummaryImplFromJson(json);
+class _ConceptSummary implements ConceptSummary {
+  const _ConceptSummary({required this.conceptUuid, required this.title, this.summary, @JsonKey(unknownEnumValue: ConceptStatus.notStarted) this.status = ConceptStatus.notStarted, this.checkCorrectCount = 0, this.checkQuestionCount = 0});
+  factory _ConceptSummary.fromJson(Map<String, dynamic> json) => _$ConceptSummaryFromJson(json);
 
-  @override
-  final String conceptUuid;
-  @override
-  final String title;
-  @override
-  final String? summary;
-  @override
-  @JsonKey(unknownEnumValue: ConceptStatus.notStarted)
-  final ConceptStatus status;
-  @override
-  @JsonKey()
-  final int checkCorrectCount;
-  @override
-  @JsonKey()
-  final int checkQuestionCount;
+@override final  String conceptUuid;
+@override final  String title;
+@override final  String? summary;
+@override@JsonKey(unknownEnumValue: ConceptStatus.notStarted) final  ConceptStatus status;
+@override@JsonKey() final  int checkCorrectCount;
+@override@JsonKey() final  int checkQuestionCount;
 
-  @override
-  String toString() {
-    return 'ConceptSummary(conceptUuid: $conceptUuid, title: $title, summary: $summary, status: $status, checkCorrectCount: $checkCorrectCount, checkQuestionCount: $checkQuestionCount)';
-  }
+/// Create a copy of ConceptSummary
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptSummaryCopyWith<_ConceptSummary> get copyWith => __$ConceptSummaryCopyWithImpl<_ConceptSummary>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptSummaryImpl &&
-            (identical(other.conceptUuid, conceptUuid) ||
-                other.conceptUuid == conceptUuid) &&
-            (identical(other.title, title) || other.title == title) &&
-            (identical(other.summary, summary) || other.summary == summary) &&
-            (identical(other.status, status) || other.status == status) &&
-            (identical(other.checkCorrectCount, checkCorrectCount) ||
-                other.checkCorrectCount == checkCorrectCount) &&
-            (identical(other.checkQuestionCount, checkQuestionCount) ||
-                other.checkQuestionCount == checkQuestionCount));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    conceptUuid,
-    title,
-    summary,
-    status,
-    checkCorrectCount,
-    checkQuestionCount,
-  );
-
-  /// Create a copy of ConceptSummary
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptSummaryImplCopyWith<_$ConceptSummaryImpl> get copyWith =>
-      __$$ConceptSummaryImplCopyWithImpl<_$ConceptSummaryImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptSummaryImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptSummaryToJson(this, );
 }
 
-abstract class _ConceptSummary implements ConceptSummary {
-  const factory _ConceptSummary({
-    required final String conceptUuid,
-    required final String title,
-    final String? summary,
-    @JsonKey(unknownEnumValue: ConceptStatus.notStarted)
-    final ConceptStatus status,
-    final int checkCorrectCount,
-    final int checkQuestionCount,
-  }) = _$ConceptSummaryImpl;
-
-  factory _ConceptSummary.fromJson(Map<String, dynamic> json) =
-      _$ConceptSummaryImpl.fromJson;
-
-  @override
-  String get conceptUuid;
-  @override
-  String get title;
-  @override
-  String? get summary;
-  @override
-  @JsonKey(unknownEnumValue: ConceptStatus.notStarted)
-  ConceptStatus get status;
-  @override
-  int get checkCorrectCount;
-  @override
-  int get checkQuestionCount;
-
-  /// Create a copy of ConceptSummary
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptSummaryImplCopyWith<_$ConceptSummaryImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptSummary&&(identical(other.conceptUuid, conceptUuid) || other.conceptUuid == conceptUuid)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.status, status) || other.status == status)&&(identical(other.checkCorrectCount, checkCorrectCount) || other.checkCorrectCount == checkCorrectCount)&&(identical(other.checkQuestionCount, checkQuestionCount) || other.checkQuestionCount == checkQuestionCount));
 }
 
-ConceptDetailResponse _$ConceptDetailResponseFromJson(
-  Map<String, dynamic> json,
-) {
-  return _ConceptDetailResponse.fromJson(json);
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,conceptUuid,title,summary,status,checkCorrectCount,checkQuestionCount);
+
+@override
+String toString() {
+  return 'ConceptSummary(conceptUuid: $conceptUuid, title: $title, summary: $summary, status: $status, checkCorrectCount: $checkCorrectCount, checkQuestionCount: $checkQuestionCount)';
 }
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptSummaryCopyWith<$Res> implements $ConceptSummaryCopyWith<$Res> {
+  factory _$ConceptSummaryCopyWith(_ConceptSummary value, $Res Function(_ConceptSummary) _then) = __$ConceptSummaryCopyWithImpl;
+@override @useResult
+$Res call({
+ String conceptUuid, String title, String? summary,@JsonKey(unknownEnumValue: ConceptStatus.notStarted) ConceptStatus status, int checkCorrectCount, int checkQuestionCount
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptSummaryCopyWithImpl<$Res>
+    implements _$ConceptSummaryCopyWith<$Res> {
+  __$ConceptSummaryCopyWithImpl(this._self, this._then);
+
+  final _ConceptSummary _self;
+  final $Res Function(_ConceptSummary) _then;
+
+/// Create a copy of ConceptSummary
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? conceptUuid = null,Object? title = null,Object? summary = freezed,Object? status = null,Object? checkCorrectCount = null,Object? checkQuestionCount = null,}) {
+  return _then(_ConceptSummary(
+conceptUuid: null == conceptUuid ? _self.conceptUuid : conceptUuid // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as ConceptStatus,checkCorrectCount: null == checkCorrectCount ? _self.checkCorrectCount : checkCorrectCount // ignore: cast_nullable_to_non_nullable
+as int,checkQuestionCount: null == checkQuestionCount ? _self.checkQuestionCount : checkQuestionCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$ConceptDetailResponse {
-  String get conceptUuid => throw _privateConstructorUsedError;
-  String get topicUuid => throw _privateConstructorUsedError;
-  String get title => throw _privateConstructorUsedError;
-  String? get summary => throw _privateConstructorUsedError;
-  String? get coreMd => throw _privateConstructorUsedError;
-  List<ConceptDetailSection> get detailSections =>
-      throw _privateConstructorUsedError;
-  String? get previousConceptUuid => throw _privateConstructorUsedError;
-  String? get nextConceptUuid => throw _privateConstructorUsedError;
-  @JsonKey(unknownEnumValue: ConceptStudyMode.read)
-  ConceptStudyMode get lastMode => throw _privateConstructorUsedError;
-  @JsonKey(unknownEnumValue: ConceptReadingDepth.core)
-  ConceptReadingDepth get lastDepth => throw _privateConstructorUsedError;
-  bool get isRead => throw _privateConstructorUsedError;
-  int get checkCorrectCount => throw _privateConstructorUsedError;
-  List<String> get relatedQuestionUuids => throw _privateConstructorUsedError;
+
+ String get conceptUuid; String get topicUuid; String get title; String? get summary; String? get coreMd; List<ConceptDetailSection> get detailSections; String? get previousConceptUuid; String? get nextConceptUuid;@JsonKey(unknownEnumValue: ConceptStudyMode.read) ConceptStudyMode get lastMode;@JsonKey(unknownEnumValue: ConceptReadingDepth.core) ConceptReadingDepth get lastDepth; bool get isRead; int get checkCorrectCount; List<String> get relatedQuestionUuids;
+/// Create a copy of ConceptDetailResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptDetailResponseCopyWith<ConceptDetailResponse> get copyWith => _$ConceptDetailResponseCopyWithImpl<ConceptDetailResponse>(this as ConceptDetailResponse, _$identity);
 
   /// Serializes this ConceptDetailResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptDetailResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptDetailResponseCopyWith<ConceptDetailResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptDetailResponse&&(identical(other.conceptUuid, conceptUuid) || other.conceptUuid == conceptUuid)&&(identical(other.topicUuid, topicUuid) || other.topicUuid == topicUuid)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.coreMd, coreMd) || other.coreMd == coreMd)&&const DeepCollectionEquality().equals(other.detailSections, detailSections)&&(identical(other.previousConceptUuid, previousConceptUuid) || other.previousConceptUuid == previousConceptUuid)&&(identical(other.nextConceptUuid, nextConceptUuid) || other.nextConceptUuid == nextConceptUuid)&&(identical(other.lastMode, lastMode) || other.lastMode == lastMode)&&(identical(other.lastDepth, lastDepth) || other.lastDepth == lastDepth)&&(identical(other.isRead, isRead) || other.isRead == isRead)&&(identical(other.checkCorrectCount, checkCorrectCount) || other.checkCorrectCount == checkCorrectCount)&&const DeepCollectionEquality().equals(other.relatedQuestionUuids, relatedQuestionUuids));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,conceptUuid,topicUuid,title,summary,coreMd,const DeepCollectionEquality().hash(detailSections),previousConceptUuid,nextConceptUuid,lastMode,lastDepth,isRead,checkCorrectCount,const DeepCollectionEquality().hash(relatedQuestionUuids));
+
+@override
+String toString() {
+  return 'ConceptDetailResponse(conceptUuid: $conceptUuid, topicUuid: $topicUuid, title: $title, summary: $summary, coreMd: $coreMd, detailSections: $detailSections, previousConceptUuid: $previousConceptUuid, nextConceptUuid: $nextConceptUuid, lastMode: $lastMode, lastDepth: $lastDepth, isRead: $isRead, checkCorrectCount: $checkCorrectCount, relatedQuestionUuids: $relatedQuestionUuids)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptDetailResponseCopyWith<$Res> {
-  factory $ConceptDetailResponseCopyWith(
-    ConceptDetailResponse value,
-    $Res Function(ConceptDetailResponse) then,
-  ) = _$ConceptDetailResponseCopyWithImpl<$Res, ConceptDetailResponse>;
-  @useResult
-  $Res call({
-    String conceptUuid,
-    String topicUuid,
-    String title,
-    String? summary,
-    String? coreMd,
-    List<ConceptDetailSection> detailSections,
-    String? previousConceptUuid,
-    String? nextConceptUuid,
-    @JsonKey(unknownEnumValue: ConceptStudyMode.read) ConceptStudyMode lastMode,
-    @JsonKey(unknownEnumValue: ConceptReadingDepth.core)
-    ConceptReadingDepth lastDepth,
-    bool isRead,
-    int checkCorrectCount,
-    List<String> relatedQuestionUuids,
-  });
-}
+abstract mixin class $ConceptDetailResponseCopyWith<$Res>  {
+  factory $ConceptDetailResponseCopyWith(ConceptDetailResponse value, $Res Function(ConceptDetailResponse) _then) = _$ConceptDetailResponseCopyWithImpl;
+@useResult
+$Res call({
+ String conceptUuid, String topicUuid, String title, String? summary, String? coreMd, List<ConceptDetailSection> detailSections, String? previousConceptUuid, String? nextConceptUuid,@JsonKey(unknownEnumValue: ConceptStudyMode.read) ConceptStudyMode lastMode,@JsonKey(unknownEnumValue: ConceptReadingDepth.core) ConceptReadingDepth lastDepth, bool isRead, int checkCorrectCount, List<String> relatedQuestionUuids
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptDetailResponseCopyWithImpl<
-  $Res,
-  $Val extends ConceptDetailResponse
->
+class _$ConceptDetailResponseCopyWithImpl<$Res>
     implements $ConceptDetailResponseCopyWith<$Res> {
-  _$ConceptDetailResponseCopyWithImpl(this._value, this._then);
+  _$ConceptDetailResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptDetailResponse _self;
+  final $Res Function(ConceptDetailResponse) _then;
 
-  /// Create a copy of ConceptDetailResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? conceptUuid = null,
-    Object? topicUuid = null,
-    Object? title = null,
-    Object? summary = freezed,
-    Object? coreMd = freezed,
-    Object? detailSections = null,
-    Object? previousConceptUuid = freezed,
-    Object? nextConceptUuid = freezed,
-    Object? lastMode = null,
-    Object? lastDepth = null,
-    Object? isRead = null,
-    Object? checkCorrectCount = null,
-    Object? relatedQuestionUuids = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            conceptUuid: null == conceptUuid
-                ? _value.conceptUuid
-                : conceptUuid // ignore: cast_nullable_to_non_nullable
-                      as String,
-            topicUuid: null == topicUuid
-                ? _value.topicUuid
-                : topicUuid // ignore: cast_nullable_to_non_nullable
-                      as String,
-            title: null == title
-                ? _value.title
-                : title // ignore: cast_nullable_to_non_nullable
-                      as String,
-            summary: freezed == summary
-                ? _value.summary
-                : summary // ignore: cast_nullable_to_non_nullable
-                      as String?,
-            coreMd: freezed == coreMd
-                ? _value.coreMd
-                : coreMd // ignore: cast_nullable_to_non_nullable
-                      as String?,
-            detailSections: null == detailSections
-                ? _value.detailSections
-                : detailSections // ignore: cast_nullable_to_non_nullable
-                      as List<ConceptDetailSection>,
-            previousConceptUuid: freezed == previousConceptUuid
-                ? _value.previousConceptUuid
-                : previousConceptUuid // ignore: cast_nullable_to_non_nullable
-                      as String?,
-            nextConceptUuid: freezed == nextConceptUuid
-                ? _value.nextConceptUuid
-                : nextConceptUuid // ignore: cast_nullable_to_non_nullable
-                      as String?,
-            lastMode: null == lastMode
-                ? _value.lastMode
-                : lastMode // ignore: cast_nullable_to_non_nullable
-                      as ConceptStudyMode,
-            lastDepth: null == lastDepth
-                ? _value.lastDepth
-                : lastDepth // ignore: cast_nullable_to_non_nullable
-                      as ConceptReadingDepth,
-            isRead: null == isRead
-                ? _value.isRead
-                : isRead // ignore: cast_nullable_to_non_nullable
-                      as bool,
-            checkCorrectCount: null == checkCorrectCount
-                ? _value.checkCorrectCount
-                : checkCorrectCount // ignore: cast_nullable_to_non_nullable
-                      as int,
-            relatedQuestionUuids: null == relatedQuestionUuids
-                ? _value.relatedQuestionUuids
-                : relatedQuestionUuids // ignore: cast_nullable_to_non_nullable
-                      as List<String>,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptDetailResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? conceptUuid = null,Object? topicUuid = null,Object? title = null,Object? summary = freezed,Object? coreMd = freezed,Object? detailSections = null,Object? previousConceptUuid = freezed,Object? nextConceptUuid = freezed,Object? lastMode = null,Object? lastDepth = null,Object? isRead = null,Object? checkCorrectCount = null,Object? relatedQuestionUuids = null,}) {
+  return _then(_self.copyWith(
+conceptUuid: null == conceptUuid ? _self.conceptUuid : conceptUuid // ignore: cast_nullable_to_non_nullable
+as String,topicUuid: null == topicUuid ? _self.topicUuid : topicUuid // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String?,coreMd: freezed == coreMd ? _self.coreMd : coreMd // ignore: cast_nullable_to_non_nullable
+as String?,detailSections: null == detailSections ? _self.detailSections : detailSections // ignore: cast_nullable_to_non_nullable
+as List<ConceptDetailSection>,previousConceptUuid: freezed == previousConceptUuid ? _self.previousConceptUuid : previousConceptUuid // ignore: cast_nullable_to_non_nullable
+as String?,nextConceptUuid: freezed == nextConceptUuid ? _self.nextConceptUuid : nextConceptUuid // ignore: cast_nullable_to_non_nullable
+as String?,lastMode: null == lastMode ? _self.lastMode : lastMode // ignore: cast_nullable_to_non_nullable
+as ConceptStudyMode,lastDepth: null == lastDepth ? _self.lastDepth : lastDepth // ignore: cast_nullable_to_non_nullable
+as ConceptReadingDepth,isRead: null == isRead ? _self.isRead : isRead // ignore: cast_nullable_to_non_nullable
+as bool,checkCorrectCount: null == checkCorrectCount ? _self.checkCorrectCount : checkCorrectCount // ignore: cast_nullable_to_non_nullable
+as int,relatedQuestionUuids: null == relatedQuestionUuids ? _self.relatedQuestionUuids : relatedQuestionUuids // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptDetailResponseImplCopyWith<$Res>
-    implements $ConceptDetailResponseCopyWith<$Res> {
-  factory _$$ConceptDetailResponseImplCopyWith(
-    _$ConceptDetailResponseImpl value,
-    $Res Function(_$ConceptDetailResponseImpl) then,
-  ) = __$$ConceptDetailResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    String conceptUuid,
-    String topicUuid,
-    String title,
-    String? summary,
-    String? coreMd,
-    List<ConceptDetailSection> detailSections,
-    String? previousConceptUuid,
-    String? nextConceptUuid,
-    @JsonKey(unknownEnumValue: ConceptStudyMode.read) ConceptStudyMode lastMode,
-    @JsonKey(unknownEnumValue: ConceptReadingDepth.core)
-    ConceptReadingDepth lastDepth,
-    bool isRead,
-    int checkCorrectCount,
-    List<String> relatedQuestionUuids,
-  });
 }
 
-/// @nodoc
-class __$$ConceptDetailResponseImplCopyWithImpl<$Res>
-    extends
-        _$ConceptDetailResponseCopyWithImpl<$Res, _$ConceptDetailResponseImpl>
-    implements _$$ConceptDetailResponseImplCopyWith<$Res> {
-  __$$ConceptDetailResponseImplCopyWithImpl(
-    _$ConceptDetailResponseImpl _value,
-    $Res Function(_$ConceptDetailResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptDetailResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? conceptUuid = null,
-    Object? topicUuid = null,
-    Object? title = null,
-    Object? summary = freezed,
-    Object? coreMd = freezed,
-    Object? detailSections = null,
-    Object? previousConceptUuid = freezed,
-    Object? nextConceptUuid = freezed,
-    Object? lastMode = null,
-    Object? lastDepth = null,
-    Object? isRead = null,
-    Object? checkCorrectCount = null,
-    Object? relatedQuestionUuids = null,
-  }) {
-    return _then(
-      _$ConceptDetailResponseImpl(
-        conceptUuid: null == conceptUuid
-            ? _value.conceptUuid
-            : conceptUuid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        topicUuid: null == topicUuid
-            ? _value.topicUuid
-            : topicUuid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        title: null == title
-            ? _value.title
-            : title // ignore: cast_nullable_to_non_nullable
-                  as String,
-        summary: freezed == summary
-            ? _value.summary
-            : summary // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        coreMd: freezed == coreMd
-            ? _value.coreMd
-            : coreMd // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        detailSections: null == detailSections
-            ? _value._detailSections
-            : detailSections // ignore: cast_nullable_to_non_nullable
-                  as List<ConceptDetailSection>,
-        previousConceptUuid: freezed == previousConceptUuid
-            ? _value.previousConceptUuid
-            : previousConceptUuid // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        nextConceptUuid: freezed == nextConceptUuid
-            ? _value.nextConceptUuid
-            : nextConceptUuid // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        lastMode: null == lastMode
-            ? _value.lastMode
-            : lastMode // ignore: cast_nullable_to_non_nullable
-                  as ConceptStudyMode,
-        lastDepth: null == lastDepth
-            ? _value.lastDepth
-            : lastDepth // ignore: cast_nullable_to_non_nullable
-                  as ConceptReadingDepth,
-        isRead: null == isRead
-            ? _value.isRead
-            : isRead // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        checkCorrectCount: null == checkCorrectCount
-            ? _value.checkCorrectCount
-            : checkCorrectCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        relatedQuestionUuids: null == relatedQuestionUuids
-            ? _value._relatedQuestionUuids
-            : relatedQuestionUuids // ignore: cast_nullable_to_non_nullable
-                  as List<String>,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptDetailResponse].
+extension ConceptDetailResponsePatterns on ConceptDetailResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptDetailResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptDetailResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptDetailResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptDetailResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptDetailResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptDetailResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String conceptUuid,  String topicUuid,  String title,  String? summary,  String? coreMd,  List<ConceptDetailSection> detailSections,  String? previousConceptUuid,  String? nextConceptUuid, @JsonKey(unknownEnumValue: ConceptStudyMode.read)  ConceptStudyMode lastMode, @JsonKey(unknownEnumValue: ConceptReadingDepth.core)  ConceptReadingDepth lastDepth,  bool isRead,  int checkCorrectCount,  List<String> relatedQuestionUuids)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptDetailResponse() when $default != null:
+return $default(_that.conceptUuid,_that.topicUuid,_that.title,_that.summary,_that.coreMd,_that.detailSections,_that.previousConceptUuid,_that.nextConceptUuid,_that.lastMode,_that.lastDepth,_that.isRead,_that.checkCorrectCount,_that.relatedQuestionUuids);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String conceptUuid,  String topicUuid,  String title,  String? summary,  String? coreMd,  List<ConceptDetailSection> detailSections,  String? previousConceptUuid,  String? nextConceptUuid, @JsonKey(unknownEnumValue: ConceptStudyMode.read)  ConceptStudyMode lastMode, @JsonKey(unknownEnumValue: ConceptReadingDepth.core)  ConceptReadingDepth lastDepth,  bool isRead,  int checkCorrectCount,  List<String> relatedQuestionUuids)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptDetailResponse():
+return $default(_that.conceptUuid,_that.topicUuid,_that.title,_that.summary,_that.coreMd,_that.detailSections,_that.previousConceptUuid,_that.nextConceptUuid,_that.lastMode,_that.lastDepth,_that.isRead,_that.checkCorrectCount,_that.relatedQuestionUuids);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String conceptUuid,  String topicUuid,  String title,  String? summary,  String? coreMd,  List<ConceptDetailSection> detailSections,  String? previousConceptUuid,  String? nextConceptUuid, @JsonKey(unknownEnumValue: ConceptStudyMode.read)  ConceptStudyMode lastMode, @JsonKey(unknownEnumValue: ConceptReadingDepth.core)  ConceptReadingDepth lastDepth,  bool isRead,  int checkCorrectCount,  List<String> relatedQuestionUuids)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptDetailResponse() when $default != null:
+return $default(_that.conceptUuid,_that.topicUuid,_that.title,_that.summary,_that.coreMd,_that.detailSections,_that.previousConceptUuid,_that.nextConceptUuid,_that.lastMode,_that.lastDepth,_that.isRead,_that.checkCorrectCount,_that.relatedQuestionUuids);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptDetailResponseImpl implements _ConceptDetailResponse {
-  const _$ConceptDetailResponseImpl({
-    required this.conceptUuid,
-    required this.topicUuid,
-    required this.title,
-    this.summary,
-    this.coreMd,
-    final List<ConceptDetailSection> detailSections = const [],
-    this.previousConceptUuid,
-    this.nextConceptUuid,
-    @JsonKey(unknownEnumValue: ConceptStudyMode.read)
-    this.lastMode = ConceptStudyMode.read,
-    @JsonKey(unknownEnumValue: ConceptReadingDepth.core)
-    this.lastDepth = ConceptReadingDepth.core,
-    this.isRead = false,
-    this.checkCorrectCount = 0,
-    final List<String> relatedQuestionUuids = const [],
-  }) : _detailSections = detailSections,
-       _relatedQuestionUuids = relatedQuestionUuids;
 
-  factory _$ConceptDetailResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ConceptDetailResponseImplFromJson(json);
+class _ConceptDetailResponse implements ConceptDetailResponse {
+  const _ConceptDetailResponse({required this.conceptUuid, required this.topicUuid, required this.title, this.summary, this.coreMd, final  List<ConceptDetailSection> detailSections = const [], this.previousConceptUuid, this.nextConceptUuid, @JsonKey(unknownEnumValue: ConceptStudyMode.read) this.lastMode = ConceptStudyMode.read, @JsonKey(unknownEnumValue: ConceptReadingDepth.core) this.lastDepth = ConceptReadingDepth.core, this.isRead = false, this.checkCorrectCount = 0, final  List<String> relatedQuestionUuids = const []}): _detailSections = detailSections,_relatedQuestionUuids = relatedQuestionUuids;
+  factory _ConceptDetailResponse.fromJson(Map<String, dynamic> json) => _$ConceptDetailResponseFromJson(json);
 
-  @override
-  final String conceptUuid;
-  @override
-  final String topicUuid;
-  @override
-  final String title;
-  @override
-  final String? summary;
-  @override
-  final String? coreMd;
-  final List<ConceptDetailSection> _detailSections;
-  @override
-  @JsonKey()
-  List<ConceptDetailSection> get detailSections {
-    if (_detailSections is EqualUnmodifiableListView) return _detailSections;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_detailSections);
-  }
-
-  @override
-  final String? previousConceptUuid;
-  @override
-  final String? nextConceptUuid;
-  @override
-  @JsonKey(unknownEnumValue: ConceptStudyMode.read)
-  final ConceptStudyMode lastMode;
-  @override
-  @JsonKey(unknownEnumValue: ConceptReadingDepth.core)
-  final ConceptReadingDepth lastDepth;
-  @override
-  @JsonKey()
-  final bool isRead;
-  @override
-  @JsonKey()
-  final int checkCorrectCount;
-  final List<String> _relatedQuestionUuids;
-  @override
-  @JsonKey()
-  List<String> get relatedQuestionUuids {
-    if (_relatedQuestionUuids is EqualUnmodifiableListView)
-      return _relatedQuestionUuids;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_relatedQuestionUuids);
-  }
-
-  @override
-  String toString() {
-    return 'ConceptDetailResponse(conceptUuid: $conceptUuid, topicUuid: $topicUuid, title: $title, summary: $summary, coreMd: $coreMd, detailSections: $detailSections, previousConceptUuid: $previousConceptUuid, nextConceptUuid: $nextConceptUuid, lastMode: $lastMode, lastDepth: $lastDepth, isRead: $isRead, checkCorrectCount: $checkCorrectCount, relatedQuestionUuids: $relatedQuestionUuids)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptDetailResponseImpl &&
-            (identical(other.conceptUuid, conceptUuid) ||
-                other.conceptUuid == conceptUuid) &&
-            (identical(other.topicUuid, topicUuid) ||
-                other.topicUuid == topicUuid) &&
-            (identical(other.title, title) || other.title == title) &&
-            (identical(other.summary, summary) || other.summary == summary) &&
-            (identical(other.coreMd, coreMd) || other.coreMd == coreMd) &&
-            const DeepCollectionEquality().equals(
-              other._detailSections,
-              _detailSections,
-            ) &&
-            (identical(other.previousConceptUuid, previousConceptUuid) ||
-                other.previousConceptUuid == previousConceptUuid) &&
-            (identical(other.nextConceptUuid, nextConceptUuid) ||
-                other.nextConceptUuid == nextConceptUuid) &&
-            (identical(other.lastMode, lastMode) ||
-                other.lastMode == lastMode) &&
-            (identical(other.lastDepth, lastDepth) ||
-                other.lastDepth == lastDepth) &&
-            (identical(other.isRead, isRead) || other.isRead == isRead) &&
-            (identical(other.checkCorrectCount, checkCorrectCount) ||
-                other.checkCorrectCount == checkCorrectCount) &&
-            const DeepCollectionEquality().equals(
-              other._relatedQuestionUuids,
-              _relatedQuestionUuids,
-            ));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    conceptUuid,
-    topicUuid,
-    title,
-    summary,
-    coreMd,
-    const DeepCollectionEquality().hash(_detailSections),
-    previousConceptUuid,
-    nextConceptUuid,
-    lastMode,
-    lastDepth,
-    isRead,
-    checkCorrectCount,
-    const DeepCollectionEquality().hash(_relatedQuestionUuids),
-  );
-
-  /// Create a copy of ConceptDetailResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptDetailResponseImplCopyWith<_$ConceptDetailResponseImpl>
-  get copyWith =>
-      __$$ConceptDetailResponseImplCopyWithImpl<_$ConceptDetailResponseImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptDetailResponseImplToJson(this);
-  }
+@override final  String conceptUuid;
+@override final  String topicUuid;
+@override final  String title;
+@override final  String? summary;
+@override final  String? coreMd;
+ final  List<ConceptDetailSection> _detailSections;
+@override@JsonKey() List<ConceptDetailSection> get detailSections {
+  if (_detailSections is EqualUnmodifiableListView) return _detailSections;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_detailSections);
 }
 
-abstract class _ConceptDetailResponse implements ConceptDetailResponse {
-  const factory _ConceptDetailResponse({
-    required final String conceptUuid,
-    required final String topicUuid,
-    required final String title,
-    final String? summary,
-    final String? coreMd,
-    final List<ConceptDetailSection> detailSections,
-    final String? previousConceptUuid,
-    final String? nextConceptUuid,
-    @JsonKey(unknownEnumValue: ConceptStudyMode.read)
-    final ConceptStudyMode lastMode,
-    @JsonKey(unknownEnumValue: ConceptReadingDepth.core)
-    final ConceptReadingDepth lastDepth,
-    final bool isRead,
-    final int checkCorrectCount,
-    final List<String> relatedQuestionUuids,
-  }) = _$ConceptDetailResponseImpl;
-
-  factory _ConceptDetailResponse.fromJson(Map<String, dynamic> json) =
-      _$ConceptDetailResponseImpl.fromJson;
-
-  @override
-  String get conceptUuid;
-  @override
-  String get topicUuid;
-  @override
-  String get title;
-  @override
-  String? get summary;
-  @override
-  String? get coreMd;
-  @override
-  List<ConceptDetailSection> get detailSections;
-  @override
-  String? get previousConceptUuid;
-  @override
-  String? get nextConceptUuid;
-  @override
-  @JsonKey(unknownEnumValue: ConceptStudyMode.read)
-  ConceptStudyMode get lastMode;
-  @override
-  @JsonKey(unknownEnumValue: ConceptReadingDepth.core)
-  ConceptReadingDepth get lastDepth;
-  @override
-  bool get isRead;
-  @override
-  int get checkCorrectCount;
-  @override
-  List<String> get relatedQuestionUuids;
-
-  /// Create a copy of ConceptDetailResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptDetailResponseImplCopyWith<_$ConceptDetailResponseImpl>
-  get copyWith => throw _privateConstructorUsedError;
+@override final  String? previousConceptUuid;
+@override final  String? nextConceptUuid;
+@override@JsonKey(unknownEnumValue: ConceptStudyMode.read) final  ConceptStudyMode lastMode;
+@override@JsonKey(unknownEnumValue: ConceptReadingDepth.core) final  ConceptReadingDepth lastDepth;
+@override@JsonKey() final  bool isRead;
+@override@JsonKey() final  int checkCorrectCount;
+ final  List<String> _relatedQuestionUuids;
+@override@JsonKey() List<String> get relatedQuestionUuids {
+  if (_relatedQuestionUuids is EqualUnmodifiableListView) return _relatedQuestionUuids;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_relatedQuestionUuids);
 }
 
-ConceptDetailSection _$ConceptDetailSectionFromJson(Map<String, dynamic> json) {
-  return _ConceptDetailSection.fromJson(json);
+
+/// Create a copy of ConceptDetailResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptDetailResponseCopyWith<_ConceptDetailResponse> get copyWith => __$ConceptDetailResponseCopyWithImpl<_ConceptDetailResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptDetailResponseToJson(this, );
 }
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptDetailResponse&&(identical(other.conceptUuid, conceptUuid) || other.conceptUuid == conceptUuid)&&(identical(other.topicUuid, topicUuid) || other.topicUuid == topicUuid)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.coreMd, coreMd) || other.coreMd == coreMd)&&const DeepCollectionEquality().equals(other._detailSections, _detailSections)&&(identical(other.previousConceptUuid, previousConceptUuid) || other.previousConceptUuid == previousConceptUuid)&&(identical(other.nextConceptUuid, nextConceptUuid) || other.nextConceptUuid == nextConceptUuid)&&(identical(other.lastMode, lastMode) || other.lastMode == lastMode)&&(identical(other.lastDepth, lastDepth) || other.lastDepth == lastDepth)&&(identical(other.isRead, isRead) || other.isRead == isRead)&&(identical(other.checkCorrectCount, checkCorrectCount) || other.checkCorrectCount == checkCorrectCount)&&const DeepCollectionEquality().equals(other._relatedQuestionUuids, _relatedQuestionUuids));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,conceptUuid,topicUuid,title,summary,coreMd,const DeepCollectionEquality().hash(_detailSections),previousConceptUuid,nextConceptUuid,lastMode,lastDepth,isRead,checkCorrectCount,const DeepCollectionEquality().hash(_relatedQuestionUuids));
+
+@override
+String toString() {
+  return 'ConceptDetailResponse(conceptUuid: $conceptUuid, topicUuid: $topicUuid, title: $title, summary: $summary, coreMd: $coreMd, detailSections: $detailSections, previousConceptUuid: $previousConceptUuid, nextConceptUuid: $nextConceptUuid, lastMode: $lastMode, lastDepth: $lastDepth, isRead: $isRead, checkCorrectCount: $checkCorrectCount, relatedQuestionUuids: $relatedQuestionUuids)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptDetailResponseCopyWith<$Res> implements $ConceptDetailResponseCopyWith<$Res> {
+  factory _$ConceptDetailResponseCopyWith(_ConceptDetailResponse value, $Res Function(_ConceptDetailResponse) _then) = __$ConceptDetailResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String conceptUuid, String topicUuid, String title, String? summary, String? coreMd, List<ConceptDetailSection> detailSections, String? previousConceptUuid, String? nextConceptUuid,@JsonKey(unknownEnumValue: ConceptStudyMode.read) ConceptStudyMode lastMode,@JsonKey(unknownEnumValue: ConceptReadingDepth.core) ConceptReadingDepth lastDepth, bool isRead, int checkCorrectCount, List<String> relatedQuestionUuids
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptDetailResponseCopyWithImpl<$Res>
+    implements _$ConceptDetailResponseCopyWith<$Res> {
+  __$ConceptDetailResponseCopyWithImpl(this._self, this._then);
+
+  final _ConceptDetailResponse _self;
+  final $Res Function(_ConceptDetailResponse) _then;
+
+/// Create a copy of ConceptDetailResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? conceptUuid = null,Object? topicUuid = null,Object? title = null,Object? summary = freezed,Object? coreMd = freezed,Object? detailSections = null,Object? previousConceptUuid = freezed,Object? nextConceptUuid = freezed,Object? lastMode = null,Object? lastDepth = null,Object? isRead = null,Object? checkCorrectCount = null,Object? relatedQuestionUuids = null,}) {
+  return _then(_ConceptDetailResponse(
+conceptUuid: null == conceptUuid ? _self.conceptUuid : conceptUuid // ignore: cast_nullable_to_non_nullable
+as String,topicUuid: null == topicUuid ? _self.topicUuid : topicUuid // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String?,coreMd: freezed == coreMd ? _self.coreMd : coreMd // ignore: cast_nullable_to_non_nullable
+as String?,detailSections: null == detailSections ? _self._detailSections : detailSections // ignore: cast_nullable_to_non_nullable
+as List<ConceptDetailSection>,previousConceptUuid: freezed == previousConceptUuid ? _self.previousConceptUuid : previousConceptUuid // ignore: cast_nullable_to_non_nullable
+as String?,nextConceptUuid: freezed == nextConceptUuid ? _self.nextConceptUuid : nextConceptUuid // ignore: cast_nullable_to_non_nullable
+as String?,lastMode: null == lastMode ? _self.lastMode : lastMode // ignore: cast_nullable_to_non_nullable
+as ConceptStudyMode,lastDepth: null == lastDepth ? _self.lastDepth : lastDepth // ignore: cast_nullable_to_non_nullable
+as ConceptReadingDepth,isRead: null == isRead ? _self.isRead : isRead // ignore: cast_nullable_to_non_nullable
+as bool,checkCorrectCount: null == checkCorrectCount ? _self.checkCorrectCount : checkCorrectCount // ignore: cast_nullable_to_non_nullable
+as int,relatedQuestionUuids: null == relatedQuestionUuids ? _self._relatedQuestionUuids : relatedQuestionUuids // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$ConceptDetailSection {
-  String get anchor => throw _privateConstructorUsedError;
-  String get title => throw _privateConstructorUsedError;
-  String get bodyMd => throw _privateConstructorUsedError;
+
+ String get anchor; String get title; String get bodyMd;
+/// Create a copy of ConceptDetailSection
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptDetailSectionCopyWith<ConceptDetailSection> get copyWith => _$ConceptDetailSectionCopyWithImpl<ConceptDetailSection>(this as ConceptDetailSection, _$identity);
 
   /// Serializes this ConceptDetailSection to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptDetailSection
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptDetailSectionCopyWith<ConceptDetailSection> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptDetailSection&&(identical(other.anchor, anchor) || other.anchor == anchor)&&(identical(other.title, title) || other.title == title)&&(identical(other.bodyMd, bodyMd) || other.bodyMd == bodyMd));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,anchor,title,bodyMd);
+
+@override
+String toString() {
+  return 'ConceptDetailSection(anchor: $anchor, title: $title, bodyMd: $bodyMd)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptDetailSectionCopyWith<$Res> {
-  factory $ConceptDetailSectionCopyWith(
-    ConceptDetailSection value,
-    $Res Function(ConceptDetailSection) then,
-  ) = _$ConceptDetailSectionCopyWithImpl<$Res, ConceptDetailSection>;
-  @useResult
-  $Res call({String anchor, String title, String bodyMd});
-}
+abstract mixin class $ConceptDetailSectionCopyWith<$Res>  {
+  factory $ConceptDetailSectionCopyWith(ConceptDetailSection value, $Res Function(ConceptDetailSection) _then) = _$ConceptDetailSectionCopyWithImpl;
+@useResult
+$Res call({
+ String anchor, String title, String bodyMd
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptDetailSectionCopyWithImpl<
-  $Res,
-  $Val extends ConceptDetailSection
->
+class _$ConceptDetailSectionCopyWithImpl<$Res>
     implements $ConceptDetailSectionCopyWith<$Res> {
-  _$ConceptDetailSectionCopyWithImpl(this._value, this._then);
+  _$ConceptDetailSectionCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptDetailSection _self;
+  final $Res Function(ConceptDetailSection) _then;
 
-  /// Create a copy of ConceptDetailSection
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? anchor = null,
-    Object? title = null,
-    Object? bodyMd = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            anchor: null == anchor
-                ? _value.anchor
-                : anchor // ignore: cast_nullable_to_non_nullable
-                      as String,
-            title: null == title
-                ? _value.title
-                : title // ignore: cast_nullable_to_non_nullable
-                      as String,
-            bodyMd: null == bodyMd
-                ? _value.bodyMd
-                : bodyMd // ignore: cast_nullable_to_non_nullable
-                      as String,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptDetailSection
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? anchor = null,Object? title = null,Object? bodyMd = null,}) {
+  return _then(_self.copyWith(
+anchor: null == anchor ? _self.anchor : anchor // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,bodyMd: null == bodyMd ? _self.bodyMd : bodyMd // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptDetailSectionImplCopyWith<$Res>
-    implements $ConceptDetailSectionCopyWith<$Res> {
-  factory _$$ConceptDetailSectionImplCopyWith(
-    _$ConceptDetailSectionImpl value,
-    $Res Function(_$ConceptDetailSectionImpl) then,
-  ) = __$$ConceptDetailSectionImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String anchor, String title, String bodyMd});
 }
 
-/// @nodoc
-class __$$ConceptDetailSectionImplCopyWithImpl<$Res>
-    extends _$ConceptDetailSectionCopyWithImpl<$Res, _$ConceptDetailSectionImpl>
-    implements _$$ConceptDetailSectionImplCopyWith<$Res> {
-  __$$ConceptDetailSectionImplCopyWithImpl(
-    _$ConceptDetailSectionImpl _value,
-    $Res Function(_$ConceptDetailSectionImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptDetailSection
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? anchor = null,
-    Object? title = null,
-    Object? bodyMd = null,
-  }) {
-    return _then(
-      _$ConceptDetailSectionImpl(
-        anchor: null == anchor
-            ? _value.anchor
-            : anchor // ignore: cast_nullable_to_non_nullable
-                  as String,
-        title: null == title
-            ? _value.title
-            : title // ignore: cast_nullable_to_non_nullable
-                  as String,
-        bodyMd: null == bodyMd
-            ? _value.bodyMd
-            : bodyMd // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptDetailSection].
+extension ConceptDetailSectionPatterns on ConceptDetailSection {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptDetailSection value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptDetailSection() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptDetailSection value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptDetailSection():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptDetailSection value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptDetailSection() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String anchor,  String title,  String bodyMd)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptDetailSection() when $default != null:
+return $default(_that.anchor,_that.title,_that.bodyMd);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String anchor,  String title,  String bodyMd)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptDetailSection():
+return $default(_that.anchor,_that.title,_that.bodyMd);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String anchor,  String title,  String bodyMd)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptDetailSection() when $default != null:
+return $default(_that.anchor,_that.title,_that.bodyMd);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptDetailSectionImpl implements _ConceptDetailSection {
-  const _$ConceptDetailSectionImpl({
-    required this.anchor,
-    required this.title,
-    this.bodyMd = '',
-  });
 
-  factory _$ConceptDetailSectionImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ConceptDetailSectionImplFromJson(json);
+class _ConceptDetailSection implements ConceptDetailSection {
+  const _ConceptDetailSection({required this.anchor, required this.title, this.bodyMd = ''});
+  factory _ConceptDetailSection.fromJson(Map<String, dynamic> json) => _$ConceptDetailSectionFromJson(json);
 
-  @override
-  final String anchor;
-  @override
-  final String title;
-  @override
-  @JsonKey()
-  final String bodyMd;
+@override final  String anchor;
+@override final  String title;
+@override@JsonKey() final  String bodyMd;
 
-  @override
-  String toString() {
-    return 'ConceptDetailSection(anchor: $anchor, title: $title, bodyMd: $bodyMd)';
-  }
+/// Create a copy of ConceptDetailSection
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptDetailSectionCopyWith<_ConceptDetailSection> get copyWith => __$ConceptDetailSectionCopyWithImpl<_ConceptDetailSection>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptDetailSectionImpl &&
-            (identical(other.anchor, anchor) || other.anchor == anchor) &&
-            (identical(other.title, title) || other.title == title) &&
-            (identical(other.bodyMd, bodyMd) || other.bodyMd == bodyMd));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, anchor, title, bodyMd);
-
-  /// Create a copy of ConceptDetailSection
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptDetailSectionImplCopyWith<_$ConceptDetailSectionImpl>
-  get copyWith =>
-      __$$ConceptDetailSectionImplCopyWithImpl<_$ConceptDetailSectionImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptDetailSectionImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptDetailSectionToJson(this, );
 }
 
-abstract class _ConceptDetailSection implements ConceptDetailSection {
-  const factory _ConceptDetailSection({
-    required final String anchor,
-    required final String title,
-    final String bodyMd,
-  }) = _$ConceptDetailSectionImpl;
-
-  factory _ConceptDetailSection.fromJson(Map<String, dynamic> json) =
-      _$ConceptDetailSectionImpl.fromJson;
-
-  @override
-  String get anchor;
-  @override
-  String get title;
-  @override
-  String get bodyMd;
-
-  /// Create a copy of ConceptDetailSection
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptDetailSectionImplCopyWith<_$ConceptDetailSectionImpl>
-  get copyWith => throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptDetailSection&&(identical(other.anchor, anchor) || other.anchor == anchor)&&(identical(other.title, title) || other.title == title)&&(identical(other.bodyMd, bodyMd) || other.bodyMd == bodyMd));
 }
 
-ConceptCheckQuestionResponse _$ConceptCheckQuestionResponseFromJson(
-  Map<String, dynamic> json,
-) {
-  return _ConceptCheckQuestionResponse.fromJson(json);
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,anchor,title,bodyMd);
+
+@override
+String toString() {
+  return 'ConceptDetailSection(anchor: $anchor, title: $title, bodyMd: $bodyMd)';
 }
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptDetailSectionCopyWith<$Res> implements $ConceptDetailSectionCopyWith<$Res> {
+  factory _$ConceptDetailSectionCopyWith(_ConceptDetailSection value, $Res Function(_ConceptDetailSection) _then) = __$ConceptDetailSectionCopyWithImpl;
+@override @useResult
+$Res call({
+ String anchor, String title, String bodyMd
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptDetailSectionCopyWithImpl<$Res>
+    implements _$ConceptDetailSectionCopyWith<$Res> {
+  __$ConceptDetailSectionCopyWithImpl(this._self, this._then);
+
+  final _ConceptDetailSection _self;
+  final $Res Function(_ConceptDetailSection) _then;
+
+/// Create a copy of ConceptDetailSection
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? anchor = null,Object? title = null,Object? bodyMd = null,}) {
+  return _then(_ConceptDetailSection(
+anchor: null == anchor ? _self.anchor : anchor // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,bodyMd: null == bodyMd ? _self.bodyMd : bodyMd // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$ConceptCheckQuestionResponse {
-  String get questionUuid => throw _privateConstructorUsedError;
-  int get sortOrder => throw _privateConstructorUsedError;
-  String get stem => throw _privateConstructorUsedError;
-  String? get stemSql => throw _privateConstructorUsedError;
-  List<ConceptCheckChoiceResponse> get choices =>
-      throw _privateConstructorUsedError;
+
+ String get questionUuid; int get sortOrder; String get stem; String? get stemSql; List<ConceptCheckChoiceResponse> get choices;
+/// Create a copy of ConceptCheckQuestionResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptCheckQuestionResponseCopyWith<ConceptCheckQuestionResponse> get copyWith => _$ConceptCheckQuestionResponseCopyWithImpl<ConceptCheckQuestionResponse>(this as ConceptCheckQuestionResponse, _$identity);
 
   /// Serializes this ConceptCheckQuestionResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptCheckQuestionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptCheckQuestionResponseCopyWith<ConceptCheckQuestionResponse>
-  get copyWith => throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptCheckQuestionResponse&&(identical(other.questionUuid, questionUuid) || other.questionUuid == questionUuid)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.stem, stem) || other.stem == stem)&&(identical(other.stemSql, stemSql) || other.stemSql == stemSql)&&const DeepCollectionEquality().equals(other.choices, choices));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,questionUuid,sortOrder,stem,stemSql,const DeepCollectionEquality().hash(choices));
+
+@override
+String toString() {
+  return 'ConceptCheckQuestionResponse(questionUuid: $questionUuid, sortOrder: $sortOrder, stem: $stem, stemSql: $stemSql, choices: $choices)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptCheckQuestionResponseCopyWith<$Res> {
-  factory $ConceptCheckQuestionResponseCopyWith(
-    ConceptCheckQuestionResponse value,
-    $Res Function(ConceptCheckQuestionResponse) then,
-  ) =
-      _$ConceptCheckQuestionResponseCopyWithImpl<
-        $Res,
-        ConceptCheckQuestionResponse
-      >;
-  @useResult
-  $Res call({
-    String questionUuid,
-    int sortOrder,
-    String stem,
-    String? stemSql,
-    List<ConceptCheckChoiceResponse> choices,
-  });
-}
+abstract mixin class $ConceptCheckQuestionResponseCopyWith<$Res>  {
+  factory $ConceptCheckQuestionResponseCopyWith(ConceptCheckQuestionResponse value, $Res Function(ConceptCheckQuestionResponse) _then) = _$ConceptCheckQuestionResponseCopyWithImpl;
+@useResult
+$Res call({
+ String questionUuid, int sortOrder, String stem, String? stemSql, List<ConceptCheckChoiceResponse> choices
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptCheckQuestionResponseCopyWithImpl<
-  $Res,
-  $Val extends ConceptCheckQuestionResponse
->
+class _$ConceptCheckQuestionResponseCopyWithImpl<$Res>
     implements $ConceptCheckQuestionResponseCopyWith<$Res> {
-  _$ConceptCheckQuestionResponseCopyWithImpl(this._value, this._then);
+  _$ConceptCheckQuestionResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptCheckQuestionResponse _self;
+  final $Res Function(ConceptCheckQuestionResponse) _then;
 
-  /// Create a copy of ConceptCheckQuestionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? questionUuid = null,
-    Object? sortOrder = null,
-    Object? stem = null,
-    Object? stemSql = freezed,
-    Object? choices = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            questionUuid: null == questionUuid
-                ? _value.questionUuid
-                : questionUuid // ignore: cast_nullable_to_non_nullable
-                      as String,
-            sortOrder: null == sortOrder
-                ? _value.sortOrder
-                : sortOrder // ignore: cast_nullable_to_non_nullable
-                      as int,
-            stem: null == stem
-                ? _value.stem
-                : stem // ignore: cast_nullable_to_non_nullable
-                      as String,
-            stemSql: freezed == stemSql
-                ? _value.stemSql
-                : stemSql // ignore: cast_nullable_to_non_nullable
-                      as String?,
-            choices: null == choices
-                ? _value.choices
-                : choices // ignore: cast_nullable_to_non_nullable
-                      as List<ConceptCheckChoiceResponse>,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptCheckQuestionResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? questionUuid = null,Object? sortOrder = null,Object? stem = null,Object? stemSql = freezed,Object? choices = null,}) {
+  return _then(_self.copyWith(
+questionUuid: null == questionUuid ? _self.questionUuid : questionUuid // ignore: cast_nullable_to_non_nullable
+as String,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as int,stem: null == stem ? _self.stem : stem // ignore: cast_nullable_to_non_nullable
+as String,stemSql: freezed == stemSql ? _self.stemSql : stemSql // ignore: cast_nullable_to_non_nullable
+as String?,choices: null == choices ? _self.choices : choices // ignore: cast_nullable_to_non_nullable
+as List<ConceptCheckChoiceResponse>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptCheckQuestionResponseImplCopyWith<$Res>
-    implements $ConceptCheckQuestionResponseCopyWith<$Res> {
-  factory _$$ConceptCheckQuestionResponseImplCopyWith(
-    _$ConceptCheckQuestionResponseImpl value,
-    $Res Function(_$ConceptCheckQuestionResponseImpl) then,
-  ) = __$$ConceptCheckQuestionResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    String questionUuid,
-    int sortOrder,
-    String stem,
-    String? stemSql,
-    List<ConceptCheckChoiceResponse> choices,
-  });
 }
 
-/// @nodoc
-class __$$ConceptCheckQuestionResponseImplCopyWithImpl<$Res>
-    extends
-        _$ConceptCheckQuestionResponseCopyWithImpl<
-          $Res,
-          _$ConceptCheckQuestionResponseImpl
-        >
-    implements _$$ConceptCheckQuestionResponseImplCopyWith<$Res> {
-  __$$ConceptCheckQuestionResponseImplCopyWithImpl(
-    _$ConceptCheckQuestionResponseImpl _value,
-    $Res Function(_$ConceptCheckQuestionResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptCheckQuestionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? questionUuid = null,
-    Object? sortOrder = null,
-    Object? stem = null,
-    Object? stemSql = freezed,
-    Object? choices = null,
-  }) {
-    return _then(
-      _$ConceptCheckQuestionResponseImpl(
-        questionUuid: null == questionUuid
-            ? _value.questionUuid
-            : questionUuid // ignore: cast_nullable_to_non_nullable
-                  as String,
-        sortOrder: null == sortOrder
-            ? _value.sortOrder
-            : sortOrder // ignore: cast_nullable_to_non_nullable
-                  as int,
-        stem: null == stem
-            ? _value.stem
-            : stem // ignore: cast_nullable_to_non_nullable
-                  as String,
-        stemSql: freezed == stemSql
-            ? _value.stemSql
-            : stemSql // ignore: cast_nullable_to_non_nullable
-                  as String?,
-        choices: null == choices
-            ? _value._choices
-            : choices // ignore: cast_nullable_to_non_nullable
-                  as List<ConceptCheckChoiceResponse>,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptCheckQuestionResponse].
+extension ConceptCheckQuestionResponsePatterns on ConceptCheckQuestionResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptCheckQuestionResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptCheckQuestionResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptCheckQuestionResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptCheckQuestionResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptCheckQuestionResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptCheckQuestionResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String questionUuid,  int sortOrder,  String stem,  String? stemSql,  List<ConceptCheckChoiceResponse> choices)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptCheckQuestionResponse() when $default != null:
+return $default(_that.questionUuid,_that.sortOrder,_that.stem,_that.stemSql,_that.choices);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String questionUuid,  int sortOrder,  String stem,  String? stemSql,  List<ConceptCheckChoiceResponse> choices)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptCheckQuestionResponse():
+return $default(_that.questionUuid,_that.sortOrder,_that.stem,_that.stemSql,_that.choices);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String questionUuid,  int sortOrder,  String stem,  String? stemSql,  List<ConceptCheckChoiceResponse> choices)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptCheckQuestionResponse() when $default != null:
+return $default(_that.questionUuid,_that.sortOrder,_that.stem,_that.stemSql,_that.choices);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptCheckQuestionResponseImpl
-    implements _ConceptCheckQuestionResponse {
-  const _$ConceptCheckQuestionResponseImpl({
-    required this.questionUuid,
-    this.sortOrder = 0,
-    required this.stem,
-    this.stemSql,
-    final List<ConceptCheckChoiceResponse> choices = const [],
-  }) : _choices = choices;
 
-  factory _$ConceptCheckQuestionResponseImpl.fromJson(
-    Map<String, dynamic> json,
-  ) => _$$ConceptCheckQuestionResponseImplFromJson(json);
+class _ConceptCheckQuestionResponse implements ConceptCheckQuestionResponse {
+  const _ConceptCheckQuestionResponse({required this.questionUuid, this.sortOrder = 0, required this.stem, this.stemSql, final  List<ConceptCheckChoiceResponse> choices = const []}): _choices = choices;
+  factory _ConceptCheckQuestionResponse.fromJson(Map<String, dynamic> json) => _$ConceptCheckQuestionResponseFromJson(json);
 
-  @override
-  final String questionUuid;
-  @override
-  @JsonKey()
-  final int sortOrder;
-  @override
-  final String stem;
-  @override
-  final String? stemSql;
-  final List<ConceptCheckChoiceResponse> _choices;
-  @override
-  @JsonKey()
-  List<ConceptCheckChoiceResponse> get choices {
-    if (_choices is EqualUnmodifiableListView) return _choices;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_choices);
-  }
-
-  @override
-  String toString() {
-    return 'ConceptCheckQuestionResponse(questionUuid: $questionUuid, sortOrder: $sortOrder, stem: $stem, stemSql: $stemSql, choices: $choices)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptCheckQuestionResponseImpl &&
-            (identical(other.questionUuid, questionUuid) ||
-                other.questionUuid == questionUuid) &&
-            (identical(other.sortOrder, sortOrder) ||
-                other.sortOrder == sortOrder) &&
-            (identical(other.stem, stem) || other.stem == stem) &&
-            (identical(other.stemSql, stemSql) || other.stemSql == stemSql) &&
-            const DeepCollectionEquality().equals(other._choices, _choices));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    questionUuid,
-    sortOrder,
-    stem,
-    stemSql,
-    const DeepCollectionEquality().hash(_choices),
-  );
-
-  /// Create a copy of ConceptCheckQuestionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptCheckQuestionResponseImplCopyWith<
-    _$ConceptCheckQuestionResponseImpl
-  >
-  get copyWith =>
-      __$$ConceptCheckQuestionResponseImplCopyWithImpl<
-        _$ConceptCheckQuestionResponseImpl
-      >(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptCheckQuestionResponseImplToJson(this);
-  }
+@override final  String questionUuid;
+@override@JsonKey() final  int sortOrder;
+@override final  String stem;
+@override final  String? stemSql;
+ final  List<ConceptCheckChoiceResponse> _choices;
+@override@JsonKey() List<ConceptCheckChoiceResponse> get choices {
+  if (_choices is EqualUnmodifiableListView) return _choices;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_choices);
 }
 
-abstract class _ConceptCheckQuestionResponse
-    implements ConceptCheckQuestionResponse {
-  const factory _ConceptCheckQuestionResponse({
-    required final String questionUuid,
-    final int sortOrder,
-    required final String stem,
-    final String? stemSql,
-    final List<ConceptCheckChoiceResponse> choices,
-  }) = _$ConceptCheckQuestionResponseImpl;
 
-  factory _ConceptCheckQuestionResponse.fromJson(Map<String, dynamic> json) =
-      _$ConceptCheckQuestionResponseImpl.fromJson;
+/// Create a copy of ConceptCheckQuestionResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptCheckQuestionResponseCopyWith<_ConceptCheckQuestionResponse> get copyWith => __$ConceptCheckQuestionResponseCopyWithImpl<_ConceptCheckQuestionResponse>(this, _$identity);
 
-  @override
-  String get questionUuid;
-  @override
-  int get sortOrder;
-  @override
-  String get stem;
-  @override
-  String? get stemSql;
-  @override
-  List<ConceptCheckChoiceResponse> get choices;
-
-  /// Create a copy of ConceptCheckQuestionResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptCheckQuestionResponseImplCopyWith<
-    _$ConceptCheckQuestionResponseImpl
-  >
-  get copyWith => throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptCheckQuestionResponseToJson(this, );
 }
 
-ConceptCheckChoiceResponse _$ConceptCheckChoiceResponseFromJson(
-  Map<String, dynamic> json,
-) {
-  return _ConceptCheckChoiceResponse.fromJson(json);
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptCheckQuestionResponse&&(identical(other.questionUuid, questionUuid) || other.questionUuid == questionUuid)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.stem, stem) || other.stem == stem)&&(identical(other.stemSql, stemSql) || other.stemSql == stemSql)&&const DeepCollectionEquality().equals(other._choices, _choices));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,questionUuid,sortOrder,stem,stemSql,const DeepCollectionEquality().hash(_choices));
+
+@override
+String toString() {
+  return 'ConceptCheckQuestionResponse(questionUuid: $questionUuid, sortOrder: $sortOrder, stem: $stem, stemSql: $stemSql, choices: $choices)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptCheckQuestionResponseCopyWith<$Res> implements $ConceptCheckQuestionResponseCopyWith<$Res> {
+  factory _$ConceptCheckQuestionResponseCopyWith(_ConceptCheckQuestionResponse value, $Res Function(_ConceptCheckQuestionResponse) _then) = __$ConceptCheckQuestionResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String questionUuid, int sortOrder, String stem, String? stemSql, List<ConceptCheckChoiceResponse> choices
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptCheckQuestionResponseCopyWithImpl<$Res>
+    implements _$ConceptCheckQuestionResponseCopyWith<$Res> {
+  __$ConceptCheckQuestionResponseCopyWithImpl(this._self, this._then);
+
+  final _ConceptCheckQuestionResponse _self;
+  final $Res Function(_ConceptCheckQuestionResponse) _then;
+
+/// Create a copy of ConceptCheckQuestionResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? questionUuid = null,Object? sortOrder = null,Object? stem = null,Object? stemSql = freezed,Object? choices = null,}) {
+  return _then(_ConceptCheckQuestionResponse(
+questionUuid: null == questionUuid ? _self.questionUuid : questionUuid // ignore: cast_nullable_to_non_nullable
+as String,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
+as int,stem: null == stem ? _self.stem : stem // ignore: cast_nullable_to_non_nullable
+as String,stemSql: freezed == stemSql ? _self.stemSql : stemSql // ignore: cast_nullable_to_non_nullable
+as String?,choices: null == choices ? _self._choices : choices // ignore: cast_nullable_to_non_nullable
+as List<ConceptCheckChoiceResponse>,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$ConceptCheckChoiceResponse {
-  String get choiceKey => throw _privateConstructorUsedError;
-  String get body => throw _privateConstructorUsedError;
+
+ String get choiceKey; String get body;
+/// Create a copy of ConceptCheckChoiceResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptCheckChoiceResponseCopyWith<ConceptCheckChoiceResponse> get copyWith => _$ConceptCheckChoiceResponseCopyWithImpl<ConceptCheckChoiceResponse>(this as ConceptCheckChoiceResponse, _$identity);
 
   /// Serializes this ConceptCheckChoiceResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptCheckChoiceResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptCheckChoiceResponseCopyWith<ConceptCheckChoiceResponse>
-  get copyWith => throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptCheckChoiceResponse&&(identical(other.choiceKey, choiceKey) || other.choiceKey == choiceKey)&&(identical(other.body, body) || other.body == body));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,choiceKey,body);
+
+@override
+String toString() {
+  return 'ConceptCheckChoiceResponse(choiceKey: $choiceKey, body: $body)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptCheckChoiceResponseCopyWith<$Res> {
-  factory $ConceptCheckChoiceResponseCopyWith(
-    ConceptCheckChoiceResponse value,
-    $Res Function(ConceptCheckChoiceResponse) then,
-  ) =
-      _$ConceptCheckChoiceResponseCopyWithImpl<
-        $Res,
-        ConceptCheckChoiceResponse
-      >;
-  @useResult
-  $Res call({String choiceKey, String body});
-}
+abstract mixin class $ConceptCheckChoiceResponseCopyWith<$Res>  {
+  factory $ConceptCheckChoiceResponseCopyWith(ConceptCheckChoiceResponse value, $Res Function(ConceptCheckChoiceResponse) _then) = _$ConceptCheckChoiceResponseCopyWithImpl;
+@useResult
+$Res call({
+ String choiceKey, String body
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptCheckChoiceResponseCopyWithImpl<
-  $Res,
-  $Val extends ConceptCheckChoiceResponse
->
+class _$ConceptCheckChoiceResponseCopyWithImpl<$Res>
     implements $ConceptCheckChoiceResponseCopyWith<$Res> {
-  _$ConceptCheckChoiceResponseCopyWithImpl(this._value, this._then);
+  _$ConceptCheckChoiceResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptCheckChoiceResponse _self;
+  final $Res Function(ConceptCheckChoiceResponse) _then;
 
-  /// Create a copy of ConceptCheckChoiceResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? choiceKey = null, Object? body = null}) {
-    return _then(
-      _value.copyWith(
-            choiceKey: null == choiceKey
-                ? _value.choiceKey
-                : choiceKey // ignore: cast_nullable_to_non_nullable
-                      as String,
-            body: null == body
-                ? _value.body
-                : body // ignore: cast_nullable_to_non_nullable
-                      as String,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptCheckChoiceResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? choiceKey = null,Object? body = null,}) {
+  return _then(_self.copyWith(
+choiceKey: null == choiceKey ? _self.choiceKey : choiceKey // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptCheckChoiceResponseImplCopyWith<$Res>
-    implements $ConceptCheckChoiceResponseCopyWith<$Res> {
-  factory _$$ConceptCheckChoiceResponseImplCopyWith(
-    _$ConceptCheckChoiceResponseImpl value,
-    $Res Function(_$ConceptCheckChoiceResponseImpl) then,
-  ) = __$$ConceptCheckChoiceResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String choiceKey, String body});
 }
 
-/// @nodoc
-class __$$ConceptCheckChoiceResponseImplCopyWithImpl<$Res>
-    extends
-        _$ConceptCheckChoiceResponseCopyWithImpl<
-          $Res,
-          _$ConceptCheckChoiceResponseImpl
-        >
-    implements _$$ConceptCheckChoiceResponseImplCopyWith<$Res> {
-  __$$ConceptCheckChoiceResponseImplCopyWithImpl(
-    _$ConceptCheckChoiceResponseImpl _value,
-    $Res Function(_$ConceptCheckChoiceResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptCheckChoiceResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? choiceKey = null, Object? body = null}) {
-    return _then(
-      _$ConceptCheckChoiceResponseImpl(
-        choiceKey: null == choiceKey
-            ? _value.choiceKey
-            : choiceKey // ignore: cast_nullable_to_non_nullable
-                  as String,
-        body: null == body
-            ? _value.body
-            : body // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptCheckChoiceResponse].
+extension ConceptCheckChoiceResponsePatterns on ConceptCheckChoiceResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptCheckChoiceResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptCheckChoiceResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptCheckChoiceResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptCheckChoiceResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptCheckChoiceResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptCheckChoiceResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String choiceKey,  String body)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptCheckChoiceResponse() when $default != null:
+return $default(_that.choiceKey,_that.body);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String choiceKey,  String body)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptCheckChoiceResponse():
+return $default(_that.choiceKey,_that.body);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String choiceKey,  String body)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptCheckChoiceResponse() when $default != null:
+return $default(_that.choiceKey,_that.body);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptCheckChoiceResponseImpl implements _ConceptCheckChoiceResponse {
-  const _$ConceptCheckChoiceResponseImpl({
-    required this.choiceKey,
-    required this.body,
-  });
 
-  factory _$ConceptCheckChoiceResponseImpl.fromJson(
-    Map<String, dynamic> json,
-  ) => _$$ConceptCheckChoiceResponseImplFromJson(json);
+class _ConceptCheckChoiceResponse implements ConceptCheckChoiceResponse {
+  const _ConceptCheckChoiceResponse({required this.choiceKey, required this.body});
+  factory _ConceptCheckChoiceResponse.fromJson(Map<String, dynamic> json) => _$ConceptCheckChoiceResponseFromJson(json);
 
-  @override
-  final String choiceKey;
-  @override
-  final String body;
+@override final  String choiceKey;
+@override final  String body;
 
-  @override
-  String toString() {
-    return 'ConceptCheckChoiceResponse(choiceKey: $choiceKey, body: $body)';
-  }
+/// Create a copy of ConceptCheckChoiceResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptCheckChoiceResponseCopyWith<_ConceptCheckChoiceResponse> get copyWith => __$ConceptCheckChoiceResponseCopyWithImpl<_ConceptCheckChoiceResponse>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptCheckChoiceResponseImpl &&
-            (identical(other.choiceKey, choiceKey) ||
-                other.choiceKey == choiceKey) &&
-            (identical(other.body, body) || other.body == body));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, choiceKey, body);
-
-  /// Create a copy of ConceptCheckChoiceResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptCheckChoiceResponseImplCopyWith<_$ConceptCheckChoiceResponseImpl>
-  get copyWith =>
-      __$$ConceptCheckChoiceResponseImplCopyWithImpl<
-        _$ConceptCheckChoiceResponseImpl
-      >(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptCheckChoiceResponseImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptCheckChoiceResponseToJson(this, );
 }
 
-abstract class _ConceptCheckChoiceResponse
-    implements ConceptCheckChoiceResponse {
-  const factory _ConceptCheckChoiceResponse({
-    required final String choiceKey,
-    required final String body,
-  }) = _$ConceptCheckChoiceResponseImpl;
-
-  factory _ConceptCheckChoiceResponse.fromJson(Map<String, dynamic> json) =
-      _$ConceptCheckChoiceResponseImpl.fromJson;
-
-  @override
-  String get choiceKey;
-  @override
-  String get body;
-
-  /// Create a copy of ConceptCheckChoiceResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptCheckChoiceResponseImplCopyWith<_$ConceptCheckChoiceResponseImpl>
-  get copyWith => throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptCheckChoiceResponse&&(identical(other.choiceKey, choiceKey) || other.choiceKey == choiceKey)&&(identical(other.body, body) || other.body == body));
 }
 
-ConceptCheckAnswerRequest _$ConceptCheckAnswerRequestFromJson(
-  Map<String, dynamic> json,
-) {
-  return _ConceptCheckAnswerRequest.fromJson(json);
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,choiceKey,body);
+
+@override
+String toString() {
+  return 'ConceptCheckChoiceResponse(choiceKey: $choiceKey, body: $body)';
 }
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptCheckChoiceResponseCopyWith<$Res> implements $ConceptCheckChoiceResponseCopyWith<$Res> {
+  factory _$ConceptCheckChoiceResponseCopyWith(_ConceptCheckChoiceResponse value, $Res Function(_ConceptCheckChoiceResponse) _then) = __$ConceptCheckChoiceResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String choiceKey, String body
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptCheckChoiceResponseCopyWithImpl<$Res>
+    implements _$ConceptCheckChoiceResponseCopyWith<$Res> {
+  __$ConceptCheckChoiceResponseCopyWithImpl(this._self, this._then);
+
+  final _ConceptCheckChoiceResponse _self;
+  final $Res Function(_ConceptCheckChoiceResponse) _then;
+
+/// Create a copy of ConceptCheckChoiceResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? choiceKey = null,Object? body = null,}) {
+  return _then(_ConceptCheckChoiceResponse(
+choiceKey: null == choiceKey ? _self.choiceKey : choiceKey // ignore: cast_nullable_to_non_nullable
+as String,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$ConceptCheckAnswerRequest {
-  String get choiceKey => throw _privateConstructorUsedError;
+
+ String get choiceKey;
+/// Create a copy of ConceptCheckAnswerRequest
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptCheckAnswerRequestCopyWith<ConceptCheckAnswerRequest> get copyWith => _$ConceptCheckAnswerRequestCopyWithImpl<ConceptCheckAnswerRequest>(this as ConceptCheckAnswerRequest, _$identity);
 
   /// Serializes this ConceptCheckAnswerRequest to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptCheckAnswerRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptCheckAnswerRequestCopyWith<ConceptCheckAnswerRequest> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptCheckAnswerRequest&&(identical(other.choiceKey, choiceKey) || other.choiceKey == choiceKey));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,choiceKey);
+
+@override
+String toString() {
+  return 'ConceptCheckAnswerRequest(choiceKey: $choiceKey)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptCheckAnswerRequestCopyWith<$Res> {
-  factory $ConceptCheckAnswerRequestCopyWith(
-    ConceptCheckAnswerRequest value,
-    $Res Function(ConceptCheckAnswerRequest) then,
-  ) = _$ConceptCheckAnswerRequestCopyWithImpl<$Res, ConceptCheckAnswerRequest>;
-  @useResult
-  $Res call({String choiceKey});
-}
+abstract mixin class $ConceptCheckAnswerRequestCopyWith<$Res>  {
+  factory $ConceptCheckAnswerRequestCopyWith(ConceptCheckAnswerRequest value, $Res Function(ConceptCheckAnswerRequest) _then) = _$ConceptCheckAnswerRequestCopyWithImpl;
+@useResult
+$Res call({
+ String choiceKey
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptCheckAnswerRequestCopyWithImpl<
-  $Res,
-  $Val extends ConceptCheckAnswerRequest
->
+class _$ConceptCheckAnswerRequestCopyWithImpl<$Res>
     implements $ConceptCheckAnswerRequestCopyWith<$Res> {
-  _$ConceptCheckAnswerRequestCopyWithImpl(this._value, this._then);
+  _$ConceptCheckAnswerRequestCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptCheckAnswerRequest _self;
+  final $Res Function(ConceptCheckAnswerRequest) _then;
 
-  /// Create a copy of ConceptCheckAnswerRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? choiceKey = null}) {
-    return _then(
-      _value.copyWith(
-            choiceKey: null == choiceKey
-                ? _value.choiceKey
-                : choiceKey // ignore: cast_nullable_to_non_nullable
-                      as String,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptCheckAnswerRequest
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? choiceKey = null,}) {
+  return _then(_self.copyWith(
+choiceKey: null == choiceKey ? _self.choiceKey : choiceKey // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptCheckAnswerRequestImplCopyWith<$Res>
-    implements $ConceptCheckAnswerRequestCopyWith<$Res> {
-  factory _$$ConceptCheckAnswerRequestImplCopyWith(
-    _$ConceptCheckAnswerRequestImpl value,
-    $Res Function(_$ConceptCheckAnswerRequestImpl) then,
-  ) = __$$ConceptCheckAnswerRequestImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String choiceKey});
 }
 
-/// @nodoc
-class __$$ConceptCheckAnswerRequestImplCopyWithImpl<$Res>
-    extends
-        _$ConceptCheckAnswerRequestCopyWithImpl<
-          $Res,
-          _$ConceptCheckAnswerRequestImpl
-        >
-    implements _$$ConceptCheckAnswerRequestImplCopyWith<$Res> {
-  __$$ConceptCheckAnswerRequestImplCopyWithImpl(
-    _$ConceptCheckAnswerRequestImpl _value,
-    $Res Function(_$ConceptCheckAnswerRequestImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptCheckAnswerRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? choiceKey = null}) {
-    return _then(
-      _$ConceptCheckAnswerRequestImpl(
-        choiceKey: null == choiceKey
-            ? _value.choiceKey
-            : choiceKey // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptCheckAnswerRequest].
+extension ConceptCheckAnswerRequestPatterns on ConceptCheckAnswerRequest {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptCheckAnswerRequest value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerRequest() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptCheckAnswerRequest value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerRequest():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptCheckAnswerRequest value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerRequest() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String choiceKey)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerRequest() when $default != null:
+return $default(_that.choiceKey);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String choiceKey)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerRequest():
+return $default(_that.choiceKey);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String choiceKey)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerRequest() when $default != null:
+return $default(_that.choiceKey);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptCheckAnswerRequestImpl implements _ConceptCheckAnswerRequest {
-  const _$ConceptCheckAnswerRequestImpl({required this.choiceKey});
 
-  factory _$ConceptCheckAnswerRequestImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ConceptCheckAnswerRequestImplFromJson(json);
+class _ConceptCheckAnswerRequest implements ConceptCheckAnswerRequest {
+  const _ConceptCheckAnswerRequest({required this.choiceKey});
+  factory _ConceptCheckAnswerRequest.fromJson(Map<String, dynamic> json) => _$ConceptCheckAnswerRequestFromJson(json);
 
-  @override
-  final String choiceKey;
+@override final  String choiceKey;
 
-  @override
-  String toString() {
-    return 'ConceptCheckAnswerRequest(choiceKey: $choiceKey)';
-  }
+/// Create a copy of ConceptCheckAnswerRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptCheckAnswerRequestCopyWith<_ConceptCheckAnswerRequest> get copyWith => __$ConceptCheckAnswerRequestCopyWithImpl<_ConceptCheckAnswerRequest>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptCheckAnswerRequestImpl &&
-            (identical(other.choiceKey, choiceKey) ||
-                other.choiceKey == choiceKey));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, choiceKey);
-
-  /// Create a copy of ConceptCheckAnswerRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptCheckAnswerRequestImplCopyWith<_$ConceptCheckAnswerRequestImpl>
-  get copyWith =>
-      __$$ConceptCheckAnswerRequestImplCopyWithImpl<
-        _$ConceptCheckAnswerRequestImpl
-      >(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptCheckAnswerRequestImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptCheckAnswerRequestToJson(this, );
 }
 
-abstract class _ConceptCheckAnswerRequest implements ConceptCheckAnswerRequest {
-  const factory _ConceptCheckAnswerRequest({required final String choiceKey}) =
-      _$ConceptCheckAnswerRequestImpl;
-
-  factory _ConceptCheckAnswerRequest.fromJson(Map<String, dynamic> json) =
-      _$ConceptCheckAnswerRequestImpl.fromJson;
-
-  @override
-  String get choiceKey;
-
-  /// Create a copy of ConceptCheckAnswerRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptCheckAnswerRequestImplCopyWith<_$ConceptCheckAnswerRequestImpl>
-  get copyWith => throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptCheckAnswerRequest&&(identical(other.choiceKey, choiceKey) || other.choiceKey == choiceKey));
 }
 
-ConceptCheckAnswerResponse _$ConceptCheckAnswerResponseFromJson(
-  Map<String, dynamic> json,
-) {
-  return _ConceptCheckAnswerResponse.fromJson(json);
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,choiceKey);
+
+@override
+String toString() {
+  return 'ConceptCheckAnswerRequest(choiceKey: $choiceKey)';
 }
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptCheckAnswerRequestCopyWith<$Res> implements $ConceptCheckAnswerRequestCopyWith<$Res> {
+  factory _$ConceptCheckAnswerRequestCopyWith(_ConceptCheckAnswerRequest value, $Res Function(_ConceptCheckAnswerRequest) _then) = __$ConceptCheckAnswerRequestCopyWithImpl;
+@override @useResult
+$Res call({
+ String choiceKey
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptCheckAnswerRequestCopyWithImpl<$Res>
+    implements _$ConceptCheckAnswerRequestCopyWith<$Res> {
+  __$ConceptCheckAnswerRequestCopyWithImpl(this._self, this._then);
+
+  final _ConceptCheckAnswerRequest _self;
+  final $Res Function(_ConceptCheckAnswerRequest) _then;
+
+/// Create a copy of ConceptCheckAnswerRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? choiceKey = null,}) {
+  return _then(_ConceptCheckAnswerRequest(
+choiceKey: null == choiceKey ? _self.choiceKey : choiceKey // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$ConceptCheckAnswerResponse {
-  bool get isCorrect => throw _privateConstructorUsedError;
-  String get correctKey => throw _privateConstructorUsedError;
-  String get explanation => throw _privateConstructorUsedError;
-  String get rereadAnchor => throw _privateConstructorUsedError;
-  Map<String, String> get rationaleByChoiceKey =>
-      throw _privateConstructorUsedError;
-  int get checkCorrectCount => throw _privateConstructorUsedError;
-  int get checkSolvedCount => throw _privateConstructorUsedError;
+
+ bool get isCorrect; String get correctKey; String get explanation; String get rereadAnchor; Map<String, String> get rationaleByChoiceKey; int get checkCorrectCount; int get checkSolvedCount;
+/// Create a copy of ConceptCheckAnswerResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptCheckAnswerResponseCopyWith<ConceptCheckAnswerResponse> get copyWith => _$ConceptCheckAnswerResponseCopyWithImpl<ConceptCheckAnswerResponse>(this as ConceptCheckAnswerResponse, _$identity);
 
   /// Serializes this ConceptCheckAnswerResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptCheckAnswerResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptCheckAnswerResponseCopyWith<ConceptCheckAnswerResponse>
-  get copyWith => throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptCheckAnswerResponse&&(identical(other.isCorrect, isCorrect) || other.isCorrect == isCorrect)&&(identical(other.correctKey, correctKey) || other.correctKey == correctKey)&&(identical(other.explanation, explanation) || other.explanation == explanation)&&(identical(other.rereadAnchor, rereadAnchor) || other.rereadAnchor == rereadAnchor)&&const DeepCollectionEquality().equals(other.rationaleByChoiceKey, rationaleByChoiceKey)&&(identical(other.checkCorrectCount, checkCorrectCount) || other.checkCorrectCount == checkCorrectCount)&&(identical(other.checkSolvedCount, checkSolvedCount) || other.checkSolvedCount == checkSolvedCount));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,isCorrect,correctKey,explanation,rereadAnchor,const DeepCollectionEquality().hash(rationaleByChoiceKey),checkCorrectCount,checkSolvedCount);
+
+@override
+String toString() {
+  return 'ConceptCheckAnswerResponse(isCorrect: $isCorrect, correctKey: $correctKey, explanation: $explanation, rereadAnchor: $rereadAnchor, rationaleByChoiceKey: $rationaleByChoiceKey, checkCorrectCount: $checkCorrectCount, checkSolvedCount: $checkSolvedCount)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptCheckAnswerResponseCopyWith<$Res> {
-  factory $ConceptCheckAnswerResponseCopyWith(
-    ConceptCheckAnswerResponse value,
-    $Res Function(ConceptCheckAnswerResponse) then,
-  ) =
-      _$ConceptCheckAnswerResponseCopyWithImpl<
-        $Res,
-        ConceptCheckAnswerResponse
-      >;
-  @useResult
-  $Res call({
-    bool isCorrect,
-    String correctKey,
-    String explanation,
-    String rereadAnchor,
-    Map<String, String> rationaleByChoiceKey,
-    int checkCorrectCount,
-    int checkSolvedCount,
-  });
-}
+abstract mixin class $ConceptCheckAnswerResponseCopyWith<$Res>  {
+  factory $ConceptCheckAnswerResponseCopyWith(ConceptCheckAnswerResponse value, $Res Function(ConceptCheckAnswerResponse) _then) = _$ConceptCheckAnswerResponseCopyWithImpl;
+@useResult
+$Res call({
+ bool isCorrect, String correctKey, String explanation, String rereadAnchor, Map<String, String> rationaleByChoiceKey, int checkCorrectCount, int checkSolvedCount
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptCheckAnswerResponseCopyWithImpl<
-  $Res,
-  $Val extends ConceptCheckAnswerResponse
->
+class _$ConceptCheckAnswerResponseCopyWithImpl<$Res>
     implements $ConceptCheckAnswerResponseCopyWith<$Res> {
-  _$ConceptCheckAnswerResponseCopyWithImpl(this._value, this._then);
+  _$ConceptCheckAnswerResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptCheckAnswerResponse _self;
+  final $Res Function(ConceptCheckAnswerResponse) _then;
 
-  /// Create a copy of ConceptCheckAnswerResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isCorrect = null,
-    Object? correctKey = null,
-    Object? explanation = null,
-    Object? rereadAnchor = null,
-    Object? rationaleByChoiceKey = null,
-    Object? checkCorrectCount = null,
-    Object? checkSolvedCount = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            isCorrect: null == isCorrect
-                ? _value.isCorrect
-                : isCorrect // ignore: cast_nullable_to_non_nullable
-                      as bool,
-            correctKey: null == correctKey
-                ? _value.correctKey
-                : correctKey // ignore: cast_nullable_to_non_nullable
-                      as String,
-            explanation: null == explanation
-                ? _value.explanation
-                : explanation // ignore: cast_nullable_to_non_nullable
-                      as String,
-            rereadAnchor: null == rereadAnchor
-                ? _value.rereadAnchor
-                : rereadAnchor // ignore: cast_nullable_to_non_nullable
-                      as String,
-            rationaleByChoiceKey: null == rationaleByChoiceKey
-                ? _value.rationaleByChoiceKey
-                : rationaleByChoiceKey // ignore: cast_nullable_to_non_nullable
-                      as Map<String, String>,
-            checkCorrectCount: null == checkCorrectCount
-                ? _value.checkCorrectCount
-                : checkCorrectCount // ignore: cast_nullable_to_non_nullable
-                      as int,
-            checkSolvedCount: null == checkSolvedCount
-                ? _value.checkSolvedCount
-                : checkSolvedCount // ignore: cast_nullable_to_non_nullable
-                      as int,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptCheckAnswerResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? isCorrect = null,Object? correctKey = null,Object? explanation = null,Object? rereadAnchor = null,Object? rationaleByChoiceKey = null,Object? checkCorrectCount = null,Object? checkSolvedCount = null,}) {
+  return _then(_self.copyWith(
+isCorrect: null == isCorrect ? _self.isCorrect : isCorrect // ignore: cast_nullable_to_non_nullable
+as bool,correctKey: null == correctKey ? _self.correctKey : correctKey // ignore: cast_nullable_to_non_nullable
+as String,explanation: null == explanation ? _self.explanation : explanation // ignore: cast_nullable_to_non_nullable
+as String,rereadAnchor: null == rereadAnchor ? _self.rereadAnchor : rereadAnchor // ignore: cast_nullable_to_non_nullable
+as String,rationaleByChoiceKey: null == rationaleByChoiceKey ? _self.rationaleByChoiceKey : rationaleByChoiceKey // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,checkCorrectCount: null == checkCorrectCount ? _self.checkCorrectCount : checkCorrectCount // ignore: cast_nullable_to_non_nullable
+as int,checkSolvedCount: null == checkSolvedCount ? _self.checkSolvedCount : checkSolvedCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptCheckAnswerResponseImplCopyWith<$Res>
-    implements $ConceptCheckAnswerResponseCopyWith<$Res> {
-  factory _$$ConceptCheckAnswerResponseImplCopyWith(
-    _$ConceptCheckAnswerResponseImpl value,
-    $Res Function(_$ConceptCheckAnswerResponseImpl) then,
-  ) = __$$ConceptCheckAnswerResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    bool isCorrect,
-    String correctKey,
-    String explanation,
-    String rereadAnchor,
-    Map<String, String> rationaleByChoiceKey,
-    int checkCorrectCount,
-    int checkSolvedCount,
-  });
 }
 
-/// @nodoc
-class __$$ConceptCheckAnswerResponseImplCopyWithImpl<$Res>
-    extends
-        _$ConceptCheckAnswerResponseCopyWithImpl<
-          $Res,
-          _$ConceptCheckAnswerResponseImpl
-        >
-    implements _$$ConceptCheckAnswerResponseImplCopyWith<$Res> {
-  __$$ConceptCheckAnswerResponseImplCopyWithImpl(
-    _$ConceptCheckAnswerResponseImpl _value,
-    $Res Function(_$ConceptCheckAnswerResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptCheckAnswerResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isCorrect = null,
-    Object? correctKey = null,
-    Object? explanation = null,
-    Object? rereadAnchor = null,
-    Object? rationaleByChoiceKey = null,
-    Object? checkCorrectCount = null,
-    Object? checkSolvedCount = null,
-  }) {
-    return _then(
-      _$ConceptCheckAnswerResponseImpl(
-        isCorrect: null == isCorrect
-            ? _value.isCorrect
-            : isCorrect // ignore: cast_nullable_to_non_nullable
-                  as bool,
-        correctKey: null == correctKey
-            ? _value.correctKey
-            : correctKey // ignore: cast_nullable_to_non_nullable
-                  as String,
-        explanation: null == explanation
-            ? _value.explanation
-            : explanation // ignore: cast_nullable_to_non_nullable
-                  as String,
-        rereadAnchor: null == rereadAnchor
-            ? _value.rereadAnchor
-            : rereadAnchor // ignore: cast_nullable_to_non_nullable
-                  as String,
-        rationaleByChoiceKey: null == rationaleByChoiceKey
-            ? _value._rationaleByChoiceKey
-            : rationaleByChoiceKey // ignore: cast_nullable_to_non_nullable
-                  as Map<String, String>,
-        checkCorrectCount: null == checkCorrectCount
-            ? _value.checkCorrectCount
-            : checkCorrectCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        checkSolvedCount: null == checkSolvedCount
-            ? _value.checkSolvedCount
-            : checkSolvedCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptCheckAnswerResponse].
+extension ConceptCheckAnswerResponsePatterns on ConceptCheckAnswerResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptCheckAnswerResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptCheckAnswerResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptCheckAnswerResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isCorrect,  String correctKey,  String explanation,  String rereadAnchor,  Map<String, String> rationaleByChoiceKey,  int checkCorrectCount,  int checkSolvedCount)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerResponse() when $default != null:
+return $default(_that.isCorrect,_that.correctKey,_that.explanation,_that.rereadAnchor,_that.rationaleByChoiceKey,_that.checkCorrectCount,_that.checkSolvedCount);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isCorrect,  String correctKey,  String explanation,  String rereadAnchor,  Map<String, String> rationaleByChoiceKey,  int checkCorrectCount,  int checkSolvedCount)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerResponse():
+return $default(_that.isCorrect,_that.correctKey,_that.explanation,_that.rereadAnchor,_that.rationaleByChoiceKey,_that.checkCorrectCount,_that.checkSolvedCount);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isCorrect,  String correctKey,  String explanation,  String rereadAnchor,  Map<String, String> rationaleByChoiceKey,  int checkCorrectCount,  int checkSolvedCount)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptCheckAnswerResponse() when $default != null:
+return $default(_that.isCorrect,_that.correctKey,_that.explanation,_that.rereadAnchor,_that.rationaleByChoiceKey,_that.checkCorrectCount,_that.checkSolvedCount);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptCheckAnswerResponseImpl implements _ConceptCheckAnswerResponse {
-  const _$ConceptCheckAnswerResponseImpl({
-    this.isCorrect = false,
-    required this.correctKey,
-    this.explanation = '',
-    this.rereadAnchor = '',
-    final Map<String, String> rationaleByChoiceKey = const {},
-    this.checkCorrectCount = 0,
-    this.checkSolvedCount = 0,
-  }) : _rationaleByChoiceKey = rationaleByChoiceKey;
 
-  factory _$ConceptCheckAnswerResponseImpl.fromJson(
-    Map<String, dynamic> json,
-  ) => _$$ConceptCheckAnswerResponseImplFromJson(json);
+class _ConceptCheckAnswerResponse implements ConceptCheckAnswerResponse {
+  const _ConceptCheckAnswerResponse({this.isCorrect = false, required this.correctKey, this.explanation = '', this.rereadAnchor = '', final  Map<String, String> rationaleByChoiceKey = const {}, this.checkCorrectCount = 0, this.checkSolvedCount = 0}): _rationaleByChoiceKey = rationaleByChoiceKey;
+  factory _ConceptCheckAnswerResponse.fromJson(Map<String, dynamic> json) => _$ConceptCheckAnswerResponseFromJson(json);
 
-  @override
-  @JsonKey()
-  final bool isCorrect;
-  @override
-  final String correctKey;
-  @override
-  @JsonKey()
-  final String explanation;
-  @override
-  @JsonKey()
-  final String rereadAnchor;
-  final Map<String, String> _rationaleByChoiceKey;
-  @override
-  @JsonKey()
-  Map<String, String> get rationaleByChoiceKey {
-    if (_rationaleByChoiceKey is EqualUnmodifiableMapView)
-      return _rationaleByChoiceKey;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableMapView(_rationaleByChoiceKey);
-  }
-
-  @override
-  @JsonKey()
-  final int checkCorrectCount;
-  @override
-  @JsonKey()
-  final int checkSolvedCount;
-
-  @override
-  String toString() {
-    return 'ConceptCheckAnswerResponse(isCorrect: $isCorrect, correctKey: $correctKey, explanation: $explanation, rereadAnchor: $rereadAnchor, rationaleByChoiceKey: $rationaleByChoiceKey, checkCorrectCount: $checkCorrectCount, checkSolvedCount: $checkSolvedCount)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptCheckAnswerResponseImpl &&
-            (identical(other.isCorrect, isCorrect) ||
-                other.isCorrect == isCorrect) &&
-            (identical(other.correctKey, correctKey) ||
-                other.correctKey == correctKey) &&
-            (identical(other.explanation, explanation) ||
-                other.explanation == explanation) &&
-            (identical(other.rereadAnchor, rereadAnchor) ||
-                other.rereadAnchor == rereadAnchor) &&
-            const DeepCollectionEquality().equals(
-              other._rationaleByChoiceKey,
-              _rationaleByChoiceKey,
-            ) &&
-            (identical(other.checkCorrectCount, checkCorrectCount) ||
-                other.checkCorrectCount == checkCorrectCount) &&
-            (identical(other.checkSolvedCount, checkSolvedCount) ||
-                other.checkSolvedCount == checkSolvedCount));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    isCorrect,
-    correctKey,
-    explanation,
-    rereadAnchor,
-    const DeepCollectionEquality().hash(_rationaleByChoiceKey),
-    checkCorrectCount,
-    checkSolvedCount,
-  );
-
-  /// Create a copy of ConceptCheckAnswerResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptCheckAnswerResponseImplCopyWith<_$ConceptCheckAnswerResponseImpl>
-  get copyWith =>
-      __$$ConceptCheckAnswerResponseImplCopyWithImpl<
-        _$ConceptCheckAnswerResponseImpl
-      >(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptCheckAnswerResponseImplToJson(this);
-  }
+@override@JsonKey() final  bool isCorrect;
+@override final  String correctKey;
+@override@JsonKey() final  String explanation;
+@override@JsonKey() final  String rereadAnchor;
+ final  Map<String, String> _rationaleByChoiceKey;
+@override@JsonKey() Map<String, String> get rationaleByChoiceKey {
+  if (_rationaleByChoiceKey is EqualUnmodifiableMapView) return _rationaleByChoiceKey;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_rationaleByChoiceKey);
 }
 
-abstract class _ConceptCheckAnswerResponse
-    implements ConceptCheckAnswerResponse {
-  const factory _ConceptCheckAnswerResponse({
-    final bool isCorrect,
-    required final String correctKey,
-    final String explanation,
-    final String rereadAnchor,
-    final Map<String, String> rationaleByChoiceKey,
-    final int checkCorrectCount,
-    final int checkSolvedCount,
-  }) = _$ConceptCheckAnswerResponseImpl;
+@override@JsonKey() final  int checkCorrectCount;
+@override@JsonKey() final  int checkSolvedCount;
 
-  factory _ConceptCheckAnswerResponse.fromJson(Map<String, dynamic> json) =
-      _$ConceptCheckAnswerResponseImpl.fromJson;
+/// Create a copy of ConceptCheckAnswerResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptCheckAnswerResponseCopyWith<_ConceptCheckAnswerResponse> get copyWith => __$ConceptCheckAnswerResponseCopyWithImpl<_ConceptCheckAnswerResponse>(this, _$identity);
 
-  @override
-  bool get isCorrect;
-  @override
-  String get correctKey;
-  @override
-  String get explanation;
-  @override
-  String get rereadAnchor;
-  @override
-  Map<String, String> get rationaleByChoiceKey;
-  @override
-  int get checkCorrectCount;
-  @override
-  int get checkSolvedCount;
-
-  /// Create a copy of ConceptCheckAnswerResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptCheckAnswerResponseImplCopyWith<_$ConceptCheckAnswerResponseImpl>
-  get copyWith => throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptCheckAnswerResponseToJson(this, );
 }
 
-ConceptProgressRequest _$ConceptProgressRequestFromJson(
-  Map<String, dynamic> json,
-) {
-  return _ConceptProgressRequest.fromJson(json);
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptCheckAnswerResponse&&(identical(other.isCorrect, isCorrect) || other.isCorrect == isCorrect)&&(identical(other.correctKey, correctKey) || other.correctKey == correctKey)&&(identical(other.explanation, explanation) || other.explanation == explanation)&&(identical(other.rereadAnchor, rereadAnchor) || other.rereadAnchor == rereadAnchor)&&const DeepCollectionEquality().equals(other._rationaleByChoiceKey, _rationaleByChoiceKey)&&(identical(other.checkCorrectCount, checkCorrectCount) || other.checkCorrectCount == checkCorrectCount)&&(identical(other.checkSolvedCount, checkSolvedCount) || other.checkSolvedCount == checkSolvedCount));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,isCorrect,correctKey,explanation,rereadAnchor,const DeepCollectionEquality().hash(_rationaleByChoiceKey),checkCorrectCount,checkSolvedCount);
+
+@override
+String toString() {
+  return 'ConceptCheckAnswerResponse(isCorrect: $isCorrect, correctKey: $correctKey, explanation: $explanation, rereadAnchor: $rereadAnchor, rationaleByChoiceKey: $rationaleByChoiceKey, checkCorrectCount: $checkCorrectCount, checkSolvedCount: $checkSolvedCount)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptCheckAnswerResponseCopyWith<$Res> implements $ConceptCheckAnswerResponseCopyWith<$Res> {
+  factory _$ConceptCheckAnswerResponseCopyWith(_ConceptCheckAnswerResponse value, $Res Function(_ConceptCheckAnswerResponse) _then) = __$ConceptCheckAnswerResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ bool isCorrect, String correctKey, String explanation, String rereadAnchor, Map<String, String> rationaleByChoiceKey, int checkCorrectCount, int checkSolvedCount
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptCheckAnswerResponseCopyWithImpl<$Res>
+    implements _$ConceptCheckAnswerResponseCopyWith<$Res> {
+  __$ConceptCheckAnswerResponseCopyWithImpl(this._self, this._then);
+
+  final _ConceptCheckAnswerResponse _self;
+  final $Res Function(_ConceptCheckAnswerResponse) _then;
+
+/// Create a copy of ConceptCheckAnswerResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? isCorrect = null,Object? correctKey = null,Object? explanation = null,Object? rereadAnchor = null,Object? rationaleByChoiceKey = null,Object? checkCorrectCount = null,Object? checkSolvedCount = null,}) {
+  return _then(_ConceptCheckAnswerResponse(
+isCorrect: null == isCorrect ? _self.isCorrect : isCorrect // ignore: cast_nullable_to_non_nullable
+as bool,correctKey: null == correctKey ? _self.correctKey : correctKey // ignore: cast_nullable_to_non_nullable
+as String,explanation: null == explanation ? _self.explanation : explanation // ignore: cast_nullable_to_non_nullable
+as String,rereadAnchor: null == rereadAnchor ? _self.rereadAnchor : rereadAnchor // ignore: cast_nullable_to_non_nullable
+as String,rationaleByChoiceKey: null == rationaleByChoiceKey ? _self._rationaleByChoiceKey : rationaleByChoiceKey // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,checkCorrectCount: null == checkCorrectCount ? _self.checkCorrectCount : checkCorrectCount // ignore: cast_nullable_to_non_nullable
+as int,checkSolvedCount: null == checkSolvedCount ? _self.checkSolvedCount : checkSolvedCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$ConceptProgressRequest {
-  bool? get isRead => throw _privateConstructorUsedError;
-  ConceptStudyMode? get lastMode => throw _privateConstructorUsedError;
-  ConceptReadingDepth? get lastDepth => throw _privateConstructorUsedError;
+
+ bool? get isRead; ConceptStudyMode? get lastMode; ConceptReadingDepth? get lastDepth;
+/// Create a copy of ConceptProgressRequest
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConceptProgressRequestCopyWith<ConceptProgressRequest> get copyWith => _$ConceptProgressRequestCopyWithImpl<ConceptProgressRequest>(this as ConceptProgressRequest, _$identity);
 
   /// Serializes this ConceptProgressRequest to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of ConceptProgressRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $ConceptProgressRequestCopyWith<ConceptProgressRequest> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConceptProgressRequest&&(identical(other.isRead, isRead) || other.isRead == isRead)&&(identical(other.lastMode, lastMode) || other.lastMode == lastMode)&&(identical(other.lastDepth, lastDepth) || other.lastDepth == lastDepth));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,isRead,lastMode,lastDepth);
+
+@override
+String toString() {
+  return 'ConceptProgressRequest(isRead: $isRead, lastMode: $lastMode, lastDepth: $lastDepth)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ConceptProgressRequestCopyWith<$Res> {
-  factory $ConceptProgressRequestCopyWith(
-    ConceptProgressRequest value,
-    $Res Function(ConceptProgressRequest) then,
-  ) = _$ConceptProgressRequestCopyWithImpl<$Res, ConceptProgressRequest>;
-  @useResult
-  $Res call({
-    bool? isRead,
-    ConceptStudyMode? lastMode,
-    ConceptReadingDepth? lastDepth,
-  });
-}
+abstract mixin class $ConceptProgressRequestCopyWith<$Res>  {
+  factory $ConceptProgressRequestCopyWith(ConceptProgressRequest value, $Res Function(ConceptProgressRequest) _then) = _$ConceptProgressRequestCopyWithImpl;
+@useResult
+$Res call({
+ bool? isRead, ConceptStudyMode? lastMode, ConceptReadingDepth? lastDepth
+});
 
+
+
+
+}
 /// @nodoc
-class _$ConceptProgressRequestCopyWithImpl<
-  $Res,
-  $Val extends ConceptProgressRequest
->
+class _$ConceptProgressRequestCopyWithImpl<$Res>
     implements $ConceptProgressRequestCopyWith<$Res> {
-  _$ConceptProgressRequestCopyWithImpl(this._value, this._then);
+  _$ConceptProgressRequestCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final ConceptProgressRequest _self;
+  final $Res Function(ConceptProgressRequest) _then;
 
-  /// Create a copy of ConceptProgressRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isRead = freezed,
-    Object? lastMode = freezed,
-    Object? lastDepth = freezed,
-  }) {
-    return _then(
-      _value.copyWith(
-            isRead: freezed == isRead
-                ? _value.isRead
-                : isRead // ignore: cast_nullable_to_non_nullable
-                      as bool?,
-            lastMode: freezed == lastMode
-                ? _value.lastMode
-                : lastMode // ignore: cast_nullable_to_non_nullable
-                      as ConceptStudyMode?,
-            lastDepth: freezed == lastDepth
-                ? _value.lastDepth
-                : lastDepth // ignore: cast_nullable_to_non_nullable
-                      as ConceptReadingDepth?,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of ConceptProgressRequest
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? isRead = freezed,Object? lastMode = freezed,Object? lastDepth = freezed,}) {
+  return _then(_self.copyWith(
+isRead: freezed == isRead ? _self.isRead : isRead // ignore: cast_nullable_to_non_nullable
+as bool?,lastMode: freezed == lastMode ? _self.lastMode : lastMode // ignore: cast_nullable_to_non_nullable
+as ConceptStudyMode?,lastDepth: freezed == lastDepth ? _self.lastDepth : lastDepth // ignore: cast_nullable_to_non_nullable
+as ConceptReadingDepth?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$ConceptProgressRequestImplCopyWith<$Res>
-    implements $ConceptProgressRequestCopyWith<$Res> {
-  factory _$$ConceptProgressRequestImplCopyWith(
-    _$ConceptProgressRequestImpl value,
-    $Res Function(_$ConceptProgressRequestImpl) then,
-  ) = __$$ConceptProgressRequestImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    bool? isRead,
-    ConceptStudyMode? lastMode,
-    ConceptReadingDepth? lastDepth,
-  });
 }
 
-/// @nodoc
-class __$$ConceptProgressRequestImplCopyWithImpl<$Res>
-    extends
-        _$ConceptProgressRequestCopyWithImpl<$Res, _$ConceptProgressRequestImpl>
-    implements _$$ConceptProgressRequestImplCopyWith<$Res> {
-  __$$ConceptProgressRequestImplCopyWithImpl(
-    _$ConceptProgressRequestImpl _value,
-    $Res Function(_$ConceptProgressRequestImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of ConceptProgressRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? isRead = freezed,
-    Object? lastMode = freezed,
-    Object? lastDepth = freezed,
-  }) {
-    return _then(
-      _$ConceptProgressRequestImpl(
-        isRead: freezed == isRead
-            ? _value.isRead
-            : isRead // ignore: cast_nullable_to_non_nullable
-                  as bool?,
-        lastMode: freezed == lastMode
-            ? _value.lastMode
-            : lastMode // ignore: cast_nullable_to_non_nullable
-                  as ConceptStudyMode?,
-        lastDepth: freezed == lastDepth
-            ? _value.lastDepth
-            : lastDepth // ignore: cast_nullable_to_non_nullable
-                  as ConceptReadingDepth?,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [ConceptProgressRequest].
+extension ConceptProgressRequestPatterns on ConceptProgressRequest {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConceptProgressRequest value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConceptProgressRequest() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConceptProgressRequest value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptProgressRequest():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConceptProgressRequest value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConceptProgressRequest() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool? isRead,  ConceptStudyMode? lastMode,  ConceptReadingDepth? lastDepth)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConceptProgressRequest() when $default != null:
+return $default(_that.isRead,_that.lastMode,_that.lastDepth);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool? isRead,  ConceptStudyMode? lastMode,  ConceptReadingDepth? lastDepth)  $default,) {final _that = this;
+switch (_that) {
+case _ConceptProgressRequest():
+return $default(_that.isRead,_that.lastMode,_that.lastDepth);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool? isRead,  ConceptStudyMode? lastMode,  ConceptReadingDepth? lastDepth)?  $default,) {final _that = this;
+switch (_that) {
+case _ConceptProgressRequest() when $default != null:
+return $default(_that.isRead,_that.lastMode,_that.lastDepth);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$ConceptProgressRequestImpl implements _ConceptProgressRequest {
-  const _$ConceptProgressRequestImpl({
-    this.isRead,
-    this.lastMode,
-    this.lastDepth,
-  });
 
-  factory _$ConceptProgressRequestImpl.fromJson(Map<String, dynamic> json) =>
-      _$$ConceptProgressRequestImplFromJson(json);
+class _ConceptProgressRequest implements ConceptProgressRequest {
+  const _ConceptProgressRequest({this.isRead, this.lastMode, this.lastDepth});
+  factory _ConceptProgressRequest.fromJson(Map<String, dynamic> json) => _$ConceptProgressRequestFromJson(json);
 
-  @override
-  final bool? isRead;
-  @override
-  final ConceptStudyMode? lastMode;
-  @override
-  final ConceptReadingDepth? lastDepth;
+@override final  bool? isRead;
+@override final  ConceptStudyMode? lastMode;
+@override final  ConceptReadingDepth? lastDepth;
 
-  @override
-  String toString() {
-    return 'ConceptProgressRequest(isRead: $isRead, lastMode: $lastMode, lastDepth: $lastDepth)';
-  }
+/// Create a copy of ConceptProgressRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConceptProgressRequestCopyWith<_ConceptProgressRequest> get copyWith => __$ConceptProgressRequestCopyWithImpl<_ConceptProgressRequest>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$ConceptProgressRequestImpl &&
-            (identical(other.isRead, isRead) || other.isRead == isRead) &&
-            (identical(other.lastMode, lastMode) ||
-                other.lastMode == lastMode) &&
-            (identical(other.lastDepth, lastDepth) ||
-                other.lastDepth == lastDepth));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, isRead, lastMode, lastDepth);
-
-  /// Create a copy of ConceptProgressRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$ConceptProgressRequestImplCopyWith<_$ConceptProgressRequestImpl>
-  get copyWith =>
-      __$$ConceptProgressRequestImplCopyWithImpl<_$ConceptProgressRequestImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$ConceptProgressRequestImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$ConceptProgressRequestToJson(this, );
 }
 
-abstract class _ConceptProgressRequest implements ConceptProgressRequest {
-  const factory _ConceptProgressRequest({
-    final bool? isRead,
-    final ConceptStudyMode? lastMode,
-    final ConceptReadingDepth? lastDepth,
-  }) = _$ConceptProgressRequestImpl;
-
-  factory _ConceptProgressRequest.fromJson(Map<String, dynamic> json) =
-      _$ConceptProgressRequestImpl.fromJson;
-
-  @override
-  bool? get isRead;
-  @override
-  ConceptStudyMode? get lastMode;
-  @override
-  ConceptReadingDepth? get lastDepth;
-
-  /// Create a copy of ConceptProgressRequest
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$ConceptProgressRequestImplCopyWith<_$ConceptProgressRequestImpl>
-  get copyWith => throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConceptProgressRequest&&(identical(other.isRead, isRead) || other.isRead == isRead)&&(identical(other.lastMode, lastMode) || other.lastMode == lastMode)&&(identical(other.lastDepth, lastDepth) || other.lastDepth == lastDepth));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,isRead,lastMode,lastDepth);
+
+@override
+String toString() {
+  return 'ConceptProgressRequest(isRead: $isRead, lastMode: $lastMode, lastDepth: $lastDepth)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConceptProgressRequestCopyWith<$Res> implements $ConceptProgressRequestCopyWith<$Res> {
+  factory _$ConceptProgressRequestCopyWith(_ConceptProgressRequest value, $Res Function(_ConceptProgressRequest) _then) = __$ConceptProgressRequestCopyWithImpl;
+@override @useResult
+$Res call({
+ bool? isRead, ConceptStudyMode? lastMode, ConceptReadingDepth? lastDepth
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConceptProgressRequestCopyWithImpl<$Res>
+    implements _$ConceptProgressRequestCopyWith<$Res> {
+  __$ConceptProgressRequestCopyWithImpl(this._self, this._then);
+
+  final _ConceptProgressRequest _self;
+  final $Res Function(_ConceptProgressRequest) _then;
+
+/// Create a copy of ConceptProgressRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? isRead = freezed,Object? lastMode = freezed,Object? lastDepth = freezed,}) {
+  return _then(_ConceptProgressRequest(
+isRead: freezed == isRead ? _self.isRead : isRead // ignore: cast_nullable_to_non_nullable
+as bool?,lastMode: freezed == lastMode ? _self.lastMode : lastMode // ignore: cast_nullable_to_non_nullable
+as ConceptStudyMode?,lastDepth: freezed == lastDepth ? _self.lastDepth : lastDepth // ignore: cast_nullable_to_non_nullable
+as ConceptReadingDepth?,
+  ));
+}
+
+
+}
+
+// dart format on

@@ -11,7 +11,7 @@ part 'submit_result.g.dart';
 
 /// 문제 제출 응답: 정오답·실행 결과·해설
 @freezed
-class SubmitResult with _$SubmitResult {
+abstract class SubmitResult with _$SubmitResult {
   const factory SubmitResult({
     required bool isCorrect,
     String? correctKey,

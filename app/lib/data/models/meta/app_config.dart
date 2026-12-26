@@ -5,7 +5,7 @@ part 'app_config.g.dart';
 
 /// 플랫폼 1개의 버전 정책: 최소 버전(미만 차단), 권장 버전(미만 안내), 스토어 링크
 @freezed
-class AppPlatformVersionPolicy with _$AppPlatformVersionPolicy {
+abstract class AppPlatformVersionPolicy with _$AppPlatformVersionPolicy {
   const factory AppPlatformVersionPolicy({
     @Default('0.0.0') String minimumVersion,
     @Default('0.0.0') String recommendedVersion,
@@ -18,7 +18,7 @@ class AppPlatformVersionPolicy with _$AppPlatformVersionPolicy {
 
 /// 점검 상태: 점검 여부, 관리자 문구(비면 앱 기본 문구)
 @freezed
-class AppMaintenanceStatus with _$AppMaintenanceStatus {
+abstract class AppMaintenanceStatus with _$AppMaintenanceStatus {
   const factory AppMaintenanceStatus({
     @Default(false) bool isUnderMaintenance,
     @Default('') String message,
@@ -31,7 +31,7 @@ class AppMaintenanceStatus with _$AppMaintenanceStatus {
 /// 관리자가 등록한 공지 1건 (본문은 마크다운 일부: 굵게·목록·링크)
 /// publishedAt: 게시 시각 = 노출 시작, 없으면 등록 시각 (KST, 구버전 서버 응답이면 null)
 @freezed
-class AppNotice with _$AppNotice {
+abstract class AppNotice with _$AppNotice {
   const factory AppNotice({
     required String noticeUuid,
     required String title,
@@ -47,7 +47,7 @@ class AppNotice with _$AppNotice {
 /// 사업자 정보 표기 (#658): 서버 app_setting business.* 원본, 빈 값은 null
 /// companyName 이 null 이면 섹션 숨김 (구버전 서버·조회 실패도 같음)
 @freezed
-class BusinessInfo with _$BusinessInfo {
+abstract class BusinessInfo with _$BusinessInfo {
   const factory BusinessInfo({
     String? companyName,
     String? representativeName,
@@ -62,7 +62,7 @@ class BusinessInfo with _$BusinessInfo {
 
 /// 앱 시작 시 1회 받는 운영 설정 (GET /meta/app-config)
 @freezed
-class AppConfig with _$AppConfig {
+abstract class AppConfig with _$AppConfig {
   const factory AppConfig({
     @Default(AppPlatformVersionPolicy()) AppPlatformVersionPolicy ios,
     @Default(AppPlatformVersionPolicy()) AppPlatformVersionPolicy android,

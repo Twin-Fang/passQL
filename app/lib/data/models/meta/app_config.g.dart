@@ -6,48 +6,47 @@ part of 'app_config.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$AppPlatformVersionPolicyImpl _$$AppPlatformVersionPolicyImplFromJson(
+_AppPlatformVersionPolicy _$AppPlatformVersionPolicyFromJson(
   Map<String, dynamic> json,
-) => _$AppPlatformVersionPolicyImpl(
+) => _AppPlatformVersionPolicy(
   minimumVersion: json['minimumVersion'] as String? ?? '0.0.0',
   recommendedVersion: json['recommendedVersion'] as String? ?? '0.0.0',
   storeUrl: json['storeUrl'] as String?,
 );
 
-Map<String, dynamic> _$$AppPlatformVersionPolicyImplToJson(
-  _$AppPlatformVersionPolicyImpl instance,
+Map<String, dynamic> _$AppPlatformVersionPolicyToJson(
+  _AppPlatformVersionPolicy instance,
 ) => <String, dynamic>{
   'minimumVersion': instance.minimumVersion,
   'recommendedVersion': instance.recommendedVersion,
   'storeUrl': instance.storeUrl,
 };
 
-_$AppMaintenanceStatusImpl _$$AppMaintenanceStatusImplFromJson(
+_AppMaintenanceStatus _$AppMaintenanceStatusFromJson(
   Map<String, dynamic> json,
-) => _$AppMaintenanceStatusImpl(
+) => _AppMaintenanceStatus(
   isUnderMaintenance: json['isUnderMaintenance'] as bool? ?? false,
   message: json['message'] as String? ?? '',
 );
 
-Map<String, dynamic> _$$AppMaintenanceStatusImplToJson(
-  _$AppMaintenanceStatusImpl instance,
+Map<String, dynamic> _$AppMaintenanceStatusToJson(
+  _AppMaintenanceStatus instance,
 ) => <String, dynamic>{
   'isUnderMaintenance': instance.isUnderMaintenance,
   'message': instance.message,
 };
 
-_$AppNoticeImpl _$$AppNoticeImplFromJson(Map<String, dynamic> json) =>
-    _$AppNoticeImpl(
-      noticeUuid: json['noticeUuid'] as String,
-      title: json['title'] as String,
-      body: json['body'] as String,
-      isImportant: json['isImportant'] as bool? ?? false,
-      publishedAt: json['publishedAt'] == null
-          ? null
-          : DateTime.parse(json['publishedAt'] as String),
-    );
+_AppNotice _$AppNoticeFromJson(Map<String, dynamic> json) => _AppNotice(
+  noticeUuid: json['noticeUuid'] as String,
+  title: json['title'] as String,
+  body: json['body'] as String,
+  isImportant: json['isImportant'] as bool? ?? false,
+  publishedAt: json['publishedAt'] == null
+      ? null
+      : DateTime.parse(json['publishedAt'] as String),
+);
 
-Map<String, dynamic> _$$AppNoticeImplToJson(_$AppNoticeImpl instance) =>
+Map<String, dynamic> _$AppNoticeToJson(_AppNotice instance) =>
     <String, dynamic>{
       'noticeUuid': instance.noticeUuid,
       'title': instance.title,
@@ -56,8 +55,8 @@ Map<String, dynamic> _$$AppNoticeImplToJson(_$AppNoticeImpl instance) =>
       'publishedAt': instance.publishedAt?.toIso8601String(),
     };
 
-_$BusinessInfoImpl _$$BusinessInfoImplFromJson(Map<String, dynamic> json) =>
-    _$BusinessInfoImpl(
+_BusinessInfo _$BusinessInfoFromJson(Map<String, dynamic> json) =>
+    _BusinessInfo(
       companyName: json['companyName'] as String?,
       representativeName: json['representativeName'] as String?,
       registrationNumber: json['registrationNumber'] as String?,
@@ -65,7 +64,7 @@ _$BusinessInfoImpl _$$BusinessInfoImplFromJson(Map<String, dynamic> json) =>
       mailOrderSalesNumber: json['mailOrderSalesNumber'] as String?,
     );
 
-Map<String, dynamic> _$$BusinessInfoImplToJson(_$BusinessInfoImpl instance) =>
+Map<String, dynamic> _$BusinessInfoToJson(_BusinessInfo instance) =>
     <String, dynamic>{
       'companyName': instance.companyName,
       'representativeName': instance.representativeName,
@@ -74,9 +73,7 @@ Map<String, dynamic> _$$BusinessInfoImplToJson(_$BusinessInfoImpl instance) =>
       'mailOrderSalesNumber': instance.mailOrderSalesNumber,
     };
 
-_$AppConfigImpl _$$AppConfigImplFromJson(
-  Map<String, dynamic> json,
-) => _$AppConfigImpl(
+_AppConfig _$AppConfigFromJson(Map<String, dynamic> json) => _AppConfig(
   ios: json['ios'] == null
       ? const AppPlatformVersionPolicy()
       : AppPlatformVersionPolicy.fromJson(json['ios'] as Map<String, dynamic>),
@@ -106,8 +103,8 @@ _$AppConfigImpl _$$AppConfigImplFromJson(
       json['isLockScreenExecutableIncluded'] as bool? ?? true,
 );
 
-Map<String, dynamic> _$$AppConfigImplToJson(
-  _$AppConfigImpl instance,
+Map<String, dynamic> _$AppConfigToJson(
+  _AppConfig instance,
 ) => <String, dynamic>{
   'ios': instance.ios,
   'android': instance.android,

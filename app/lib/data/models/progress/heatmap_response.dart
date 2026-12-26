@@ -5,7 +5,7 @@ part 'heatmap_response.g.dart';
 
 /// 히트맵 단일 날짜 엔트리.
 @freezed
-class HeatmapEntry with _$HeatmapEntry {
+abstract class HeatmapEntry with _$HeatmapEntry {
   const factory HeatmapEntry({
     required String date,
     required int solvedCount,
@@ -18,7 +18,7 @@ class HeatmapEntry with _$HeatmapEntry {
 
 /// GET /progress/heatmap 응답.
 @freezed
-class HeatmapResponse with _$HeatmapResponse {
+abstract class HeatmapResponse with _$HeatmapResponse {
   const factory HeatmapResponse({
     @Default([]) List<HeatmapEntry> entries,
   }) = _HeatmapResponse;

@@ -6,9 +6,9 @@ part of 'daily_set_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$DailySetTodayResponseImpl _$$DailySetTodayResponseImplFromJson(
+_DailySetTodayResponse _$DailySetTodayResponseFromJson(
   Map<String, dynamic> json,
-) => _$DailySetTodayResponseImpl(
+) => _DailySetTodayResponse(
   questions:
       (json['questions'] as List<dynamic>?)
           ?.map((e) => QuestionSummary.fromJson(e as Map<String, dynamic>))
@@ -23,8 +23,8 @@ _$DailySetTodayResponseImpl _$$DailySetTodayResponseImplFromJson(
   challengeDate: json['challengeDate'] as String?,
 );
 
-Map<String, dynamic> _$$DailySetTodayResponseImplToJson(
-  _$DailySetTodayResponseImpl instance,
+Map<String, dynamic> _$DailySetTodayResponseToJson(
+  _DailySetTodayResponse instance,
 ) => <String, dynamic>{
   'questions': instance.questions,
   'alreadyCompleted': instance.alreadyCompleted,
@@ -34,55 +34,52 @@ Map<String, dynamic> _$$DailySetTodayResponseImplToJson(
   'challengeDate': instance.challengeDate,
 };
 
-_$DailySetCompleteResponseImpl _$$DailySetCompleteResponseImplFromJson(
+_DailySetCompleteResponse _$DailySetCompleteResponseFromJson(
   Map<String, dynamic> json,
-) => _$DailySetCompleteResponseImpl(
+) => _DailySetCompleteResponse(
   correctCount: (json['correctCount'] as num).toInt(),
   rank: (json['rank'] as num).toInt(),
   totalParticipants: (json['totalParticipants'] as num).toInt(),
 );
 
-Map<String, dynamic> _$$DailySetCompleteResponseImplToJson(
-  _$DailySetCompleteResponseImpl instance,
+Map<String, dynamic> _$DailySetCompleteResponseToJson(
+  _DailySetCompleteResponse instance,
 ) => <String, dynamic>{
   'correctCount': instance.correctCount,
   'rank': instance.rank,
   'totalParticipants': instance.totalParticipants,
 };
 
-_$LeaderboardEntryImpl _$$LeaderboardEntryImplFromJson(
-  Map<String, dynamic> json,
-) => _$LeaderboardEntryImpl(
-  rank: (json['rank'] as num).toInt(),
-  nickname: json['nickname'] as String,
-  correctCount: (json['correctCount'] as num).toInt(),
-);
+_LeaderboardEntry _$LeaderboardEntryFromJson(Map<String, dynamic> json) =>
+    _LeaderboardEntry(
+      rank: (json['rank'] as num).toInt(),
+      nickname: json['nickname'] as String,
+      correctCount: (json['correctCount'] as num).toInt(),
+    );
 
-Map<String, dynamic> _$$LeaderboardEntryImplToJson(
-  _$LeaderboardEntryImpl instance,
-) => <String, dynamic>{
-  'rank': instance.rank,
-  'nickname': instance.nickname,
-  'correctCount': instance.correctCount,
-};
+Map<String, dynamic> _$LeaderboardEntryToJson(_LeaderboardEntry instance) =>
+    <String, dynamic>{
+      'rank': instance.rank,
+      'nickname': instance.nickname,
+      'correctCount': instance.correctCount,
+    };
 
-_$LeaderboardResponseImpl _$$LeaderboardResponseImplFromJson(
-  Map<String, dynamic> json,
-) => _$LeaderboardResponseImpl(
-  date: json['date'] as String?,
-  entries:
-      (json['entries'] as List<dynamic>?)
-          ?.map((e) => LeaderboardEntry.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
-  myEntry: json['myEntry'] == null
-      ? null
-      : LeaderboardEntry.fromJson(json['myEntry'] as Map<String, dynamic>),
-  totalParticipants: (json['totalParticipants'] as num?)?.toInt() ?? 0,
-);
+_LeaderboardResponse _$LeaderboardResponseFromJson(Map<String, dynamic> json) =>
+    _LeaderboardResponse(
+      date: json['date'] as String?,
+      entries:
+          (json['entries'] as List<dynamic>?)
+              ?.map((e) => LeaderboardEntry.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+      myEntry: json['myEntry'] == null
+          ? null
+          : LeaderboardEntry.fromJson(json['myEntry'] as Map<String, dynamic>),
+      totalParticipants: (json['totalParticipants'] as num?)?.toInt() ?? 0,
+    );
 
-Map<String, dynamic> _$$LeaderboardResponseImplToJson(
-  _$LeaderboardResponseImpl instance,
+Map<String, dynamic> _$LeaderboardResponseToJson(
+  _LeaderboardResponse instance,
 ) => <String, dynamic>{
   'date': instance.date,
   'entries': instance.entries,

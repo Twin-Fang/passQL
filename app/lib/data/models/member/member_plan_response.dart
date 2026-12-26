@@ -16,7 +16,7 @@ enum MemberPlanType {
 /// GET /members/me/plan 응답 (구매 확인 응답도 같은 형태)
 /// 기본값 = 결제 꺼짐 + 무료: 잠금 UI 를 그리지 않는 안전한 상태
 @freezed
-class MemberPlanResponse with _$MemberPlanResponse {
+abstract class MemberPlanResponse with _$MemberPlanResponse {
   const factory MemberPlanResponse({
     // 서버 결제 스위치 (false 면 서버가 모든 회원을 프로처럼 취급)
     @Default(false) bool isBillingEnabled,
@@ -50,7 +50,7 @@ class MemberPlanResponse with _$MemberPlanResponse {
 
 /// 오늘 받은 무료 한도 보너스 3종: 오늘의 세트 완료, 세트 정답률, 광고 시청 (#808)
 @freezed
-class DailyFreeBonus with _$DailyFreeBonus {
+abstract class DailyFreeBonus with _$DailyFreeBonus {
   const DailyFreeBonus._();
 
   const factory DailyFreeBonus({
@@ -75,7 +75,7 @@ class DailyFreeBonus with _$DailyFreeBonus {
 
 /// 이용권 1종: 스토어 상품 ID, 이용 일수, 지금 사면 될 만료일 (KST)
 @freezed
-class PassOption with _$PassOption {
+abstract class PassOption with _$PassOption {
   const factory PassOption({
     // Play 일회성 상품 ID (예: pro_pass_3m)
     required String productId,

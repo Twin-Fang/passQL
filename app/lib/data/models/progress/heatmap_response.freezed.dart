@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,368 +9,544 @@ part of 'heatmap_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
-HeatmapEntry _$HeatmapEntryFromJson(Map<String, dynamic> json) {
-  return _HeatmapEntry.fromJson(json);
-}
 
 /// @nodoc
 mixin _$HeatmapEntry {
-  String get date => throw _privateConstructorUsedError;
-  int get solvedCount => throw _privateConstructorUsedError;
-  int get correctCount => throw _privateConstructorUsedError;
+
+ String get date; int get solvedCount; int get correctCount;
+/// Create a copy of HeatmapEntry
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HeatmapEntryCopyWith<HeatmapEntry> get copyWith => _$HeatmapEntryCopyWithImpl<HeatmapEntry>(this as HeatmapEntry, _$identity);
 
   /// Serializes this HeatmapEntry to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of HeatmapEntry
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $HeatmapEntryCopyWith<HeatmapEntry> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HeatmapEntry&&(identical(other.date, date) || other.date == date)&&(identical(other.solvedCount, solvedCount) || other.solvedCount == solvedCount)&&(identical(other.correctCount, correctCount) || other.correctCount == correctCount));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,date,solvedCount,correctCount);
+
+@override
+String toString() {
+  return 'HeatmapEntry(date: $date, solvedCount: $solvedCount, correctCount: $correctCount)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $HeatmapEntryCopyWith<$Res> {
-  factory $HeatmapEntryCopyWith(
-    HeatmapEntry value,
-    $Res Function(HeatmapEntry) then,
-  ) = _$HeatmapEntryCopyWithImpl<$Res, HeatmapEntry>;
-  @useResult
-  $Res call({String date, int solvedCount, int correctCount});
-}
+abstract mixin class $HeatmapEntryCopyWith<$Res>  {
+  factory $HeatmapEntryCopyWith(HeatmapEntry value, $Res Function(HeatmapEntry) _then) = _$HeatmapEntryCopyWithImpl;
+@useResult
+$Res call({
+ String date, int solvedCount, int correctCount
+});
 
+
+
+
+}
 /// @nodoc
-class _$HeatmapEntryCopyWithImpl<$Res, $Val extends HeatmapEntry>
+class _$HeatmapEntryCopyWithImpl<$Res>
     implements $HeatmapEntryCopyWith<$Res> {
-  _$HeatmapEntryCopyWithImpl(this._value, this._then);
+  _$HeatmapEntryCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final HeatmapEntry _self;
+  final $Res Function(HeatmapEntry) _then;
 
-  /// Create a copy of HeatmapEntry
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? date = null,
-    Object? solvedCount = null,
-    Object? correctCount = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            date: null == date
-                ? _value.date
-                : date // ignore: cast_nullable_to_non_nullable
-                      as String,
-            solvedCount: null == solvedCount
-                ? _value.solvedCount
-                : solvedCount // ignore: cast_nullable_to_non_nullable
-                      as int,
-            correctCount: null == correctCount
-                ? _value.correctCount
-                : correctCount // ignore: cast_nullable_to_non_nullable
-                      as int,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of HeatmapEntry
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? solvedCount = null,Object? correctCount = null,}) {
+  return _then(_self.copyWith(
+date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as String,solvedCount: null == solvedCount ? _self.solvedCount : solvedCount // ignore: cast_nullable_to_non_nullable
+as int,correctCount: null == correctCount ? _self.correctCount : correctCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
 }
 
-/// @nodoc
-abstract class _$$HeatmapEntryImplCopyWith<$Res>
-    implements $HeatmapEntryCopyWith<$Res> {
-  factory _$$HeatmapEntryImplCopyWith(
-    _$HeatmapEntryImpl value,
-    $Res Function(_$HeatmapEntryImpl) then,
-  ) = __$$HeatmapEntryImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String date, int solvedCount, int correctCount});
 }
 
-/// @nodoc
-class __$$HeatmapEntryImplCopyWithImpl<$Res>
-    extends _$HeatmapEntryCopyWithImpl<$Res, _$HeatmapEntryImpl>
-    implements _$$HeatmapEntryImplCopyWith<$Res> {
-  __$$HeatmapEntryImplCopyWithImpl(
-    _$HeatmapEntryImpl _value,
-    $Res Function(_$HeatmapEntryImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of HeatmapEntry
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? date = null,
-    Object? solvedCount = null,
-    Object? correctCount = null,
-  }) {
-    return _then(
-      _$HeatmapEntryImpl(
-        date: null == date
-            ? _value.date
-            : date // ignore: cast_nullable_to_non_nullable
-                  as String,
-        solvedCount: null == solvedCount
-            ? _value.solvedCount
-            : solvedCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-        correctCount: null == correctCount
-            ? _value.correctCount
-            : correctCount // ignore: cast_nullable_to_non_nullable
-                  as int,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [HeatmapEntry].
+extension HeatmapEntryPatterns on HeatmapEntry {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _HeatmapEntry value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _HeatmapEntry() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _HeatmapEntry value)  $default,){
+final _that = this;
+switch (_that) {
+case _HeatmapEntry():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _HeatmapEntry value)?  $default,){
+final _that = this;
+switch (_that) {
+case _HeatmapEntry() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String date,  int solvedCount,  int correctCount)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _HeatmapEntry() when $default != null:
+return $default(_that.date,_that.solvedCount,_that.correctCount);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String date,  int solvedCount,  int correctCount)  $default,) {final _that = this;
+switch (_that) {
+case _HeatmapEntry():
+return $default(_that.date,_that.solvedCount,_that.correctCount);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String date,  int solvedCount,  int correctCount)?  $default,) {final _that = this;
+switch (_that) {
+case _HeatmapEntry() when $default != null:
+return $default(_that.date,_that.solvedCount,_that.correctCount);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$HeatmapEntryImpl implements _HeatmapEntry {
-  const _$HeatmapEntryImpl({
-    required this.date,
-    required this.solvedCount,
-    required this.correctCount,
-  });
 
-  factory _$HeatmapEntryImpl.fromJson(Map<String, dynamic> json) =>
-      _$$HeatmapEntryImplFromJson(json);
+class _HeatmapEntry implements HeatmapEntry {
+  const _HeatmapEntry({required this.date, required this.solvedCount, required this.correctCount});
+  factory _HeatmapEntry.fromJson(Map<String, dynamic> json) => _$HeatmapEntryFromJson(json);
 
-  @override
-  final String date;
-  @override
-  final int solvedCount;
-  @override
-  final int correctCount;
+@override final  String date;
+@override final  int solvedCount;
+@override final  int correctCount;
 
-  @override
-  String toString() {
-    return 'HeatmapEntry(date: $date, solvedCount: $solvedCount, correctCount: $correctCount)';
-  }
+/// Create a copy of HeatmapEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$HeatmapEntryCopyWith<_HeatmapEntry> get copyWith => __$HeatmapEntryCopyWithImpl<_HeatmapEntry>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$HeatmapEntryImpl &&
-            (identical(other.date, date) || other.date == date) &&
-            (identical(other.solvedCount, solvedCount) ||
-                other.solvedCount == solvedCount) &&
-            (identical(other.correctCount, correctCount) ||
-                other.correctCount == correctCount));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, date, solvedCount, correctCount);
-
-  /// Create a copy of HeatmapEntry
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$HeatmapEntryImplCopyWith<_$HeatmapEntryImpl> get copyWith =>
-      __$$HeatmapEntryImplCopyWithImpl<_$HeatmapEntryImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$HeatmapEntryImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$HeatmapEntryToJson(this, );
 }
 
-abstract class _HeatmapEntry implements HeatmapEntry {
-  const factory _HeatmapEntry({
-    required final String date,
-    required final int solvedCount,
-    required final int correctCount,
-  }) = _$HeatmapEntryImpl;
-
-  factory _HeatmapEntry.fromJson(Map<String, dynamic> json) =
-      _$HeatmapEntryImpl.fromJson;
-
-  @override
-  String get date;
-  @override
-  int get solvedCount;
-  @override
-  int get correctCount;
-
-  /// Create a copy of HeatmapEntry
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$HeatmapEntryImplCopyWith<_$HeatmapEntryImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HeatmapEntry&&(identical(other.date, date) || other.date == date)&&(identical(other.solvedCount, solvedCount) || other.solvedCount == solvedCount)&&(identical(other.correctCount, correctCount) || other.correctCount == correctCount));
 }
 
-HeatmapResponse _$HeatmapResponseFromJson(Map<String, dynamic> json) {
-  return _HeatmapResponse.fromJson(json);
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,date,solvedCount,correctCount);
+
+@override
+String toString() {
+  return 'HeatmapEntry(date: $date, solvedCount: $solvedCount, correctCount: $correctCount)';
 }
+
+
+}
+
+/// @nodoc
+abstract mixin class _$HeatmapEntryCopyWith<$Res> implements $HeatmapEntryCopyWith<$Res> {
+  factory _$HeatmapEntryCopyWith(_HeatmapEntry value, $Res Function(_HeatmapEntry) _then) = __$HeatmapEntryCopyWithImpl;
+@override @useResult
+$Res call({
+ String date, int solvedCount, int correctCount
+});
+
+
+
+
+}
+/// @nodoc
+class __$HeatmapEntryCopyWithImpl<$Res>
+    implements _$HeatmapEntryCopyWith<$Res> {
+  __$HeatmapEntryCopyWithImpl(this._self, this._then);
+
+  final _HeatmapEntry _self;
+  final $Res Function(_HeatmapEntry) _then;
+
+/// Create a copy of HeatmapEntry
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? date = null,Object? solvedCount = null,Object? correctCount = null,}) {
+  return _then(_HeatmapEntry(
+date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as String,solvedCount: null == solvedCount ? _self.solvedCount : solvedCount // ignore: cast_nullable_to_non_nullable
+as int,correctCount: null == correctCount ? _self.correctCount : correctCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$HeatmapResponse {
-  List<HeatmapEntry> get entries => throw _privateConstructorUsedError;
+
+ List<HeatmapEntry> get entries;
+/// Create a copy of HeatmapResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HeatmapResponseCopyWith<HeatmapResponse> get copyWith => _$HeatmapResponseCopyWithImpl<HeatmapResponse>(this as HeatmapResponse, _$identity);
 
   /// Serializes this HeatmapResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of HeatmapResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $HeatmapResponseCopyWith<HeatmapResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HeatmapResponse&&const DeepCollectionEquality().equals(other.entries, entries));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(entries));
+
+@override
+String toString() {
+  return 'HeatmapResponse(entries: $entries)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $HeatmapResponseCopyWith<$Res> {
-  factory $HeatmapResponseCopyWith(
-    HeatmapResponse value,
-    $Res Function(HeatmapResponse) then,
-  ) = _$HeatmapResponseCopyWithImpl<$Res, HeatmapResponse>;
-  @useResult
-  $Res call({List<HeatmapEntry> entries});
-}
+abstract mixin class $HeatmapResponseCopyWith<$Res>  {
+  factory $HeatmapResponseCopyWith(HeatmapResponse value, $Res Function(HeatmapResponse) _then) = _$HeatmapResponseCopyWithImpl;
+@useResult
+$Res call({
+ List<HeatmapEntry> entries
+});
 
+
+
+
+}
 /// @nodoc
-class _$HeatmapResponseCopyWithImpl<$Res, $Val extends HeatmapResponse>
+class _$HeatmapResponseCopyWithImpl<$Res>
     implements $HeatmapResponseCopyWith<$Res> {
-  _$HeatmapResponseCopyWithImpl(this._value, this._then);
+  _$HeatmapResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final HeatmapResponse _self;
+  final $Res Function(HeatmapResponse) _then;
 
-  /// Create a copy of HeatmapResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? entries = null}) {
-    return _then(
-      _value.copyWith(
-            entries: null == entries
-                ? _value.entries
-                : entries // ignore: cast_nullable_to_non_nullable
-                      as List<HeatmapEntry>,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of HeatmapResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? entries = null,}) {
+  return _then(_self.copyWith(
+entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
+as List<HeatmapEntry>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$HeatmapResponseImplCopyWith<$Res>
-    implements $HeatmapResponseCopyWith<$Res> {
-  factory _$$HeatmapResponseImplCopyWith(
-    _$HeatmapResponseImpl value,
-    $Res Function(_$HeatmapResponseImpl) then,
-  ) = __$$HeatmapResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({List<HeatmapEntry> entries});
 }
 
-/// @nodoc
-class __$$HeatmapResponseImplCopyWithImpl<$Res>
-    extends _$HeatmapResponseCopyWithImpl<$Res, _$HeatmapResponseImpl>
-    implements _$$HeatmapResponseImplCopyWith<$Res> {
-  __$$HeatmapResponseImplCopyWithImpl(
-    _$HeatmapResponseImpl _value,
-    $Res Function(_$HeatmapResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of HeatmapResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? entries = null}) {
-    return _then(
-      _$HeatmapResponseImpl(
-        entries: null == entries
-            ? _value._entries
-            : entries // ignore: cast_nullable_to_non_nullable
-                  as List<HeatmapEntry>,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [HeatmapResponse].
+extension HeatmapResponsePatterns on HeatmapResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _HeatmapResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _HeatmapResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _HeatmapResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _HeatmapResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _HeatmapResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _HeatmapResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<HeatmapEntry> entries)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _HeatmapResponse() when $default != null:
+return $default(_that.entries);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<HeatmapEntry> entries)  $default,) {final _that = this;
+switch (_that) {
+case _HeatmapResponse():
+return $default(_that.entries);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<HeatmapEntry> entries)?  $default,) {final _that = this;
+switch (_that) {
+case _HeatmapResponse() when $default != null:
+return $default(_that.entries);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$HeatmapResponseImpl implements _HeatmapResponse {
-  const _$HeatmapResponseImpl({final List<HeatmapEntry> entries = const []})
-    : _entries = entries;
 
-  factory _$HeatmapResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$HeatmapResponseImplFromJson(json);
+class _HeatmapResponse implements HeatmapResponse {
+  const _HeatmapResponse({final  List<HeatmapEntry> entries = const []}): _entries = entries;
+  factory _HeatmapResponse.fromJson(Map<String, dynamic> json) => _$HeatmapResponseFromJson(json);
 
-  final List<HeatmapEntry> _entries;
-  @override
-  @JsonKey()
-  List<HeatmapEntry> get entries {
-    if (_entries is EqualUnmodifiableListView) return _entries;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_entries);
-  }
-
-  @override
-  String toString() {
-    return 'HeatmapResponse(entries: $entries)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$HeatmapResponseImpl &&
-            const DeepCollectionEquality().equals(other._entries, _entries));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(_entries));
-
-  /// Create a copy of HeatmapResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$HeatmapResponseImplCopyWith<_$HeatmapResponseImpl> get copyWith =>
-      __$$HeatmapResponseImplCopyWithImpl<_$HeatmapResponseImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$HeatmapResponseImplToJson(this);
-  }
+ final  List<HeatmapEntry> _entries;
+@override@JsonKey() List<HeatmapEntry> get entries {
+  if (_entries is EqualUnmodifiableListView) return _entries;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_entries);
 }
 
-abstract class _HeatmapResponse implements HeatmapResponse {
-  const factory _HeatmapResponse({final List<HeatmapEntry> entries}) =
-      _$HeatmapResponseImpl;
 
-  factory _HeatmapResponse.fromJson(Map<String, dynamic> json) =
-      _$HeatmapResponseImpl.fromJson;
+/// Create a copy of HeatmapResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$HeatmapResponseCopyWith<_HeatmapResponse> get copyWith => __$HeatmapResponseCopyWithImpl<_HeatmapResponse>(this, _$identity);
 
-  @override
-  List<HeatmapEntry> get entries;
-
-  /// Create a copy of HeatmapResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$HeatmapResponseImplCopyWith<_$HeatmapResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$HeatmapResponseToJson(this, );
 }
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HeatmapResponse&&const DeepCollectionEquality().equals(other._entries, _entries));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_entries));
+
+@override
+String toString() {
+  return 'HeatmapResponse(entries: $entries)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$HeatmapResponseCopyWith<$Res> implements $HeatmapResponseCopyWith<$Res> {
+  factory _$HeatmapResponseCopyWith(_HeatmapResponse value, $Res Function(_HeatmapResponse) _then) = __$HeatmapResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ List<HeatmapEntry> entries
+});
+
+
+
+
+}
+/// @nodoc
+class __$HeatmapResponseCopyWithImpl<$Res>
+    implements _$HeatmapResponseCopyWith<$Res> {
+  __$HeatmapResponseCopyWithImpl(this._self, this._then);
+
+  final _HeatmapResponse _self;
+  final $Res Function(_HeatmapResponse) _then;
+
+/// Create a copy of HeatmapResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? entries = null,}) {
+  return _then(_HeatmapResponse(
+entries: null == entries ? _self._entries : entries // ignore: cast_nullable_to_non_nullable
+as List<HeatmapEntry>,
+  ));
+}
+
+
+}
+
+// dart format on

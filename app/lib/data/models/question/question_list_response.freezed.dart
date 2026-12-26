@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,273 +9,287 @@ part of 'question_list_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
-QuestionListResponse _$QuestionListResponseFromJson(Map<String, dynamic> json) {
-  return _QuestionListResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$QuestionListResponse {
-  List<QuestionSummary> get content => throw _privateConstructorUsedError;
-  int get totalElements => throw _privateConstructorUsedError;
-  int get totalPages => throw _privateConstructorUsedError;
-  int get number => throw _privateConstructorUsedError;
-  bool get last => throw _privateConstructorUsedError;
+
+ List<QuestionSummary> get content; int get totalElements; int get totalPages; int get number; bool get last;
+/// Create a copy of QuestionListResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$QuestionListResponseCopyWith<QuestionListResponse> get copyWith => _$QuestionListResponseCopyWithImpl<QuestionListResponse>(this as QuestionListResponse, _$identity);
 
   /// Serializes this QuestionListResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of QuestionListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $QuestionListResponseCopyWith<QuestionListResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuestionListResponse&&const DeepCollectionEquality().equals(other.content, content)&&(identical(other.totalElements, totalElements) || other.totalElements == totalElements)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.number, number) || other.number == number)&&(identical(other.last, last) || other.last == last));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(content),totalElements,totalPages,number,last);
+
+@override
+String toString() {
+  return 'QuestionListResponse(content: $content, totalElements: $totalElements, totalPages: $totalPages, number: $number, last: $last)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $QuestionListResponseCopyWith<$Res> {
-  factory $QuestionListResponseCopyWith(
-    QuestionListResponse value,
-    $Res Function(QuestionListResponse) then,
-  ) = _$QuestionListResponseCopyWithImpl<$Res, QuestionListResponse>;
-  @useResult
-  $Res call({
-    List<QuestionSummary> content,
-    int totalElements,
-    int totalPages,
-    int number,
-    bool last,
-  });
-}
+abstract mixin class $QuestionListResponseCopyWith<$Res>  {
+  factory $QuestionListResponseCopyWith(QuestionListResponse value, $Res Function(QuestionListResponse) _then) = _$QuestionListResponseCopyWithImpl;
+@useResult
+$Res call({
+ List<QuestionSummary> content, int totalElements, int totalPages, int number, bool last
+});
 
+
+
+
+}
 /// @nodoc
-class _$QuestionListResponseCopyWithImpl<
-  $Res,
-  $Val extends QuestionListResponse
->
+class _$QuestionListResponseCopyWithImpl<$Res>
     implements $QuestionListResponseCopyWith<$Res> {
-  _$QuestionListResponseCopyWithImpl(this._value, this._then);
+  _$QuestionListResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final QuestionListResponse _self;
+  final $Res Function(QuestionListResponse) _then;
 
-  /// Create a copy of QuestionListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? content = null,
-    Object? totalElements = null,
-    Object? totalPages = null,
-    Object? number = null,
-    Object? last = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            content: null == content
-                ? _value.content
-                : content // ignore: cast_nullable_to_non_nullable
-                      as List<QuestionSummary>,
-            totalElements: null == totalElements
-                ? _value.totalElements
-                : totalElements // ignore: cast_nullable_to_non_nullable
-                      as int,
-            totalPages: null == totalPages
-                ? _value.totalPages
-                : totalPages // ignore: cast_nullable_to_non_nullable
-                      as int,
-            number: null == number
-                ? _value.number
-                : number // ignore: cast_nullable_to_non_nullable
-                      as int,
-            last: null == last
-                ? _value.last
-                : last // ignore: cast_nullable_to_non_nullable
-                      as bool,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of QuestionListResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? content = null,Object? totalElements = null,Object? totalPages = null,Object? number = null,Object? last = null,}) {
+  return _then(_self.copyWith(
+content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as List<QuestionSummary>,totalElements: null == totalElements ? _self.totalElements : totalElements // ignore: cast_nullable_to_non_nullable
+as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
+as int,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
+as int,last: null == last ? _self.last : last // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
 }
 
-/// @nodoc
-abstract class _$$QuestionListResponseImplCopyWith<$Res>
-    implements $QuestionListResponseCopyWith<$Res> {
-  factory _$$QuestionListResponseImplCopyWith(
-    _$QuestionListResponseImpl value,
-    $Res Function(_$QuestionListResponseImpl) then,
-  ) = __$$QuestionListResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({
-    List<QuestionSummary> content,
-    int totalElements,
-    int totalPages,
-    int number,
-    bool last,
-  });
 }
 
-/// @nodoc
-class __$$QuestionListResponseImplCopyWithImpl<$Res>
-    extends _$QuestionListResponseCopyWithImpl<$Res, _$QuestionListResponseImpl>
-    implements _$$QuestionListResponseImplCopyWith<$Res> {
-  __$$QuestionListResponseImplCopyWithImpl(
-    _$QuestionListResponseImpl _value,
-    $Res Function(_$QuestionListResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of QuestionListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? content = null,
-    Object? totalElements = null,
-    Object? totalPages = null,
-    Object? number = null,
-    Object? last = null,
-  }) {
-    return _then(
-      _$QuestionListResponseImpl(
-        content: null == content
-            ? _value._content
-            : content // ignore: cast_nullable_to_non_nullable
-                  as List<QuestionSummary>,
-        totalElements: null == totalElements
-            ? _value.totalElements
-            : totalElements // ignore: cast_nullable_to_non_nullable
-                  as int,
-        totalPages: null == totalPages
-            ? _value.totalPages
-            : totalPages // ignore: cast_nullable_to_non_nullable
-                  as int,
-        number: null == number
-            ? _value.number
-            : number // ignore: cast_nullable_to_non_nullable
-                  as int,
-        last: null == last
-            ? _value.last
-            : last // ignore: cast_nullable_to_non_nullable
-                  as bool,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [QuestionListResponse].
+extension QuestionListResponsePatterns on QuestionListResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _QuestionListResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _QuestionListResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _QuestionListResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _QuestionListResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _QuestionListResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _QuestionListResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<QuestionSummary> content,  int totalElements,  int totalPages,  int number,  bool last)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _QuestionListResponse() when $default != null:
+return $default(_that.content,_that.totalElements,_that.totalPages,_that.number,_that.last);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<QuestionSummary> content,  int totalElements,  int totalPages,  int number,  bool last)  $default,) {final _that = this;
+switch (_that) {
+case _QuestionListResponse():
+return $default(_that.content,_that.totalElements,_that.totalPages,_that.number,_that.last);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<QuestionSummary> content,  int totalElements,  int totalPages,  int number,  bool last)?  $default,) {final _that = this;
+switch (_that) {
+case _QuestionListResponse() when $default != null:
+return $default(_that.content,_that.totalElements,_that.totalPages,_that.number,_that.last);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$QuestionListResponseImpl implements _QuestionListResponse {
-  const _$QuestionListResponseImpl({
-    required final List<QuestionSummary> content,
-    required this.totalElements,
-    required this.totalPages,
-    required this.number,
-    required this.last,
-  }) : _content = content;
 
-  factory _$QuestionListResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$QuestionListResponseImplFromJson(json);
+class _QuestionListResponse implements QuestionListResponse {
+  const _QuestionListResponse({required final  List<QuestionSummary> content, required this.totalElements, required this.totalPages, required this.number, required this.last}): _content = content;
+  factory _QuestionListResponse.fromJson(Map<String, dynamic> json) => _$QuestionListResponseFromJson(json);
 
-  final List<QuestionSummary> _content;
-  @override
-  List<QuestionSummary> get content {
-    if (_content is EqualUnmodifiableListView) return _content;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_content);
-  }
-
-  @override
-  final int totalElements;
-  @override
-  final int totalPages;
-  @override
-  final int number;
-  @override
-  final bool last;
-
-  @override
-  String toString() {
-    return 'QuestionListResponse(content: $content, totalElements: $totalElements, totalPages: $totalPages, number: $number, last: $last)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$QuestionListResponseImpl &&
-            const DeepCollectionEquality().equals(other._content, _content) &&
-            (identical(other.totalElements, totalElements) ||
-                other.totalElements == totalElements) &&
-            (identical(other.totalPages, totalPages) ||
-                other.totalPages == totalPages) &&
-            (identical(other.number, number) || other.number == number) &&
-            (identical(other.last, last) || other.last == last));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(_content),
-    totalElements,
-    totalPages,
-    number,
-    last,
-  );
-
-  /// Create a copy of QuestionListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$QuestionListResponseImplCopyWith<_$QuestionListResponseImpl>
-  get copyWith =>
-      __$$QuestionListResponseImplCopyWithImpl<_$QuestionListResponseImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$QuestionListResponseImplToJson(this);
-  }
+ final  List<QuestionSummary> _content;
+@override List<QuestionSummary> get content {
+  if (_content is EqualUnmodifiableListView) return _content;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_content);
 }
 
-abstract class _QuestionListResponse implements QuestionListResponse {
-  const factory _QuestionListResponse({
-    required final List<QuestionSummary> content,
-    required final int totalElements,
-    required final int totalPages,
-    required final int number,
-    required final bool last,
-  }) = _$QuestionListResponseImpl;
+@override final  int totalElements;
+@override final  int totalPages;
+@override final  int number;
+@override final  bool last;
 
-  factory _QuestionListResponse.fromJson(Map<String, dynamic> json) =
-      _$QuestionListResponseImpl.fromJson;
+/// Create a copy of QuestionListResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$QuestionListResponseCopyWith<_QuestionListResponse> get copyWith => __$QuestionListResponseCopyWithImpl<_QuestionListResponse>(this, _$identity);
 
-  @override
-  List<QuestionSummary> get content;
-  @override
-  int get totalElements;
-  @override
-  int get totalPages;
-  @override
-  int get number;
-  @override
-  bool get last;
-
-  /// Create a copy of QuestionListResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$QuestionListResponseImplCopyWith<_$QuestionListResponseImpl>
-  get copyWith => throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$QuestionListResponseToJson(this, );
 }
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuestionListResponse&&const DeepCollectionEquality().equals(other._content, _content)&&(identical(other.totalElements, totalElements) || other.totalElements == totalElements)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.number, number) || other.number == number)&&(identical(other.last, last) || other.last == last));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_content),totalElements,totalPages,number,last);
+
+@override
+String toString() {
+  return 'QuestionListResponse(content: $content, totalElements: $totalElements, totalPages: $totalPages, number: $number, last: $last)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$QuestionListResponseCopyWith<$Res> implements $QuestionListResponseCopyWith<$Res> {
+  factory _$QuestionListResponseCopyWith(_QuestionListResponse value, $Res Function(_QuestionListResponse) _then) = __$QuestionListResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ List<QuestionSummary> content, int totalElements, int totalPages, int number, bool last
+});
+
+
+
+
+}
+/// @nodoc
+class __$QuestionListResponseCopyWithImpl<$Res>
+    implements _$QuestionListResponseCopyWith<$Res> {
+  __$QuestionListResponseCopyWithImpl(this._self, this._then);
+
+  final _QuestionListResponse _self;
+  final $Res Function(_QuestionListResponse) _then;
+
+/// Create a copy of QuestionListResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? content = null,Object? totalElements = null,Object? totalPages = null,Object? number = null,Object? last = null,}) {
+  return _then(_QuestionListResponse(
+content: null == content ? _self._content : content // ignore: cast_nullable_to_non_nullable
+as List<QuestionSummary>,totalElements: null == totalElements ? _self.totalElements : totalElements // ignore: cast_nullable_to_non_nullable
+as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
+as int,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
+as int,last: null == last ? _self.last : last // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+// dart format on

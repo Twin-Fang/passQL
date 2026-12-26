@@ -6,9 +6,9 @@ part of 'topic_analysis_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$TopicAnalysisResponseImpl _$$TopicAnalysisResponseImplFromJson(
+_TopicAnalysisResponse _$TopicAnalysisResponseFromJson(
   Map<String, dynamic> json,
-) => _$TopicAnalysisResponseImpl(
+) => _TopicAnalysisResponse(
   topicStats:
       (json['topicStats'] as List<dynamic>?)
           ?.map((e) => TopicStat.fromJson(e as Map<String, dynamic>))
@@ -16,6 +16,6 @@ _$TopicAnalysisResponseImpl _$$TopicAnalysisResponseImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$TopicAnalysisResponseImplToJson(
-  _$TopicAnalysisResponseImpl instance,
+Map<String, dynamic> _$TopicAnalysisResponseToJson(
+  _TopicAnalysisResponse instance,
 ) => <String, dynamic>{'topicStats': instance.topicStats};

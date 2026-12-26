@@ -5,7 +5,7 @@ part 'ai_result.g.dart';
 
 /// AI 해설 텍스트 응답.
 @freezed
-class AiResult with _$AiResult {
+abstract class AiResult with _$AiResult {
   const factory AiResult({
     required String text,
     int? promptVersion,

@@ -10,7 +10,7 @@ part 'exam_answer_sheet_models.g.dart';
 
 /// 답안 제출 (POST .../sheets, #1075): 기기 토큰·답안 50자('0' 모름, '1'~'4')·출처 APP
 @freezed
-class ExamAnswerSheetSubmitRequest with _$ExamAnswerSheetSubmitRequest {
+abstract class ExamAnswerSheetSubmitRequest with _$ExamAnswerSheetSubmitRequest {
   const factory ExamAnswerSheetSubmitRequest({
     required String clientToken,
     required String answers,
@@ -23,7 +23,7 @@ class ExamAnswerSheetSubmitRequest with _$ExamAnswerSheetSubmitRequest {
 
 /// 내 답안지 (POST 제출 응답·GET .../sheets/{clientToken} 공용, 없으면 404 EXAM_ANSWER_SHEET_NOT_FOUND)
 @freezed
-class ExamAnswerSheetResponse with _$ExamAnswerSheetResponse {
+abstract class ExamAnswerSheetResponse with _$ExamAnswerSheetResponse {
   const factory ExamAnswerSheetResponse({
     required String certType,
     required int roundNumber,
@@ -39,7 +39,7 @@ class ExamAnswerSheetResponse with _$ExamAnswerSheetResponse {
 
 /// 서버 채점 결과: 과목 2개·총점·점수 범위·판정·상위 %·문항별 정오
 @freezed
-class ExamAnswerGradingResponse with _$ExamAnswerGradingResponse {
+abstract class ExamAnswerGradingResponse with _$ExamAnswerGradingResponse {
   const factory ExamAnswerGradingResponse({
     required ExamAnswerSubjectScoreResponse subject1,
     required ExamAnswerSubjectScoreResponse subject2,
@@ -59,7 +59,7 @@ class ExamAnswerGradingResponse with _$ExamAnswerGradingResponse {
 
 /// 과목 점수: 점수·만점·과락
 @freezed
-class ExamAnswerSubjectScoreResponse with _$ExamAnswerSubjectScoreResponse {
+abstract class ExamAnswerSubjectScoreResponse with _$ExamAnswerSubjectScoreResponse {
   const factory ExamAnswerSubjectScoreResponse({
     required int score,
     required int max,
@@ -72,7 +72,7 @@ class ExamAnswerSubjectScoreResponse with _$ExamAnswerSubjectScoreResponse {
 
 /// 점수 범위 (갈림·미확정을 틀림/맞음 가정)
 @freezed
-class ExamAnswerScoreRangeResponse with _$ExamAnswerScoreRangeResponse {
+abstract class ExamAnswerScoreRangeResponse with _$ExamAnswerScoreRangeResponse {
   const factory ExamAnswerScoreRangeResponse({
     required int min,
     required int max,
@@ -84,7 +84,7 @@ class ExamAnswerScoreRangeResponse with _$ExamAnswerScoreRangeResponse {
 
 /// 문항 정오: 내 답(0 모름)·표시 정답·정오(표시 정답 없으면 null)
 @freezed
-class ExamAnswerQuestionResultResponse with _$ExamAnswerQuestionResultResponse {
+abstract class ExamAnswerQuestionResultResponse with _$ExamAnswerQuestionResultResponse {
   const factory ExamAnswerQuestionResultResponse({
     required int questionNo,
     @Default(0) int myAnswer,

@@ -6,19 +6,18 @@ part of 'ox_quiz_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$OxCardItemImpl _$$OxCardItemImplFromJson(Map<String, dynamic> json) =>
-    _$OxCardItemImpl(
-      cardKey: json['cardKey'] as String,
-      conceptUuid: json['conceptUuid'] as String? ?? '',
-      conceptTitle: json['conceptTitle'] as String? ?? '',
-      topicName: json['topicName'] as String? ?? '',
-      statement: json['statement'] as String,
-      isTrue: json['isTrue'] as bool? ?? false,
-      reason: json['reason'] as String? ?? '',
-      box: (json['box'] as num?)?.toInt(),
-    );
+_OxCardItem _$OxCardItemFromJson(Map<String, dynamic> json) => _OxCardItem(
+  cardKey: json['cardKey'] as String,
+  conceptUuid: json['conceptUuid'] as String? ?? '',
+  conceptTitle: json['conceptTitle'] as String? ?? '',
+  topicName: json['topicName'] as String? ?? '',
+  statement: json['statement'] as String,
+  isTrue: json['isTrue'] as bool? ?? false,
+  reason: json['reason'] as String? ?? '',
+  box: (json['box'] as num?)?.toInt(),
+);
 
-Map<String, dynamic> _$$OxCardItemImplToJson(_$OxCardItemImpl instance) =>
+Map<String, dynamic> _$OxCardItemToJson(_OxCardItem instance) =>
     <String, dynamic>{
       'cardKey': instance.cardKey,
       'conceptUuid': instance.conceptUuid,
@@ -30,64 +29,58 @@ Map<String, dynamic> _$$OxCardItemImplToJson(_$OxCardItemImpl instance) =>
       'box': instance.box,
     };
 
-_$OxCardSetResponseImpl _$$OxCardSetResponseImplFromJson(
-  Map<String, dynamic> json,
-) => _$OxCardSetResponseImpl(
-  cards:
-      (json['cards'] as List<dynamic>?)
-          ?.map((e) => OxCardItem.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
-  dueCardCount: (json['dueCardCount'] as num?)?.toInt() ?? 0,
-  newCardCount: (json['newCardCount'] as num?)?.toInt() ?? 0,
-  todayAnsweredCount: (json['todayAnsweredCount'] as num?)?.toInt() ?? 0,
-  dailyGoalCount: (json['dailyGoalCount'] as num?)?.toInt() ?? 0,
-  hasLockedTopics: json['hasLockedTopics'] as bool? ?? false,
-);
+_OxCardSetResponse _$OxCardSetResponseFromJson(Map<String, dynamic> json) =>
+    _OxCardSetResponse(
+      cards:
+          (json['cards'] as List<dynamic>?)
+              ?.map((e) => OxCardItem.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+      dueCardCount: (json['dueCardCount'] as num?)?.toInt() ?? 0,
+      newCardCount: (json['newCardCount'] as num?)?.toInt() ?? 0,
+      todayAnsweredCount: (json['todayAnsweredCount'] as num?)?.toInt() ?? 0,
+      dailyGoalCount: (json['dailyGoalCount'] as num?)?.toInt() ?? 0,
+      hasLockedTopics: json['hasLockedTopics'] as bool? ?? false,
+    );
 
-Map<String, dynamic> _$$OxCardSetResponseImplToJson(
-  _$OxCardSetResponseImpl instance,
-) => <String, dynamic>{
-  'cards': instance.cards,
-  'dueCardCount': instance.dueCardCount,
-  'newCardCount': instance.newCardCount,
-  'todayAnsweredCount': instance.todayAnsweredCount,
-  'dailyGoalCount': instance.dailyGoalCount,
-  'hasLockedTopics': instance.hasLockedTopics,
-};
+Map<String, dynamic> _$OxCardSetResponseToJson(_OxCardSetResponse instance) =>
+    <String, dynamic>{
+      'cards': instance.cards,
+      'dueCardCount': instance.dueCardCount,
+      'newCardCount': instance.newCardCount,
+      'todayAnsweredCount': instance.todayAnsweredCount,
+      'dailyGoalCount': instance.dailyGoalCount,
+      'hasLockedTopics': instance.hasLockedTopics,
+    };
 
-_$OxAnswerRequestImpl _$$OxAnswerRequestImplFromJson(
-  Map<String, dynamic> json,
-) => _$OxAnswerRequestImpl(
-  cardKey: json['cardKey'] as String,
-  isCorrect: json['isCorrect'] as bool,
-);
+_OxAnswerRequest _$OxAnswerRequestFromJson(Map<String, dynamic> json) =>
+    _OxAnswerRequest(
+      cardKey: json['cardKey'] as String,
+      isCorrect: json['isCorrect'] as bool,
+    );
 
-Map<String, dynamic> _$$OxAnswerRequestImplToJson(
-  _$OxAnswerRequestImpl instance,
-) => <String, dynamic>{
-  'cardKey': instance.cardKey,
-  'isCorrect': instance.isCorrect,
-};
+Map<String, dynamic> _$OxAnswerRequestToJson(_OxAnswerRequest instance) =>
+    <String, dynamic>{
+      'cardKey': instance.cardKey,
+      'isCorrect': instance.isCorrect,
+    };
 
-_$OxAnswerResponseImpl _$$OxAnswerResponseImplFromJson(
-  Map<String, dynamic> json,
-) => _$OxAnswerResponseImpl(
-  cardKey: json['cardKey'] as String,
-  box: (json['box'] as num?)?.toInt() ?? 1,
-  nextReviewDate: json['nextReviewDate'] == null
-      ? null
-      : DateTime.parse(json['nextReviewDate'] as String),
-  correctStreak: (json['correctStreak'] as num?)?.toInt() ?? 0,
-  todayAnsweredCount: (json['todayAnsweredCount'] as num?)?.toInt() ?? 0,
-);
+_OxAnswerResponse _$OxAnswerResponseFromJson(Map<String, dynamic> json) =>
+    _OxAnswerResponse(
+      cardKey: json['cardKey'] as String,
+      box: (json['box'] as num?)?.toInt() ?? 1,
+      nextReviewDate: json['nextReviewDate'] == null
+          ? null
+          : DateTime.parse(json['nextReviewDate'] as String),
+      correctStreak: (json['correctStreak'] as num?)?.toInt() ?? 0,
+      todayAnsweredCount: (json['todayAnsweredCount'] as num?)?.toInt() ?? 0,
+    );
 
-Map<String, dynamic> _$$OxAnswerResponseImplToJson(
-  _$OxAnswerResponseImpl instance,
-) => <String, dynamic>{
-  'cardKey': instance.cardKey,
-  'box': instance.box,
-  'nextReviewDate': instance.nextReviewDate?.toIso8601String(),
-  'correctStreak': instance.correctStreak,
-  'todayAnsweredCount': instance.todayAnsweredCount,
-};
+Map<String, dynamic> _$OxAnswerResponseToJson(_OxAnswerResponse instance) =>
+    <String, dynamic>{
+      'cardKey': instance.cardKey,
+      'box': instance.box,
+      'nextReviewDate': instance.nextReviewDate?.toIso8601String(),
+      'correctStreak': instance.correctStreak,
+      'todayAnsweredCount': instance.todayAnsweredCount,
+    };

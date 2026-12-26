@@ -5,7 +5,7 @@ part 'nickname_regenerate_response.g.dart';
 
 /// POST /members/me/regenerate-nickname 응답
 @freezed
-class NicknameRegenerateResponse with _$NicknameRegenerateResponse {
+abstract class NicknameRegenerateResponse with _$NicknameRegenerateResponse {
   const factory NicknameRegenerateResponse({
     required String nickname,
   }) = _NicknameRegenerateResponse;

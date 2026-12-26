@@ -6,9 +6,9 @@ part of 'mock_exam_study_set.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$MockExamStudySetResponseImpl _$$MockExamStudySetResponseImplFromJson(
+_MockExamStudySetResponse _$MockExamStudySetResponseFromJson(
   Map<String, dynamic> json,
-) => _$MockExamStudySetResponseImpl(
+) => _MockExamStudySetResponse(
   roundUuid: json['roundUuid'] as String,
   title: json['title'] as String,
   questionUuids: (json['questionUuids'] as List<dynamic>)
@@ -16,8 +16,8 @@ _$MockExamStudySetResponseImpl _$$MockExamStudySetResponseImplFromJson(
       .toList(),
 );
 
-Map<String, dynamic> _$$MockExamStudySetResponseImplToJson(
-  _$MockExamStudySetResponseImpl instance,
+Map<String, dynamic> _$MockExamStudySetResponseToJson(
+  _MockExamStudySetResponse instance,
 ) => <String, dynamic>{
   'roundUuid': instance.roundUuid,
   'title': instance.title,

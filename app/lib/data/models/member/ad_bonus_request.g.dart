@@ -6,9 +6,8 @@ part of 'ad_bonus_request.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$AdBonusRequestImpl _$$AdBonusRequestImplFromJson(Map<String, dynamic> json) =>
-    _$AdBonusRequestImpl(rewardNonce: json['rewardNonce'] as String?);
+_AdBonusRequest _$AdBonusRequestFromJson(Map<String, dynamic> json) =>
+    _AdBonusRequest(rewardNonce: json['rewardNonce'] as String?);
 
-Map<String, dynamic> _$$AdBonusRequestImplToJson(
-  _$AdBonusRequestImpl instance,
-) => <String, dynamic>{'rewardNonce': instance.rewardNonce};
+Map<String, dynamic> _$AdBonusRequestToJson(_AdBonusRequest instance) =>
+    <String, dynamic>{'rewardNonce': instance.rewardNonce};

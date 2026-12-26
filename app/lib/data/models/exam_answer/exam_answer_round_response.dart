@@ -12,7 +12,7 @@ part 'exam_answer_round_response.g.dart';
 /// 회차 가답안 (GET /exam-answers/{certType}/{roundNumber}, #1075, 로그인 불필요)
 /// 회차 정보·채점 규칙·참여자 수·집계 시각(KST)·문항 50개 (득표 집계는 서버 60초 캐시)
 @freezed
-class ExamAnswerRoundResponse with _$ExamAnswerRoundResponse {
+abstract class ExamAnswerRoundResponse with _$ExamAnswerRoundResponse {
   const ExamAnswerRoundResponse._();
 
   const factory ExamAnswerRoundResponse({
@@ -53,7 +53,7 @@ class ExamAnswerRoundResponse with _$ExamAnswerRoundResponse {
 
 /// 서버 채점 규칙: 문항 수·배점·만점·합격 총점·과락 비율·과목별 규칙
 @freezed
-class ExamAnswerGradingRuleResponse with _$ExamAnswerGradingRuleResponse {
+abstract class ExamAnswerGradingRuleResponse with _$ExamAnswerGradingRuleResponse {
   const ExamAnswerGradingRuleResponse._();
 
   const factory ExamAnswerGradingRuleResponse({
@@ -93,7 +93,7 @@ class ExamAnswerGradingRuleResponse with _$ExamAnswerGradingRuleResponse {
 
 /// 과목 규칙: 번호·이름·문항 범위·만점·과락 기준 점수
 @freezed
-class ExamAnswerSubjectRuleResponse with _$ExamAnswerSubjectRuleResponse {
+abstract class ExamAnswerSubjectRuleResponse with _$ExamAnswerSubjectRuleResponse {
   const factory ExamAnswerSubjectRuleResponse({
     required int subjectNo,
     @Default('') String subjectName,
@@ -109,7 +109,7 @@ class ExamAnswerSubjectRuleResponse with _$ExamAnswerSubjectRuleResponse {
 
 /// 문항 1개: 실제 번호·과목·출제 개념 한 줄·표시 정답·상태·득표·합의율·메모 (지문·보기 원문 없음)
 @freezed
-class ExamAnswerItemResponse with _$ExamAnswerItemResponse {
+abstract class ExamAnswerItemResponse with _$ExamAnswerItemResponse {
   const ExamAnswerItemResponse._();
 
   const factory ExamAnswerItemResponse({

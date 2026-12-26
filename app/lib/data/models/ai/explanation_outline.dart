@@ -22,7 +22,7 @@ enum ExplanationOutlineSectionKind {
 
 /// 무료 응답의 잠긴 상세 해설 구성 (#999): 섹션 종류·항목별 대략 글자 수만 (진짜 글 없음)
 @freezed
-class ExplanationOutline with _$ExplanationOutline {
+abstract class ExplanationOutline with _$ExplanationOutline {
   const factory ExplanationOutline({
     @Default(0) int choiceCount,
     @Default([]) List<ExplanationOutlineSection> sections,
@@ -34,7 +34,7 @@ class ExplanationOutline with _$ExplanationOutline {
 
 /// 섹션 1개: 종류 + 항목별 대략 글자 수 (항목 수 = 목록 길이)
 @freezed
-class ExplanationOutlineSection with _$ExplanationOutlineSection {
+abstract class ExplanationOutlineSection with _$ExplanationOutlineSection {
   const factory ExplanationOutlineSection({
     @JsonKey(unknownEnumValue: ExplanationOutlineSectionKind.unknown)
     @Default(ExplanationOutlineSectionKind.unknown)
