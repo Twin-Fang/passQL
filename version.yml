@@ -97,3 +97,7 @@ deploy:                          # deploy settings remembered by the wizard (non
     VOLUME_HOST_PATH: "/volume1/projects/passQL"
     SSH_AUTH_METHOD: "password"
     VOLUME_CONTAINER_PATH: "/mnt/passQL"
+
+store:
+  # 심사 대기열 "확인 필요" 이슈의 담당자 (조직 레포는 지정 필요)
+  queue_notify: Cassiiopeia
