@@ -526,7 +526,7 @@ def cmd_release_pr_body(output_path: str) -> int:
             request.add_header("Authorization", f"Bearer {token}")
         with urllib.request.urlopen(request, timeout=30) as response:
             pulls = [pull for pull in json.load(response) if pull.get("merged_at")]
-        # The release branch may have any name: the PR into the running branch wins, any PR with notes is next
+        # The release branch may have any name: the PR into the running branch wins, any PR with written notes is next
         pulls.sort(key=lambda pull: pull["base"]["ref"] != os.environ.get("GITHUB_REF_NAME"))
         body = next((pull["body"] for pull in pulls if _has_written_notes(pull.get("body"))), "")
     except Exception as e:
@@ -542,7 +542,7 @@ def _has_written_notes(body: str | None) -> bool:
 
 
 def read_release_summary(summary_file: str | None) -> str:
-    """Release notes of a release PR body; empty when the body has no marker"""
+    """Release notes of a release PR body; empty without notes written as such"""
     if not summary_file or not os.path.isfile(summary_file):
         return ""
     with open(summary_file, "r", encoding="utf-8", errors="replace") as f:
