@@ -37,6 +37,9 @@ for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
+# 릴리스 PR 본문에서 노트를 읽는 규칙 (projectops 자체 구역, CodeRabbit 등)
+import release_notes
+
 # Used in the release step, so it must not crash on old installs without the i18n folder.
 # In that case it keeps the old Korean headers.
 try:
@@ -344,6 +347,12 @@ def cmd_update_from_summary() -> int:
         if store_notes:
             print(f"🌐 Store notes by language: {', '.join(store_notes)}")
 
+        # 자체 구역이 있으면 그 안만 파싱 (구역 밖에 사람이 쓴 글은 CHANGELOG 에 넣지 않음)
+        own_notes = release_notes.read_ours(content)
+        if own_notes is not None:
+            # 옛 파서가 읽는 CodeRabbit 모양으로 맞춤 (구역 제목은 한 단계 위 #)
+            content = "## Summary by CodeRabbit\n\n" + re.sub(r"\A\s*##(?=\s)", "#", own_notes) + "\n"
+
         # Parse Markdown (unified)
         print("\n🔍 Parsing Markdown...")
         categories = _parse_summary_markdown(content)
@@ -504,10 +513,6 @@ def cmd_generate_md() -> int:
 
 # ----------------------- Release PR notes (second source of store notes) ---------
 
-# The release notes block of a release PR: from the contract marker to the closing comment
-_SUMMARY_END = "<!-- end of auto-generated comment"
-
-
 def cmd_release_pr_body(output_path: str) -> int:
     """Body of the merged PR that brought GITHUB_SHA, the one into this branch first. Empty file when there is none."""
     body = ""
@@ -523,7 +528,7 @@ def cmd_release_pr_body(output_path: str) -> int:
             pulls = [pull for pull in json.load(response) if pull.get("merged_at")]
         # The release branch may have any name: the PR into the running branch wins, any PR with notes is next
         pulls.sort(key=lambda pull: pull["base"]["ref"] != os.environ.get("GITHUB_REF_NAME"))
-        body = next((pull["body"] for pull in pulls if CODERABBIT_MARKER in (pull.get("body") or "")), "")
+        body = next((pull["body"] for pull in pulls if release_notes.read(pull.get("body"))), "")
     except Exception as e:
         print(f"[warn] Could not read the release PR body: {e}", file=sys.stderr)
     with open(output_path, "w", encoding="utf-8") as f:
@@ -537,11 +542,9 @@ def read_release_summary(summary_file: str | None) -> str:
         return ""
     with open(summary_file, "r", encoding="utf-8", errors="replace") as f:
         body, _ = extract_store_notes(f.read())
-    start = body.find(CODERABBIT_MARKER)
-    if start < 0:
-        return ""
-    section = body[start + len(CODERABBIT_MARKER):].split(_SUMMARY_END, 1)[0]
-    return section.strip()
+    found = release_notes.read(body)
+    # 앱 사용자에게 나가는 글이라 링크·이름 제거
+    return release_notes.public_notes(found[1], should_drop_links=True) if found else ""
 
 
 def _is_store_text_optional() -> bool:

@@ -14,9 +14,8 @@ import sys
 # The catalog (#787) is one level above the script folder — set the path so imports work when a provider runs directly
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from i18n.messages import resolve_language, t  # noqa: E402
+import release_notes  # noqa: E402
 
-HEADER = "<!-- This is an auto-generated comment: release notes by coderabbit.ai -->"
-FOOTER = "<!-- end of auto-generated comment: release notes by coderabbit.ai -->"
 
 # Release-notes section order. Display names come from the catalog in the repo language (#793)
 SECTION_ORDER = ["feat", "fix", "improve", "docs", "etc"]
@@ -124,20 +123,15 @@ def empty_notes(lang=None):
 
 
 def write_pr_body(content, path="pr_body.md", lang=None):
-    """Wrap in the fixed Summary by CodeRabbit structure and save pr_body.md — the changelog_manager.py parsing contract.
+    """Wrap in the projectops release notes block and save pr_body.md — the changelog_manager.py parsing contract.
 
-    The `Summary by CodeRabbit` line is a contract the workflow reads, so it is not translated. Only the headings below follow the language.
+    Only the heading follows the language.
     """
     lang = lang or resolve_language()
-    body = "\n".join([
-        HEADER, "",
-        "## Summary by CodeRabbit", "",
-        f"## {t('release_notes.heading', lang)}", "",
-        content, "",
-        FOOTER, "",
-    ])
+    # projectops 자체 구역으로 감쌈 (주석 안의 "Summary by CodeRabbit" 은 워크플로 감지용)
+    body = release_notes.block(content, t('release_notes.heading', lang))
     with open(path, "w", encoding="utf-8") as f:
-        f.write(body)
+        f.write(body + "\n")
 
 
 def fail(reason):

@@ -103,13 +103,7 @@ jobs:
             echo "$CURRENT_BODY" > pr_body.md
             echo "already_found=true" >> $GITHUB_OUTPUT
           else
-            echo "🗑️ PR #$PR_NUMBER 본문 초기화 중..."
-            curl -s -H "Authorization: token ${{ secrets._GITHUB_PAT_TOKEN || secrets.GITHUB_TOKEN }}" \
-                 -H "Content-Type: application/json" \
-                 -X PATCH \
-                 -d '{"body": ""}' \
-                 "https://api.github.com/repos/${{ github.repository }}/pulls/${PR_NUMBER}"
-            echo "✅ PR 본문 초기화 완료"
+            echo "ℹ️ 릴리스 노트 없음: 본문은 그대로 두고 노트만 덧붙임"
             echo "already_found=false" >> $GITHUB_OUTPUT
           fi
 
@@ -297,13 +291,9 @@ jobs:
             exit 1
           fi
 
-          # PR 본문에 업데이트
-          ESCAPED=$(cat pr_body.md | jq -Rs .)
-          curl -s -H "Authorization: token ${{ secrets._GITHUB_PAT_TOKEN || secrets.GITHUB_TOKEN }}" \
-               -H "Content-Type: application/json" \
-               -X PATCH \
-               -d "{\"body\": $ESCAPED}" \
-               "https://api.github.com/repos/${{ github.repository }}/pulls/${PR_NUMBER}"
+          # PR 본문에 자체 구역만 넣거나 바꿈 (사람이 쓴 글·번역 구역은 그대로)
+          GH_TOKEN="${{ secrets._GITHUB_PAT_TOKEN || secrets.GITHUB_TOKEN }}" python3 .github/scripts/release_notes.py publish \
+            --repo "${{ github.repository }}" --pr "${PR_NUMBER}" --notes-file pr_body.md
 
           echo "✅ 릴리스 노트 생성·PR 본문 업데이트 완료 ($(jq -r '.provider // "?"' provider_result.json 2>/dev/null))"
           echo "summary_found=true" >> $GITHUB_OUTPUT
