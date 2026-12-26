@@ -347,7 +347,7 @@ def _phase_build(cfg: _Cfg, info: dict) -> None:
 
 def review_locked_version(versions: list[dict], new_version: str, is_submitting: bool) -> str | None:
     """[passQL] App Store 단계를 막아야 하는 앞 버전 (없으면 None), 템플릿 store_review.decide 의 auto 규칙 (#1314)
-    심사 시작(IN_REVIEW) > 막음, 심사 전(WAITING_FOR_REVIEW) > 제출 모드이고 새 버전이 높을 때만 통과(Fastfile 이 취소 후 제출)
+    지금은 제출 직전까지만 하는 모드에서 호출 (제출 모드는 Fastfile 의 store_review.py 가 판정)
     """
     for v in versions:
         states = {v.get("appVersionState"), v.get("appStoreState")} & REVIEW_LOCKED_STATES
@@ -382,7 +382,8 @@ def _phase_upload(cfg: _Cfg, info: dict) -> None:
     # [passQL] 심사 대기·심사 중 버전이 있으면 TestFlight 업로드만 (버전 표기·메타데이터·제출 손대지 않음, #939)
     locked_version = None
     deploy_mode = os.environ.get("DEPLOY_MODE", "").strip()
-    if cfg.mode != "test" and deploy_mode in APP_STORE_DEPLOY_MODES:
+    # 제출 모드의 판정(교체·대기열)은 Fastfile 의 store_review.py, 여기서는 제출 직전까지만 하는 모드만 막음
+    if cfg.mode != "test" and deploy_mode in APP_STORE_DEPLOY_MODES - APP_STORE_SUBMIT_MODES:
         locked_version = _find_review_locked_version(cfg, version, deploy_mode)
     if locked_version:
         info["app_store_skipped"] = f"{locked_version} 심사 대기·심사 중"
