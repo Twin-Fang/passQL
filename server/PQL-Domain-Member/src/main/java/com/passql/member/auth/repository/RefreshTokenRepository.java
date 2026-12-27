@@ -10,10 +10,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -70,6 +68,11 @@ public class RefreshTokenRepository {
     // 옛 단일 키 비교·삭제 (KEYS: 옛 키 / ARGV: 토큰)
     private static final RedisScript<Long> COMPARE_AND_DELETE_LEGACY_TOKEN = new DefaultRedisScript<>(
             "if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('DEL', KEYS[1]) return 1 end return 0", Long.class);
+
+    // 전체 세션 삭제 (원자적: 목록 읽기와 삭제 사이에 재발급이 못 끼게, #1419) (KEYS: 기기 목록, 옛 키 / ARGV: 기기 키 접두사)
+    private static final RedisScript<Long> DELETE_ALL_TOKENS = new DefaultRedisScript<>(
+            "for _, tokenId in ipairs(redis.call('SMEMBERS', KEYS[1])) do redis.call('DEL', ARGV[1] .. tokenId) end "
+                    + "return redis.call('DEL', KEYS[1], KEYS[2])", Long.class);
 
     private final StringRedisTemplate stringRedisTemplate;
 
@@ -130,14 +133,8 @@ public class RefreshTokenRepository {
 
     /** 회원 전체 세션 삭제 (탈퇴): 모든 기기 키 + 옛 키 + 기기 목록 */
     public void deleteAllByMemberUuid(UUID memberUuid) {
-        List<String> keys = new ArrayList<>();
-        Set<String> tokenIds = stringRedisTemplate.opsForSet().members(tokenIdSetKeyOf(memberUuid));
-        if (tokenIds != null) {
-            tokenIds.forEach(tokenId -> keys.add(deviceKeyOf(memberUuid, tokenId)));
-        }
-        keys.add(legacyKeyOf(memberUuid));
-        keys.add(tokenIdSetKeyOf(memberUuid));
-        stringRedisTemplate.delete(keys);
+        stringRedisTemplate.execute(DELETE_ALL_TOKENS,
+                List.of(tokenIdSetKeyOf(memberUuid), legacyKeyOf(memberUuid)), deviceKeyPrefixOf(memberUuid));
     }
 
     private static String deviceKeyOf(UUID memberUuid, String tokenId) {
