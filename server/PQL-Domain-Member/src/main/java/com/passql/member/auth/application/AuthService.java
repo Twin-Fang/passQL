@@ -42,9 +42,8 @@ public class AuthService {
 
     private static final int NICKNAME_RETRY = 3;
 
-    // 회전 직후 같은 옛 토큰을 다시 받아 주는 시간 (#1348 응답 유실, #1349 두 엔진 동시 재발급)
-    // 앱 receiveTimeout(25초) 뒤 다음 요청까지 덮는 값
-    private static final Duration REFRESH_REPLAY_GRACE = Duration.ofSeconds(60);
+    // 재발급 응답을 잃은 앱의 늦은 재시도 허용 (이어받은 토큰이 아직 안 쓰였을 때만, 쓰인 뒤에는 재사용 판정)
+    private static final Duration REFRESH_REPLAY_GRACE = Duration.ofHours(24);
 
     // 토큰 직접 로그인 불가 제공자: GitHub 은 앱·웹 모두 인가 코드 로그인만 사용 (출처 검증 수단 없음)
     private static final Set<AuthProvider> CODE_ONLY_PROVIDERS = Set.of(AuthProvider.GITHUB);
