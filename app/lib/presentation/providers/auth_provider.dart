@@ -50,7 +50,16 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
         );
       }
     });
-    return ref.read(tokenStoreProvider).read();
+    return _readStartupSession();
+  }
+
+  /// 시작 세션 읽기: 로그아웃 상태면 남은 기기 토큰 폐기 (앱이 꺼진 동안 세션이 지워진 경우, #1389)
+  Future<AuthSession?> _readStartupSession() async {
+    final session = await ref.read(tokenStoreProvider).read();
+    if (session == null) {
+      unawaited(ref.read(pushNotificationServiceProvider).discardDeviceToken());
+    }
+    return session;
   }
 
   /// 저장소에서 세션 다시 읽어 상태 갱신 (Android 잠금화면 엔진: 앱 엔진의 로그인·로그아웃·토큰 회전 반영, #1071)
