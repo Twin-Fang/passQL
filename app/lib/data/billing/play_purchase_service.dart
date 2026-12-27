@@ -26,6 +26,7 @@ class PlayPurchaseService extends StorePurchaseService {
   /// 소모형 결제 창 (계정 표시 = 회원 uuid SHA-256, 서버가 obfuscatedExternalAccountId 와 대조)
   @override
   Future<bool> launchPurchase(ProductDetails product, String memberUuid) async {
+    _launchedProductId = product.id;
     final isLaunched = await store.buyConsumable(
       purchaseParam: PurchaseParam(
         productDetails: product,
@@ -38,13 +39,18 @@ class PlayPurchaseService extends StorePurchaseService {
     return isLaunched;
   }
 
-  /// 남은 구매가 다른 계정 것이면 그 안내로 끝냄 (Play 계정 값은 해시라 회원 번호는 모름)
+  // 마지막으로 결제 창을 연 상품 (오류 갱신에는 상품 ID 가 없음)
+  String? _launchedProductId;
+
+  /// 같은 상품의 남은 구매가 다른 계정 것이면 그 안내로 끝냄 (Play 계정 값은 해시라 회원 번호는 모름)
   Future<bool> _completeIfOtherAccount() async {
     final memberUuid = memberUuidNow;
     if (memberUuid == null) return false;
     try {
       final accountId = toPlayObfuscatedAccountId(memberUuid);
       for (final purchase in await loadUnverifiedPurchases()) {
+        // 다른 상품의 남은 구매는 지금 결제를 막지 않음
+        if (purchase.productID != _launchedProductId) continue;
         final ownerId = purchase is GooglePlayPurchaseDetails
             ? purchase.billingClientPurchase.obfuscatedAccountId
             : null;

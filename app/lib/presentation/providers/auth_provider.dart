@@ -55,8 +55,10 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
 
   /// 시작 세션 읽기: 로그아웃 상태면 남은 기기 토큰 폐기 (앱이 꺼진 동안 세션이 지워진 경우, #1389)
   Future<AuthSession?> _readStartupSession() async {
-    final session = await ref.read(tokenStoreProvider).read();
-    if (session == null) {
+    final store = ref.read(tokenStoreProvider);
+    final session = await store.read();
+    // 읽기 실패(기기 잠김 등)는 로그아웃이 아님 > 토큰 유지
+    if (session == null && store.isSessionAbsent) {
       unawaited(ref.read(pushNotificationServiceProvider).discardDeviceToken());
     }
     return session;
@@ -64,8 +66,11 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
 
   /// 저장소에서 세션 다시 읽어 상태 갱신 (Android 잠금화면 엔진: 앱 엔진의 로그인·로그아웃·토큰 회전 반영, #1071)
   Future<AuthSession?> reloadFromStorage() async {
-    final session = await ref.read(tokenStoreProvider).reload();
+    final store = ref.read(tokenStoreProvider);
+    final session = await store.reload();
     final current = state.valueOrNull;
+    // 읽기 실패는 로그아웃으로 보지 않음: 지금 상태 유지
+    if (session == null && !store.isSessionAbsent) return current;
     // 같은 세션이면 상태를 바꾸지 않음 (회원별 provider 재생성 방지)
     final isSameSession =
         current?.memberUuid == session?.memberUuid &&
