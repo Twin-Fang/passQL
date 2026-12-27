@@ -103,10 +103,12 @@ class AppStorePurchaseService extends StorePurchaseService {
     'ALREADY_APPLIED': StoreCleanupReason.alreadyApplied,
   };
 
-  /// 확인 실패 거래: 서버에 끝내도 되는지 문의 > 분명한 "됨"일 때만 finish > 알림 (#1389)
+  /// 확인 실패 거래: 서버에 끝내도 되는지 문의 > 분명한 "됨"일 때만 finish > 끝낸 사유 (#1389)
   /// 옛 서버(404)·네트워크 오류·"안 됨"이면 거래를 그대로 둠
   @override
-  Future<void> onVerificationFailed(PurchaseDetails purchase) async {
+  Future<StoreCleanupReason?> onVerificationFailed(
+    PurchaseDetails purchase,
+  ) async {
     try {
       final response = await billingApi.disposeAppStoreTransaction(
         AppStoreDisposeRequest(
@@ -114,12 +116,13 @@ class AppStorePurchaseService extends StorePurchaseService {
         ),
       );
       final reason = _cleanupReasonByServerValue[response.reason];
-      if (!response.isFinishable || reason == null) return;
+      if (!response.isFinishable || reason == null) return null;
       await store.completePurchase(purchase);
       AppLogger.info('billing', 'purchase cleared : ${reason.name}');
-      notifyPurchaseCleared(reason);
+      return reason;
     } on Object catch (error) {
       AppLogger.warn('billing', 'dispose failed : ${error.runtimeType}');
+      return null;
     }
   }
 
