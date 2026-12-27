@@ -18,6 +18,7 @@ class AppStorePurchaseService extends StorePurchaseService {
     required super.billingApi,
     required super.refreshPlan,
     required super.readMemberUuid,
+    required super.readLastOrderId,
     super.store,
     Future<List<PurchaseDetails>> Function()? loadUnfinishedTransactions,
   }) : _loadUnfinishedTransactions =
