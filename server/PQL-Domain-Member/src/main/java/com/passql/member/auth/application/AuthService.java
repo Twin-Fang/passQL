@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * 인증: 소셜 로그인(가입 포함), 토큰 재발급(refresh token 기기 jti별 원자적 회전, 회전 직후 유예 안의 재요청은 같은 세션, 그 밖의 재사용은 전체 세션 폐기, 옛 단일 키 형식 호환), 로그아웃
+ * 인증: 소셜 로그인(가입 포함), 토큰 재발급(refresh token 기기 jti별 원자적 회전, 회전 직후 유예 안의 재요청은 같은 세션, 이어받은 토큰이 안 쓰인 재요청은 교체 발급, 그 밖의 재사용은 전체 세션 폐기, 옛 단일 키 형식 호환), 로그아웃
  * 로그인: 토큰 검증(트랜잭션 밖) > 조회·가입(짧은 트랜잭션) > 소셜 정보 갱신·자격 저장(짧은 트랜잭션) > 토큰 발급 (#516, #908)
  */
 @Slf4j
@@ -42,8 +42,9 @@ public class AuthService {
 
     private static final int NICKNAME_RETRY = 3;
 
-    // 재발급 응답을 잃은 앱의 늦은 재시도 허용 (이어받은 토큰이 아직 안 쓰였을 때만, 쓰인 뒤에는 재사용 판정)
-    private static final Duration REFRESH_REPLAY_GRACE = Duration.ofHours(24);
+    // 회전 직후 같은 옛 토큰에 같은 새 토큰을 주는 시간 (#1349 두 엔진 동시 재발급)
+    // 지난 뒤의 재요청은 이어받은 토큰이 안 쓰였을 때만 교체 발급 (#1417 응답 유실)
+    private static final Duration REFRESH_REPLAY_GRACE = Duration.ofSeconds(60);
 
     // 토큰 직접 로그인 불가 제공자: GitHub 은 앱·웹 모두 인가 코드 로그인만 사용 (출처 검증 수단 없음)
     private static final Set<AuthProvider> CODE_ONLY_PROVIDERS = Set.of(AuthProvider.GITHUB);
@@ -79,7 +80,7 @@ public class AuthService {
         return loginVerifiedMember(authProvider, socialProfile, exchangedTokens);
     }
 
-    /** refresh token 재발급: 서명 검증 > 회원 확인 > 원자적 회전 > 유예 안 재요청은 같은 세션, 그 외 불일치는 재사용 판정 */
+    /** refresh token 재발급: 서명 검증 > 회원 확인 > 원자적 회전 > 유예 안 재요청은 같은 세션, 미사용 토큰 재요청은 교체, 그 외 불일치는 재사용 판정 */
     public Tokens reissueTokens(String refreshToken) {
         RefreshTokenClaims claims = jwtTokenProvider.parseRefreshToken(refreshToken);
         Optional<Member> foundMember = memberRepository.findByMemberUuidAndIsDeletedFalse(claims.memberUuid());
@@ -98,6 +99,9 @@ public class AuthService {
                 claims.tokenId(), refreshToken, newTokenId, newRefreshToken,
                 jwtTokenProvider.getRefreshTokenExpirationMillis(), REFRESH_REPLAY_GRACE.toMillis());
         if (rotation.isRotated()) {
+            if (rotation.isSuccessorReplaced()) {
+                log.info("[auth] unused refresh successor replaced memberUuid={}", claims.memberUuid());
+            }
             return new Tokens(jwtTokenProvider.createAccessToken(member), newRefreshToken);
         }
         if (rotation.isReplayedWithinGrace()) {
