@@ -19,9 +19,11 @@ abstract class StorePurchaseService implements ProPurchasePort {
     required this.billingApi,
     required Future<bool> Function() refreshPlan,
     required String? Function() readMemberUuid,
+    required String? Function() readLastOrderId,
     InAppPurchase? store,
   }) : _refreshPlan = refreshPlan,
        _readMemberUuid = readMemberUuid,
+       _readLastOrderId = readLastOrderId,
        store = store ?? InAppPurchase.instance;
 
   @protected
@@ -34,6 +36,9 @@ abstract class StorePurchaseService implements ProPurchasePort {
 
   /// 지금 로그인한 회원 uuid (로그아웃 null), 결제 창 열 때마다 읽음
   final String? Function() _readMemberUuid;
+
+  /// 앱이 아는 등급의 최근 반영 주문 번호 (없음 null)
+  final String? Function() _readLastOrderId;
 
   final StreamController<void> _backgroundUnlockController =
       StreamController<void>.broadcast();
@@ -318,6 +323,15 @@ abstract class StorePurchaseService implements ProPurchasePort {
     } on Object catch (error) {
       AppLogger.warn('billing', 'complete purchase failed : $error');
     }
+  }
+
+  /// 서버가 이 구매를 이미 반영했는지: 등급 다시 받기 > 프로 + 최근 반영 주문이 이 구매 (#1424)
+  /// 프로인지만 보면 이용 중 연장이 실패해도 반영된 것으로 보임 (#1389)
+  @protected
+  Future<bool> isAppliedOnServer(PurchaseDetails purchase) async {
+    final orderId = purchase.purchaseID;
+    if (orderId == null || orderId.isEmpty) return false;
+    return await _refreshPlanSafely() && _readLastOrderId() == orderId;
   }
 
   /// 등급 다시 받기 (실패 > 프로 아님으로 봄)

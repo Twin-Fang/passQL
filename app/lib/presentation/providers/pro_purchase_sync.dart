@@ -29,6 +29,7 @@ typedef _StorePurchaseServiceFactory =
       required BillingApiClient billingApi,
       required Future<bool> Function() refreshPlan,
       required String? Function() readMemberUuid,
+      required String? Function() readLastOrderId,
       InAppPurchase? store,
     });
 
@@ -51,6 +52,7 @@ final storePurchaseServiceProvider = Provider<StorePurchaseService?>((ref) {
     store: ref.read(inAppPurchaseProvider),
     billingApi: ref.read(billingApiProvider),
     readMemberUuid: () => ref.read(currentMemberUuidProvider),
+    readLastOrderId: () => ref.read(knownPlanProvider)?.lastOrderId,
     refreshPlan: () async {
       await ref.read(planProvider.notifier).refreshAfterPurchase();
       return ref.read(isProProvider);
