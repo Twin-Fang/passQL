@@ -52,11 +52,14 @@ typedef MockExamStudyProgress = ({int answeredCount, bool isCompleted});
 /// 회차별 학습 모드 진도 (기기 저장, #1184): 학습 흐름이 풀 때마다·끝낼 때 다시 읽게 무효화
 final mockExamStudyProgressProvider = FutureProvider.autoDispose
     .family<MockExamStudyProgress, String>((ref, roundUuid) async {
+      final memberUuid = ref.watch(currentMemberUuidProvider);
+      if (memberUuid == null) return waitForSignedInMember();
       final correctness = await MockExamStudyProgressStore.readCorrectness(
+        memberUuid,
         roundUuid,
       );
       final completedRoundUuids =
-          await MockExamStudyProgressStore.readCompletedRoundUuids();
+          await MockExamStudyProgressStore.readCompletedRoundUuids(memberUuid);
       return (
         answeredCount: correctness.length,
         isCompleted: completedRoundUuids.contains(roundUuid),
@@ -78,3 +81,8 @@ Future<String> startOrResumeMockExam(WidgetRef ref, String roundUuid) async {
   ref.invalidate(mockExamRoundsProvider);
   return sheet.attemptUuid;
 }
+
+/// 응시별: 마감 뒤라 반영되지 않은 답의 수 (결과 화면 안내, 앱을 다시 켜면 0)
+final mockExamUnappliedCountProvider = StateProvider.family<int, String>(
+  (ref, attemptUuid) => 0,
+);

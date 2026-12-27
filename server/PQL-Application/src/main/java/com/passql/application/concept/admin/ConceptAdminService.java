@@ -181,8 +181,8 @@ public class ConceptAdminService {
 
     /** 묶음 가져오기 (감사 로그 포함) */
     @Transactional
-    public ConceptBundleImportResult importBundle(ConceptBundle bundle) {
-        ConceptBundleImportResult result = bundleImportService.importBundle(bundle);
+    public ConceptBundleImportResult importBundle(ConceptBundle bundle, Integer confirmedReorderCount) {
+        ConceptBundleImportResult result = bundleImportService.importBundle(bundle, confirmedReorderCount);
         eventPublisher.publishEvent(AdminAuditEvent.of(AdminAuditTargetType.CONCEPT_DOC, "bundle-import", AdminAuditAction.CREATE,
             null, AdminAuditEvent.summary("createdCount", result.createdCount(), "updatedCount", result.updatedCount())));
         return result;

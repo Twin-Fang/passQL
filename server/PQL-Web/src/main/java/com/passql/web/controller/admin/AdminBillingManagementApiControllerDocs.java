@@ -4,6 +4,8 @@ import com.passql.application.billing.AppStoreRefundCheckOverview;
 import com.passql.application.billing.RefundCheckRunResponse;
 import com.passql.application.billing.management.AdminPurchasePageResponse;
 import com.passql.application.billing.management.AdminPurchaseRevokeRequest;
+import com.passql.application.billing.management.AdminStoreDisposalPageResponse;
+import com.passql.application.billing.management.AdminStoreDisposalResponse;
 import com.passql.application.billing.management.AppStoreNotificationLogPageResponse;
 import com.passql.application.billing.management.BillingPayoutResponse;
 import com.passql.application.billing.management.PayoutSettings;
@@ -71,4 +73,16 @@ public interface AdminBillingManagementApiControllerDocs {
     })
     @Operation(summary = "App Store 알림 수신 기록", description = "최신 수신순: 유형·하위 유형·알림 ID·거래 ID(가림)·환경·처리 결과. 환불 요청(CONSUMPTION_REQUEST)은 isRefundRequest true")
     ResponseEntity<AppStoreNotificationLogPageResponse> getAppStoreNotifications(int page, int size);
+
+    @ApiLogs({
+        @ApiLog(date = "2026.12.25", author = Author.SUHSAECHAN, issueNumber = 1389, description = "못 쓴 거래 목록 API 추가"),
+    })
+    @Operation(summary = "못 쓴 거래 목록", description = "지급 없이 끝낸 App Store 거래, 정리 최신순: 거래 번호(가림)·상품·구매 시각·금액·사유·결제 계정·요청 계정·지급/환불 상태(settlement)·처리 표시")
+    ResponseEntity<AdminStoreDisposalPageResponse> getDisposals(int page, int size);
+
+    @ApiLogs({
+        @ApiLog(date = "2026.12.25", author = Author.SUHSAECHAN, issueNumber = 1389, description = "못 쓴 거래 처리 표시 API 추가"),
+    })
+    @Operation(summary = "못 쓴 거래 처리함 표시", description = "표시한 관리자 아이디·시각 저장 (ADMIN). 지급·환불된 거래는 400, 이미 표시한 건은 409. 환불·지급은 하지 않음")
+    ResponseEntity<AdminStoreDisposalResponse> markDisposalHandled(UUID storeTransactionDisposalUuid);
 }

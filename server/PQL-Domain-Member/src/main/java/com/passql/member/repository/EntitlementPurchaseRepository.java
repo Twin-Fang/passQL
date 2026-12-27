@@ -4,12 +4,15 @@ import com.passql.member.constant.PurchaseStatus;
 import com.passql.member.constant.PurchaseStore;
 import com.passql.member.entity.EntitlementPurchase;
 import org.springframework.data.domain.Sort;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -19,8 +22,16 @@ public interface EntitlementPurchaseRepository extends JpaRepository<Entitlement
     /** 구매 토큰으로 이력 조회 (재검증 시 중복 반영 확인) */
     Optional<EntitlementPurchase> findByPurchaseToken(String purchaseToken);
 
+    /** 구매 토큰 여러 개의 이력 (관리자 못 쓴 거래의 지급·환불 상태) */
+    List<EntitlementPurchase> findByPurchaseTokenIn(Collection<String> purchaseTokens);
+
     /** 주문 번호로 이력 조회 (환불 알림 대응) */
     Optional<EntitlementPurchase> findByOrderId(String orderId);
+
+    /** 주문 번호로 잠금 조회 (App Store 회수·환불 취소가 같은 구매를 동시에 바꾸지 않게) */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT purchase FROM EntitlementPurchase purchase WHERE purchase.orderId = :orderId")
+    Optional<EntitlementPurchase> findForUpdateByOrderId(@Param("orderId") String orderId);
 
     /**
      * 검증 완료 구매 저장 (토큰·주문 번호·PK 충돌 시 무시, 저장 건수 1 또는 0)

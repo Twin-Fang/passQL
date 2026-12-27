@@ -54,7 +54,9 @@ mixin _$MockExamResultResponse {
   List<MockExamQuestionReview> get reviews =>
       throw _privateConstructorUsedError;
   MockExamNextStep? get nextStep => throw _privateConstructorUsedError;
-  List<String> get lockedSections => throw _privateConstructorUsedError;
+  List<String> get lockedSections =>
+      throw _privateConstructorUsedError; // 마감 뒤에 도착해 반영되지 않은 답의 수 (제출 응답에만)
+  int get unappliedAnswerCount => throw _privateConstructorUsedError;
 
   /// Serializes this MockExamResultResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -101,6 +103,7 @@ abstract class $MockExamResultResponseCopyWith<$Res> {
     List<MockExamQuestionReview> reviews,
     MockExamNextStep? nextStep,
     List<String> lockedSections,
+    int unappliedAnswerCount,
   });
 
   $MockExamRankingCopyWith<$Res>? get ranking;
@@ -149,6 +152,7 @@ class _$MockExamResultResponseCopyWithImpl<
     Object? reviews = null,
     Object? nextStep = freezed,
     Object? lockedSections = null,
+    Object? unappliedAnswerCount = null,
   }) {
     return _then(
       _value.copyWith(
@@ -248,6 +252,10 @@ class _$MockExamResultResponseCopyWithImpl<
                 ? _value.lockedSections
                 : lockedSections // ignore: cast_nullable_to_non_nullable
                       as List<String>,
+            unappliedAnswerCount: null == unappliedAnswerCount
+                ? _value.unappliedAnswerCount
+                : unappliedAnswerCount // ignore: cast_nullable_to_non_nullable
+                      as int,
           )
           as $Val,
     );
@@ -319,6 +327,7 @@ abstract class _$$MockExamResultResponseImplCopyWith<$Res>
     List<MockExamQuestionReview> reviews,
     MockExamNextStep? nextStep,
     List<String> lockedSections,
+    int unappliedAnswerCount,
   });
 
   @override
@@ -366,6 +375,7 @@ class __$$MockExamResultResponseImplCopyWithImpl<$Res>
     Object? reviews = null,
     Object? nextStep = freezed,
     Object? lockedSections = null,
+    Object? unappliedAnswerCount = null,
   }) {
     return _then(
       _$MockExamResultResponseImpl(
@@ -465,6 +475,10 @@ class __$$MockExamResultResponseImplCopyWithImpl<$Res>
             ? _value._lockedSections
             : lockedSections // ignore: cast_nullable_to_non_nullable
                   as List<String>,
+        unappliedAnswerCount: null == unappliedAnswerCount
+            ? _value.unappliedAnswerCount
+            : unappliedAnswerCount // ignore: cast_nullable_to_non_nullable
+                  as int,
       ),
     );
   }
@@ -501,6 +515,7 @@ class _$MockExamResultResponseImpl implements _MockExamResultResponse {
     final List<MockExamQuestionReview> reviews = const [],
     this.nextStep,
     final List<String> lockedSections = const [],
+    this.unappliedAnswerCount = 0,
   }) : _subjects = subjects,
        _topics = topics,
        _questionMarks = questionMarks,
@@ -600,9 +615,14 @@ class _$MockExamResultResponseImpl implements _MockExamResultResponse {
     return EqualUnmodifiableListView(_lockedSections);
   }
 
+  // 마감 뒤에 도착해 반영되지 않은 답의 수 (제출 응답에만)
+  @override
+  @JsonKey()
+  final int unappliedAnswerCount;
+
   @override
   String toString() {
-    return 'MockExamResultResponse(attemptUuid: $attemptUuid, roundUuid: $roundUuid, roundNumber: $roundNumber, title: $title, roundType: $roundType, submitReason: $submitReason, startedAt: $startedAt, submittedAt: $submittedAt, elapsedSeconds: $elapsedSeconds, totalScore: $totalScore, maxScore: $maxScore, passScore: $passScore, correctCount: $correctCount, questionCount: $questionCount, isPassed: $isPassed, failReason: $failReason, passMarginText: $passMarginText, ranking: $ranking, subjects: $subjects, topics: $topics, questionMarks: $questionMarks, reviews: $reviews, nextStep: $nextStep, lockedSections: $lockedSections)';
+    return 'MockExamResultResponse(attemptUuid: $attemptUuid, roundUuid: $roundUuid, roundNumber: $roundNumber, title: $title, roundType: $roundType, submitReason: $submitReason, startedAt: $startedAt, submittedAt: $submittedAt, elapsedSeconds: $elapsedSeconds, totalScore: $totalScore, maxScore: $maxScore, passScore: $passScore, correctCount: $correctCount, questionCount: $questionCount, isPassed: $isPassed, failReason: $failReason, passMarginText: $passMarginText, ranking: $ranking, subjects: $subjects, topics: $topics, questionMarks: $questionMarks, reviews: $reviews, nextStep: $nextStep, lockedSections: $lockedSections, unappliedAnswerCount: $unappliedAnswerCount)';
   }
 
   @override
@@ -656,7 +676,9 @@ class _$MockExamResultResponseImpl implements _MockExamResultResponse {
             const DeepCollectionEquality().equals(
               other._lockedSections,
               _lockedSections,
-            ));
+            ) &&
+            (identical(other.unappliedAnswerCount, unappliedAnswerCount) ||
+                other.unappliedAnswerCount == unappliedAnswerCount));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -687,6 +709,7 @@ class _$MockExamResultResponseImpl implements _MockExamResultResponse {
     const DeepCollectionEquality().hash(_reviews),
     nextStep,
     const DeepCollectionEquality().hash(_lockedSections),
+    unappliedAnswerCount,
   ]);
 
   /// Create a copy of MockExamResultResponse
@@ -736,6 +759,7 @@ abstract class _MockExamResultResponse implements MockExamResultResponse {
     final List<MockExamQuestionReview> reviews,
     final MockExamNextStep? nextStep,
     final List<String> lockedSections,
+    final int unappliedAnswerCount,
   }) = _$MockExamResultResponseImpl;
 
   factory _MockExamResultResponse.fromJson(Map<String, dynamic> json) =
@@ -791,7 +815,9 @@ abstract class _MockExamResultResponse implements MockExamResultResponse {
   @override
   MockExamNextStep? get nextStep;
   @override
-  List<String> get lockedSections;
+  List<String> get lockedSections; // 마감 뒤에 도착해 반영되지 않은 답의 수 (제출 응답에만)
+  @override
+  int get unappliedAnswerCount;
 
   /// Create a copy of MockExamResultResponse
   /// with the given fields replaced by the non-null parameter values.

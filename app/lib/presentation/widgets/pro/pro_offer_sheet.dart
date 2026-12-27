@@ -74,6 +74,7 @@ Future<ProOfferSheetOutcome> showProOfferSheet(
     ),
   );
   final revealNotifier = ref.read(profilePassRevealPendingProvider.notifier);
+  final container = ProviderScope.containerOf(context);
   // 시트 안에서 마지막으로 시작한 결제 확인 (닫힌 뒤에도 끝까지 기다림)
   Future<ProOfferSheetOutcome>? pendingConfirmation;
   try {
@@ -104,7 +105,12 @@ Future<ProOfferSheetOutcome> showProOfferSheet(
           context,
           activeProExpiresAt == null
               ? proPurchaseSucceededMessage
-              : proExtendSucceededMessage,
+              : proExtendResultMessage(
+                  previousExpiresAt: activeProExpiresAt,
+                  currentExpiresAt: container
+                      .read(knownPlanProvider)
+                      ?.proExpiresAt,
+                ),
         );
       }
       return ProOfferSheetOutcome.purchased;
@@ -252,7 +258,12 @@ class _ProOfferSheetBodyState extends ConsumerState<_ProOfferSheetBody> {
     }
     setState(() {
       _isBusy = false;
-      _statusMessage = proPurchaseStatusMessageOf(outcome);
+      _statusMessage = proPurchaseStatusMessageOf(
+        outcome,
+        otherAccountNumber: container
+            .read(proPurchasePortProvider)
+            .otherAccountNumber,
+      );
     });
   }
 

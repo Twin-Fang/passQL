@@ -67,7 +67,7 @@ class PlayRefundCheckServiceTest {
         when(entitlementPurchaseRepository.findVerifiedPurchasesOfActiveProMembers(any(), any()))
             .thenReturn(List.of(refundedPurchase, verifiedPlayPurchase(FALLBACK_ORDER_ID)));
         when(entitlementPurchaseRepository.findByOrderId(REFUNDED_ORDER_ID)).thenReturn(Optional.of(refundedPurchase));
-        when(entitlementPurchaseRevoker.revokeAndRecalculate(any(), any()))
+        when(entitlementPurchaseRevoker.revokeAndRecalculate(any(), any(), any()))
             .thenReturn(new RevocationResult(RecalculationKind.NO_ENTITLEMENT, null, null));
     }
 
@@ -77,7 +77,7 @@ class PlayRefundCheckServiceTest {
 
         RefundCheckRunResponse runResponse = playRefundCheckService.runRefundCheck(RefundCheckTriggerType.SCHEDULED);
 
-        verify(entitlementPurchaseRevoker).revokeAndRecalculate(any(), any());
+        verify(entitlementPurchaseRevoker).revokeAndRecalculate(any(), any(), any());
         verify(playDeveloperApiClient).findRefundedOrderIds(List.of(REFUNDED_ORDER_ID));
         BillingRefundCheckRun savedRun = captureSavedRun();
         assertThat(savedRun.getTriggerType()).isEqualTo(RefundCheckTriggerType.SCHEDULED);
@@ -96,7 +96,7 @@ class PlayRefundCheckServiceTest {
 
         playRefundCheckService.runRefundCheck(RefundCheckTriggerType.SCHEDULED);
 
-        verify(entitlementPurchaseRevoker, never()).revokeAndRecalculate(any(), any());
+        verify(entitlementPurchaseRevoker, never()).revokeAndRecalculate(any(), any(), any());
     }
 
     private BillingRefundCheckRun captureSavedRun() {

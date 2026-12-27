@@ -15,6 +15,8 @@ import org.springframework.stereotype.Component;
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Properties;
@@ -51,6 +53,8 @@ public class SandboxPool {
 
     // 실행 1회가 받을 수 있는 결과 크기 상한 (20MB)
     private static final String MAX_RESULT_BUFFER = "20M";
+    // 임시 DB 원본 (운영에서 관리자가 만든 실행 전용 템플릿, 없으면 서버 기본 템플릿)
+    private static final String TEMPLATE_DATABASE_NAME = "passql_sandbox_template";
 
     private Semaphore semaphore;
     private DataSource adminDataSource;
@@ -96,8 +100,9 @@ public class SandboxPool {
             // PostgreSQL은 CREATE DATABASE를 트랜잭션 밖(autocommit=true)에서 실행해야 한다
             try (Connection conn = adminDataSource.getConnection()) {
                 conn.setAutoCommit(true);
+                String templateClause = hasTemplateDatabase(conn) ? " TEMPLATE " + TEMPLATE_DATABASE_NAME : "";
                 try (Statement stmt = conn.createStatement()) {
-                    stmt.execute("CREATE DATABASE \"" + dbName + "\"");
+                    stmt.execute("CREATE DATABASE \"" + dbName + "\"" + templateClause);
                 }
             }
             log.debug("[SandboxPool] acquired: {} (permits left={})", dbName, semaphore.availablePermits());
@@ -107,6 +112,16 @@ public class SandboxPool {
             // 원인 메시지는 로그에만 (응답 detail 은 고정 문구)
             log.error("[SandboxPool] acquire 실패: {}", e.getMessage());
             throw new CustomException(ErrorCode.SANDBOX_SETUP_FAILED, "샌드박스 DB 생성 실패", e);
+        }
+    }
+
+    /** 실행 전용 템플릿 존재 여부 (매번 확인: 운영에서 만들면 재시동 없이 적용) */
+    private boolean hasTemplateDatabase(Connection conn) throws SQLException {
+        try (PreparedStatement query = conn.prepareStatement("SELECT 1 FROM pg_database WHERE datname = ? AND datistemplate")) {
+            query.setString(1, TEMPLATE_DATABASE_NAME);
+            try (ResultSet rows = query.executeQuery()) {
+                return rows.next();
+            }
         }
     }
 

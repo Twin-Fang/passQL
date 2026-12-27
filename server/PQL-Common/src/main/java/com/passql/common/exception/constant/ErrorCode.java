@@ -38,6 +38,7 @@ public enum ErrorCode {
     NOT_SELECT(HttpStatus.BAD_REQUEST, "SELECT 또는 WITH 구문만 허용됩니다."),
     MULTIPLE_STATEMENTS(HttpStatus.BAD_REQUEST, "여러 개의 SQL 문은 허용되지 않습니다."),
     TOO_LONG(HttpStatus.BAD_REQUEST, "SQL이 허용된 최대 길이를 초과했습니다."),
+    SQL_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "연습에서 쓸 수 없는 함수나 시스템 정보가 들어 있습니다."),
     SANDBOX_TIMEOUT(HttpStatus.REQUEST_TIMEOUT, "쿼리 실행 시간이 초과되었습니다."),
     ROW_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST, "결과 행 수가 최대 한도를 초과했습니다."),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "잠시 후 다시 시도해 주세요."),

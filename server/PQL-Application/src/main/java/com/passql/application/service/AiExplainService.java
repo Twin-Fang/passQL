@@ -104,7 +104,7 @@ public class AiExplainService {
     public AiResult explainError(UUID memberUuid, UUID questionUuid, String sql, String errorMessage) {
         validateErrorExplanationInput(sql, errorMessage);
         Question question = getQuestion(questionUuid);
-        String resolvedErrorMessage = resolveErrorMessage(question, sql, errorMessage);
+        String resolvedErrorMessage = resolveErrorMessage(memberUuid, question, sql, errorMessage);
         String sqlHash = Sha256Hex.of(normalizeSql(sql));
         String errorHash = Sha256Hex.of(resolvedErrorMessage);
 
@@ -125,18 +125,20 @@ public class AiExplainService {
      * 프롬프트·캐시 키에 쓸 오류: 서버가 같은 SQL 을 실행한 오류 (실행 결과 캐시 우선, 클라이언트 문구로 캐시를 우회하지 못하게)
      * 안전 검사 거부 > ErrorCode 문구, 실행형 아님·실행 성공 > 클라이언트 문구 공백 정리
      */
-    private String resolveErrorMessage(Question question, String sql, String clientErrorMessage) {
+    private String resolveErrorMessage(UUID memberUuid, Question question, String sql, String clientErrorMessage) {
         String normalizedClientErrorMessage = WHITESPACE_PATTERN.matcher(clientErrorMessage.trim()).replaceAll(" ");
         if (question.getExecutionMode() != ExecutionMode.EXECUTABLE) {
             return normalizedClientErrorMessage;
         }
         try {
-            ExecuteResult executeResult = questionExecutionService.executeChoice(question, sql);
+            ExecuteResult executeResult = questionExecutionService.executeChoice(memberUuid, question, sql);
             String serverErrorMessage = executeResult == null ? null : executeResult.errorMessage();
             return serverErrorMessage == null || serverErrorMessage.isBlank()
                     ? normalizedClientErrorMessage
                     : TextPreview.truncate(serverErrorMessage.trim(), MAX_ERROR_MESSAGE_LENGTH);
         } catch (CustomException e) {
+            // 동시 실행 초과는 SQL 오류가 아님 (해설 저장 방지)
+            if (e.getErrorCode() == ErrorCode.RATE_LIMITED) throw e;
             return e.getErrorCode().getMessage();
         } catch (RuntimeException e) {
             // 샌드박스 장애는 해설을 막지 않음 (클라이언트 문구로 진행)

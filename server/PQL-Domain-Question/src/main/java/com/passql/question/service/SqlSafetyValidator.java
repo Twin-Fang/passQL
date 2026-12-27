@@ -10,6 +10,9 @@ import org.postgresql.core.Parser;
 import org.springframework.stereotype.Component;
 
 import java.sql.SQLException;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Component
@@ -17,6 +20,11 @@ import java.sql.SQLException;
 public class SqlSafetyValidator {
     // 설정 조회 실패 시 SQL 최대 길이 (문자 수, 마이그레이션 기본값과 같은 값)
     private static final int DEFAULT_SQL_MAX_LENGTH = 2000;
+    // 주석 시작, 문자열 3가지(일반, E, 달러 인용), 따옴표 식별자, 일반 낱말
+    private static final Pattern TOKEN = Pattern.compile(
+            "--[^\\r\\n]*|/\\*|(?<unicode>[uU]&[\"'])|[eE]'(?:\\\\.|''|[^'\\\\])*'|'(?:''|[^'])*'"
+                    + "|(?<tag>\\$(?:[\\p{L}_][\\p{L}\\p{N}_]*)?\\$)(?s:.*?)\\k<tag>"
+                    + "|\"(?<quoted>(?:\"\"|[^\"])*)\"|(?<word>[\\p{L}_][\\p{L}\\p{N}_$]*)");
 
     private final AppSettingService appSettingService;
 
@@ -49,6 +57,47 @@ public class SqlSafetyValidator {
         if (sql.length() > maxLength) {
             throw new CustomException(ErrorCode.TOO_LONG);
         }
+
+        // 서버 관리 기능 거부 (보조 확인, 기본 차단은 실행용 DB 권한)
+        if (usesServerFeature(sql)) {
+            throw new CustomException(ErrorCode.SQL_NOT_ALLOWED);
+        }
+    }
+
+    /** 문자열·주석을 뺀 식별자 중 서버 기능 이름이 있는지 (따옴표 식별자 포함, 유니코드 이스케이프 표기는 거부) */
+    private static boolean usesServerFeature(String sql) {
+        Matcher matcher = TOKEN.matcher(sql);
+        int from = 0;
+        while (matcher.find(from)) {
+            from = matcher.end();
+            if (matcher.group("unicode") != null) return true;
+            if (matcher.group().equals("/*")) {
+                from = endOfBlockComment(sql, from);
+                continue;
+            }
+            String name = matcher.group("quoted") != null ? matcher.group("quoted") : matcher.group("word");
+            if (name != null && isServerFeatureName(name.toLowerCase(Locale.ROOT))) return true;
+        }
+        return false;
+    }
+
+    private static boolean isServerFeatureName(String name) {
+        return name.startsWith("pg_") || name.startsWith("dblink") || name.equals("set_config") || name.contains("_to_xml");
+    }
+
+    /** 중첩 가능한 블록 주석의 끝 위치 (닫히지 않으면 문장 끝) */
+    private static int endOfBlockComment(String sql, int from) {
+        int depth = 1;
+        for (int index = from; index < sql.length() - 1; index++) {
+            if (sql.startsWith("/*", index)) {
+                depth++;
+                index++;
+            } else if (sql.startsWith("*/", index)) {
+                index++;
+                if (--depth == 0) return index + 1;
+            }
+        }
+        return sql.length();
     }
 
     /**

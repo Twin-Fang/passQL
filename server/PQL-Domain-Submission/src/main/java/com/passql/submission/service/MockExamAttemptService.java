@@ -30,6 +30,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -152,15 +153,12 @@ public class MockExamAttemptService {
         return new MockExamAnswerSaveResponse(questionNumber, MockExamTimer.remainingSeconds(attempt.getDeadlineAt(), now));
     }
 
-    /**
-     * 제출 (멱등): 이미 채점됐으면 그대로, 기기 답 묶음은 마감 + 유예 안 도착분만 반영 > 채점
-     * 마감이 지난 뒤 도착하면 이유는 시간 끝
-     */
+    /** 제출 (멱등): 마감 + 유예 안의 답만 반영 > 채점, 반환 = 반영하지 않은 답의 수 (시간 끝·이미 채점) */
     @Transactional
-    public void submit(UUID memberUuid, UUID attemptUuid, MockExamSubmitRequest request) {
+    public int submit(UUID memberUuid, UUID attemptUuid, MockExamSubmitRequest request) {
         MockExamAttempt attempt = lockOwnedAttempt(memberUuid, attemptUuid);
         if (!attempt.isInProgress()) {
-            return;
+            return countUnappliedAnswers(attempt, request);
         }
         LocalDateTime now = LocalDateTime.now(clock);
         boolean isWithinAnswerWindow = !MockExamTimer.isAnswerWindowClosed(attempt.getDeadlineAt(), now);
@@ -170,9 +168,26 @@ public class MockExamAttemptService {
                 writeAnswer(attempt, paper, entry.questionNumber(), entry.selectedChoiceKey(), entry.isFlagged(), now);
             }
         }
+        int unappliedAnswerCount = isWithinAnswerWindow ? 0 : countUnappliedAnswers(attempt, request);
         MockExamSubmitReason submitReason = MockExamTimer.isTimeUp(attempt.getDeadlineAt(), now)
             ? MockExamSubmitReason.TIME_UP : MockExamSubmitReason.MEMBER;
         attemptFinalizer.finalizeAttempt(attempt, submitReason, now);
+        return unappliedAnswerCount;
+    }
+
+    /** 보낸 답 중 저장본과 고른 보기가 다른 문항 수 */
+    private int countUnappliedAnswers(MockExamAttempt attempt, MockExamSubmitRequest request) {
+        if (request == null || request.answers() == null) return 0;
+        MockExamPaper paper = paperLoader.load(attempt.getMockExamRoundUuid());
+        Map<UUID, MockExamAnswer> answerByItemUuid = findAnswerByItemUuid(attempt.getMockExamAttemptUuid());
+        return (int) request.answers().stream()
+            .filter(entry -> {
+                MockExamRoundItem roundItem = paper.itemOfNumber(entry.questionNumber());
+                if (roundItem == null) return false;
+                MockExamAnswer stored = answerByItemUuid.get(roundItem.getMockExamRoundItemUuid());
+                return !Objects.equals(stored != null ? stored.getSelectedChoiceKey() : null, entry.selectedChoiceKey());
+            })
+            .count();
     }
 
     /** 결과 (전체본, 프로 묶음 제거는 호출자): 마감 지난 응시는 먼저 채점, 풀이 중이면 거부 */

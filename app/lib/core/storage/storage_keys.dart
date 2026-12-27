@@ -85,9 +85,11 @@ abstract final class StorageKeys {
   // 가채점 OMR 임시 답안 키 접두사 (#1136): {접두사}{주인}_{시험}_{회차} > 50자 ('1'~'4' 보기, '0' 모름, '.' 미입력)
   // 주인: member_{회원 uuid} / guest. 주인 구분 전 옛 키(exam_answer_draft_)는 읽지 않음
   static const String examAnswerOwnerDraftPrefix = 'exam_answer_owner_draft_';
-  // 모의고사 학습 모드 진도 키 접두사 (#1084): {접두사}{회차 uuid} > 앞에서부터 푼 문항 정답 여부 ('1' 정답, '0' 오답)
+  // 모의고사 학습 모드 진도 키 접두사 (#1084): {접두사}member_{회원 uuid}_{회차 uuid} > 앞에서부터 푼 문항 정답 여부 ('1' 정답, '0' 오답)
+  // 회원 구분 전 옛 키({접두사}{회차 uuid})는 처음 읽는 회원에게 옮김 (#1389)
   static const String mockExamStudyProgressPrefix = 'mock_exam_study_progress_';
   // 학습 모드로 50문항을 끝낸 회차 uuid 목록 (쉼표 구분, 학습 가이드 진행 계산, #1084)
+  // 실제 키: {이름}_{회원 uuid} (뒤에 붙임, 붙지 않은 키는 옛 값)
   static const String mockExamStudyCompletedRoundUuids =
       'mock_exam_study_completed_round_uuids';
   // 마지막으로 받은 앱 시작 설정 (GET /meta/app-config 응답 JSON, 다음 시작에 점검·강제 업데이트 즉시 판정)

@@ -43,7 +43,8 @@ public record MockExamResultResponse(
     List<QuestionReview> reviews,
     @Schema(nullable = true) MockExamNextStep nextStep,
     @Schema(description = "무료 회원 응답에서 뺀 묶음 이름 (MOCK_EXAM_SUBJECT_DETAIL, MOCK_EXAM_REVIEW)")
-    List<String> lockedSections
+    List<String> lockedSections,
+    @Schema(description = "마감 뒤에 도착해 반영하지 않은 답의 수 (제출 응답에만, 그 외 0)") int unappliedAnswerCount
 ) {
 
     public record SubjectResult(MockExamSubject subject, String name, int correctCount, int questionCount,
@@ -83,13 +84,22 @@ public record MockExamResultResponse(
         mergedLockedSections.addAll(addedLockedSections);
         return new MockExamResultResponse(attemptUuid, roundUuid, roundNumber, title, roundType, submitReason, startedAt,
             submittedAt, elapsedSeconds, totalScore, maxScore, passScore, correctCount, questionCount, isPassed,
-            failReason, passMarginText, ranking, List.of(), List.of(), questionMarks, List.of(), freeNextStep, mergedLockedSections);
+            failReason, passMarginText, ranking, List.of(), List.of(), questionMarks, List.of(), freeNextStep, mergedLockedSections,
+            unappliedAnswerCount);
     }
 
     /** 다음에 할 일 붙이기 */
     public MockExamResultResponse withNextStep(MockExamNextStep plannedNextStep) {
         return new MockExamResultResponse(attemptUuid, roundUuid, roundNumber, title, roundType, submitReason, startedAt,
             submittedAt, elapsedSeconds, totalScore, maxScore, passScore, correctCount, questionCount, isPassed,
-            failReason, passMarginText, ranking, subjects, topics, questionMarks, reviews, plannedNextStep, lockedSections);
+            failReason, passMarginText, ranking, subjects, topics, questionMarks, reviews, plannedNextStep, lockedSections,
+            unappliedAnswerCount);
+    }
+
+    /** 반영하지 않은 답의 수 붙이기 */
+    public MockExamResultResponse withUnappliedAnswerCount(int count) {
+        return new MockExamResultResponse(attemptUuid, roundUuid, roundNumber, title, roundType, submitReason, startedAt,
+            submittedAt, elapsedSeconds, totalScore, maxScore, passScore, correctCount, questionCount, isPassed,
+            failReason, passMarginText, ranking, subjects, topics, questionMarks, reviews, nextStep, lockedSections, count);
     }
 }

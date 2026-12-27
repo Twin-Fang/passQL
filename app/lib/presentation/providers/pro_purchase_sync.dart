@@ -17,6 +17,7 @@ import '../../data/billing/store_purchase_service.dart';
 import '../../data/sources/api_providers.dart';
 import '../../data/sources/billing_api.dart';
 import '../../router/app_routes.dart';
+import '../design/components/passql_dialog.dart';
 import '../widgets/common/app_toast.dart';
 import '../widgets/pro/pro_purchase_feedback.dart';
 import 'plan_providers.dart';
@@ -82,7 +83,7 @@ final Override promoCodeRedemptionPortOverride = promoCodeRedemptionPortProvider
 
 /// 등급·결제 연결 (main 에서 1회)
 /// 전 플랫폼: 등급 앱 수명 유지(로그인·회원 전환 때 다시 받음) > 앱 복귀 때 등급 갱신(첫 조회 실패 복구 포함)
-/// Android·iOS: 구매 스트림 구독 > 로그인·복귀 때 미확인 구매 재전송 > 결제 창 밖 결제 완료 토스트
+/// Android·iOS: 구매 스트림 구독 > 로그인·복귀 때 미확인 구매 재전송 > 결제 창 밖 결제 완료 토스트, 남은 결제 정리 알림 창
 void startProPurchaseSync(ProviderContainer container, GoRouter router) {
   container.listen(planProvider, (_, _) {});
   final service = container.read(storePurchaseServiceProvider)
@@ -100,6 +101,27 @@ void startProPurchaseSync(ProviderContainer container, GoRouter router) {
   service.backgroundProUnlocks.listen(
     (_) => _showBackgroundUnlockToast(router),
   );
+  service.clearedPurchases.listen(
+    (reason) => unawaited(_showCleanupNotice(router, reason)),
+  );
+}
+
+/// 남은 결제를 정리한 알림 창: 조용히 끝내지 않음, "문의하기" > 건의사항
+Future<void> _showCleanupNotice(
+  GoRouter router,
+  StoreCleanupReason reason,
+) async {
+  final context = router.routerDelegate.navigatorKey.currentContext;
+  if (context == null) return;
+  final isAskingSupport = await showPassqlConfirmDialog(
+    context,
+    title: '결제 정리',
+    message: proCleanupMessageOf(reason),
+    confirmLabel: '문의하기',
+    cancelLabel: '닫기',
+    isDestructive: false,
+  );
+  if (isAskingSupport) unawaited(router.push(AppRoutes.feedback));
 }
 
 /// 앱 복귀: 로그인 상태면 등급 갱신 > (Android·iOS) 미확인 구매 재전송

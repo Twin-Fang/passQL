@@ -23,6 +23,9 @@ abstract final class DevicePreferences {
     await (await _open()).setBool(key, value);
   }
 
+  /// 저장된 키 전체 (접두사로 묶인 값을 옮길 때)
+  static Future<Set<String>> readKeys() async => (await _open()).getKeys();
+
   /// 다른 엔진(isolate)이 쓴 값 다시 읽기 (SDK 가 isolate 별로 캐시)
   static Future<void> reload() async => (await _open()).reload();
 

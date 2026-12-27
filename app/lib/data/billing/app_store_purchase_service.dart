@@ -5,6 +5,7 @@ import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 
 import '../../core/billing/pro_purchase_port.dart';
 import '../../core/logging/app_logger.dart';
+import '../models/billing/app_store_dispose_request.dart';
 import '../models/billing/app_store_verify_request.dart';
 import '../models/member/member_plan_response.dart';
 import 'store_purchase_service.dart';
@@ -54,11 +55,71 @@ class AppStorePurchaseService extends StorePurchaseService {
     );
     switch (errorCode) {
       case _duplicateTransactionErrorCode:
+        // 남은 거래가 다른 계정 것이면 서버가 받지 않음 > 어느 계정인지 알려 줌 (#1389)
+        otherAccountNumber = await _findOtherAccountNumber();
+        if (otherAccountNumber != null) {
+          // 탈퇴 계정 등 끝내도 되는 거래면 확인 실패 처리에서 정리됨 > 다시 조회
+          await recheckUnverifiedPurchases();
+          otherAccountNumber = await _findOtherAccountNumber();
+          completeActivePurchase(
+            otherAccountNumber == null
+                ? ProPurchaseOutcome.cleared
+                : ProPurchaseOutcome.otherAccount,
+          );
+          return;
+        }
         await completeActivePurchaseFromServerPlan();
       case _productNotFoundErrorCode:
         completeActivePurchase(ProPurchaseOutcome.unavailable);
       default:
         completeActivePurchase(ProPurchaseOutcome.failed);
+    }
+  }
+
+  /// 끝나지 않은 거래의 구매 계정이 지금 회원과 다르면 그 회원 번호 (값이 없거나 조회 실패면 null)
+  /// 거래는 지우지 않음: 결제한 계정으로 로그인하면 그대로 확인됨
+  Future<String?> _findOtherAccountNumber() async {
+    final memberUuid = memberUuidNow?.toLowerCase();
+    if (memberUuid == null) return null;
+    try {
+      for (final purchase in await loadUnverifiedPurchases()) {
+        final token = purchase is SK2PurchaseDetails
+            ? purchase.appAccountToken?.toLowerCase()
+            : null;
+        if (token != null && token.length >= 8 && token != memberUuid) {
+          return 'PQL-${token.substring(0, 8).toUpperCase()}';
+        }
+      }
+    } on Object catch (error) {
+      AppLogger.warn('billing', 'unfinished lookup failed : $error');
+    }
+    return null;
+  }
+
+  // 서버 정리 사유 > 앱 값 (모르는 값은 끝내지 않음)
+  static const Map<String, StoreCleanupReason> _cleanupReasonByServerValue = {
+    'REFUNDED': StoreCleanupReason.refunded,
+    'ACCOUNT_GONE': StoreCleanupReason.accountGone,
+    'ALREADY_APPLIED': StoreCleanupReason.alreadyApplied,
+  };
+
+  /// 확인 실패 거래: 서버에 끝내도 되는지 문의 > 분명한 "됨"일 때만 finish > 알림 (#1389)
+  /// 옛 서버(404)·네트워크 오류·"안 됨"이면 거래를 그대로 둠
+  @override
+  Future<void> onVerificationFailed(PurchaseDetails purchase) async {
+    try {
+      final response = await billingApi.disposeAppStoreTransaction(
+        AppStoreDisposeRequest(
+          signedTransaction: purchase.verificationData.serverVerificationData,
+        ),
+      );
+      final reason = _cleanupReasonByServerValue[response.reason];
+      if (!response.isFinishable || reason == null) return;
+      await store.completePurchase(purchase);
+      AppLogger.info('billing', 'purchase cleared : ${reason.name}');
+      notifyPurchaseCleared(reason);
+    } on Object catch (error) {
+      AppLogger.warn('billing', 'dispose failed : ${error.runtimeType}');
     }
   }
 

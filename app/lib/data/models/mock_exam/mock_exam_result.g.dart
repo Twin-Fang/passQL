@@ -75,6 +75,7 @@ _$MockExamResultResponseImpl _$$MockExamResultResponseImplFromJson(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  unappliedAnswerCount: (json['unappliedAnswerCount'] as num?)?.toInt() ?? 0,
 );
 
 Map<String, dynamic> _$$MockExamResultResponseImplToJson(
@@ -104,6 +105,7 @@ Map<String, dynamic> _$$MockExamResultResponseImplToJson(
   'reviews': instance.reviews,
   'nextStep': instance.nextStep,
   'lockedSections': instance.lockedSections,
+  'unappliedAnswerCount': instance.unappliedAnswerCount,
 };
 
 const _$MockExamRoundTypeEnumMap = {

@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
+import '../models/billing/app_store_dispose_request.dart';
+import '../models/billing/app_store_dispose_response.dart';
 import '../models/billing/app_store_verify_request.dart';
 import '../models/billing/play_verify_request.dart';
 import '../models/member/member_plan_response.dart';
@@ -18,5 +20,11 @@ abstract class BillingApiClient {
   @POST('/billing/app-store/verify')
   Future<MemberPlanResponse> verifyAppStorePurchase(
     @Body() AppStoreVerifyRequest body,
+  );
+
+  /// App Store 거래 정리 문의: 확인이 안 되는 남은 거래를 끝내도 되는지 (서버가 기록한 뒤에만 true)
+  @POST('/billing/app-store/dispose')
+  Future<AppStoreDisposeResponse> disposeAppStoreTransaction(
+    @Body() AppStoreDisposeRequest body,
   );
 }

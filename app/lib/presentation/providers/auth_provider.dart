@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/auth/auth_session.dart';
 import '../../core/auth/member_suspension_signal.dart';
@@ -35,13 +38,39 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
         .suspensionNotices
         .listen(endSessionBySuspension);
     ref.onDispose(suspensionSubscription.cancel);
-    return ref.read(tokenStoreProvider).read();
+    // 로그인 > 로그아웃 (어느 경로든): 이전 회원 알림이 오지 않게 기기 토큰 폐기 (#1389)
+    listenSelf((previous, next) {
+      final isSignedOut =
+          previous?.valueOrNull != null &&
+          next is AsyncData<AuthSession?> &&
+          next.value == null;
+      if (isSignedOut) {
+        unawaited(
+          ref.read(pushNotificationServiceProvider).discardDeviceToken(),
+        );
+      }
+    });
+    return _readStartupSession();
+  }
+
+  /// 시작 세션 읽기: 로그아웃 상태면 남은 기기 토큰 폐기 (앱이 꺼진 동안 세션이 지워진 경우, #1389)
+  Future<AuthSession?> _readStartupSession() async {
+    final store = ref.read(tokenStoreProvider);
+    final session = await store.read();
+    // 읽기 실패(기기 잠김 등)는 로그아웃이 아님 > 토큰 유지
+    if (session == null && store.isSessionAbsent) {
+      unawaited(ref.read(pushNotificationServiceProvider).discardDeviceToken());
+    }
+    return session;
   }
 
   /// 저장소에서 세션 다시 읽어 상태 갱신 (Android 잠금화면 엔진: 앱 엔진의 로그인·로그아웃·토큰 회전 반영, #1071)
   Future<AuthSession?> reloadFromStorage() async {
-    final session = await ref.read(tokenStoreProvider).reload();
+    final store = ref.read(tokenStoreProvider);
+    final session = await store.reload();
     final current = state.valueOrNull;
+    // 읽기 실패는 로그아웃으로 보지 않음: 지금 상태 유지
+    if (session == null && !store.isSessionAbsent) return current;
     // 같은 세션이면 상태를 바꾸지 않음 (회원별 provider 재생성 방지)
     final isSameSession =
         current?.memberUuid == session?.memberUuid &&
@@ -80,7 +109,10 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
         _requestServerLogin(credential),
       );
       // 탈퇴 시 연결 해제 분기용 제공자 기록 (이전 계정 세션은 통째로 교체)
-      final session = result.session.withAuthProvider(credential.provider);
+      final session = result.session.withSignInDetails(
+        authProvider: credential.provider,
+        loginId: const Uuid().v4(),
+      );
       await ref.read(tokenStoreProvider).save(session);
       // 신규 가입은 이 응답에서만 알 수 있어 기록부터 한다. 세션 반영보다 먼저여야 라우터가 홈 대신 온보딩으로 보낸다.
       if (result.isNewMember) {
@@ -225,6 +257,8 @@ class AuthNotifier extends AsyncNotifier<AuthSession?> {
     if (state.valueOrNull == null) return;
     ref.read(loginNoticeProvider.notifier).state = sessionExpiredNoticeMessage;
     state = const AsyncData(null);
+    // 회원 로그 파기 (다음 계정에 이전 로그가 첨부되지 않게, 다른 로그아웃 경로와 동일)
+    unawaited(AppLogger.clear());
   }
 
   // 세션 만료로 로그인 화면에 돌아왔을 때 안내

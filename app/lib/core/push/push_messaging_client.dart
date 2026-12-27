@@ -26,6 +26,9 @@ abstract class PushMessagingClient {
   /// 이 기기 FCM 토큰 (발급 불가 > null: iOS APNs 미설정·시뮬레이터 등)
   Future<String?> fetchToken();
 
+  /// 이 기기 FCM 토큰 폐기: 서버에 남은 등록으로는 알림이 오지 않게 (실패는 무시)
+  Future<void> deleteToken();
+
   Stream<String> get tokenRefreshes;
 
   /// 앱 사용 중(포그라운드) 받은 알림
@@ -58,6 +61,9 @@ class NoopPushMessagingClient extends PushMessagingClient {
 
   @override
   Future<String?> fetchToken() async => null;
+
+  @override
+  Future<void> deleteToken() async {}
 
   @override
   Stream<String> get tokenRefreshes => const Stream.empty();

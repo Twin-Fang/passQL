@@ -25,14 +25,47 @@ class PlayPurchaseService extends StorePurchaseService {
 
   /// 소모형 결제 창 (계정 표시 = 회원 uuid SHA-256, 서버가 obfuscatedExternalAccountId 와 대조)
   @override
-  Future<bool> launchPurchase(ProductDetails product, String memberUuid) =>
-      store.buyConsumable(
-        purchaseParam: PurchaseParam(
-          productDetails: product,
-          applicationUserName: toPlayObfuscatedAccountId(memberUuid),
-        ),
-        autoConsume: false,
-      );
+  Future<bool> launchPurchase(ProductDetails product, String memberUuid) async {
+    _launchedProductId = product.id;
+    final isLaunched = await store.buyConsumable(
+      purchaseParam: PurchaseParam(
+        productDetails: product,
+        applicationUserName: toPlayObfuscatedAccountId(memberUuid),
+      ),
+      autoConsume: false,
+    );
+    // 창이 안 열림: 다른 계정의 남은 구매가 막은 것인지 확인 (#1389)
+    if (!isLaunched) await _completeIfOtherAccount();
+    return isLaunched;
+  }
+
+  // 마지막으로 결제 창을 연 상품 (오류 갱신에는 상품 ID 가 없음)
+  String? _launchedProductId;
+
+  /// 같은 상품의 남은 구매가 다른 계정 것이면 그 안내로 끝냄 (Play 계정 값은 해시라 회원 번호는 모름)
+  Future<bool> _completeIfOtherAccount() async {
+    final memberUuid = memberUuidNow;
+    if (memberUuid == null) return false;
+    try {
+      final accountId = toPlayObfuscatedAccountId(memberUuid);
+      for (final purchase in await loadUnverifiedPurchases()) {
+        // 다른 상품의 남은 구매는 지금 결제를 막지 않음
+        if (purchase.productID != _launchedProductId) continue;
+        final ownerId = purchase is GooglePlayPurchaseDetails
+            ? purchase.billingClientPurchase.obfuscatedAccountId
+            : null;
+        if (ownerId == null || ownerId.isEmpty || ownerId == accountId) {
+          continue;
+        }
+        otherAccountNumber = null;
+        completeActivePurchase(ProPurchaseOutcome.otherAccount);
+        return true;
+      }
+    } on Object catch (error) {
+      AppLogger.warn('billing', 'unfinished lookup failed : $error');
+    }
+    return false;
+  }
 
   /// Play 보유 구매(결제 완료) = 서버 확인 전 구매
   /// 서버가 소모한 구매는 Play 목록에서 빠짐 (3일 안에 소모 안 되면 자동 환불)
@@ -93,6 +126,7 @@ class PlayPurchaseService extends StorePurchaseService {
     AppLogger.warn('billing', 'purchase failed : $errorMessage');
     if (!hasActivePurchase) return;
     if (errorMessage.contains(_itemAlreadyOwnedMarker)) {
+      if (await _completeIfOtherAccount()) return;
       await completeActivePurchaseFromServerPlan();
       return;
     }
