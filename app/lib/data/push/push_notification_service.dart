@@ -43,6 +43,8 @@ class PushNotificationService {
   StreamSubscription<String>? _tokenRefreshSubscription;
   // 마지막으로 시작한 기기 토큰 폐기 (등록은 이것이 끝난 뒤, #1389)
   Future<void>? _pendingDiscard;
+  // 서버 등록을 시작한 횟수 (폐기 중에 시작한 등록 확인용)
+  int _registrationStartCount = 0;
 
   /// 등록이 토큰 폐기를 기다리는 상한
   static const Duration discardWaitLimit = Duration(seconds: 5);
@@ -127,10 +129,13 @@ class PushNotificationService {
   }
 
   Future<void> _discard(StreamSubscription<String>? subscription) async {
+    final registrationCountBefore = _registrationStartCount;
     await subscription?.cancel();
     await _messagingClient.deleteToken();
-    // 대기 상한을 넘겨 늦게 끝난 경우: 그 사이 등록한 토큰이 지워짐 > 새 토큰 다시 등록
-    if (_registeredToken != null) await _registerFreshToken();
+    // 대기 상한을 넘겨 늦게 끝난 경우: 그 사이 시작한 등록(진행 중 포함)의 토큰이 지워짐 > 새 토큰 다시 등록
+    if (_registrationStartCount != registrationCountBefore) {
+      await _registerFreshToken();
+    }
   }
 
   Future<void> _registerFreshToken() async {
@@ -151,6 +156,7 @@ class PushNotificationService {
     String token, {
     bool? isPushEnabled,
   }) async {
+    final startOrder = ++_registrationStartCount;
     final response = await _pushTokenApi.registerPushToken(
       PushTokenRegisterRequest(
         token: token,
@@ -158,7 +164,8 @@ class PushNotificationService {
         isPushEnabled: isPushEnabled,
       ),
     );
-    _registeredToken = token;
+    // 뒤에 시작한 등록이 있으면 늦게 끝난 옛 토큰으로 덮지 않음
+    if (startOrder == _registrationStartCount) _registeredToken = token;
     return response;
   }
 
