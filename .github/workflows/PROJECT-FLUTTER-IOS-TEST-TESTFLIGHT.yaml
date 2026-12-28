@@ -12,7 +12,8 @@
 #
 # 주요 특징:
 # - workflow_dispatch로 수동 실행 또는 repository_dispatch로 트리거
-# - 버전은 version.yml에서 읽되, App Store에서 출시되어 닫힌 버전이면 다음 패치 버전으로 빌드
+# - 버전은 version.yml에서 읽되, App Store에서 출시되어 닫혔거나 심사 중인 버전이면 다음 패치 버전으로 빌드
+#   (아카이브 직전에 다시 확인, 업로드 뒤 Apple 처리에서 거절되면 실행 실패)
 #   (닫힌 버전으로 올리면 12~18분 빌드 뒤 Apple이 거부하므로 빌드 전에 미리 피한다)
 # - 빌드 번호는 .github/scripts/build_number.py 규칙(시각 기반, 항상 증가)으로 아카이브 직전에 결정
 # - 번호나 버전이 거부되면 ios_release.py가 원인을 분류해 최대 5회 자동 재시도 (#643)
