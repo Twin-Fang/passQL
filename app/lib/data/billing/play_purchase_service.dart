@@ -17,11 +17,19 @@ class PlayPurchaseService extends StorePurchaseService {
     required super.billingApi,
     required super.refreshPlan,
     required super.readMemberUuid,
+    required super.readLastOrderId,
     super.store,
   });
 
   // 이미 보유(서버 확인 전 구매가 남음) 결제 오류 표시 (BillingResponse.itemAlreadyOwned)
   static const String _itemAlreadyOwnedMarker = 'itemAlreadyOwned';
+
+  // 확인 응답을 잃은 뒤 반영 여부를 다시 보는 간격 3회 (바로, 2초, 4초 뒤): 망이 돌아오거나 서버 처리가 끝날 틈
+  static const List<Duration> _appliedCheckDelays = [
+    Duration.zero,
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+  ];
 
   /// 소모형 결제 창 (계정 표시 = 회원 uuid SHA-256, 서버가 obfuscatedExternalAccountId 와 대조)
   @override
@@ -92,6 +100,22 @@ class PlayPurchaseService extends StorePurchaseService {
       purchaseToken: purchase.verificationData.serverVerificationData,
     ),
   );
+
+  /// 확인 응답만 잃은 구매: 서버가 소모한 구매는 Play 목록에 없어 재전송으로 못 찾음 > 등급의 주문 번호로 판정 (#1424)
+  /// 결제 창 밖이면 확인 안 함 (안내할 화면 없음, 앱 복귀 때 등급을 다시 받음)
+  @override
+  Future<StoreCleanupReason?> onVerificationFailed(
+    PurchaseDetails purchase,
+  ) async {
+    if (!hasActivePurchase) return null;
+    for (final delay in _appliedCheckDelays) {
+      await Future<void>.delayed(delay);
+      if (await isAppliedOnServer(purchase)) {
+        return StoreCleanupReason.alreadyApplied;
+      }
+    }
+    return null;
+  }
 
   /// 구매 갱신 처리: 결제 창 진행 중이면 그 결과로, 아니면 백그라운드 확인
   /// 상품 ID 빈 갱신 = 결제 창이 끝난 결과(취소·오류·구매 정보 없는 성공)

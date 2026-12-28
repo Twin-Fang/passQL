@@ -8,6 +8,9 @@ import '../../core/logging/app_logger.dart';
 import '../models/member/member_plan_response.dart';
 import '../sources/billing_api.dart';
 
+/// 구매 확인 판정 3개: 프로 확인, 지급 없이 정리(안내는 정리 알림), 아직 프로 아님
+enum _PurchaseCheck { pro, cleared, notPro }
+
 /// 스토어 결제 어댑터 공통 (Play·App Store): 상품 조회·보관, 결제 창 결과 대기, 서버 확인 중복 합치기, 구매 처리 완료, 등급 갱신
 /// 스토어별 차이 4개만 하위 클래스: 결제 창 열기, 구매 갱신 해석, 미확인 구매 목록, 서버 확인 요청
 /// 구매 처리 완료(completePurchase)는 서버 확인 성공 또는 서버가 정리 기록한 경우에만 (그 외 실패 구매는 스토어에 남겨 다음 재전송에서 다시)
@@ -16,9 +19,11 @@ abstract class StorePurchaseService implements ProPurchasePort {
     required this.billingApi,
     required Future<bool> Function() refreshPlan,
     required String? Function() readMemberUuid,
+    required String? Function() readLastOrderId,
     InAppPurchase? store,
   }) : _refreshPlan = refreshPlan,
        _readMemberUuid = readMemberUuid,
+       _readLastOrderId = readLastOrderId,
        store = store ?? InAppPurchase.instance;
 
   @protected
@@ -31,6 +36,9 @@ abstract class StorePurchaseService implements ProPurchasePort {
 
   /// 지금 로그인한 회원 uuid (로그아웃 null), 결제 창 열 때마다 읽음
   final String? Function() _readMemberUuid;
+
+  /// 앱이 아는 등급의 최근 반영 주문 번호 (없음 null)
+  final String? Function() _readLastOrderId;
 
   final StreamController<void> _backgroundUnlockController =
       StreamController<void>.broadcast();
@@ -45,7 +53,7 @@ abstract class StorePurchaseService implements ProPurchasePort {
   Completer<ProPurchaseOutcome>? _activePurchase;
 
   /// 구매별 진행 중 서버 확인 (스트림·재전송이 겹쳐도 1회)
-  final Map<String, Future<MemberPlanResponse?>> _verificationByKey = {};
+  final Map<String, Future<_PurchaseCheck>> _verificationByKey = {};
 
   /// 결제 창 밖에서 확인된 구매로 프로가 됨 (지연 결제 완료 등)
   Stream<void> get backgroundProUnlocks => _backgroundUnlockController.stream;
@@ -96,7 +104,9 @@ abstract class StorePurchaseService implements ProPurchasePort {
 
   /// 서버 확인 실패 뒤처리 (기본: 없음, 거래는 남아 다음 재전송에서 다시)
   @protected
-  Future<void> onVerificationFailed(PurchaseDetails purchase) async {}
+  Future<StoreCleanupReason?> onVerificationFailed(
+    PurchaseDetails purchase,
+  ) async => null;
 
   /// 서버 확인 중복 합치기 키 (기본: 서버 확인 값)
   @protected
@@ -150,13 +160,17 @@ abstract class StorePurchaseService implements ProPurchasePort {
   /// 복원: 미확인 구매 재전송 > 프로가 안 됐으면 서버 등급 재조회 (서버 등급이 기준)
   @override
   Future<ProPurchaseOutcome> restorePurchases() async =>
-      await _isProAfterResendOrServerPlan()
-      ? ProPurchaseOutcome.success
-      : ProPurchaseOutcome.nothingToRestore;
+      switch (await _checkAfterResendOrServerPlan()) {
+        _PurchaseCheck.pro => ProPurchaseOutcome.success,
+        _PurchaseCheck.cleared => ProPurchaseOutcome.cleared,
+        _PurchaseCheck.notPro => ProPurchaseOutcome.nothingToRestore,
+      };
 
   /// 백그라운드 미확인 구매 재전송 (앱 시작·복귀·로그인): 확인으로 프로가 되면 등급 갱신
   Future<void> resendUnverifiedPurchases() async {
-    if (await _resendAndCheckPro()) await _refreshPlanSafely();
+    if (await _resendAndCheck() == _PurchaseCheck.pro) {
+      await _refreshPlanSafely();
+    }
   }
 
   /// 결제 완료 > 서버 확인 > 결과 (결제 창: 결과만, 백그라운드: 등급 갱신 + 프로 알림)
@@ -164,16 +178,17 @@ abstract class StorePurchaseService implements ProPurchasePort {
   @protected
   Future<void> onPurchaseCompleted(PurchaseDetails purchase) async {
     final isActivePurchase = _activePurchase != null;
-    final verifiedPlan = await _verifyPurchase(purchase);
-    // 서버가 결제 대기로 보면 등급 그대로 > pending
-    final isPro = verifiedPlan?.plan == MemberPlanType.pro;
+    final check = await _verifyPurchase(purchase);
     if (isActivePurchase) {
-      completeActivePurchase(
-        isPro ? ProPurchaseOutcome.success : ProPurchaseOutcome.pending,
-      );
+      // 서버가 결제 대기로 보면 등급 그대로 > pending
+      completeActivePurchase(switch (check) {
+        _PurchaseCheck.pro => ProPurchaseOutcome.success,
+        _PurchaseCheck.cleared => ProPurchaseOutcome.cleared,
+        _PurchaseCheck.notPro => ProPurchaseOutcome.pending,
+      });
       return;
     }
-    if (!isPro) return;
+    if (check != _PurchaseCheck.pro) return;
     await _refreshPlanSafely();
     _backgroundUnlockController.add(null);
   }
@@ -182,11 +197,11 @@ abstract class StorePurchaseService implements ProPurchasePort {
   @protected
   Future<void> completeActivePurchaseFromServerPlan() async {
     if (_activePurchase == null) return;
-    completeActivePurchase(
-      await _isProAfterResendOrServerPlan()
-          ? ProPurchaseOutcome.success
-          : ProPurchaseOutcome.failed,
-    );
+    completeActivePurchase(switch (await _checkAfterResendOrServerPlan()) {
+      _PurchaseCheck.pro => ProPurchaseOutcome.success,
+      _PurchaseCheck.cleared => ProPurchaseOutcome.cleared,
+      _PurchaseCheck.notPro => ProPurchaseOutcome.failed,
+    });
   }
 
   @protected
@@ -201,24 +216,30 @@ abstract class StorePurchaseService implements ProPurchasePort {
   /// 남은 구매를 한 번 더 확인 (실패분은 [onVerificationFailed] 를 거침)
   @protected
   Future<void> recheckUnverifiedPurchases() async {
-    await _resendAndCheckPro();
+    await _resendAndCheck();
   }
 
-  /// 미확인 구매 재전송 > 프로 확인됐으면 true, 아니면 서버 등급 재조회로 판정
-  Future<bool> _isProAfterResendOrServerPlan() async =>
-      await _resendAndCheckPro() || await _refreshPlanSafely();
+  /// 미확인 구매 재전송 > 프로 확인이 아니면 서버 등급 재조회로 판정
+  Future<_PurchaseCheck> _checkAfterResendOrServerPlan() async {
+    final check = await _resendAndCheck();
+    if (check == _PurchaseCheck.pro) return check;
+    return await _refreshPlanSafely() ? _PurchaseCheck.pro : check;
+  }
 
-  /// 미확인 구매 재전송 > 하나라도 프로로 확인되면 true
-  Future<bool> _resendAndCheckPro() async {
+  /// 미확인 구매 재전송 > 판정 (프로 우선, 다음 정리)
+  Future<_PurchaseCheck> _resendAndCheck() async {
     try {
       final unverifiedPurchases = await loadUnverifiedPurchases();
-      final verifiedPlans = await Future.wait(
+      final checks = await Future.wait(
         unverifiedPurchases.map(_verifyPurchase),
       );
-      return verifiedPlans.any((plan) => plan?.plan == MemberPlanType.pro);
+      if (checks.contains(_PurchaseCheck.pro)) return _PurchaseCheck.pro;
+      return checks.contains(_PurchaseCheck.cleared)
+          ? _PurchaseCheck.cleared
+          : _PurchaseCheck.notPro;
     } on Object catch (error) {
       AppLogger.warn('billing', 'resend unverified failed : $error');
-      return false;
+      return _PurchaseCheck.notPro;
     }
   }
 
@@ -254,8 +275,8 @@ abstract class StorePurchaseService implements ProPurchasePort {
     }
   }
 
-  /// 서버 확인 (같은 구매 진행 중이면 공유): 성공 > 구매 처리 완료 > 새 등급, 실패 > null
-  Future<MemberPlanResponse?> _verifyPurchase(PurchaseDetails purchase) {
+  /// 서버 확인 (같은 구매 진행 중이면 공유): 성공 > 구매 처리 완료 > 새 등급, 실패 > 정리 여부
+  Future<_PurchaseCheck> _verifyPurchase(PurchaseDetails purchase) {
     final verificationKey = verificationKeyOf(purchase);
     // 정리 콜백은 block body (지운 Future 를 돌려주면 whenComplete 가 자기 자신을 기다려 멈춤)
     return _verificationByKey[verificationKey] ??= _sendVerification(purchase)
@@ -264,20 +285,34 @@ abstract class StorePurchaseService implements ProPurchasePort {
         });
   }
 
-  Future<MemberPlanResponse?> _sendVerification(
+  Future<_PurchaseCheck> _sendVerification(
     PurchaseDetails purchase,
   ) async {
     try {
       final verifiedPlan = await requestServerVerification(purchase);
       AppLogger.info('billing', 'verified : plan=${verifiedPlan.plan.name}');
       await _completePurchaseSafely(purchase);
-      return verifiedPlan;
+      return verifiedPlan.plan == MemberPlanType.pro
+          ? _PurchaseCheck.pro
+          : _PurchaseCheck.notPro;
     } on Object catch (error) {
       // 구매 토큰·서명 거래는 로그에 넣지 않음
       AppLogger.warn('billing', 'verify failed : ${error.runtimeType}');
-      await onVerificationFailed(purchase);
-      return null;
+      return _checkFailedPurchase(purchase);
     }
+  }
+
+  /// 확인 실패 거래: 끝낸 것 없음 > notPro, 이미 반영 + 등급 프로 > pro, 그 외 정리 알림 > cleared
+  Future<_PurchaseCheck> _checkFailedPurchase(PurchaseDetails purchase) async {
+    final reason = await onVerificationFailed(purchase);
+    if (reason == null) return _PurchaseCheck.notPro;
+    // 서버는 반영했는데 확인 응답만 잃은 경우 (#1422)
+    if (reason == StoreCleanupReason.alreadyApplied &&
+        await _refreshPlanSafely()) {
+      return _PurchaseCheck.pro;
+    }
+    notifyPurchaseCleared(reason);
+    return _PurchaseCheck.cleared;
   }
 
   /// 스트림 항목 처리 완료 (이미 처리된 구매면 스토어 오류만 남고 무시)
@@ -288,6 +323,15 @@ abstract class StorePurchaseService implements ProPurchasePort {
     } on Object catch (error) {
       AppLogger.warn('billing', 'complete purchase failed : $error');
     }
+  }
+
+  /// 서버가 이 구매를 이미 반영했는지: 등급 다시 받기 > 프로 + 최근 반영 주문이 이 구매 (#1424)
+  /// 프로인지만 보면 이용 중 연장이 실패해도 반영된 것으로 보임 (#1389)
+  @protected
+  Future<bool> isAppliedOnServer(PurchaseDetails purchase) async {
+    final orderId = purchase.purchaseID;
+    if (orderId == null || orderId.isEmpty) return false;
+    return await _refreshPlanSafely() && _readLastOrderId() == orderId;
   }
 
   /// 등급 다시 받기 (실패 > 프로 아님으로 봄)
