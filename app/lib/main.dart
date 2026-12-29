@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app_bootstrap.dart';
 // 잠금화면 엔진 진입점을 앱 컴파일에 포함 (어디서도 import 하지 않으면 빌드에서 빠짐, #990)
 export 'lock_screen_main.dart' show lockScreenMain;
+import 'core/haptics/haptic_gated_binding.dart';
 import 'core/ads/ad_consent.dart';
 import 'core/ads/ad_sdk.dart';
 import 'core/ads/ump_consent.dart';
@@ -35,7 +36,8 @@ import 'router/app_router.dart';
 import 'router/screen_view_tracker.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // 진동 설정이 채널에서 먹도록 바인딩을 가장 먼저 만듦 (#1434)
+  HapticGatedBinding.ensureInitialized();
   // 앱 로그 시작 (오류 훅 등록보다 먼저) > 시작 로그 + 생명주기 관찰
   await _startAppLogging();
   await prepareAppEnvironment();
@@ -54,6 +56,7 @@ Future<void> main() async {
     resetSecureStorageOnFreshInstall(TokenStore()),
     themeModeLoad,
     onboardingPendingLoad,
+    HapticSetting.load(),
   ]);
   // 저장된 화면 모드로 첫 프레임부터 그림 (깜빡임 방지)
   final themeMode = await themeModeLoad;
