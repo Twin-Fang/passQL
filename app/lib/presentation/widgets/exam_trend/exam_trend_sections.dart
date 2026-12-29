@@ -297,19 +297,24 @@ class ExamTrendSolvableRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+              // 한 줄에 안 들어가면 근거 배지를 아래로 (옆에 두면 제목이 낱말 중간에서 끊김, #1291)
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: PassqlSpacing.xs,
+                  runSpacing: PassqlSpacing.xxs,
+                  children: [
+                    Text(
                       title,
                       style: PassqlTypography.subheadlineSemibold.copyWith(
                         color: colors.label,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: PassqlSpacing.xs),
-                  PassqlBadge(text: caption, kind: PassqlBadgeKind.neutral),
-                ],
+                    PassqlBadge(text: caption, kind: PassqlBadgeKind.neutral),
+                  ],
+                ),
               ),
               const SizedBox(height: PassqlSpacing.xxs),
               Text(

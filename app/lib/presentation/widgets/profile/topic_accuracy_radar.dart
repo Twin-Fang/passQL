@@ -133,7 +133,7 @@ class _RadarPainter extends CustomPainter {
       0.0,
       math.min(
         size.width / 2 - _horizontalLabelRoom,
-        size.height / 2 - _verticalLabelRoom,
+        size.height / 2 - textScaler.scale(_verticalLabelRoom),
       ),
     );
     // 12시에서 시작해 시계 방향
@@ -196,7 +196,7 @@ class _RadarPainter extends CustomPainter {
           Paint()..color = row.isWeak ? weak : accent,
         );
       }
-      _drawLabel(canvas, row, pointAt(i, 1), center);
+      _drawLabel(canvas, row, pointAt(i, 1), center, size.width);
     }
   }
 
@@ -206,6 +206,7 @@ class _RadarPainter extends CustomPainter {
     TopicAccuracyRow row,
     Offset vertex,
     Offset center,
+    double chartWidth,
   ) {
     // 안 푼 영역은 보통 이름과 같은 회색 (빨강은 풀어 본 약한 영역만)
     final color = row.isWeak ? weakText : label;
@@ -214,25 +215,34 @@ class _RadarPainter extends CustomPainter {
                 ? PassqlTypography.captionSemibold
                 : PassqlTypography.caption)
             .copyWith(color: color);
+    final direction = vertex - center;
+    final isCentered = direction.dx.abs() < 1;
+    final isSide = direction.dy.abs() < 1;
     final painter = TextPainter(
       text: TextSpan(text: row.name, style: style),
       textDirection: TextDirection.ltr,
       textScaler: textScaler,
-      maxLines: 2,
+      // 좌우 꼭짓점은 자리가 좁아 세 줄까지 ("DDL / DML / TCL" 이 잘리지 않게)
+      maxLines: isSide ? 3 : 2,
       textAlign: TextAlign.center,
-    )..layout(maxWidth: _labelMaxWidth);
-    final direction = vertex - center;
+    )..layout(
+        // 위아래는 넓게(한 줄, 카드 제목과 안 겹치게), 대각선은 글자 배율만큼 (#1291)
+        maxWidth: isCentered
+            ? chartWidth / 2
+            : isSide
+            ? _labelMaxWidth
+            : textScaler.scale(_labelMaxWidth),
+      );
     final unit = direction.distance == 0
         ? Offset.zero
         : direction / direction.distance;
     final anchor = vertex + unit * _labelGap;
-    final isCentered = direction.dx.abs() < 1;
     final dx = isCentered
         ? anchor.dx - painter.width / 2
         : direction.dx < 0
         ? anchor.dx - painter.width
         : anchor.dx;
-    final dy = direction.dy.abs() < 1
+    final dy = isSide
         ? anchor.dy - painter.height / 2
         : direction.dy < 0
         ? anchor.dy - painter.height
