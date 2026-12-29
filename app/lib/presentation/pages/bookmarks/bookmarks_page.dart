@@ -42,8 +42,8 @@ class BookmarksPage extends ConsumerWidget {
             failureTargetWithParticle: '즐겨찾기를',
             dataBuilder: (response) {
               final items = [
-                for (final item in response.items)
-                  if (overrides[item.questionUuid] != false) item,
+                for (final bookmark in response.items)
+                  if (overrides[bookmark.questionUuid] != false) bookmark,
               ];
               if (items.isEmpty && !response.hasNext) {
                 return PassqlStatusView.empty(
@@ -129,11 +129,11 @@ class _BookmarkContent extends StatelessWidget {
         PassqlGroupedSection(
           header: '최근 추가한 순 $totalCount문제',
           children: [
-            for (final item in items)
+            for (final bookmark in items)
               BookmarkSwipeToRemove(
-                key: ValueKey(item.questionUuid),
-                onRemove: () => onRemove(item.questionUuid),
-                child: _BookmarkRow(item: item),
+                key: ValueKey(bookmark.questionUuid),
+                onRemove: () => onRemove(bookmark.questionUuid),
+                child: _BookmarkRow(bookmark: bookmark),
               ),
           ],
         ),
@@ -153,9 +153,9 @@ class _BookmarkContent extends StatelessWidget {
 }
 
 class _BookmarkRow extends StatelessWidget {
-  const _BookmarkRow({required this.item});
+  const _BookmarkRow({required this.bookmark});
 
-  final QuestionBookmarkItem item;
+  final QuestionBookmarkItem bookmark;
 
   @override
   Widget build(BuildContext context) {
@@ -166,14 +166,15 @@ class _BookmarkRow extends StatelessWidget {
         color: context.passqlColors.warning,
       ),
       leadingSemanticLabel: '즐겨찾기',
-      stemPreview: item.stemPreview,
+      stemPreview: bookmark.stemPreview,
       // 메타 한 줄: 토픽 | 과목 | 추가 시점
       metaParts: [
-        item.topicName ?? '',
-        mockExamSubjectShortName(item.subject),
-        formatRelativeDay(item.bookmarkedAt),
+        bookmark.topicName ?? '',
+        mockExamSubjectShortName(bookmark.subject),
+        formatRelativeDay(bookmark.bookmarkedAt),
       ],
-      onTap: () => context.push(AppRoutes.questionDetail(item.questionUuid)),
+      onTap: () =>
+          context.push(AppRoutes.questionDetail(bookmark.questionUuid)),
     );
   }
 }
