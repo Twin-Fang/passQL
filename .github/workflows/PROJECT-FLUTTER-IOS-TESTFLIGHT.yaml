@@ -110,7 +110,7 @@ env:
   # FLUTTER_ROOT는 Flutter SDK 경로용 공식 변수라 충돌 — APP_ROOT로 분리
   APP_ROOT: "app"
   FLUTTER_VERSION: "3.50.3"
-  XCODE_VERSION: ${{ github.event.inputs.xcode_version || '27.2' }}  # xcode-27 러너의 Xcode (iOS 27 SDK, ITMS-90725). macos-26 러너에는 없음
+  XCODE_VERSION: ${{ github.event.inputs.xcode_version || (!github.event.inputs.runner && vars.IOS_FALLBACK_RUNNER && contains(fromJSON('["2","4","6","8"]'), github.run_attempt) && vars.IOS_FALLBACK_XCODE) || '27.2' }}  # xcode-27 러너의 Xcode (iOS 27 SDK, ITMS-90725). macos-26 러너에는 없음
   PROJECT_TYPE: "flutter"
 
   # ============================================
@@ -148,7 +148,7 @@ env:
 jobs:
   prepare-build:
     name: 환경 설정 및 준비
-    runs-on: ${{ github.event.inputs.runner || vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 (iOS 27 SDK, ITMS-90725), 레포 변수 IOS_RUNNER 로 교체 가능 (#1304)
+    runs-on: ${{ github.event.inputs.runner || (vars.IOS_FALLBACK_RUNNER && vars.IOS_FALLBACK_XCODE && contains(fromJSON('["2","4","6","8"]'), github.run_attempt) && vars.IOS_FALLBACK_RUNNER) || vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 (iOS 27 SDK, ITMS-90725), 레포 변수 IOS_RUNNER 로 교체 가능 (#1304)
     defaults:
       run:
         shell: bash
@@ -355,7 +355,7 @@ jobs:
   # 번호 거부 시 아카이브부터 다시 해야 하므로 빌드와 배포를 한 job 에 둔다 (#643).
   build-upload-ios:
     name: iOS 빌드 및 TestFlight 배포
-    runs-on: ${{ github.event.inputs.runner || vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 (iOS 27 SDK, ITMS-90725), 레포 변수 IOS_RUNNER 로 교체 가능 (#1304)
+    runs-on: ${{ github.event.inputs.runner || (vars.IOS_FALLBACK_RUNNER && vars.IOS_FALLBACK_XCODE && contains(fromJSON('["2","4","6","8"]'), github.run_attempt) && vars.IOS_FALLBACK_RUNNER) || vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 (iOS 27 SDK, ITMS-90725), 레포 변수 IOS_RUNNER 로 교체 가능 (#1304)
     defaults:
       run:
         shell: bash
@@ -363,6 +363,11 @@ jobs:
     timeout-minutes: 120
     needs: prepare-build
 
+    outputs:
+      store_review_action: ${{ steps.store_review_report.outputs.store_review_action }}
+      store_review_version: ${{ steps.store_review_report.outputs.store_review_version }}
+      store_review_build: ${{ steps.store_review_report.outputs.store_review_build }}
+      store_review_payload: ${{ steps.store_review_report.outputs.store_review_payload }}
     steps:
       # 준비 job 이 고정한 커밋으로 체크아웃한다 (pull 하지 않는다)
       - name: Checkout repository
@@ -545,12 +550,22 @@ jobs:
           python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" verify-artifact "$APP" "$APP_ROOT/${{ env.ENV_FILE_PATH }}" --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
           python3 "$GITHUB_WORKSPACE/.github/scripts/store_build_guard.py" check-issues --public "$GITHUB_WORKSPACE/.github/config/public.env" --config "$GITHUB_WORKSPACE/.github/config/store-guard.json"
 
+      # Policy for a version in review (#1644): release PR label > version.yml store.review_policy > auto.
+      # Runs after the config step so the Android-style deploy mode lowering and this decision see the final DEPLOY_MODE.
+      - name: Resolve store review policy
+        working-directory: ${{ github.workspace }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/store_review.py resolve --platform ios
+
       # TestFlight 업로드 (마법사 생성 Fastfile 의 deploy lane, DEPLOY_MODE 에 따라 심사 제출까지).
       # 번호가 거부되면 ios_release.py 가 새 번호로 아카이브부터 다시 한다 (최대 5회).
       - name: Upload to TestFlight (+ App Store Submit if store_submit)
         id: upload_phase
         working-directory: ${{ github.workspace }}
         env:
+          # Fastfile 이 App Store 단계에서 한 일을 적는 파일
+          STORE_REVIEW_RESULT_PATH: ${{ runner.temp }}/store-review-result.json
           APP_IDENTIFIER_VALUE: ${{ secrets.IOS_BUNDLE_ID || vars.IOS_BUNDLE_ID }}
           VERSION: ${{ needs.prepare-build.outputs.version }}
           MODE: release
@@ -593,6 +608,13 @@ jobs:
           # `bundle exec fastlane deploy` 는 아래 스크립트가 ios/ 에서 호출한다 (재시도 때마다 다시 부름).
           python3 "$GITHUB_WORKSPACE/.github/scripts/ios_release.py" archive-upload --phase upload
 
+      # Which store review rule did what (#1644): one line in the run summary + outputs for the queue bookkeeping job
+      - name: Report store review result
+        id: store_review_report
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: python3 .github/scripts/store_review.py report --result-file "$RUNNER_TEMP/store-review-result.json"
+
       - name: Notify TestFlight Upload Success
         if: success()
         run: |
@@ -622,3 +644,36 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             echo "::error::$REASON"
           fi
+
+  # ============================================
+  # Store review queue bookkeeping (#1644) — the only job that writes to the repo (git tags)
+  # ============================================
+  # action queue  : record this build (tag store-queue/ios/<version>/<build> on the built commit; the tag message holds the store texts)
+  # action submit : a newer version went to review, so older queued builds are obsolete > delete their tags
+  # The scheduled store-queue workflow submits the newest queued build when the review ends.
+  record-store-review-queue:
+    name: Store review queue
+    runs-on: ubuntu-latest
+    needs: [prepare-build, build-upload-ios]
+    if: ${{ always() && (needs.build-upload-ios.outputs.store_review_action == 'queue' || needs.build-upload-ios.outputs.store_review_action == 'submit') }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare-build.outputs.commit_sha }}
+          sparse-checkout: .github/scripts
+
+      - name: Update the queue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STORE_QUEUE_PAYLOAD: ${{ needs.build-upload-ios.outputs.store_review_payload }}
+          ACTION: ${{ needs.build-upload-ios.outputs.store_review_action }}
+          VERSION: ${{ needs.build-upload-ios.outputs.store_review_version }}
+          BUILD: ${{ needs.build-upload-ios.outputs.store_review_build }}
+          COMMIT_SHA: ${{ needs.prepare-build.outputs.commit_sha }}
+        run: |
+          python3 .github/scripts/store_review.py queue-record --platform ios --action "$ACTION" \
+            --version "$VERSION" --build "$BUILD" --sha "$COMMIT_SHA"

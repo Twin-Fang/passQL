@@ -1,6 +1,7 @@
 package com.passql.member.entity;
 
 import com.passql.common.entity.BaseEntity;
+import com.passql.member.constant.PurchaseRevokeSource;
 import com.passql.member.constant.PurchaseStatus;
 import com.passql.member.constant.PurchaseStore;
 import jakarta.persistence.Column;
@@ -85,6 +86,11 @@ public class EntitlementPurchase extends BaseEntity {
     // 회수(REVOKED) 시각 (환불 알림·환불 점검·관리자 회수 공통, 회수 전 null, #1032)
     private LocalDateTime revokedAt;
 
+    // 회수 경로 (회수 전·되살린 뒤·이 칸이 생기기 전 회수는 null, #1405)
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private PurchaseRevokeSource revokeSource;
+
     /** 검증 완료 구매 생성 (소모 전 상태, grantedDays 는 옛 회차 패스면 null) */
     public static EntitlementPurchase verified(UUID memberUuid, PurchaseStore store, String productId, String orderId,
                                                String purchaseToken, LocalDateTime purchasedAt,
@@ -102,8 +108,32 @@ public class EntitlementPurchase extends BaseEntity {
         return purchase;
     }
 
-    /** 환불 등으로 회수 표시 + 회수 시각 */
-    public void markRevoked(LocalDateTime revokedAt) {
+    // Apple 환불 취소(REFUND_REVERSED)를 받은 시각 (받은 적 없으면 null, #1405)
+    private LocalDateTime refundReversedAt;
+
+    // 환불 취소로 되살린 일수: 회수로 못 쓴 일수를 환불 취소 시각부터 다시 셈 (되살린 적 없으면 null)
+    private Integer restoredDays;
+
+    /** 환불 취소 수신 표시 (회수 전이어도 남김: 늦게 온 환불 알림을 거름) */
+    public void markRefundReversed(LocalDateTime reversedAt) {
+        // 되살린 구매는 이용 시작 기준이라 처음 시각 유지
+        if (restoredDays == null) {
+            this.refundReversedAt = reversedAt;
+        }
+    }
+
+    /** 환불 취소 > 회수 해제: 못 쓴 일수를 [reversedAt] 부터 다시 */
+    public void restore(LocalDateTime reversedAt, int days) {
+        this.status = PurchaseStatus.VERIFIED;
+        this.revokedAt = null;
+        this.revokeSource = null;
+        this.refundReversedAt = reversedAt;
+        this.restoredDays = days;
+    }
+
+    /** 환불 등으로 회수 표시 + 회수 시각·경로 */
+    public void markRevoked(LocalDateTime revokedAt, PurchaseRevokeSource source) {
+        this.revokeSource = source;
         this.status = PurchaseStatus.REVOKED;
         this.revokedAt = revokedAt;
     }

@@ -68,6 +68,9 @@ class TokenStore {
   /// replacedRefreshToken: 저장소에 남은 옛 값 > 저장소가 그 값이 아니면 다른 쪽이 갱신한 것이라 버림
   ({AuthSession session, String replacedRefreshToken})? _unsaved;
 
+  /// 저장분이 없다고 확인된 상태 (읽기 실패로 null 인 경우는 false)
+  bool get isSessionAbsent => _isLoaded && _cache == null;
+
   /// 저장된 세션 조회. 없거나 읽기 실패면 null (일시 오류는 캐시하지 않아 다음 호출에서 다시 읽음)
   Future<AuthSession?> read() async {
     if (_isLoaded) return _cache;

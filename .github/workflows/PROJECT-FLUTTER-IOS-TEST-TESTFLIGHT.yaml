@@ -12,7 +12,8 @@
 #
 # 주요 특징:
 # - workflow_dispatch로 수동 실행 또는 repository_dispatch로 트리거
-# - 버전은 version.yml에서 읽되, App Store에서 출시되어 닫힌 버전이면 다음 패치 버전으로 빌드
+# - 버전은 version.yml에서 읽되, App Store에서 출시되어 닫혔거나 심사 중인 버전이면 다음 패치 버전으로 빌드
+#   (아카이브 직전에 다시 확인, 업로드 뒤 Apple 처리에서 거절되면 실행 실패)
 #   (닫힌 버전으로 올리면 12~18분 빌드 뒤 Apple이 거부하므로 빌드 전에 미리 피한다)
 # - 빌드 번호는 .github/scripts/build_number.py 규칙(시각 기반, 항상 증가)으로 아카이브 직전에 결정
 # - 번호나 버전이 거부되면 ios_release.py가 원인을 분류해 최대 5회 자동 재시도 (#643)
@@ -53,6 +54,11 @@
 # ===================================================================
 
 name: PROJECT-Flutter-iOS-Test-TestFlight
+# Ends with the PR or issue number: PROJECT-iOS-RERUN comments there
+run-name: >-
+  ${{ github.event_name == 'repository_dispatch'
+      && format('TEST TESTFLIGHT {0} (#{1})', github.event.client_payload.branch_name, github.event.client_payload.pr_number)
+      || format('TEST TESTFLIGHT {0}', github.ref_name) }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'repository_dispatch' && github.event.client_payload.branch_name || github.ref }}
@@ -81,7 +87,7 @@ permissions:
 # ===================================================================
 env:
   FLUTTER_VERSION: "3.50.3"
-  XCODE_VERSION: "27.2"  # xcode-27 러너의 Xcode (iOS 27 SDK, ITMS-90725). macos-26 러너에는 없음
+  XCODE_VERSION: ${{ github.event.inputs.xcode_version || (!github.event.inputs.runner && vars.IOS_FALLBACK_RUNNER && contains(fromJSON('["2","4","6","8"]'), github.run_attempt) && vars.IOS_FALLBACK_XCODE) || '27.2' }}  # xcode-27 러너의 Xcode (iOS 27 SDK, ITMS-90725). macos-26 러너에는 없음
   PROJECT_TYPE: "flutter"
   ENV_FILE_PATH: ".env"
   # Flutter 루트 경로(레포 루트 기준). 단일레포면 ".", 모노레포면 "app" 등.
@@ -275,7 +281,7 @@ jobs:
   # ===================================================================
   prepare-test-build:
     name: 테스트 빌드 준비
-    runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 (iOS 27 SDK, ITMS-90725), 레포 변수 IOS_RUNNER 로 교체 가능 (#1304)
+    runs-on: ${{ github.event.inputs.runner || (vars.IOS_FALLBACK_RUNNER && vars.IOS_FALLBACK_XCODE && contains(fromJSON('["2","4","6","8"]'), github.run_attempt) && vars.IOS_FALLBACK_RUNNER) || vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 (iOS 27 SDK, ITMS-90725), 레포 변수 IOS_RUNNER 로 교체 가능 (#1304)
     defaults:
       run:
         shell: bash
@@ -674,7 +680,7 @@ jobs:
   #   아카이브부터 업로드까지를 ios_release.py 가 맡아 번호 결정, 번들 번호 검증, 재시도를 한다.
   build-upload-ios-test:
     name: iOS 테스트 빌드 및 TestFlight 배포
-    runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 (iOS 27 SDK, ITMS-90725), 레포 변수 IOS_RUNNER 로 교체 가능 (#1304)
+    runs-on: ${{ github.event.inputs.runner || (vars.IOS_FALLBACK_RUNNER && vars.IOS_FALLBACK_XCODE && contains(fromJSON('["2","4","6","8"]'), github.run_attempt) && vars.IOS_FALLBACK_RUNNER) || vars.IOS_RUNNER || 'xcode-27' }}  # 기본 xcode-27 (iOS 27 SDK, ITMS-90725), 레포 변수 IOS_RUNNER 로 교체 가능 (#1304)
     defaults:
       run:
         shell: bash

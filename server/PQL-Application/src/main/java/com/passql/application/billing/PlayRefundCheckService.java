@@ -6,6 +6,7 @@ import com.passql.common.audit.AdminAuditEvent;
 import com.passql.common.audit.constant.AdminAuditAction;
 import com.passql.common.audit.constant.AdminAuditTargetType;
 import com.passql.common.util.ServiceTimeZone;
+import com.passql.member.constant.PurchaseRevokeSource;
 import com.passql.member.constant.PurchaseStatus;
 import com.passql.member.constant.PurchaseStore;
 import com.passql.member.constant.RefundCheckFailureReason;
@@ -194,7 +195,8 @@ public class PlayRefundCheckService {
             return false;
         }
         EntitlementPurchase purchase = verifiedPurchase.get();
-        RevocationResult revocationResult = entitlementPurchaseRevoker.revokeAndRecalculate(purchase, LocalDateTime.now(clock));
+        RevocationResult revocationResult = entitlementPurchaseRevoker.revokeAndRecalculate(purchase,
+            PurchaseRevokeSource.PLAY_REFUND, LocalDateTime.now(clock));
         // 재계산 종류별 로그 (등급 행 없음, 관리자 부여 유지, 만료일 변경)
         switch (revocationResult.kind()) {
             case NO_ENTITLEMENT -> log.info("[billing] revoked : member={}, order={}, no entitlement",

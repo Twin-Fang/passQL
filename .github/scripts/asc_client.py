@@ -29,7 +29,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-# AscError text reaches PR comments as a reason, so it follows the repo language (#769). Warning logs are English
+# AscError text reaches PR comments as a reason, so it follows the repo language. Warning logs are English
 from i18n.messages import t as message  # noqa: E402
 
 BASE_URL = "https://api.appstoreconnect.apple.com"
@@ -141,6 +141,19 @@ def request(url: str, token: str, timeout: int = _HTTP_TIMEOUT) -> dict:
         raise AscError(message("ios_release.asc.call_failed", error=e)) from e
 
 
+def patch(path: str, resource: dict, token: str, timeout: int = _HTTP_TIMEOUT) -> None:
+    """PATCH one resource ({"type","id","attributes"}). Module-level like request, so tests can replace it"""
+    req = urllib.request.Request(f"{BASE_URL}{path}", method="PATCH", data=json.dumps({"data": resource}).encode(), headers={
+        "Authorization": f"Bearer {token}", "User-Agent": "projectops-asc-client", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            resp.read()
+    except urllib.error.HTTPError as e:
+        raise AscError(f"ASC HTTP {e.code}: {path}", status=e.code) from e
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as e:
+        raise AscError(message("ios_release.asc.call_failed", error=e)) from e
+
+
 def _url(path: str, params: dict) -> str:
     return f"{BASE_URL}{path}?{urllib.parse.urlencode(params)}"
 
@@ -211,6 +224,13 @@ def recent_max_build(app_id: str, token: str) -> int | None:
         except AscError as e:
             _warn(f"part of the latest build lookup failed ({path}): {e}")
     return max(nums) if ok and nums else None
+
+
+def build_upload_state(app_id: str, build_number: int, token: str) -> dict | None:
+    """Processing state of an uploaded build: {state, errors, ...}. None while it is not listed yet."""
+    params = {"filter[cfBundleVersion]": str(build_number), "limit": _PAGE_LIMIT}
+    rows = request(_url(f"/v1/apps/{app_id}/buildUploads", params), token).get("data") or []
+    return (rows[0].get("attributes") or {}).get("state") if rows else None
 
 
 def build_exists(app_id: str, build_number: int, token: str) -> bool:

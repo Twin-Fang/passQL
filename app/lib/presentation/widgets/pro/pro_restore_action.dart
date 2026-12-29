@@ -17,9 +17,8 @@ Future<void> restoreProPurchasesWithFeedback(
 ) async {
   final port = ref.read(proPurchasePortProvider);
   final container = ProviderScope.containerOf(context);
-  // 결과 전에 화면이 바뀔 수 있어 잠금 창을 닫을 네비게이터를 미리 잡아 둔다
-  final navigator = Navigator.of(context, rootNavigator: true);
-  showPassqlBlockingProgress(context);
+  // 복원 중 정리 알림 창이 위에 뜰 수 있어 잠금 창만 골라 닫음 (#1422)
+  final closeProgress = showPassqlBlockingProgressWithCloser(context);
   ProPurchaseOutcome outcome;
   try {
     outcome = await port.restorePurchases();
@@ -28,7 +27,7 @@ Future<void> restoreProPurchasesWithFeedback(
     outcome = ProPurchaseOutcome.failed;
   }
   // 잠금 창 닫기 (성공·실패 공통)
-  navigator.pop();
+  closeProgress();
   if (!context.mounted) return;
   final message = outcome == ProPurchaseOutcome.success
       ? _restoreSucceededMessage

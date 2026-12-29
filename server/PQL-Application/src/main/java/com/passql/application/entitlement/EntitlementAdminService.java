@@ -9,6 +9,7 @@ import com.passql.common.exception.constant.ErrorCode;
 import com.passql.common.util.ServiceTimeZone;
 import com.passql.member.constant.EntitlementSource;
 import com.passql.member.constant.MemberPlan;
+import com.passql.member.constant.PurchaseRevokeSource;
 import com.passql.member.constant.PurchaseStatus;
 import com.passql.member.entity.EntitlementPurchase;
 import com.passql.member.entity.MemberEntitlement;
@@ -157,7 +158,8 @@ public class EntitlementAdminService {
         }
 
         // 회수 + 등급 재계산
-        RevocationResult revocationResult = entitlementPurchaseRevoker.revokeAndRecalculate(purchase, LocalDateTime.now(clock));
+        RevocationResult revocationResult = entitlementPurchaseRevoker.revokeAndRecalculate(purchase,
+            PurchaseRevokeSource.ADMIN, LocalDateTime.now(clock));
 
         log.info("[billing] admin revoke purchase : member={}, order={}, expires {} -> {}",
             memberUuid, purchase.getOrderId(), revocationResult.beforeExpiresAt(), revocationResult.afterExpiresAt());
