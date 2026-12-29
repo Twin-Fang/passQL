@@ -155,7 +155,7 @@ class _SubjectScoreRow extends StatelessWidget {
   final bool isFailRisk;
   final Duration fillDuration;
 
-  // 과목 이름 칸·숫자 칸 폭 (두 줄 막대 시작·끝점을 맞춤, 숫자는 "26/40" 한 줄)
+  // 과목 이름 칸·숫자 칸 폭 (두 줄 막대 시작·끝점을 맞춤, 숫자는 "26/40" 한 줄, 글자 배율만큼 넓힘)
   static const double _subjectNameWidth = 44;
   static const double _countWidth = 48;
 
@@ -163,10 +163,11 @@ class _SubjectScoreRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.passqlColors;
     final ratio = questionCount == 0 ? 0.0 : expectedCount / questionCount;
+    final textScaler = MediaQuery.textScalerOf(context);
     return Row(
       children: [
         SizedBox(
-          width: _subjectNameWidth,
+          width: textScaler.scale(_subjectNameWidth),
           child: Text(
             subjectName,
             style: PassqlTypography.footnote.copyWith(
@@ -186,7 +187,7 @@ class _SubjectScoreRow extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: _countWidth,
+          width: textScaler.scale(_countWidth),
           child: Text(
             '$expectedCount/$questionCount',
             textAlign: TextAlign.end,
