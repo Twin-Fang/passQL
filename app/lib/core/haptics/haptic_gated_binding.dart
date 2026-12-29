@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../logging/app_logger.dart';
 import '../storage/device_preferences.dart';
 import '../storage/storage_keys.dart';
 
@@ -14,10 +15,17 @@ abstract final class HapticSetting {
   static bool isEnabled = true;
 
   /// 저장값 > [isEnabled] (저장한 적 없으면 켬)
-  static Future<void> load() async {
-    isEnabled =
-        await DevicePreferences.readBool(StorageKeys.hapticFeedbackEnabled) ??
-        true;
+  /// 읽기 실패는 삼키고 이전 값 유지: 진동 설정 때문에 앱 시작·잠금화면이 막히지 않게
+  /// [shouldReload]: 다른 엔진(isolate)이 쓴 값까지 다시 읽음
+  static Future<void> load({bool shouldReload = false}) async {
+    try {
+      if (shouldReload) await DevicePreferences.reload();
+      isEnabled =
+          await DevicePreferences.readBool(StorageKeys.hapticFeedbackEnabled) ??
+          true;
+    } catch (error) {
+      AppLogger.warn('haptic', 'setting load failed : $error');
+    }
   }
 
   static Future<void> save({required bool isOn}) async {

@@ -61,8 +61,7 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
     final generation = ++_showGeneration;
     state = const LockScreenQuestionState();
     // 잠금화면 엔진은 계속 살아 있어, 앱에서 바꾼 진동 설정을 보일 때마다 다시 읽음 (#1434)
-    await DevicePreferences.reload();
-    await HapticSetting.load();
+    await HapticSetting.load(shouldReload: true);
     if (await _showDevForcedState()) return;
     final isSignedIn = await _isSignedIn();
     if (!_isCurrent(generation)) return;
