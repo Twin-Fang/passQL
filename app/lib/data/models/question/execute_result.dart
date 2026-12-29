@@ -5,7 +5,7 @@ part 'execute_result.g.dart';
 
 /// SQL 실행 결과. errorCode가 있으면 실행 실패.
 @freezed
-class ExecuteResult with _$ExecuteResult {
+abstract class ExecuteResult with _$ExecuteResult {
   const factory ExecuteResult({
     String? status,
     @Default([]) List<String> columns,

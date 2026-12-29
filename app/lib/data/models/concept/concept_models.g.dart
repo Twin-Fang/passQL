@@ -6,9 +6,9 @@ part of 'concept_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ConceptTopicListResponseImpl _$$ConceptTopicListResponseImplFromJson(
+_ConceptTopicListResponse _$ConceptTopicListResponseFromJson(
   Map<String, dynamic> json,
-) => _$ConceptTopicListResponseImpl(
+) => _ConceptTopicListResponse(
   isAvailable: json['isAvailable'] as bool? ?? false,
   freeTopicCount: (json['freeTopicCount'] as num?)?.toInt() ?? 2,
   topics:
@@ -18,27 +18,26 @@ _$ConceptTopicListResponseImpl _$$ConceptTopicListResponseImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$ConceptTopicListResponseImplToJson(
-  _$ConceptTopicListResponseImpl instance,
+Map<String, dynamic> _$ConceptTopicListResponseToJson(
+  _ConceptTopicListResponse instance,
 ) => <String, dynamic>{
   'isAvailable': instance.isAvailable,
   'freeTopicCount': instance.freeTopicCount,
   'topics': instance.topics,
 };
 
-_$ConceptTopicSummaryImpl _$$ConceptTopicSummaryImplFromJson(
-  Map<String, dynamic> json,
-) => _$ConceptTopicSummaryImpl(
-  topicUuid: json['topicUuid'] as String,
-  displayName: json['displayName'] as String,
-  orderIndex: (json['orderIndex'] as num?)?.toInt() ?? 0,
-  conceptCount: (json['conceptCount'] as num?)?.toInt() ?? 0,
-  completedCount: (json['completedCount'] as num?)?.toInt() ?? 0,
-  isLocked: json['isLocked'] as bool? ?? false,
-);
+_ConceptTopicSummary _$ConceptTopicSummaryFromJson(Map<String, dynamic> json) =>
+    _ConceptTopicSummary(
+      topicUuid: json['topicUuid'] as String,
+      displayName: json['displayName'] as String,
+      orderIndex: (json['orderIndex'] as num?)?.toInt() ?? 0,
+      conceptCount: (json['conceptCount'] as num?)?.toInt() ?? 0,
+      completedCount: (json['completedCount'] as num?)?.toInt() ?? 0,
+      isLocked: json['isLocked'] as bool? ?? false,
+    );
 
-Map<String, dynamic> _$$ConceptTopicSummaryImplToJson(
-  _$ConceptTopicSummaryImpl instance,
+Map<String, dynamic> _$ConceptTopicSummaryToJson(
+  _ConceptTopicSummary instance,
 ) => <String, dynamic>{
   'topicUuid': instance.topicUuid,
   'displayName': instance.displayName,
@@ -48,21 +47,20 @@ Map<String, dynamic> _$$ConceptTopicSummaryImplToJson(
   'isLocked': instance.isLocked,
 };
 
-_$ConceptListResponseImpl _$$ConceptListResponseImplFromJson(
-  Map<String, dynamic> json,
-) => _$ConceptListResponseImpl(
-  topicUuid: json['topicUuid'] as String,
-  displayName: json['displayName'] as String,
-  isLocked: json['isLocked'] as bool? ?? false,
-  concepts:
-      (json['concepts'] as List<dynamic>?)
-          ?.map((e) => ConceptSummary.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const [],
-);
+_ConceptListResponse _$ConceptListResponseFromJson(Map<String, dynamic> json) =>
+    _ConceptListResponse(
+      topicUuid: json['topicUuid'] as String,
+      displayName: json['displayName'] as String,
+      isLocked: json['isLocked'] as bool? ?? false,
+      concepts:
+          (json['concepts'] as List<dynamic>?)
+              ?.map((e) => ConceptSummary.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+    );
 
-Map<String, dynamic> _$$ConceptListResponseImplToJson(
-  _$ConceptListResponseImpl instance,
+Map<String, dynamic> _$ConceptListResponseToJson(
+  _ConceptListResponse instance,
 ) => <String, dynamic>{
   'topicUuid': instance.topicUuid,
   'displayName': instance.displayName,
@@ -70,8 +68,8 @@ Map<String, dynamic> _$$ConceptListResponseImplToJson(
   'concepts': instance.concepts,
 };
 
-_$ConceptSummaryImpl _$$ConceptSummaryImplFromJson(Map<String, dynamic> json) =>
-    _$ConceptSummaryImpl(
+_ConceptSummary _$ConceptSummaryFromJson(Map<String, dynamic> json) =>
+    _ConceptSummary(
       conceptUuid: json['conceptUuid'] as String,
       title: json['title'] as String,
       summary: json['summary'] as String?,
@@ -86,16 +84,15 @@ _$ConceptSummaryImpl _$$ConceptSummaryImplFromJson(Map<String, dynamic> json) =>
       checkQuestionCount: (json['checkQuestionCount'] as num?)?.toInt() ?? 0,
     );
 
-Map<String, dynamic> _$$ConceptSummaryImplToJson(
-  _$ConceptSummaryImpl instance,
-) => <String, dynamic>{
-  'conceptUuid': instance.conceptUuid,
-  'title': instance.title,
-  'summary': instance.summary,
-  'status': _$ConceptStatusEnumMap[instance.status]!,
-  'checkCorrectCount': instance.checkCorrectCount,
-  'checkQuestionCount': instance.checkQuestionCount,
-};
+Map<String, dynamic> _$ConceptSummaryToJson(_ConceptSummary instance) =>
+    <String, dynamic>{
+      'conceptUuid': instance.conceptUuid,
+      'title': instance.title,
+      'summary': instance.summary,
+      'status': _$ConceptStatusEnumMap[instance.status]!,
+      'checkCorrectCount': instance.checkCorrectCount,
+      'checkQuestionCount': instance.checkQuestionCount,
+    };
 
 const _$ConceptStatusEnumMap = {
   ConceptStatus.notStarted: 'NOT_STARTED',
@@ -103,9 +100,9 @@ const _$ConceptStatusEnumMap = {
   ConceptStatus.solved: 'SOLVED',
 };
 
-_$ConceptDetailResponseImpl _$$ConceptDetailResponseImplFromJson(
+_ConceptDetailResponse _$ConceptDetailResponseFromJson(
   Map<String, dynamic> json,
-) => _$ConceptDetailResponseImpl(
+) => _ConceptDetailResponse(
   conceptUuid: json['conceptUuid'] as String,
   topicUuid: json['topicUuid'] as String,
   title: json['title'] as String,
@@ -141,8 +138,8 @@ _$ConceptDetailResponseImpl _$$ConceptDetailResponseImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$ConceptDetailResponseImplToJson(
-  _$ConceptDetailResponseImpl instance,
+Map<String, dynamic> _$ConceptDetailResponseToJson(
+  _ConceptDetailResponse instance,
 ) => <String, dynamic>{
   'conceptUuid': instance.conceptUuid,
   'topicUuid': instance.topicUuid,
@@ -169,25 +166,25 @@ const _$ConceptReadingDepthEnumMap = {
   ConceptReadingDepth.detail: 'DETAIL',
 };
 
-_$ConceptDetailSectionImpl _$$ConceptDetailSectionImplFromJson(
+_ConceptDetailSection _$ConceptDetailSectionFromJson(
   Map<String, dynamic> json,
-) => _$ConceptDetailSectionImpl(
+) => _ConceptDetailSection(
   anchor: json['anchor'] as String,
   title: json['title'] as String,
   bodyMd: json['bodyMd'] as String? ?? '',
 );
 
-Map<String, dynamic> _$$ConceptDetailSectionImplToJson(
-  _$ConceptDetailSectionImpl instance,
+Map<String, dynamic> _$ConceptDetailSectionToJson(
+  _ConceptDetailSection instance,
 ) => <String, dynamic>{
   'anchor': instance.anchor,
   'title': instance.title,
   'bodyMd': instance.bodyMd,
 };
 
-_$ConceptCheckQuestionResponseImpl _$$ConceptCheckQuestionResponseImplFromJson(
+_ConceptCheckQuestionResponse _$ConceptCheckQuestionResponseFromJson(
   Map<String, dynamic> json,
-) => _$ConceptCheckQuestionResponseImpl(
+) => _ConceptCheckQuestionResponse(
   questionUuid: json['questionUuid'] as String,
   sortOrder: (json['sortOrder'] as num?)?.toInt() ?? 0,
   stem: json['stem'] as String,
@@ -202,8 +199,8 @@ _$ConceptCheckQuestionResponseImpl _$$ConceptCheckQuestionResponseImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$ConceptCheckQuestionResponseImplToJson(
-  _$ConceptCheckQuestionResponseImpl instance,
+Map<String, dynamic> _$ConceptCheckQuestionResponseToJson(
+  _ConceptCheckQuestionResponse instance,
 ) => <String, dynamic>{
   'questionUuid': instance.questionUuid,
   'sortOrder': instance.sortOrder,
@@ -212,28 +209,28 @@ Map<String, dynamic> _$$ConceptCheckQuestionResponseImplToJson(
   'choices': instance.choices,
 };
 
-_$ConceptCheckChoiceResponseImpl _$$ConceptCheckChoiceResponseImplFromJson(
+_ConceptCheckChoiceResponse _$ConceptCheckChoiceResponseFromJson(
   Map<String, dynamic> json,
-) => _$ConceptCheckChoiceResponseImpl(
+) => _ConceptCheckChoiceResponse(
   choiceKey: json['choiceKey'] as String,
   body: json['body'] as String,
 );
 
-Map<String, dynamic> _$$ConceptCheckChoiceResponseImplToJson(
-  _$ConceptCheckChoiceResponseImpl instance,
+Map<String, dynamic> _$ConceptCheckChoiceResponseToJson(
+  _ConceptCheckChoiceResponse instance,
 ) => <String, dynamic>{'choiceKey': instance.choiceKey, 'body': instance.body};
 
-_$ConceptCheckAnswerRequestImpl _$$ConceptCheckAnswerRequestImplFromJson(
+_ConceptCheckAnswerRequest _$ConceptCheckAnswerRequestFromJson(
   Map<String, dynamic> json,
-) => _$ConceptCheckAnswerRequestImpl(choiceKey: json['choiceKey'] as String);
+) => _ConceptCheckAnswerRequest(choiceKey: json['choiceKey'] as String);
 
-Map<String, dynamic> _$$ConceptCheckAnswerRequestImplToJson(
-  _$ConceptCheckAnswerRequestImpl instance,
+Map<String, dynamic> _$ConceptCheckAnswerRequestToJson(
+  _ConceptCheckAnswerRequest instance,
 ) => <String, dynamic>{'choiceKey': instance.choiceKey};
 
-_$ConceptCheckAnswerResponseImpl _$$ConceptCheckAnswerResponseImplFromJson(
+_ConceptCheckAnswerResponse _$ConceptCheckAnswerResponseFromJson(
   Map<String, dynamic> json,
-) => _$ConceptCheckAnswerResponseImpl(
+) => _ConceptCheckAnswerResponse(
   isCorrect: json['isCorrect'] as bool? ?? false,
   correctKey: json['correctKey'] as String,
   explanation: json['explanation'] as String? ?? '',
@@ -247,8 +244,8 @@ _$ConceptCheckAnswerResponseImpl _$$ConceptCheckAnswerResponseImplFromJson(
   checkSolvedCount: (json['checkSolvedCount'] as num?)?.toInt() ?? 0,
 );
 
-Map<String, dynamic> _$$ConceptCheckAnswerResponseImplToJson(
-  _$ConceptCheckAnswerResponseImpl instance,
+Map<String, dynamic> _$ConceptCheckAnswerResponseToJson(
+  _ConceptCheckAnswerResponse instance,
 ) => <String, dynamic>{
   'isCorrect': instance.isCorrect,
   'correctKey': instance.correctKey,
@@ -259,9 +256,9 @@ Map<String, dynamic> _$$ConceptCheckAnswerResponseImplToJson(
   'checkSolvedCount': instance.checkSolvedCount,
 };
 
-_$ConceptProgressRequestImpl _$$ConceptProgressRequestImplFromJson(
+_ConceptProgressRequest _$ConceptProgressRequestFromJson(
   Map<String, dynamic> json,
-) => _$ConceptProgressRequestImpl(
+) => _ConceptProgressRequest(
   isRead: json['isRead'] as bool?,
   lastMode: $enumDecodeNullable(_$ConceptStudyModeEnumMap, json['lastMode']),
   lastDepth: $enumDecodeNullable(
@@ -270,8 +267,8 @@ _$ConceptProgressRequestImpl _$$ConceptProgressRequestImplFromJson(
   ),
 );
 
-Map<String, dynamic> _$$ConceptProgressRequestImplToJson(
-  _$ConceptProgressRequestImpl instance,
+Map<String, dynamic> _$ConceptProgressRequestToJson(
+  _ConceptProgressRequest instance,
 ) => <String, dynamic>{
   'isRead': instance.isRead,
   'lastMode': _$ConceptStudyModeEnumMap[instance.lastMode],

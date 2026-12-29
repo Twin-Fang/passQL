@@ -5,7 +5,7 @@ part 'topic_stat.g.dart';
 
 /// GET /progress/topic-analysis 응답 내 토픽별 집계 항목.
 @freezed
-class TopicStat with _$TopicStat {
+abstract class TopicStat with _$TopicStat {
   const factory TopicStat({
     required String topicUuid,
     required String displayName,

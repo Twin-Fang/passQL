@@ -6,26 +6,25 @@ part of 'hardest_questions_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$HardestQuestionItemImpl _$$HardestQuestionItemImplFromJson(
-  Map<String, dynamic> json,
-) => _$HardestQuestionItemImpl(
-  rank: (json['rank'] as num).toInt(),
-  questionUuid: json['questionUuid'] as String,
-  stemPreview: json['stemPreview'] as String,
-  topicName: json['topicName'] as String?,
-  subject:
-      $enumDecodeNullable(
-        _$MockExamSubjectEnumMap,
-        json['subject'],
-        unknownValue: MockExamSubject.unknown,
-      ) ??
-      MockExamSubject.unknown,
-  wrongRatePercent: (json['wrongRatePercent'] as num?)?.toDouble() ?? 0,
-  attemptCount: (json['attemptCount'] as num?)?.toInt() ?? 0,
-);
+_HardestQuestionItem _$HardestQuestionItemFromJson(Map<String, dynamic> json) =>
+    _HardestQuestionItem(
+      rank: (json['rank'] as num).toInt(),
+      questionUuid: json['questionUuid'] as String,
+      stemPreview: json['stemPreview'] as String,
+      topicName: json['topicName'] as String?,
+      subject:
+          $enumDecodeNullable(
+            _$MockExamSubjectEnumMap,
+            json['subject'],
+            unknownValue: MockExamSubject.unknown,
+          ) ??
+          MockExamSubject.unknown,
+      wrongRatePercent: (json['wrongRatePercent'] as num?)?.toDouble() ?? 0,
+      attemptCount: (json['attemptCount'] as num?)?.toInt() ?? 0,
+    );
 
-Map<String, dynamic> _$$HardestQuestionItemImplToJson(
-  _$HardestQuestionItemImpl instance,
+Map<String, dynamic> _$HardestQuestionItemToJson(
+  _HardestQuestionItem instance,
 ) => <String, dynamic>{
   'rank': instance.rank,
   'questionUuid': instance.questionUuid,
@@ -42,9 +41,9 @@ const _$MockExamSubjectEnumMap = {
   MockExamSubject.unknown: 'unknown',
 };
 
-_$HardestQuestionsResponseImpl _$$HardestQuestionsResponseImplFromJson(
+_HardestQuestionsResponse _$HardestQuestionsResponseFromJson(
   Map<String, dynamic> json,
-) => _$HardestQuestionsResponseImpl(
+) => _HardestQuestionsResponse(
   items:
       (json['items'] as List<dynamic>?)
           ?.map((e) => HardestQuestionItem.fromJson(e as Map<String, dynamic>))
@@ -56,8 +55,8 @@ _$HardestQuestionsResponseImpl _$$HardestQuestionsResponseImplFromJson(
   minimumAttemptCount: (json['minimumAttemptCount'] as num?)?.toInt() ?? 0,
 );
 
-Map<String, dynamic> _$$HardestQuestionsResponseImplToJson(
-  _$HardestQuestionsResponseImpl instance,
+Map<String, dynamic> _$HardestQuestionsResponseToJson(
+  _HardestQuestionsResponse instance,
 ) => <String, dynamic>{
   'items': instance.items,
   'aggregatedAt': instance.aggregatedAt?.toIso8601String(),

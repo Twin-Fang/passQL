@@ -5,7 +5,7 @@ part 'weekly_wrong_count.g.dart';
 
 /// 한 주(월요일 시작)가 끝난 시점의 남은 오답 수, 이번 주는 지금 기준 (#909)
 @freezed
-class WeeklyWrongCount with _$WeeklyWrongCount {
+abstract class WeeklyWrongCount with _$WeeklyWrongCount {
   const factory WeeklyWrongCount({
     required String weekStartDate,
     @Default(0) int remainingWrongCount,

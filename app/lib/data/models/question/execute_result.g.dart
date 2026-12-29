@@ -6,8 +6,8 @@ part of 'execute_result.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ExecuteResultImpl _$$ExecuteResultImplFromJson(Map<String, dynamic> json) =>
-    _$ExecuteResultImpl(
+_ExecuteResult _$ExecuteResultFromJson(Map<String, dynamic> json) =>
+    _ExecuteResult(
       status: json['status'] as String?,
       columns:
           (json['columns'] as List<dynamic>?)
@@ -25,7 +25,7 @@ _$ExecuteResultImpl _$$ExecuteResultImplFromJson(Map<String, dynamic> json) =>
       errorMessage: json['errorMessage'] as String?,
     );
 
-Map<String, dynamic> _$$ExecuteResultImplToJson(_$ExecuteResultImpl instance) =>
+Map<String, dynamic> _$ExecuteResultToJson(_ExecuteResult instance) =>
     <String, dynamic>{
       'status': instance.status,
       'columns': instance.columns,

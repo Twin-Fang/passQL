@@ -6,9 +6,9 @@ part of 'mock_exam_sheet.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$MockExamSheetResponseImpl _$$MockExamSheetResponseImplFromJson(
+_MockExamSheetResponse _$MockExamSheetResponseFromJson(
   Map<String, dynamic> json,
-) => _$MockExamSheetResponseImpl(
+) => _MockExamSheetResponse(
   attemptUuid: json['attemptUuid'] as String,
   roundUuid: json['roundUuid'] as String,
   roundNumber: (json['roundNumber'] as num).toInt(),
@@ -28,8 +28,8 @@ _$MockExamSheetResponseImpl _$$MockExamSheetResponseImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$MockExamSheetResponseImplToJson(
-  _$MockExamSheetResponseImpl instance,
+Map<String, dynamic> _$MockExamSheetResponseToJson(
+  _MockExamSheetResponse instance,
 ) => <String, dynamic>{
   'attemptUuid': instance.attemptUuid,
   'roundUuid': instance.roundUuid,
@@ -46,9 +46,9 @@ const _$MockExamAttemptStatusEnumMap = {
   MockExamAttemptStatus.unknown: 'unknown',
 };
 
-_$MockExamSheetQuestionImpl _$$MockExamSheetQuestionImplFromJson(
+_MockExamSheetQuestion _$MockExamSheetQuestionFromJson(
   Map<String, dynamic> json,
-) => _$MockExamSheetQuestionImpl(
+) => _MockExamSheetQuestion(
   questionNumber: (json['questionNumber'] as num).toInt(),
   subject: $enumDecode(
     _$MockExamSubjectEnumMap,
@@ -73,8 +73,8 @@ _$MockExamSheetQuestionImpl _$$MockExamSheetQuestionImplFromJson(
   isFlagged: json['isFlagged'] as bool? ?? false,
 );
 
-Map<String, dynamic> _$$MockExamSheetQuestionImplToJson(
-  _$MockExamSheetQuestionImpl instance,
+Map<String, dynamic> _$MockExamSheetQuestionToJson(
+  _MockExamSheetQuestion instance,
 ) => <String, dynamic>{
   'questionNumber': instance.questionNumber,
   'subject': _$MockExamSubjectEnumMap[instance.subject]!,
@@ -94,8 +94,8 @@ const _$MockExamSubjectEnumMap = {
   MockExamSubject.unknown: 'unknown',
 };
 
-_$MockExamChoiceImpl _$$MockExamChoiceImplFromJson(Map<String, dynamic> json) =>
-    _$MockExamChoiceImpl(
+_MockExamChoice _$MockExamChoiceFromJson(Map<String, dynamic> json) =>
+    _MockExamChoice(
       key: json['key'] as String,
       kind: json['kind'] as String,
       body: json['body'] as String,
@@ -103,47 +103,46 @@ _$MockExamChoiceImpl _$$MockExamChoiceImplFromJson(Map<String, dynamic> json) =>
       rationale: json['rationale'] as String?,
     );
 
-Map<String, dynamic> _$$MockExamChoiceImplToJson(
-  _$MockExamChoiceImpl instance,
-) => <String, dynamic>{
-  'key': instance.key,
-  'kind': instance.kind,
-  'body': instance.body,
-  'isCorrect': instance.isCorrect,
-  'rationale': instance.rationale,
-};
+Map<String, dynamic> _$MockExamChoiceToJson(_MockExamChoice instance) =>
+    <String, dynamic>{
+      'key': instance.key,
+      'kind': instance.kind,
+      'body': instance.body,
+      'isCorrect': instance.isCorrect,
+      'rationale': instance.rationale,
+    };
 
-_$MockExamAnswerSaveRequestImpl _$$MockExamAnswerSaveRequestImplFromJson(
+_MockExamAnswerSaveRequest _$MockExamAnswerSaveRequestFromJson(
   Map<String, dynamic> json,
-) => _$MockExamAnswerSaveRequestImpl(
+) => _MockExamAnswerSaveRequest(
   selectedChoiceKey: json['selectedChoiceKey'] as String?,
   isFlagged: json['isFlagged'] as bool,
 );
 
-Map<String, dynamic> _$$MockExamAnswerSaveRequestImplToJson(
-  _$MockExamAnswerSaveRequestImpl instance,
+Map<String, dynamic> _$MockExamAnswerSaveRequestToJson(
+  _MockExamAnswerSaveRequest instance,
 ) => <String, dynamic>{
   'selectedChoiceKey': instance.selectedChoiceKey,
   'isFlagged': instance.isFlagged,
 };
 
-_$MockExamAnswerSaveResponseImpl _$$MockExamAnswerSaveResponseImplFromJson(
+_MockExamAnswerSaveResponse _$MockExamAnswerSaveResponseFromJson(
   Map<String, dynamic> json,
-) => _$MockExamAnswerSaveResponseImpl(
+) => _MockExamAnswerSaveResponse(
   questionNumber: (json['questionNumber'] as num).toInt(),
   remainingSeconds: (json['remainingSeconds'] as num).toInt(),
 );
 
-Map<String, dynamic> _$$MockExamAnswerSaveResponseImplToJson(
-  _$MockExamAnswerSaveResponseImpl instance,
+Map<String, dynamic> _$MockExamAnswerSaveResponseToJson(
+  _MockExamAnswerSaveResponse instance,
 ) => <String, dynamic>{
   'questionNumber': instance.questionNumber,
   'remainingSeconds': instance.remainingSeconds,
 };
 
-_$MockExamSubmitRequestImpl _$$MockExamSubmitRequestImplFromJson(
+_MockExamSubmitRequest _$MockExamSubmitRequestFromJson(
   Map<String, dynamic> json,
-) => _$MockExamSubmitRequestImpl(
+) => _MockExamSubmitRequest(
   answers:
       (json['answers'] as List<dynamic>?)
           ?.map((e) => MockExamAnswerEntry.fromJson(e as Map<String, dynamic>))
@@ -151,20 +150,19 @@ _$MockExamSubmitRequestImpl _$$MockExamSubmitRequestImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$MockExamSubmitRequestImplToJson(
-  _$MockExamSubmitRequestImpl instance,
+Map<String, dynamic> _$MockExamSubmitRequestToJson(
+  _MockExamSubmitRequest instance,
 ) => <String, dynamic>{'answers': instance.answers};
 
-_$MockExamAnswerEntryImpl _$$MockExamAnswerEntryImplFromJson(
-  Map<String, dynamic> json,
-) => _$MockExamAnswerEntryImpl(
-  questionNumber: (json['questionNumber'] as num).toInt(),
-  selectedChoiceKey: json['selectedChoiceKey'] as String?,
-  isFlagged: json['isFlagged'] as bool? ?? false,
-);
+_MockExamAnswerEntry _$MockExamAnswerEntryFromJson(Map<String, dynamic> json) =>
+    _MockExamAnswerEntry(
+      questionNumber: (json['questionNumber'] as num).toInt(),
+      selectedChoiceKey: json['selectedChoiceKey'] as String?,
+      isFlagged: json['isFlagged'] as bool? ?? false,
+    );
 
-Map<String, dynamic> _$$MockExamAnswerEntryImplToJson(
-  _$MockExamAnswerEntryImpl instance,
+Map<String, dynamic> _$MockExamAnswerEntryToJson(
+  _MockExamAnswerEntry instance,
 ) => <String, dynamic>{
   'questionNumber': instance.questionNumber,
   'selectedChoiceKey': instance.selectedChoiceKey,

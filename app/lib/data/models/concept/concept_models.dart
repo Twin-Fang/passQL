@@ -33,7 +33,7 @@ enum ConceptReadingDepth {
 
 /// GET /concepts/topics: 이용 가능 여부(공개 또는 미리보기 회원), 무료 단원 수, 단원들
 @freezed
-class ConceptTopicListResponse with _$ConceptTopicListResponse {
+abstract class ConceptTopicListResponse with _$ConceptTopicListResponse {
   const factory ConceptTopicListResponse({
     @Default(false) bool isAvailable,
     @Default(2) int freeTopicCount,
@@ -46,7 +46,7 @@ class ConceptTopicListResponse with _$ConceptTopicListResponse {
 
 /// 단원 1행: 순서(0부터), 개념 수, 완료 수, 잠금
 @freezed
-class ConceptTopicSummary with _$ConceptTopicSummary {
+abstract class ConceptTopicSummary with _$ConceptTopicSummary {
   const factory ConceptTopicSummary({
     required String topicUuid,
     required String displayName,
@@ -62,7 +62,7 @@ class ConceptTopicSummary with _$ConceptTopicSummary {
 
 /// GET /concepts/topics/{topicUuid}: 단원의 개념 목록 (잠긴 단원도 제목·진행은 옴)
 @freezed
-class ConceptListResponse with _$ConceptListResponse {
+abstract class ConceptListResponse with _$ConceptListResponse {
   const factory ConceptListResponse({
     required String topicUuid,
     required String displayName,
@@ -76,7 +76,7 @@ class ConceptListResponse with _$ConceptListResponse {
 
 /// 단원 안 개념 1행
 @freezed
-class ConceptSummary with _$ConceptSummary {
+abstract class ConceptSummary with _$ConceptSummary {
   const factory ConceptSummary({
     required String conceptUuid,
     required String title,
@@ -94,7 +94,7 @@ class ConceptSummary with _$ConceptSummary {
 
 /// GET /concepts/{conceptUuid}: 핵심만, 자세히 문단, 이웃 개념, 내 진행
 @freezed
-class ConceptDetailResponse with _$ConceptDetailResponse {
+abstract class ConceptDetailResponse with _$ConceptDetailResponse {
   const factory ConceptDetailResponse({
     required String conceptUuid,
     required String topicUuid,
@@ -121,7 +121,7 @@ class ConceptDetailResponse with _$ConceptDetailResponse {
 
 /// 자세히 문단 1개 (anchor 는 확인 문제 '다시 읽기' 이동 지점)
 @freezed
-class ConceptDetailSection with _$ConceptDetailSection {
+abstract class ConceptDetailSection with _$ConceptDetailSection {
   const factory ConceptDetailSection({
     required String anchor,
     required String title,
@@ -134,7 +134,7 @@ class ConceptDetailSection with _$ConceptDetailSection {
 
 /// 확인 문제 1개 (정답·풀이는 채점 응답에서만)
 @freezed
-class ConceptCheckQuestionResponse with _$ConceptCheckQuestionResponse {
+abstract class ConceptCheckQuestionResponse with _$ConceptCheckQuestionResponse {
   const factory ConceptCheckQuestionResponse({
     required String questionUuid,
     @Default(0) int sortOrder,
@@ -149,7 +149,7 @@ class ConceptCheckQuestionResponse with _$ConceptCheckQuestionResponse {
 
 /// 확인 문제 보기
 @freezed
-class ConceptCheckChoiceResponse with _$ConceptCheckChoiceResponse {
+abstract class ConceptCheckChoiceResponse with _$ConceptCheckChoiceResponse {
   const factory ConceptCheckChoiceResponse({
     required String choiceKey,
     required String body,
@@ -161,7 +161,7 @@ class ConceptCheckChoiceResponse with _$ConceptCheckChoiceResponse {
 
 /// POST /concepts/{conceptUuid}/check-questions/{questionUuid}/answer 요청
 @freezed
-class ConceptCheckAnswerRequest with _$ConceptCheckAnswerRequest {
+abstract class ConceptCheckAnswerRequest with _$ConceptCheckAnswerRequest {
   const factory ConceptCheckAnswerRequest({required String choiceKey}) =
       _ConceptCheckAnswerRequest;
 
@@ -171,7 +171,7 @@ class ConceptCheckAnswerRequest with _$ConceptCheckAnswerRequest {
 
 /// 채점 결과: 정답 여부·정답 키·풀이·다시 읽기 앵커·보기별 근거·개념 누적
 @freezed
-class ConceptCheckAnswerResponse with _$ConceptCheckAnswerResponse {
+abstract class ConceptCheckAnswerResponse with _$ConceptCheckAnswerResponse {
   const factory ConceptCheckAnswerResponse({
     @Default(false) bool isCorrect,
     required String correctKey,
@@ -188,7 +188,7 @@ class ConceptCheckAnswerResponse with _$ConceptCheckAnswerResponse {
 
 /// PUT /concepts/{conceptUuid}/progress 요청 (null 칸은 서버가 기존값 유지, 그대로 null 로 보냄)
 @freezed
-class ConceptProgressRequest with _$ConceptProgressRequest {
+abstract class ConceptProgressRequest with _$ConceptProgressRequest {
   const factory ConceptProgressRequest({
     bool? isRead,
     ConceptStudyMode? lastMode,

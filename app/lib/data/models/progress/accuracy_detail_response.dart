@@ -8,7 +8,7 @@ part 'accuracy_detail_response.g.dart';
 
 /// GET /progress/accuracy-detail 응답 (#909, 프로): 난이도별 정답률, 틀린 문제·다시 맞힌 문제 수, 최근 8주 남은 오답
 @freezed
-class AccuracyDetailResponse with _$AccuracyDetailResponse {
+abstract class AccuracyDetailResponse with _$AccuracyDetailResponse {
   const factory AccuracyDetailResponse({
     @Default([]) List<DifficultyStat> difficultyStats,
     @Default(0) int everWrongQuestionCount,

@@ -6,14 +6,12 @@ part of 'ai_result.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$AiResultImpl _$$AiResultImplFromJson(Map<String, dynamic> json) =>
-    _$AiResultImpl(
-      text: json['text'] as String,
-      promptVersion: (json['promptVersion'] as num?)?.toInt(),
-    );
+_AiResult _$AiResultFromJson(Map<String, dynamic> json) => _AiResult(
+  text: json['text'] as String,
+  promptVersion: (json['promptVersion'] as num?)?.toInt(),
+);
 
-Map<String, dynamic> _$$AiResultImplToJson(_$AiResultImpl instance) =>
-    <String, dynamic>{
-      'text': instance.text,
-      'promptVersion': instance.promptVersion,
-    };
+Map<String, dynamic> _$AiResultToJson(_AiResult instance) => <String, dynamic>{
+  'text': instance.text,
+  'promptVersion': instance.promptVersion,
+};

@@ -10,7 +10,7 @@ part 'study_pattern_response.g.dart';
 /// weekdayAttemptCounts: 월(0)~일(6), hourAttemptCounts: 0~23시 (최근 [patternWindowDays]일),
 /// 가장 많은 요일·시각은 풀이가 [minimumPatternAttemptCount] 미만이면 null
 @freezed
-class StudyPatternResponse with _$StudyPatternResponse {
+abstract class StudyPatternResponse with _$StudyPatternResponse {
   const factory StudyPatternResponse({
     @Default(28) int dailyWindowDays,
     @Default([]) List<HeatmapEntry> dailyRecords,

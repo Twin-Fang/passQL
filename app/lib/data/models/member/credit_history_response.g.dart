@@ -6,9 +6,9 @@ part of 'credit_history_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$CreditHistoryResponseImpl _$$CreditHistoryResponseImplFromJson(
+_CreditHistoryResponse _$CreditHistoryResponseFromJson(
   Map<String, dynamic> json,
-) => _$CreditHistoryResponseImpl(
+) => _CreditHistoryResponse(
   days:
       (json['days'] as List<dynamic>?)
           ?.map(
@@ -18,13 +18,13 @@ _$CreditHistoryResponseImpl _$$CreditHistoryResponseImplFromJson(
       const <CreditHistoryDayResponse>[],
 );
 
-Map<String, dynamic> _$$CreditHistoryResponseImplToJson(
-  _$CreditHistoryResponseImpl instance,
+Map<String, dynamic> _$CreditHistoryResponseToJson(
+  _CreditHistoryResponse instance,
 ) => <String, dynamic>{'days': instance.days};
 
-_$CreditHistoryDayResponseImpl _$$CreditHistoryDayResponseImplFromJson(
+_CreditHistoryDayResponse _$CreditHistoryDayResponseFromJson(
   Map<String, dynamic> json,
-) => _$CreditHistoryDayResponseImpl(
+) => _CreditHistoryDayResponse(
   date: DateTime.parse(json['date'] as String),
   baseCredits: (json['baseCredits'] as num?)?.toInt() ?? 0,
   dailySetCompletionCredits:
@@ -37,8 +37,8 @@ _$CreditHistoryDayResponseImpl _$$CreditHistoryDayResponseImplFromJson(
   remainingCredits: (json['remainingCredits'] as num?)?.toInt() ?? 0,
 );
 
-Map<String, dynamic> _$$CreditHistoryDayResponseImplToJson(
-  _$CreditHistoryDayResponseImpl instance,
+Map<String, dynamic> _$CreditHistoryDayResponseToJson(
+  _CreditHistoryDayResponse instance,
 ) => <String, dynamic>{
   'date': instance.date.toIso8601String(),
   'baseCredits': instance.baseCredits,

@@ -6,9 +6,9 @@ part of 'expected_pass_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ExpectedPassSubjectAverageImpl _$$ExpectedPassSubjectAverageImplFromJson(
+_ExpectedPassSubjectAverage _$ExpectedPassSubjectAverageFromJson(
   Map<String, dynamic> json,
-) => _$ExpectedPassSubjectAverageImpl(
+) => _ExpectedPassSubjectAverage(
   subject:
       $enumDecodeNullable(
         _$MockExamSubjectEnumMap,
@@ -23,8 +23,8 @@ _$ExpectedPassSubjectAverageImpl _$$ExpectedPassSubjectAverageImplFromJson(
   isFailRisk: json['isFailRisk'] as bool? ?? false,
 );
 
-Map<String, dynamic> _$$ExpectedPassSubjectAverageImplToJson(
-  _$ExpectedPassSubjectAverageImpl instance,
+Map<String, dynamic> _$ExpectedPassSubjectAverageToJson(
+  _ExpectedPassSubjectAverage instance,
 ) => <String, dynamic>{
   'subject': _$MockExamSubjectEnumMap[instance.subject]!,
   'subjectName': instance.subjectName,
@@ -40,9 +40,9 @@ const _$MockExamSubjectEnumMap = {
   MockExamSubject.unknown: 'unknown',
 };
 
-_$ExpectedPassResponseImpl _$$ExpectedPassResponseImplFromJson(
+_ExpectedPassResponse _$ExpectedPassResponseFromJson(
   Map<String, dynamic> json,
-) => _$ExpectedPassResponseImpl(
+) => _ExpectedPassResponse(
   expectedPassPercent: (json['expectedPassPercent'] as num?)?.toInt(),
   averageScore: (json['averageScore'] as num?)?.toDouble(),
   basisAttemptCount: (json['basisAttemptCount'] as num?)?.toInt() ?? 0,
@@ -61,8 +61,8 @@ _$ExpectedPassResponseImpl _$$ExpectedPassResponseImplFromJson(
   officialStatisticYear: (json['officialStatisticYear'] as num?)?.toInt(),
 );
 
-Map<String, dynamic> _$$ExpectedPassResponseImplToJson(
-  _$ExpectedPassResponseImpl instance,
+Map<String, dynamic> _$ExpectedPassResponseToJson(
+  _ExpectedPassResponse instance,
 ) => <String, dynamic>{
   'expectedPassPercent': instance.expectedPassPercent,
   'averageScore': instance.averageScore,

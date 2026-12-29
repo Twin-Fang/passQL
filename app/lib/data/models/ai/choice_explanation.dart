@@ -7,7 +7,7 @@ part 'choice_explanation.g.dart';
 /// 화면 순서: 판정 > 정답 근거 > 핵심 개념 > 헷갈리는 지점 > 보기별 판단 > 시험 팁
 /// 문장 속 `코드` 는 인라인 SQL 조각
 @freezed
-class ChoiceExplanation with _$ChoiceExplanation {
+abstract class ChoiceExplanation with _$ChoiceExplanation {
   const factory ChoiceExplanation({
     @Default('') String selectedChoiceKey,
     @Default('') String correctChoiceKey,
@@ -27,7 +27,7 @@ class ChoiceExplanation with _$ChoiceExplanation {
 
 /// 핵심 개념 1건: 이름(예: DENSE_RANK) + 설명 한두 줄
 @freezed
-class KeyConcept with _$KeyConcept {
+abstract class KeyConcept with _$KeyConcept {
   const factory KeyConcept({
     @Default('') String name,
     @Default('') String description,
@@ -39,7 +39,7 @@ class KeyConcept with _$KeyConcept {
 
 /// 보기별 판정 1건: 보기 키 + 정답 여부 + 이유 한 줄
 @freezed
-class ChoiceAnalysis with _$ChoiceAnalysis {
+abstract class ChoiceAnalysis with _$ChoiceAnalysis {
   const factory ChoiceAnalysis({
     @Default('') String choiceKey,
     @Default(false) bool isCorrect,

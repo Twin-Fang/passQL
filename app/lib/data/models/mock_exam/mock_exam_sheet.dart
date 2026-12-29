@@ -12,7 +12,7 @@ part 'mock_exam_sheet.g.dart';
 /// 응시 시험지 (시작·조회 응답, #866): 남은 시간(서버 기준 초) + 50문항(정답 없음)
 /// status 가 submitted 면 문항이 비고 결과 화면으로 간다
 @freezed
-class MockExamSheetResponse with _$MockExamSheetResponse {
+abstract class MockExamSheetResponse with _$MockExamSheetResponse {
   const factory MockExamSheetResponse({
     required String attemptUuid,
     required String roundUuid,
@@ -30,7 +30,7 @@ class MockExamSheetResponse with _$MockExamSheetResponse {
 
 /// 시험지 문항 1개 + 내 답·표시 (이어 풀기 원본은 서버)
 @freezed
-class MockExamSheetQuestion with _$MockExamSheetQuestion {
+abstract class MockExamSheetQuestion with _$MockExamSheetQuestion {
   const factory MockExamSheetQuestion({
     required int questionNumber,
     @JsonKey(unknownEnumValue: MockExamSubject.unknown)
@@ -52,7 +52,7 @@ class MockExamSheetQuestion with _$MockExamSheetQuestion {
 
 /// 보기 1개 (풀이 중 isCorrect·rationale 은 null, 해설에서만 채움)
 @freezed
-class MockExamChoice with _$MockExamChoice {
+abstract class MockExamChoice with _$MockExamChoice {
   const factory MockExamChoice({
     required String key,
     required String kind,
@@ -78,7 +78,7 @@ extension MockExamChoiceAsChoiceItem on MockExamChoice {
 
 /// 문항 답 저장 요청 (현재 값 그대로, 선택 해제는 null)
 @freezed
-class MockExamAnswerSaveRequest with _$MockExamAnswerSaveRequest {
+abstract class MockExamAnswerSaveRequest with _$MockExamAnswerSaveRequest {
   const factory MockExamAnswerSaveRequest({
     String? selectedChoiceKey,
     required bool isFlagged,
@@ -90,7 +90,7 @@ class MockExamAnswerSaveRequest with _$MockExamAnswerSaveRequest {
 
 /// 답 저장 결과: 서버 기준 남은 시간 (타이머 보정)
 @freezed
-class MockExamAnswerSaveResponse with _$MockExamAnswerSaveResponse {
+abstract class MockExamAnswerSaveResponse with _$MockExamAnswerSaveResponse {
   const factory MockExamAnswerSaveResponse({
     required int questionNumber,
     required int remainingSeconds,
@@ -102,7 +102,7 @@ class MockExamAnswerSaveResponse with _$MockExamAnswerSaveResponse {
 
 /// 제출 요청: 저장 못 한 답 묶음 (마감 + 유예 안 도착분만 서버가 반영)
 @freezed
-class MockExamSubmitRequest with _$MockExamSubmitRequest {
+abstract class MockExamSubmitRequest with _$MockExamSubmitRequest {
   const factory MockExamSubmitRequest({
     @Default([]) List<MockExamAnswerEntry> answers,
   }) = _MockExamSubmitRequest;
@@ -113,7 +113,7 @@ class MockExamSubmitRequest with _$MockExamSubmitRequest {
 
 /// 제출 묶음의 답 1개
 @freezed
-class MockExamAnswerEntry with _$MockExamAnswerEntry {
+abstract class MockExamAnswerEntry with _$MockExamAnswerEntry {
   const factory MockExamAnswerEntry({
     required int questionNumber,
     String? selectedChoiceKey,

@@ -6,7 +6,7 @@ part 'choice_set_summary.g.dart';
 
 /// 선택지 세트. status="OK"인 세트만 화면에 표시한다.
 @freezed
-class ChoiceSetSummary with _$ChoiceSetSummary {
+abstract class ChoiceSetSummary with _$ChoiceSetSummary {
   const factory ChoiceSetSummary({
     required String choiceSetUuid,
     required String source,

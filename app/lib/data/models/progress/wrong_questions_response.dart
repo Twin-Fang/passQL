@@ -9,7 +9,7 @@ part 'wrong_questions_response.g.dart';
 
 /// 오답 노트 항목. 목록 미리보기용이라 문제 지문은 앞부분만 내려온다.
 @freezed
-class WrongQuestionItem with _$WrongQuestionItem {
+abstract class WrongQuestionItem with _$WrongQuestionItem {
   const factory WrongQuestionItem({
     required String questionUuid,
     required String stemPreview,
@@ -31,7 +31,7 @@ class WrongQuestionItem with _$WrongQuestionItem {
 
 /// GET /progress/wrong-questions 응답. totalCount 는 필터 적용 전체 수
 @freezed
-class WrongQuestionsResponse with _$WrongQuestionsResponse {
+abstract class WrongQuestionsResponse with _$WrongQuestionsResponse {
   const factory WrongQuestionsResponse({
     @Default([]) List<WrongQuestionItem> items,
     @Default(0) int totalCount,
@@ -43,7 +43,7 @@ class WrongQuestionsResponse with _$WrongQuestionsResponse {
 
 /// GET /progress/wrong-questions/retry-set 응답: 정리 안 된 오답 많이 틀린 순 최대 10개 (#1081)
 @freezed
-class WrongQuestionRetrySetResponse with _$WrongQuestionRetrySetResponse {
+abstract class WrongQuestionRetrySetResponse with _$WrongQuestionRetrySetResponse {
   const factory WrongQuestionRetrySetResponse({
     @Default([]) List<String> questionUuids,
   }) = _WrongQuestionRetrySetResponse;

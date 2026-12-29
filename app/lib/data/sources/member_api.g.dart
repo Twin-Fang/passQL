@@ -2,11 +2,14 @@
 
 part of 'member_api.dart';
 
+// dart format off
+
 // **************************************************************************
 // RetrofitGenerator
 // **************************************************************************
 
-// ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers,unused_element,unnecessary_string_interpolations,unused_element_parameter
+// ignore_for_file: type=lint
+// ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers,unused_element,unnecessary_string_interpolations,unused_element_parameter,avoid_unused_constructor_parameters,unreachable_from_main,avoid_redundant_argument_values
 
 class _MemberApiClient implements MemberApiClient {
   _MemberApiClient(this._dio, {this.baseUrl, this.errorLogger});
@@ -38,7 +41,7 @@ class _MemberApiClient implements MemberApiClient {
     try {
       _value = MemberMeResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -65,7 +68,7 @@ class _MemberApiClient implements MemberApiClient {
     try {
       _value = MemberPlanResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -98,7 +101,7 @@ class _MemberApiClient implements MemberApiClient {
           )
           .toList();
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -125,7 +128,7 @@ class _MemberApiClient implements MemberApiClient {
     try {
       _value = CreditHistoryResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -136,7 +139,8 @@ class _MemberApiClient implements MemberApiClient {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    final _data = body;
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
     final _options = _setStreamType<MemberPlanResponse>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
@@ -152,7 +156,7 @@ class _MemberApiClient implements MemberApiClient {
     try {
       _value = MemberPlanResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -198,7 +202,7 @@ class _MemberApiClient implements MemberApiClient {
     try {
       _value = NicknameCheckResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -228,7 +232,7 @@ class _MemberApiClient implements MemberApiClient {
     try {
       _value = NicknameChangeResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -275,7 +279,7 @@ class _MemberApiClient implements MemberApiClient {
     try {
       _value = NicknameRegenerateResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -308,3 +312,5 @@ class _MemberApiClient implements MemberApiClient {
     return Uri.parse(dioBaseUrl).resolveUri(url).toString();
   }
 }
+
+// dart format on

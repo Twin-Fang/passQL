@@ -6,30 +6,29 @@ part of 'explanation_outline.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ExplanationOutlineImpl _$$ExplanationOutlineImplFromJson(
-  Map<String, dynamic> json,
-) => _$ExplanationOutlineImpl(
-  choiceCount: (json['choiceCount'] as num?)?.toInt() ?? 0,
-  sections:
-      (json['sections'] as List<dynamic>?)
-          ?.map(
-            (e) =>
-                ExplanationOutlineSection.fromJson(e as Map<String, dynamic>),
-          )
-          .toList() ??
-      const [],
-);
+_ExplanationOutline _$ExplanationOutlineFromJson(Map<String, dynamic> json) =>
+    _ExplanationOutline(
+      choiceCount: (json['choiceCount'] as num?)?.toInt() ?? 0,
+      sections:
+          (json['sections'] as List<dynamic>?)
+              ?.map(
+                (e) => ExplanationOutlineSection.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .toList() ??
+          const [],
+    );
 
-Map<String, dynamic> _$$ExplanationOutlineImplToJson(
-  _$ExplanationOutlineImpl instance,
-) => <String, dynamic>{
-  'choiceCount': instance.choiceCount,
-  'sections': instance.sections,
-};
+Map<String, dynamic> _$ExplanationOutlineToJson(_ExplanationOutline instance) =>
+    <String, dynamic>{
+      'choiceCount': instance.choiceCount,
+      'sections': instance.sections,
+    };
 
-_$ExplanationOutlineSectionImpl _$$ExplanationOutlineSectionImplFromJson(
+_ExplanationOutlineSection _$ExplanationOutlineSectionFromJson(
   Map<String, dynamic> json,
-) => _$ExplanationOutlineSectionImpl(
+) => _ExplanationOutlineSection(
   kind:
       $enumDecodeNullable(
         _$ExplanationOutlineSectionKindEnumMap,
@@ -44,8 +43,8 @@ _$ExplanationOutlineSectionImpl _$$ExplanationOutlineSectionImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$ExplanationOutlineSectionImplToJson(
-  _$ExplanationOutlineSectionImpl instance,
+Map<String, dynamic> _$ExplanationOutlineSectionToJson(
+  _ExplanationOutlineSection instance,
 ) => <String, dynamic>{
   'kind': _$ExplanationOutlineSectionKindEnumMap[instance.kind]!,
   'itemCharacterCounts': instance.itemCharacterCounts,

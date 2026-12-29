@@ -9,7 +9,7 @@ part 'mock_exam_round_list.g.dart';
 
 /// 모의고사 회차 목록 (GET /mock-exams/rounds, #866): 시험 형식, 풀이 중 응시, 공개 회차
 @freezed
-class MockExamRoundListResponse with _$MockExamRoundListResponse {
+abstract class MockExamRoundListResponse with _$MockExamRoundListResponse {
   const factory MockExamRoundListResponse({
     required MockExamRule examRule,
     MockExamInProgressAttempt? inProgressAttempt,
@@ -22,7 +22,7 @@ class MockExamRoundListResponse with _$MockExamRoundListResponse {
 
 /// 시험 형식 (안내 문구 원본, 앱에 숫자를 두지 않음)
 @freezed
-class MockExamRule with _$MockExamRule {
+abstract class MockExamRule with _$MockExamRule {
   const factory MockExamRule({
     required int questionCount,
     required int durationMinutes,
@@ -38,7 +38,7 @@ class MockExamRule with _$MockExamRule {
 
 /// 과목 형식: 문항 수·만점·과락 기준(미만이면 과락)
 @freezed
-class MockExamSubjectRule with _$MockExamSubjectRule {
+abstract class MockExamSubjectRule with _$MockExamSubjectRule {
   const factory MockExamSubjectRule({
     @JsonKey(unknownEnumValue: MockExamSubject.unknown)
     required MockExamSubject subject,
@@ -54,7 +54,7 @@ class MockExamSubjectRule with _$MockExamSubjectRule {
 
 /// 풀이 중 응시 (이어 풀기 띠): 남은 시간은 응답 시점 서버 기준 초
 @freezed
-class MockExamInProgressAttempt with _$MockExamInProgressAttempt {
+abstract class MockExamInProgressAttempt with _$MockExamInProgressAttempt {
   const factory MockExamInProgressAttempt({
     required String attemptUuid,
     required String roundUuid,
@@ -70,7 +70,7 @@ class MockExamInProgressAttempt with _$MockExamInProgressAttempt {
 
 /// 회차 1개: 시작 가능 여부·막힌 이유·무료 회차는 서버 판정
 @freezed
-class MockExamRoundSummary with _$MockExamRoundSummary {
+abstract class MockExamRoundSummary with _$MockExamRoundSummary {
   const factory MockExamRoundSummary({
     required String roundUuid,
     required int roundNumber,
@@ -109,7 +109,7 @@ class MockExamRoundSummary with _$MockExamRoundSummary {
 
 /// 회차의 마지막 응시 (풀이 중이면 점수 없음)
 @freezed
-class MockExamLastAttempt with _$MockExamLastAttempt {
+abstract class MockExamLastAttempt with _$MockExamLastAttempt {
   const factory MockExamLastAttempt({
     required String attemptUuid,
     @JsonKey(unknownEnumValue: MockExamAttemptStatus.unknown)

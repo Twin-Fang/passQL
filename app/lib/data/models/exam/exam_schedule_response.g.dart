@@ -6,9 +6,9 @@ part of 'exam_schedule_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ExamScheduleResponseImpl _$$ExamScheduleResponseImplFromJson(
+_ExamScheduleResponse _$ExamScheduleResponseFromJson(
   Map<String, dynamic> json,
-) => _$ExamScheduleResponseImpl(
+) => _ExamScheduleResponse(
   examScheduleUuid: json['examScheduleUuid'] as String,
   certType: json['certType'] as String,
   round: (json['round'] as num).toInt(),
@@ -29,8 +29,8 @@ _$ExamScheduleResponseImpl _$$ExamScheduleResponseImplFromJson(
       ExamSchedulePhase.unknown,
 );
 
-Map<String, dynamic> _$$ExamScheduleResponseImplToJson(
-  _$ExamScheduleResponseImpl instance,
+Map<String, dynamic> _$ExamScheduleResponseToJson(
+  _ExamScheduleResponse instance,
 ) => <String, dynamic>{
   'examScheduleUuid': instance.examScheduleUuid,
   'certType': instance.certType,

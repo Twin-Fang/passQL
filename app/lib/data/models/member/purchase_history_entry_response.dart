@@ -15,7 +15,7 @@ enum PurchaseHistoryKind {
 
 /// GET /members/me/purchases 응답 1건 (#816): 스토어 구매 또는 운영 지급, 서버 최신순
 @freezed
-class PurchaseHistoryEntryResponse with _$PurchaseHistoryEntryResponse {
+abstract class PurchaseHistoryEntryResponse with _$PurchaseHistoryEntryResponse {
   const PurchaseHistoryEntryResponse._();
 
   const factory PurchaseHistoryEntryResponse({

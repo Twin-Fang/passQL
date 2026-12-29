@@ -6,7 +6,7 @@ part 'question_list_response.g.dart';
 
 /// Spring Page wrapper for [QuestionSummary] responses.
 @freezed
-class QuestionListResponse with _$QuestionListResponse {
+abstract class QuestionListResponse with _$QuestionListResponse {
   const factory QuestionListResponse({
     required List<QuestionSummary> content,
     required int totalElements,

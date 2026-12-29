@@ -2,11 +2,14 @@
 
 part of 'progress_api.dart';
 
+// dart format off
+
 // **************************************************************************
 // RetrofitGenerator
 // **************************************************************************
 
-// ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers,unused_element,unnecessary_string_interpolations,unused_element_parameter
+// ignore_for_file: type=lint
+// ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers,unused_element,unnecessary_string_interpolations,unused_element_parameter,avoid_unused_constructor_parameters,unreachable_from_main,avoid_redundant_argument_values
 
 class _ProgressApiClient implements ProgressApiClient {
   _ProgressApiClient(this._dio, {this.baseUrl, this.errorLogger});
@@ -38,7 +41,7 @@ class _ProgressApiClient implements ProgressApiClient {
     try {
       _value = ProgressResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -65,7 +68,7 @@ class _ProgressApiClient implements ProgressApiClient {
     try {
       _value = ExpectedPassResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -93,7 +96,7 @@ class _ProgressApiClient implements ProgressApiClient {
     try {
       _value = HeatmapResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -120,7 +123,7 @@ class _ProgressApiClient implements ProgressApiClient {
     try {
       _value = TopicAnalysisResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -148,7 +151,7 @@ class _ProgressApiClient implements ProgressApiClient {
     try {
       _value = AiCommentResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -186,7 +189,7 @@ class _ProgressApiClient implements ProgressApiClient {
     try {
       _value = WrongQuestionsResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -220,7 +223,7 @@ class _ProgressApiClient implements ProgressApiClient {
     try {
       _value = WrongQuestionRetrySetResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -247,7 +250,7 @@ class _ProgressApiClient implements ProgressApiClient {
     try {
       _value = StudyPatternResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -274,7 +277,7 @@ class _ProgressApiClient implements ProgressApiClient {
     try {
       _value = AccuracyDetailResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options);
+      errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
     }
     return _value;
@@ -307,3 +310,5 @@ class _ProgressApiClient implements ProgressApiClient {
     return Uri.parse(dioBaseUrl).resolveUri(url).toString();
   }
 }
+
+// dart format on

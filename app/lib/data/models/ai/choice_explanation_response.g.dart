@@ -6,9 +6,9 @@ part of 'choice_explanation_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ChoiceExplanationResponseImpl _$$ChoiceExplanationResponseImplFromJson(
+_ChoiceExplanationResponse _$ChoiceExplanationResponseFromJson(
   Map<String, dynamic> json,
-) => _$ChoiceExplanationResponseImpl(
+) => _ChoiceExplanationResponse(
   choiceSetUuid: json['choiceSetUuid'] as String? ?? '',
   selectedChoiceKey: json['selectedChoiceKey'] as String? ?? '',
   status:
@@ -37,8 +37,8 @@ _$ChoiceExplanationResponseImpl _$$ChoiceExplanationResponseImplFromJson(
         ),
 );
 
-Map<String, dynamic> _$$ChoiceExplanationResponseImplToJson(
-  _$ChoiceExplanationResponseImpl instance,
+Map<String, dynamic> _$ChoiceExplanationResponseToJson(
+  _ChoiceExplanationResponse instance,
 ) => <String, dynamic>{
   'choiceSetUuid': instance.choiceSetUuid,
   'selectedChoiceKey': instance.selectedChoiceKey,
