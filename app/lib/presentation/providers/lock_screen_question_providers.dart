@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/haptics/haptic_gated_binding.dart';
 import '../../core/config/app_build_flavor.dart';
 import '../../core/error/app_exception.dart';
 import '../../core/error/error_code.dart';
@@ -59,6 +60,9 @@ class LockScreenQuestionNotifier extends Notifier<LockScreenQuestionState> {
   Future<void> show() async {
     final generation = ++_showGeneration;
     state = const LockScreenQuestionState();
+    // 잠금화면 엔진은 계속 살아 있어, 앱에서 바꾼 진동 설정을 보일 때마다 다시 읽음 (#1434)
+    await DevicePreferences.reload();
+    await HapticSetting.load();
     if (await _showDevForcedState()) return;
     final isSignedIn = await _isSignedIn();
     if (!_isCurrent(generation)) return;

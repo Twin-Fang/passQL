@@ -1,4 +1,4 @@
-/// 기기 저장 키 원본 46개: 일반 저장소(DevicePreferences) 39개 + 보안 저장소(TokenStore 6개·가채점 기기 토큰 1개) 7개
+/// 기기 저장 키 원본 47개: 일반 저장소(DevicePreferences) 40개 + 보안 저장소(TokenStore 6개·가채점 기기 토큰 1개) 7개
 /// 값은 기존 설치의 저장 데이터를 읽는 키 > 문자열 값을 바꾸지 않음
 abstract final class StorageKeys {
   // ─── 일반 저장소 (SharedPreferences, 앱 삭제 시 함께 지워짐) ───
@@ -7,6 +7,8 @@ abstract final class StorageKeys {
   static const String installInitialized = 'install_initialized';
   // 화면 모드 이름 (ThemeMode.name: system, light, dark)
   static const String themeMode = 'theme_mode';
+  // 진동 켬·끔 (bool, 없으면 켬, #1434)
+  static const String hapticFeedbackEnabled = 'haptic_feedback_enabled';
   // 권장 업데이트 안내를 닫은 권장 버전 (같은 버전이면 다시 안 띄움)
   static const String dismissedRecommendedVersion =
       'dismissed_recommended_version';
