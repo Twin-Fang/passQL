@@ -28,7 +28,7 @@ enum ExamSchedulePhase {
 /// 시험 일정 1건: GET /exam-schedules/selected·/exam-schedules/sqld 공용
 /// 선택된 시험 없으면 서버가 200 + null body 반환. 날짜는 yyyy-MM-dd, 일정 칸은 모르면 null (#991)
 @freezed
-class ExamScheduleResponse with _$ExamScheduleResponse {
+abstract class ExamScheduleResponse with _$ExamScheduleResponse {
   const factory ExamScheduleResponse({
     required String examScheduleUuid,
     required String certType,

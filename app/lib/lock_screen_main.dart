@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_bootstrap.dart';
+import 'core/haptics/haptic_gated_binding.dart';
 import 'core/monitoring/firebase_analytics_backend.dart';
 import 'core/monitoring/firebase_crash_reporter.dart';
 import 'core/utils/app_locale_settings.dart';
@@ -16,12 +17,13 @@ import 'presentation/providers/theme_mode_provider.dart';
 /// 앱 로그 파일은 앱 엔진만 씀 (두 isolate 가 같은 파일을 회전시키지 않게)
 @pragma('vm:entry-point')
 Future<void> lockScreenMain() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  HapticGatedBinding.ensureInitialized();
   await prepareAppEnvironment();
   final themeModeLoad = loadSavedThemeMode();
   await Future.wait<void>([
     startFirebase([startFirebaseCrashReporting, startFirebaseAnalytics]),
     themeModeLoad,
+    HapticSetting.load(),
   ]);
   final container = ProviderContainer(
     overrides: [

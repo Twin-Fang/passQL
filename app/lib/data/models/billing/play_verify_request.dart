@@ -5,7 +5,7 @@ part 'play_verify_request.g.dart';
 
 /// POST /billing/play/verify 요청: Play 상품 ID + 구매 토큰 (토큰은 로그에 남기지 않음)
 @freezed
-class PlayVerifyRequest with _$PlayVerifyRequest {
+abstract class PlayVerifyRequest with _$PlayVerifyRequest {
   const factory PlayVerifyRequest({
     required String productId,
     required String purchaseToken,

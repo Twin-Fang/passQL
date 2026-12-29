@@ -6,7 +6,7 @@ part 'exam_trend_report_response.g.dart';
 /// 출제 경향 응답 (GET /exam-trends/latest, #523): 홈 출제 경향 섹션·문제 탭 최신 경향·개념 TOP 10 공용.
 /// 항목마다 topicCode·latestTrendQuestionCount 로 해당 토픽 최신 경향 문제 풀기.
 @freezed
-class ExamTrendReportResponse with _$ExamTrendReportResponse {
+abstract class ExamTrendReportResponse with _$ExamTrendReportResponse {
   const factory ExamTrendReportResponse({
     required String title,
     required String basisDescription,
@@ -26,7 +26,7 @@ class ExamTrendReportResponse with _$ExamTrendReportResponse {
 
 /// 과목별 비중 (문항 수, 백분율)
 @freezed
-class ExamTrendSubjectShare with _$ExamTrendSubjectShare {
+abstract class ExamTrendSubjectShare with _$ExamTrendSubjectShare {
   const factory ExamTrendSubjectShare({
     required String subjectName,
     required int questionCount,
@@ -40,7 +40,7 @@ class ExamTrendSubjectShare with _$ExamTrendSubjectShare {
 
 /// 최근 회차에서 늘어난 유형 1건
 @freezed
-class ExamTrendPattern with _$ExamTrendPattern {
+abstract class ExamTrendPattern with _$ExamTrendPattern {
   const factory ExamTrendPattern({
     required String title,
     required String description,
@@ -57,7 +57,7 @@ class ExamTrendPattern with _$ExamTrendPattern {
 
 /// 자주 나오는 개념 순위 1건
 @freezed
-class ExamTrendConcept with _$ExamTrendConcept {
+abstract class ExamTrendConcept with _$ExamTrendConcept {
   const factory ExamTrendConcept({
     required int rank,
     required String name,
@@ -75,7 +75,7 @@ class ExamTrendConcept with _$ExamTrendConcept {
 
 /// 토픽별 최신 경향 문제 수 (GET /exam-trends/latest/topics)
 @freezed
-class LatestTrendTopicCount with _$LatestTrendTopicCount {
+abstract class LatestTrendTopicCount with _$LatestTrendTopicCount {
   const factory LatestTrendTopicCount({
     required String topicCode,
     required String topicName,

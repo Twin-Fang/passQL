@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,185 +9,275 @@ part of 'recommendations_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
-RecommendationsResponse _$RecommendationsResponseFromJson(
-  Map<String, dynamic> json,
-) {
-  return _RecommendationsResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$RecommendationsResponse {
-  List<QuestionSummary> get questions => throw _privateConstructorUsedError;
+
+ List<QuestionSummary> get questions;
+/// Create a copy of RecommendationsResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RecommendationsResponseCopyWith<RecommendationsResponse> get copyWith => _$RecommendationsResponseCopyWithImpl<RecommendationsResponse>(this as RecommendationsResponse, _$identity);
 
   /// Serializes this RecommendationsResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of RecommendationsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $RecommendationsResponseCopyWith<RecommendationsResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecommendationsResponse&&const DeepCollectionEquality().equals(other.questions, questions));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(questions));
+
+@override
+String toString() {
+  return 'RecommendationsResponse(questions: $questions)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $RecommendationsResponseCopyWith<$Res> {
-  factory $RecommendationsResponseCopyWith(
-    RecommendationsResponse value,
-    $Res Function(RecommendationsResponse) then,
-  ) = _$RecommendationsResponseCopyWithImpl<$Res, RecommendationsResponse>;
-  @useResult
-  $Res call({List<QuestionSummary> questions});
-}
+abstract mixin class $RecommendationsResponseCopyWith<$Res>  {
+  factory $RecommendationsResponseCopyWith(RecommendationsResponse value, $Res Function(RecommendationsResponse) _then) = _$RecommendationsResponseCopyWithImpl;
+@useResult
+$Res call({
+ List<QuestionSummary> questions
+});
 
+
+
+
+}
 /// @nodoc
-class _$RecommendationsResponseCopyWithImpl<
-  $Res,
-  $Val extends RecommendationsResponse
->
+class _$RecommendationsResponseCopyWithImpl<$Res>
     implements $RecommendationsResponseCopyWith<$Res> {
-  _$RecommendationsResponseCopyWithImpl(this._value, this._then);
+  _$RecommendationsResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final RecommendationsResponse _self;
+  final $Res Function(RecommendationsResponse) _then;
 
-  /// Create a copy of RecommendationsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? questions = null}) {
-    return _then(
-      _value.copyWith(
-            questions: null == questions
-                ? _value.questions
-                : questions // ignore: cast_nullable_to_non_nullable
-                      as List<QuestionSummary>,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of RecommendationsResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? questions = null,}) {
+  return _then(_self.copyWith(
+questions: null == questions ? _self.questions : questions // ignore: cast_nullable_to_non_nullable
+as List<QuestionSummary>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$RecommendationsResponseImplCopyWith<$Res>
-    implements $RecommendationsResponseCopyWith<$Res> {
-  factory _$$RecommendationsResponseImplCopyWith(
-    _$RecommendationsResponseImpl value,
-    $Res Function(_$RecommendationsResponseImpl) then,
-  ) = __$$RecommendationsResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({List<QuestionSummary> questions});
 }
 
-/// @nodoc
-class __$$RecommendationsResponseImplCopyWithImpl<$Res>
-    extends
-        _$RecommendationsResponseCopyWithImpl<
-          $Res,
-          _$RecommendationsResponseImpl
-        >
-    implements _$$RecommendationsResponseImplCopyWith<$Res> {
-  __$$RecommendationsResponseImplCopyWithImpl(
-    _$RecommendationsResponseImpl _value,
-    $Res Function(_$RecommendationsResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of RecommendationsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? questions = null}) {
-    return _then(
-      _$RecommendationsResponseImpl(
-        questions: null == questions
-            ? _value._questions
-            : questions // ignore: cast_nullable_to_non_nullable
-                  as List<QuestionSummary>,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [RecommendationsResponse].
+extension RecommendationsResponsePatterns on RecommendationsResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RecommendationsResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _RecommendationsResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RecommendationsResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _RecommendationsResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RecommendationsResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _RecommendationsResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<QuestionSummary> questions)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _RecommendationsResponse() when $default != null:
+return $default(_that.questions);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<QuestionSummary> questions)  $default,) {final _that = this;
+switch (_that) {
+case _RecommendationsResponse():
+return $default(_that.questions);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<QuestionSummary> questions)?  $default,) {final _that = this;
+switch (_that) {
+case _RecommendationsResponse() when $default != null:
+return $default(_that.questions);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$RecommendationsResponseImpl implements _RecommendationsResponse {
-  const _$RecommendationsResponseImpl({
-    final List<QuestionSummary> questions = const [],
-  }) : _questions = questions;
 
-  factory _$RecommendationsResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$RecommendationsResponseImplFromJson(json);
+class _RecommendationsResponse implements RecommendationsResponse {
+  const _RecommendationsResponse({final  List<QuestionSummary> questions = const []}): _questions = questions;
+  factory _RecommendationsResponse.fromJson(Map<String, dynamic> json) => _$RecommendationsResponseFromJson(json);
 
-  final List<QuestionSummary> _questions;
-  @override
-  @JsonKey()
-  List<QuestionSummary> get questions {
-    if (_questions is EqualUnmodifiableListView) return _questions;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_questions);
-  }
-
-  @override
-  String toString() {
-    return 'RecommendationsResponse(questions: $questions)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$RecommendationsResponseImpl &&
-            const DeepCollectionEquality().equals(
-              other._questions,
-              _questions,
-            ));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(_questions));
-
-  /// Create a copy of RecommendationsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$RecommendationsResponseImplCopyWith<_$RecommendationsResponseImpl>
-  get copyWith =>
-      __$$RecommendationsResponseImplCopyWithImpl<
-        _$RecommendationsResponseImpl
-      >(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$RecommendationsResponseImplToJson(this);
-  }
+ final  List<QuestionSummary> _questions;
+@override@JsonKey() List<QuestionSummary> get questions {
+  if (_questions is EqualUnmodifiableListView) return _questions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_questions);
 }
 
-abstract class _RecommendationsResponse implements RecommendationsResponse {
-  const factory _RecommendationsResponse({
-    final List<QuestionSummary> questions,
-  }) = _$RecommendationsResponseImpl;
 
-  factory _RecommendationsResponse.fromJson(Map<String, dynamic> json) =
-      _$RecommendationsResponseImpl.fromJson;
+/// Create a copy of RecommendationsResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RecommendationsResponseCopyWith<_RecommendationsResponse> get copyWith => __$RecommendationsResponseCopyWithImpl<_RecommendationsResponse>(this, _$identity);
 
-  @override
-  List<QuestionSummary> get questions;
-
-  /// Create a copy of RecommendationsResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$RecommendationsResponseImplCopyWith<_$RecommendationsResponseImpl>
-  get copyWith => throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$RecommendationsResponseToJson(this, );
 }
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecommendationsResponse&&const DeepCollectionEquality().equals(other._questions, _questions));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_questions));
+
+@override
+String toString() {
+  return 'RecommendationsResponse(questions: $questions)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RecommendationsResponseCopyWith<$Res> implements $RecommendationsResponseCopyWith<$Res> {
+  factory _$RecommendationsResponseCopyWith(_RecommendationsResponse value, $Res Function(_RecommendationsResponse) _then) = __$RecommendationsResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ List<QuestionSummary> questions
+});
+
+
+
+
+}
+/// @nodoc
+class __$RecommendationsResponseCopyWithImpl<$Res>
+    implements _$RecommendationsResponseCopyWith<$Res> {
+  __$RecommendationsResponseCopyWithImpl(this._self, this._then);
+
+  final _RecommendationsResponse _self;
+  final $Res Function(_RecommendationsResponse) _then;
+
+/// Create a copy of RecommendationsResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? questions = null,}) {
+  return _then(_RecommendationsResponse(
+questions: null == questions ? _self._questions : questions // ignore: cast_nullable_to_non_nullable
+as List<QuestionSummary>,
+  ));
+}
+
+
+}
+
+// dart format on

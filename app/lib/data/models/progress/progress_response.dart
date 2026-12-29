@@ -8,7 +8,7 @@ part 'progress_response.g.dart';
 /// correctRate: 0.0~1.0 (마지막 시도 기준)
 /// streakDays: 연속 학습 일수
 @freezed
-class ProgressResponse with _$ProgressResponse {
+abstract class ProgressResponse with _$ProgressResponse {
   const factory ProgressResponse({
     required int solvedCount,
     required double correctRate,

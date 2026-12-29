@@ -6,9 +6,9 @@ part of 'question_list_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$QuestionListResponseImpl _$$QuestionListResponseImplFromJson(
+_QuestionListResponse _$QuestionListResponseFromJson(
   Map<String, dynamic> json,
-) => _$QuestionListResponseImpl(
+) => _QuestionListResponse(
   content: (json['content'] as List<dynamic>)
       .map((e) => QuestionSummary.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -18,8 +18,8 @@ _$QuestionListResponseImpl _$$QuestionListResponseImplFromJson(
   last: json['last'] as bool,
 );
 
-Map<String, dynamic> _$$QuestionListResponseImplToJson(
-  _$QuestionListResponseImpl instance,
+Map<String, dynamic> _$QuestionListResponseToJson(
+  _QuestionListResponse instance,
 ) => <String, dynamic>{
   'content': instance.content,
   'totalElements': instance.totalElements,

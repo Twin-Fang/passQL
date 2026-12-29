@@ -9,7 +9,7 @@ part 'daily_set_models.g.dart';
 ///
 /// 전 회원이 같은 문제 묶음을 푼다. [alreadyCompleted] 가 true 면 오늘은 이미 끝낸 것이다.
 @freezed
-class DailySetTodayResponse with _$DailySetTodayResponse {
+abstract class DailySetTodayResponse with _$DailySetTodayResponse {
   const factory DailySetTodayResponse({
     @Default([]) List<QuestionSummary> questions,
     @Default(false) bool alreadyCompleted,
@@ -52,7 +52,7 @@ class DailySetCompleteRequest {
 
 /// POST /daily-set/complete 응답.
 @freezed
-class DailySetCompleteResponse with _$DailySetCompleteResponse {
+abstract class DailySetCompleteResponse with _$DailySetCompleteResponse {
   const factory DailySetCompleteResponse({
     required int correctCount,
     required int rank,
@@ -65,7 +65,7 @@ class DailySetCompleteResponse with _$DailySetCompleteResponse {
 
 /// 리더보드 한 줄.
 @freezed
-class LeaderboardEntry with _$LeaderboardEntry {
+abstract class LeaderboardEntry with _$LeaderboardEntry {
   const factory LeaderboardEntry({
     required int rank,
     required String nickname,
@@ -78,7 +78,7 @@ class LeaderboardEntry with _$LeaderboardEntry {
 
 /// GET /daily-set/leaderboard 응답.
 @freezed
-class LeaderboardResponse with _$LeaderboardResponse {
+abstract class LeaderboardResponse with _$LeaderboardResponse {
   const factory LeaderboardResponse({
     // 서버는 날짜(yyyy-MM-dd)를 내려준다. 화면은 문자열 그대로 보여준다.
     String? date,

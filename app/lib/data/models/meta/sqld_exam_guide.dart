@@ -5,7 +5,7 @@ part 'sqld_exam_guide.g.dart';
 
 /// GET /meta/exam-guide/sqld 응답 (#1076, #1077): 시험 소개 + 연도별 공식 통계 + 회차 메모 + 인사이트
 @freezed
-class SqldExamGuide with _$SqldExamGuide {
+abstract class SqldExamGuide with _$SqldExamGuide {
   const factory SqldExamGuide({
     required String oneLineDefinition,
     required String organizerName,
@@ -35,7 +35,7 @@ class SqldExamGuide with _$SqldExamGuide {
 }
 
 @freezed
-class SqldExamSubject with _$SqldExamSubject {
+abstract class SqldExamSubject with _$SqldExamSubject {
   const factory SqldExamSubject({
     required String name,
     required int questionCount,
@@ -47,7 +47,7 @@ class SqldExamSubject with _$SqldExamSubject {
 }
 
 @freezed
-class SqldExamFaq with _$SqldExamFaq {
+abstract class SqldExamFaq with _$SqldExamFaq {
   const factory SqldExamFaq({
     required String question,
     required String answer,
@@ -58,7 +58,7 @@ class SqldExamFaq with _$SqldExamFaq {
 }
 
 @freezed
-class SqldYearlyStatistic with _$SqldYearlyStatistic {
+abstract class SqldYearlyStatistic with _$SqldYearlyStatistic {
   const factory SqldYearlyStatistic({
     required int year,
     required int applicantCount,
@@ -72,7 +72,7 @@ class SqldYearlyStatistic with _$SqldYearlyStatistic {
 }
 
 @freezed
-class SqldRoundNote with _$SqldRoundNote {
+abstract class SqldRoundNote with _$SqldRoundNote {
   const factory SqldRoundNote({
     required int round,
     required String examDate,
@@ -90,7 +90,7 @@ class SqldRoundNote with _$SqldRoundNote {
 }
 
 @freezed
-class SqldCertificationComparison with _$SqldCertificationComparison {
+abstract class SqldCertificationComparison with _$SqldCertificationComparison {
   const factory SqldCertificationComparison({
     required String certificationName,
     required int year,
@@ -103,7 +103,7 @@ class SqldCertificationComparison with _$SqldCertificationComparison {
 
 /// 서버 계산 요약: 기준 연도 대비 응시자 배수, 비교 연도(바로 앞 통계 연도) 대비 합격률 증감(%p)
 @freezed
-class SqldExamInsights with _$SqldExamInsights {
+abstract class SqldExamInsights with _$SqldExamInsights {
   const factory SqldExamInsights({
     required int latestYear,
     required int previousYear,
@@ -117,7 +117,7 @@ class SqldExamInsights with _$SqldExamInsights {
 }
 
 @freezed
-class SqldExamSource with _$SqldExamSource {
+abstract class SqldExamSource with _$SqldExamSource {
   const factory SqldExamSource({
     required String name,
     String? url,

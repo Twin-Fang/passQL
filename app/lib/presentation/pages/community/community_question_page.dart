@@ -199,9 +199,8 @@ class _SortRow extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
+                // 좁은 폭·큰 글자에서는 두 줄 (줄임표로 자르면 안내가 끊김, #1291)
                 CommunityComposeSheet.policyNotice,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: PassqlTypography.footnote.copyWith(
                   color: colors.secondaryLabel,
                 ),

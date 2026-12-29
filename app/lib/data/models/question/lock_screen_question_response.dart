@@ -5,7 +5,7 @@ part 'lock_screen_question_response.g.dart';
 
 /// 잠금화면 문제 응답 (GET /questions/lockscreen 200): READY 선택지 세트가 보장된 문제
 @freezed
-class LockScreenQuestionResponse with _$LockScreenQuestionResponse {
+abstract class LockScreenQuestionResponse with _$LockScreenQuestionResponse {
   const factory LockScreenQuestionResponse({required String questionUuid}) =
       _LockScreenQuestionResponse;
 

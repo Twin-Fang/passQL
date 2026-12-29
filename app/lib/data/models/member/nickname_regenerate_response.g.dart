@@ -6,10 +6,10 @@ part of 'nickname_regenerate_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$NicknameRegenerateResponseImpl _$$NicknameRegenerateResponseImplFromJson(
+_NicknameRegenerateResponse _$NicknameRegenerateResponseFromJson(
   Map<String, dynamic> json,
-) => _$NicknameRegenerateResponseImpl(nickname: json['nickname'] as String);
+) => _NicknameRegenerateResponse(nickname: json['nickname'] as String);
 
-Map<String, dynamic> _$$NicknameRegenerateResponseImplToJson(
-  _$NicknameRegenerateResponseImpl instance,
+Map<String, dynamic> _$NicknameRegenerateResponseToJson(
+  _NicknameRegenerateResponse instance,
 ) => <String, dynamic>{'nickname': instance.nickname};

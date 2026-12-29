@@ -6,8 +6,8 @@ part of 'question_detail.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$QuestionDetailImpl _$$QuestionDetailImplFromJson(Map<String, dynamic> json) =>
-    _$QuestionDetailImpl(
+_QuestionDetail _$QuestionDetailFromJson(Map<String, dynamic> json) =>
+    _QuestionDetail(
       questionUuid: json['questionUuid'] as String,
       topicName: json['topicName'] as String?,
       subtopicName: json['subtopicName'] as String?,
@@ -38,25 +38,24 @@ _$QuestionDetailImpl _$$QuestionDetailImplFromJson(Map<String, dynamic> json) =>
       isBookmarked: json['isBookmarked'] as bool? ?? false,
     );
 
-Map<String, dynamic> _$$QuestionDetailImplToJson(
-  _$QuestionDetailImpl instance,
-) => <String, dynamic>{
-  'questionUuid': instance.questionUuid,
-  'topicName': instance.topicName,
-  'subtopicName': instance.subtopicName,
-  'difficulty': instance.difficulty,
-  'executionMode': instance.executionMode,
-  'stem': instance.stem,
-  'figureSvg': instance.figureSvg,
-  'schemaDisplay': instance.schemaDisplay,
-  'schemaDdl': instance.schemaDdl,
-  'schemaSampleData': instance.schemaSampleData,
-  'schemaIntent': instance.schemaIntent,
-  'schemaTables': instance.schemaTables,
-  'answerSql': instance.answerSql,
-  'hint': instance.hint,
-  'choiceSets': instance.choiceSets,
-  'isLatestTrend': instance.isLatestTrend,
-  'isDailySetFreeTrial': instance.isDailySetFreeTrial,
-  'isBookmarked': instance.isBookmarked,
-};
+Map<String, dynamic> _$QuestionDetailToJson(_QuestionDetail instance) =>
+    <String, dynamic>{
+      'questionUuid': instance.questionUuid,
+      'topicName': instance.topicName,
+      'subtopicName': instance.subtopicName,
+      'difficulty': instance.difficulty,
+      'executionMode': instance.executionMode,
+      'stem': instance.stem,
+      'figureSvg': instance.figureSvg,
+      'schemaDisplay': instance.schemaDisplay,
+      'schemaDdl': instance.schemaDdl,
+      'schemaSampleData': instance.schemaSampleData,
+      'schemaIntent': instance.schemaIntent,
+      'schemaTables': instance.schemaTables,
+      'answerSql': instance.answerSql,
+      'hint': instance.hint,
+      'choiceSets': instance.choiceSets,
+      'isLatestTrend': instance.isLatestTrend,
+      'isDailySetFreeTrial': instance.isDailySetFreeTrial,
+      'isBookmarked': instance.isBookmarked,
+    };

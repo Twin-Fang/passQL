@@ -51,7 +51,7 @@ enum AiForecastVerdict {
 /// 통계 AI 구조화 분석 (#861, #862): 한 줄 진단 > 예상 점수 > 점수 올리기 좋은 영역 최대 3(#1111) > 약한 토픽 최대 2 > 반복 오답 > 추세·강점 > 다음 목표 > 바로 풀기 최대 2
 /// 데이터 부족이면 readiness 만 (약한 토픽 없음)
 @freezed
-class AiStatsAnalysis with _$AiStatsAnalysis {
+abstract class AiStatsAnalysis with _$AiStatsAnalysis {
   const factory AiStatsAnalysis({
     @Default('') String headline,
     @Default([]) List<AiAnalysisFinding> findings,
@@ -78,7 +78,7 @@ class AiStatsAnalysis with _$AiStatsAnalysis {
 
 /// 약한 토픽 1건: 판정 + 근거 숫자 + (선택) AI 오답 패턴 한 줄
 @freezed
-class AiAnalysisFinding with _$AiAnalysisFinding {
+abstract class AiAnalysisFinding with _$AiAnalysisFinding {
   const factory AiAnalysisFinding({
     @Default('') String topicUuid,
     // 서버가 줄인 표시 이름
@@ -102,7 +102,7 @@ class AiAnalysisFinding with _$AiAnalysisFinding {
 
 /// 점수 올리기 좋은 영역 1건 (#1111): 시험 출제 문항 수 × (안정권 정답률 − 내 정답률) × 2점
 @freezed
-class AiScoreGainTopic with _$AiScoreGainTopic {
+abstract class AiScoreGainTopic with _$AiScoreGainTopic {
   const factory AiScoreGainTopic({
     @Default('') String topicUuid,
     // 서버가 줄인 표시 이름
@@ -122,7 +122,7 @@ class AiScoreGainTopic with _$AiScoreGainTopic {
 
 /// 가장 잘하는 토픽 1건
 @freezed
-class AiAnalysisStrength with _$AiAnalysisStrength {
+abstract class AiAnalysisStrength with _$AiAnalysisStrength {
   const factory AiAnalysisStrength({
     @Default('') String topicUuid,
     @Default('') String topicName,
@@ -135,7 +135,7 @@ class AiAnalysisStrength with _$AiAnalysisStrength {
 
 /// 바로 풀기 버튼 1개: 종류 + 대상 토픽(오답 다시 풀기면 null) + 서버가 만든 문구
 @freezed
-class AiAnalysisAction with _$AiAnalysisAction {
+abstract class AiAnalysisAction with _$AiAnalysisAction {
   const factory AiAnalysisAction({
     @JsonKey(unknownEnumValue: AiAnalysisActionType.unknown)
     @Default(AiAnalysisActionType.unknown)
@@ -153,7 +153,7 @@ class AiAnalysisAction with _$AiAnalysisAction {
 
 /// SQLD 과목별 예상 점수 (#862): 1과목 10·2과목 40문항 기준 예상 맞힐 수 + 판정
 @freezed
-class AiExamForecast with _$AiExamForecast {
+abstract class AiExamForecast with _$AiExamForecast {
   const factory AiExamForecast({
     // 100점 환산 (문항당 2점)
     @Default(0) int expectedScore,
@@ -180,7 +180,7 @@ class AiExamForecast with _$AiExamForecast {
 
 /// 반복 오답 (#862): 같은 문제 2번 이상 틀린 문제 수 + 서버 문구
 @freezed
-class AiRepeatedWrong with _$AiRepeatedWrong {
+abstract class AiRepeatedWrong with _$AiRepeatedWrong {
   const factory AiRepeatedWrong({
     @Default(0) int questionCount,
     // 그중 마지막 시도도 오답인 문제 수
@@ -194,7 +194,7 @@ class AiRepeatedWrong with _$AiRepeatedWrong {
 
 /// 데이터 부족 안내 (#862): 토픽별 5문제씩 풀면 진단 > 가장 많이 푼 토픽 지금 N/5
 @freezed
-class AiAnalysisReadiness with _$AiAnalysisReadiness {
+abstract class AiAnalysisReadiness with _$AiAnalysisReadiness {
   const factory AiAnalysisReadiness({
     @Default('') String message,
     // 진행 대상 토픽 짧은 이름 (토픽 없으면 null)

@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,208 +9,275 @@ part of 'greeting_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
-GreetingResponse _$GreetingResponseFromJson(Map<String, dynamic> json) {
-  return _GreetingResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$GreetingResponse {
-  String get nickname => throw _privateConstructorUsedError;
-  String get message => throw _privateConstructorUsedError;
-  String get messageType => throw _privateConstructorUsedError;
+
+ String get nickname; String get message; String get messageType;
+/// Create a copy of GreetingResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GreetingResponseCopyWith<GreetingResponse> get copyWith => _$GreetingResponseCopyWithImpl<GreetingResponse>(this as GreetingResponse, _$identity);
 
   /// Serializes this GreetingResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of GreetingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $GreetingResponseCopyWith<GreetingResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GreetingResponse&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.message, message) || other.message == message)&&(identical(other.messageType, messageType) || other.messageType == messageType));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,nickname,message,messageType);
+
+@override
+String toString() {
+  return 'GreetingResponse(nickname: $nickname, message: $message, messageType: $messageType)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $GreetingResponseCopyWith<$Res> {
-  factory $GreetingResponseCopyWith(
-    GreetingResponse value,
-    $Res Function(GreetingResponse) then,
-  ) = _$GreetingResponseCopyWithImpl<$Res, GreetingResponse>;
-  @useResult
-  $Res call({String nickname, String message, String messageType});
-}
+abstract mixin class $GreetingResponseCopyWith<$Res>  {
+  factory $GreetingResponseCopyWith(GreetingResponse value, $Res Function(GreetingResponse) _then) = _$GreetingResponseCopyWithImpl;
+@useResult
+$Res call({
+ String nickname, String message, String messageType
+});
 
+
+
+
+}
 /// @nodoc
-class _$GreetingResponseCopyWithImpl<$Res, $Val extends GreetingResponse>
+class _$GreetingResponseCopyWithImpl<$Res>
     implements $GreetingResponseCopyWith<$Res> {
-  _$GreetingResponseCopyWithImpl(this._value, this._then);
+  _$GreetingResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final GreetingResponse _self;
+  final $Res Function(GreetingResponse) _then;
 
-  /// Create a copy of GreetingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? nickname = null,
-    Object? message = null,
-    Object? messageType = null,
-  }) {
-    return _then(
-      _value.copyWith(
-            nickname: null == nickname
-                ? _value.nickname
-                : nickname // ignore: cast_nullable_to_non_nullable
-                      as String,
-            message: null == message
-                ? _value.message
-                : message // ignore: cast_nullable_to_non_nullable
-                      as String,
-            messageType: null == messageType
-                ? _value.messageType
-                : messageType // ignore: cast_nullable_to_non_nullable
-                      as String,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of GreetingResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? nickname = null,Object? message = null,Object? messageType = null,}) {
+  return _then(_self.copyWith(
+nickname: null == nickname ? _self.nickname : nickname // ignore: cast_nullable_to_non_nullable
+as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,messageType: null == messageType ? _self.messageType : messageType // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
 }
 
-/// @nodoc
-abstract class _$$GreetingResponseImplCopyWith<$Res>
-    implements $GreetingResponseCopyWith<$Res> {
-  factory _$$GreetingResponseImplCopyWith(
-    _$GreetingResponseImpl value,
-    $Res Function(_$GreetingResponseImpl) then,
-  ) = __$$GreetingResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({String nickname, String message, String messageType});
 }
 
-/// @nodoc
-class __$$GreetingResponseImplCopyWithImpl<$Res>
-    extends _$GreetingResponseCopyWithImpl<$Res, _$GreetingResponseImpl>
-    implements _$$GreetingResponseImplCopyWith<$Res> {
-  __$$GreetingResponseImplCopyWithImpl(
-    _$GreetingResponseImpl _value,
-    $Res Function(_$GreetingResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of GreetingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? nickname = null,
-    Object? message = null,
-    Object? messageType = null,
-  }) {
-    return _then(
-      _$GreetingResponseImpl(
-        nickname: null == nickname
-            ? _value.nickname
-            : nickname // ignore: cast_nullable_to_non_nullable
-                  as String,
-        message: null == message
-            ? _value.message
-            : message // ignore: cast_nullable_to_non_nullable
-                  as String,
-        messageType: null == messageType
-            ? _value.messageType
-            : messageType // ignore: cast_nullable_to_non_nullable
-                  as String,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [GreetingResponse].
+extension GreetingResponsePatterns on GreetingResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GreetingResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GreetingResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GreetingResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _GreetingResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GreetingResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GreetingResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String nickname,  String message,  String messageType)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GreetingResponse() when $default != null:
+return $default(_that.nickname,_that.message,_that.messageType);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String nickname,  String message,  String messageType)  $default,) {final _that = this;
+switch (_that) {
+case _GreetingResponse():
+return $default(_that.nickname,_that.message,_that.messageType);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String nickname,  String message,  String messageType)?  $default,) {final _that = this;
+switch (_that) {
+case _GreetingResponse() when $default != null:
+return $default(_that.nickname,_that.message,_that.messageType);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$GreetingResponseImpl implements _GreetingResponse {
-  const _$GreetingResponseImpl({
-    required this.nickname,
-    required this.message,
-    required this.messageType,
-  });
 
-  factory _$GreetingResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$GreetingResponseImplFromJson(json);
+class _GreetingResponse implements GreetingResponse {
+  const _GreetingResponse({required this.nickname, required this.message, required this.messageType});
+  factory _GreetingResponse.fromJson(Map<String, dynamic> json) => _$GreetingResponseFromJson(json);
 
-  @override
-  final String nickname;
-  @override
-  final String message;
-  @override
-  final String messageType;
+@override final  String nickname;
+@override final  String message;
+@override final  String messageType;
 
-  @override
-  String toString() {
-    return 'GreetingResponse(nickname: $nickname, message: $message, messageType: $messageType)';
-  }
+/// Create a copy of GreetingResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GreetingResponseCopyWith<_GreetingResponse> get copyWith => __$GreetingResponseCopyWithImpl<_GreetingResponse>(this, _$identity);
 
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$GreetingResponseImpl &&
-            (identical(other.nickname, nickname) ||
-                other.nickname == nickname) &&
-            (identical(other.message, message) || other.message == message) &&
-            (identical(other.messageType, messageType) ||
-                other.messageType == messageType));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(runtimeType, nickname, message, messageType);
-
-  /// Create a copy of GreetingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$GreetingResponseImplCopyWith<_$GreetingResponseImpl> get copyWith =>
-      __$$GreetingResponseImplCopyWithImpl<_$GreetingResponseImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$GreetingResponseImplToJson(this);
-  }
+@override
+Map<String, dynamic> toJson() {
+  return _$GreetingResponseToJson(this, );
 }
 
-abstract class _GreetingResponse implements GreetingResponse {
-  const factory _GreetingResponse({
-    required final String nickname,
-    required final String message,
-    required final String messageType,
-  }) = _$GreetingResponseImpl;
-
-  factory _GreetingResponse.fromJson(Map<String, dynamic> json) =
-      _$GreetingResponseImpl.fromJson;
-
-  @override
-  String get nickname;
-  @override
-  String get message;
-  @override
-  String get messageType;
-
-  /// Create a copy of GreetingResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$GreetingResponseImplCopyWith<_$GreetingResponseImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GreetingResponse&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.message, message) || other.message == message)&&(identical(other.messageType, messageType) || other.messageType == messageType));
 }
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,nickname,message,messageType);
+
+@override
+String toString() {
+  return 'GreetingResponse(nickname: $nickname, message: $message, messageType: $messageType)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$GreetingResponseCopyWith<$Res> implements $GreetingResponseCopyWith<$Res> {
+  factory _$GreetingResponseCopyWith(_GreetingResponse value, $Res Function(_GreetingResponse) _then) = __$GreetingResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String nickname, String message, String messageType
+});
+
+
+
+
+}
+/// @nodoc
+class __$GreetingResponseCopyWithImpl<$Res>
+    implements _$GreetingResponseCopyWith<$Res> {
+  __$GreetingResponseCopyWithImpl(this._self, this._then);
+
+  final _GreetingResponse _self;
+  final $Res Function(_GreetingResponse) _then;
+
+/// Create a copy of GreetingResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? nickname = null,Object? message = null,Object? messageType = null,}) {
+  return _then(_GreetingResponse(
+nickname: null == nickname ? _self.nickname : nickname // ignore: cast_nullable_to_non_nullable
+as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,messageType: null == messageType ? _self.messageType : messageType // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+// dart format on

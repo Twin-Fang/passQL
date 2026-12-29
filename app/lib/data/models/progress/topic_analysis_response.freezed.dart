@@ -1,5 +1,5 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
@@ -9,184 +9,275 @@ part of 'topic_analysis_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-  'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models',
-);
-
-TopicAnalysisResponse _$TopicAnalysisResponseFromJson(
-  Map<String, dynamic> json,
-) {
-  return _TopicAnalysisResponse.fromJson(json);
-}
 
 /// @nodoc
 mixin _$TopicAnalysisResponse {
-  List<TopicStat> get topicStats => throw _privateConstructorUsedError;
+
+ List<TopicStat> get topicStats;
+/// Create a copy of TopicAnalysisResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TopicAnalysisResponseCopyWith<TopicAnalysisResponse> get copyWith => _$TopicAnalysisResponseCopyWithImpl<TopicAnalysisResponse>(this as TopicAnalysisResponse, _$identity);
 
   /// Serializes this TopicAnalysisResponse to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of TopicAnalysisResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $TopicAnalysisResponseCopyWith<TopicAnalysisResponse> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TopicAnalysisResponse&&const DeepCollectionEquality().equals(other.topicStats, topicStats));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(topicStats));
+
+@override
+String toString() {
+  return 'TopicAnalysisResponse(topicStats: $topicStats)';
+}
+
+
 }
 
 /// @nodoc
-abstract class $TopicAnalysisResponseCopyWith<$Res> {
-  factory $TopicAnalysisResponseCopyWith(
-    TopicAnalysisResponse value,
-    $Res Function(TopicAnalysisResponse) then,
-  ) = _$TopicAnalysisResponseCopyWithImpl<$Res, TopicAnalysisResponse>;
-  @useResult
-  $Res call({List<TopicStat> topicStats});
-}
+abstract mixin class $TopicAnalysisResponseCopyWith<$Res>  {
+  factory $TopicAnalysisResponseCopyWith(TopicAnalysisResponse value, $Res Function(TopicAnalysisResponse) _then) = _$TopicAnalysisResponseCopyWithImpl;
+@useResult
+$Res call({
+ List<TopicStat> topicStats
+});
 
+
+
+
+}
 /// @nodoc
-class _$TopicAnalysisResponseCopyWithImpl<
-  $Res,
-  $Val extends TopicAnalysisResponse
->
+class _$TopicAnalysisResponseCopyWithImpl<$Res>
     implements $TopicAnalysisResponseCopyWith<$Res> {
-  _$TopicAnalysisResponseCopyWithImpl(this._value, this._then);
+  _$TopicAnalysisResponseCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final TopicAnalysisResponse _self;
+  final $Res Function(TopicAnalysisResponse) _then;
 
-  /// Create a copy of TopicAnalysisResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? topicStats = null}) {
-    return _then(
-      _value.copyWith(
-            topicStats: null == topicStats
-                ? _value.topicStats
-                : topicStats // ignore: cast_nullable_to_non_nullable
-                      as List<TopicStat>,
-          )
-          as $Val,
-    );
-  }
+/// Create a copy of TopicAnalysisResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? topicStats = null,}) {
+  return _then(_self.copyWith(
+topicStats: null == topicStats ? _self.topicStats : topicStats // ignore: cast_nullable_to_non_nullable
+as List<TopicStat>,
+  ));
 }
 
-/// @nodoc
-abstract class _$$TopicAnalysisResponseImplCopyWith<$Res>
-    implements $TopicAnalysisResponseCopyWith<$Res> {
-  factory _$$TopicAnalysisResponseImplCopyWith(
-    _$TopicAnalysisResponseImpl value,
-    $Res Function(_$TopicAnalysisResponseImpl) then,
-  ) = __$$TopicAnalysisResponseImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({List<TopicStat> topicStats});
 }
 
-/// @nodoc
-class __$$TopicAnalysisResponseImplCopyWithImpl<$Res>
-    extends
-        _$TopicAnalysisResponseCopyWithImpl<$Res, _$TopicAnalysisResponseImpl>
-    implements _$$TopicAnalysisResponseImplCopyWith<$Res> {
-  __$$TopicAnalysisResponseImplCopyWithImpl(
-    _$TopicAnalysisResponseImpl _value,
-    $Res Function(_$TopicAnalysisResponseImpl) _then,
-  ) : super(_value, _then);
 
-  /// Create a copy of TopicAnalysisResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({Object? topicStats = null}) {
-    return _then(
-      _$TopicAnalysisResponseImpl(
-        topicStats: null == topicStats
-            ? _value._topicStats
-            : topicStats // ignore: cast_nullable_to_non_nullable
-                  as List<TopicStat>,
-      ),
-    );
-  }
+/// Adds pattern-matching-related methods to [TopicAnalysisResponse].
+extension TopicAnalysisResponsePatterns on TopicAnalysisResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TopicAnalysisResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TopicAnalysisResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TopicAnalysisResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _TopicAnalysisResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TopicAnalysisResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TopicAnalysisResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<TopicStat> topicStats)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TopicAnalysisResponse() when $default != null:
+return $default(_that.topicStats);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<TopicStat> topicStats)  $default,) {final _that = this;
+switch (_that) {
+case _TopicAnalysisResponse():
+return $default(_that.topicStats);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<TopicStat> topicStats)?  $default,) {final _that = this;
+switch (_that) {
+case _TopicAnalysisResponse() when $default != null:
+return $default(_that.topicStats);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$TopicAnalysisResponseImpl implements _TopicAnalysisResponse {
-  const _$TopicAnalysisResponseImpl({
-    final List<TopicStat> topicStats = const [],
-  }) : _topicStats = topicStats;
 
-  factory _$TopicAnalysisResponseImpl.fromJson(Map<String, dynamic> json) =>
-      _$$TopicAnalysisResponseImplFromJson(json);
+class _TopicAnalysisResponse implements TopicAnalysisResponse {
+  const _TopicAnalysisResponse({final  List<TopicStat> topicStats = const []}): _topicStats = topicStats;
+  factory _TopicAnalysisResponse.fromJson(Map<String, dynamic> json) => _$TopicAnalysisResponseFromJson(json);
 
-  final List<TopicStat> _topicStats;
-  @override
-  @JsonKey()
-  List<TopicStat> get topicStats {
-    if (_topicStats is EqualUnmodifiableListView) return _topicStats;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_topicStats);
-  }
-
-  @override
-  String toString() {
-    return 'TopicAnalysisResponse(topicStats: $topicStats)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$TopicAnalysisResponseImpl &&
-            const DeepCollectionEquality().equals(
-              other._topicStats,
-              _topicStats,
-            ));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    const DeepCollectionEquality().hash(_topicStats),
-  );
-
-  /// Create a copy of TopicAnalysisResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$TopicAnalysisResponseImplCopyWith<_$TopicAnalysisResponseImpl>
-  get copyWith =>
-      __$$TopicAnalysisResponseImplCopyWithImpl<_$TopicAnalysisResponseImpl>(
-        this,
-        _$identity,
-      );
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$TopicAnalysisResponseImplToJson(this);
-  }
+ final  List<TopicStat> _topicStats;
+@override@JsonKey() List<TopicStat> get topicStats {
+  if (_topicStats is EqualUnmodifiableListView) return _topicStats;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_topicStats);
 }
 
-abstract class _TopicAnalysisResponse implements TopicAnalysisResponse {
-  const factory _TopicAnalysisResponse({final List<TopicStat> topicStats}) =
-      _$TopicAnalysisResponseImpl;
 
-  factory _TopicAnalysisResponse.fromJson(Map<String, dynamic> json) =
-      _$TopicAnalysisResponseImpl.fromJson;
+/// Create a copy of TopicAnalysisResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TopicAnalysisResponseCopyWith<_TopicAnalysisResponse> get copyWith => __$TopicAnalysisResponseCopyWithImpl<_TopicAnalysisResponse>(this, _$identity);
 
-  @override
-  List<TopicStat> get topicStats;
-
-  /// Create a copy of TopicAnalysisResponse
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$TopicAnalysisResponseImplCopyWith<_$TopicAnalysisResponseImpl>
-  get copyWith => throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$TopicAnalysisResponseToJson(this, );
 }
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TopicAnalysisResponse&&const DeepCollectionEquality().equals(other._topicStats, _topicStats));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_topicStats));
+
+@override
+String toString() {
+  return 'TopicAnalysisResponse(topicStats: $topicStats)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TopicAnalysisResponseCopyWith<$Res> implements $TopicAnalysisResponseCopyWith<$Res> {
+  factory _$TopicAnalysisResponseCopyWith(_TopicAnalysisResponse value, $Res Function(_TopicAnalysisResponse) _then) = __$TopicAnalysisResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ List<TopicStat> topicStats
+});
+
+
+
+
+}
+/// @nodoc
+class __$TopicAnalysisResponseCopyWithImpl<$Res>
+    implements _$TopicAnalysisResponseCopyWith<$Res> {
+  __$TopicAnalysisResponseCopyWithImpl(this._self, this._then);
+
+  final _TopicAnalysisResponse _self;
+  final $Res Function(_TopicAnalysisResponse) _then;
+
+/// Create a copy of TopicAnalysisResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? topicStats = null,}) {
+  return _then(_TopicAnalysisResponse(
+topicStats: null == topicStats ? _self._topicStats : topicStats // ignore: cast_nullable_to_non_nullable
+as List<TopicStat>,
+  ));
+}
+
+
+}
+
+// dart format on

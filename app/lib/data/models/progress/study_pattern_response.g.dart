@@ -6,9 +6,9 @@ part of 'study_pattern_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$StudyPatternResponseImpl _$$StudyPatternResponseImplFromJson(
+_StudyPatternResponse _$StudyPatternResponseFromJson(
   Map<String, dynamic> json,
-) => _$StudyPatternResponseImpl(
+) => _StudyPatternResponse(
   dailyWindowDays: (json['dailyWindowDays'] as num?)?.toInt() ?? 28,
   dailyRecords:
       (json['dailyRecords'] as List<dynamic>?)
@@ -39,8 +39,8 @@ _$StudyPatternResponseImpl _$$StudyPatternResponseImplFromJson(
   longestStreakDays: (json['longestStreakDays'] as num?)?.toInt() ?? 0,
 );
 
-Map<String, dynamic> _$$StudyPatternResponseImplToJson(
-  _$StudyPatternResponseImpl instance,
+Map<String, dynamic> _$StudyPatternResponseToJson(
+  _StudyPatternResponse instance,
 ) => <String, dynamic>{
   'dailyWindowDays': instance.dailyWindowDays,
   'dailyRecords': instance.dailyRecords,

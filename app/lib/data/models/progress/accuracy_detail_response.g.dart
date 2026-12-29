@@ -6,9 +6,9 @@ part of 'accuracy_detail_response.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$AccuracyDetailResponseImpl _$$AccuracyDetailResponseImplFromJson(
+_AccuracyDetailResponse _$AccuracyDetailResponseFromJson(
   Map<String, dynamic> json,
-) => _$AccuracyDetailResponseImpl(
+) => _AccuracyDetailResponse(
   difficultyStats:
       (json['difficultyStats'] as List<dynamic>?)
           ?.map((e) => DifficultyStat.fromJson(e as Map<String, dynamic>))
@@ -25,8 +25,8 @@ _$AccuracyDetailResponseImpl _$$AccuracyDetailResponseImplFromJson(
       const [],
 );
 
-Map<String, dynamic> _$$AccuracyDetailResponseImplToJson(
-  _$AccuracyDetailResponseImpl instance,
+Map<String, dynamic> _$AccuracyDetailResponseToJson(
+  _AccuracyDetailResponse instance,
 ) => <String, dynamic>{
   'difficultyStats': instance.difficultyStats,
   'everWrongQuestionCount': instance.everWrongQuestionCount,

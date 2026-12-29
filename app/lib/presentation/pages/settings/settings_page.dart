@@ -18,6 +18,7 @@ import '../../providers/plan_providers.dart';
 import '../../providers/pro_ui_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../../widgets/common/app_toast.dart';
+import '../../widgets/settings/haptic_tile.dart';
 import '../../widgets/settings/choice_mode_tile.dart';
 import '../../widgets/settings/lock_screen_settings_tiles.dart';
 import '../../widgets/settings/notification_preference_tiles.dart';
@@ -143,7 +144,10 @@ class SettingsPage extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: PassqlSpacing.xl),
-                  const SettingsGroup(title: '화면', children: [ThemeModeTile()]),
+                  const SettingsGroup(
+                    title: '화면',
+                    children: [ThemeModeTile(), HapticTile()],
+                  ),
                   const SizedBox(height: PassqlSpacing.xl),
                   SettingsGroup(
                     title: '알림',

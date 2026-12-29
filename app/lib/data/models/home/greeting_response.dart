@@ -7,7 +7,7 @@ part 'greeting_response.g.dart';
 /// message에 {nickname} 플레이스홀더 포함.
 /// messageType: GENERAL | COUNTDOWN | URGENT | EXAM_DAY
 @freezed
-class GreetingResponse with _$GreetingResponse {
+abstract class GreetingResponse with _$GreetingResponse {
   const factory GreetingResponse({
     required String nickname,
     required String message,

@@ -7,7 +7,7 @@ part 'readiness_response.g.dart';
 /// score = accuracy × coverage × recency (0.0~1.0)
 /// toneKey: NO_EXAM | ONBOARDING | POST_EXAM | TODAY | SPRINT | PUSH | STEADY | EARLY
 @freezed
-class ReadinessResponse with _$ReadinessResponse {
+abstract class ReadinessResponse with _$ReadinessResponse {
   const factory ReadinessResponse({
     required double score,
     required double accuracy,
