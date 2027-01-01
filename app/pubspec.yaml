@@ -18,7 +18,7 @@ dependencies:
   json_annotation: ^4.12.0
   # 로컬 저장소
   # 네트워크 & 인증
-  dio: ^5.9.0
+  dio: ^5.12.0
   retrofit: 4.10.0
   flutter_secure_storage: ^9.2.4
   flutter_dotenv: ^6.0.2
@@ -35,7 +35,7 @@ dependencies:
   # 기기 & 앱 정보
   package_info_plus: ^9.0.0
   # 앱 로그 파일 저장 폴더
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   # 12.4.0+ 는 iOS 26.1 SDK API(isiOSAppOnVision)를 써서 Xcode 26.0(CI)·16 에서 빌드 실패 > 12.3.0 고정
   device_info_plus: 12.3.0
   # 유틸리티
@@ -56,12 +56,12 @@ dependencies:
   flutter_naver_login: 2.2.0
   flutter_web_auth_2: 5.1.0
   image_picker: ^1.2.4
-  flutter_image_compress: ^2.5.1
+  flutter_image_compress: ^2.5.2
   # 이용권 결제 (Android Play, iOS App Store). android 0.5.0+ = Play 결제 라이브러리 8 (7.x 빌드는 Play 출시 차단) (#576)
   in_app_purchase: ^3.3.2
   in_app_purchase_android: ^0.5.5
   # StoreKit 2 미완료 거래 조회·서명 거래(JWS) 직접 사용 (#578)
-  in_app_purchase_storekit: ^0.4.13
+  in_app_purchase_storekit: ^0.4.17+1
   # 의견 진단 정보: 배터리·네트워크 종류 (#708)
   battery_plus: ^7.1.2
   connectivity_plus: ^7.3.1
